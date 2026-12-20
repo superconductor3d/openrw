@@ -1,6 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>OpenRW Web — Bodycam FPS</title>
+<title>Syfy Shooter — Bodycam FPS</title>
+<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. Run up and shoot the giant on the horizon.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Syfy Shooter">
+<meta property="og:title" content="Syfy Shooter">
+<meta property="og:description" content="Bodycam sci-fi FPS. Run up. Shoot the giant.">
+<meta property="og:url" content="https://superconductor3d.github.io/openrw/">
+<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant monster on an alien horizon">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Syfy Shooter">
+<meta name="twitter:description" content="Bodycam sci-fi FPS. Run up. Shoot the giant.">
+<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/move-arms-plasma.webp" fetchpriority="high">
@@ -36,7 +49,18 @@
 .btn{z-index:3}
 #stick{position:absolute;left:20px;bottom:20px;z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
-#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,7,10,.25);pointer-events:auto;padding:18px;z-index:5}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
+#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
+#panel::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 40%,rgba(5,7,10,.72) 88%);pointer-events:none}
+@keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+#introScan{position:absolute;left:0;right:0;top:-12%;height:12%;background:linear-gradient(180deg,transparent,rgba(110,230,255,.16),transparent);animation:introScan 3.2s linear infinite;pointer-events:none;z-index:1}
+@keyframes introScan{to{transform:translateY(1000%)}}
+#introTitle{position:relative;z-index:2;text-align:center;font:900 clamp(34px,9vw,76px)/1 system-ui;letter-spacing:.04em;color:#eaf7ff;text-shadow:0 0 18px rgba(80,210,255,.85),0 3px 0 #123,0 6px 22px #000;animation:introGlow 2.4s ease-in-out infinite}
+#introTitle small{display:block;margin-top:8px;font:800 clamp(11px,3vw,16px) monospace;letter-spacing:.42em;color:#ffe9a8;text-shadow:0 2px 8px #000}
+@keyframes introGlow{50%{text-shadow:0 0 30px rgba(80,210,255,1),0 3px 0 #123,0 6px 22px #000}}
+#introBar{position:relative;z-index:2;width:min(420px,78vw);height:8px;border:1px solid rgba(160,230,255,.55);border-radius:99px;background:rgba(0,0,0,.55);overflow:hidden}
+#introFill{height:100%;width:0;background:linear-gradient(90deg,#19c8ff,#b8f4ff);box-shadow:0 0 14px #35d5ff;transition:width .25s}
+#play{position:relative;z-index:2;box-shadow:0 0 26px rgba(193,39,45,.65)}
 .card{max-width:640px;width:100%;background:#0d141cd9;border:1px solid #ffffff2a;border-radius:16px;padding:24px}
 h1{margin:0 0 6px;font-size:30px}.sub{color:#aebccb;line-height:1.45}
 button.cta{background:#c1272d;color:#fff;border:0;border-radius:10px;padding:14px 20px;font:800 16px system-ui;cursor:pointer;margin:6px 6px 0 0}
@@ -59,12 +83,12 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 <div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3200px"></canvas></div></div>
 <canvas id="game"></canvas>
 <div id="hud">
- <div id="rec"><b>● REC</b> AXON BODY 3</div><div id="stamp"></div>
+ <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
  <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
  <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><div id="rotate" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none;font-size:64px;text-shadow:0 2px 8px #000">↻</div>
- <div id="panel"><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>RUN UP · SHOOT THE GIANT</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -100,7 +124,7 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  const rel=LOADQ.filter(i=>i._tier===0); // tier1+ stream silently in game, no LOADING % over gameplay
  const done=rel.filter(i=>i._done).length;
  const pct=rel.length?Math.round(done/rel.length*100):100;
- el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block';
+ el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block';const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');const ready=LOADQ.length&&LOADQ.every(i=>i._tier!==0||i._done);
   if(b){b.disabled=!ready;b.style.opacity=ready?'1':'.55';b.textContent=ready?'▶ PLAY':('LOADING '+pct+'%')}}}
 setInterval(pumpLoads,500);
@@ -914,7 +938,7 @@ function draw(){const t=performance.now()/1000;
  ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);
  ctx.fillText('SPD '+speed().toFixed(1)+' m/s  HDG '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
- if(H<=W)ctx.fillText('BODY CAM 01 · ACTIVE',24*DPR,44*DPR);
+ if(H<=W)ctx.fillText('SYFY SHOOTER · BODY CAM 01',24*DPR,44*DPR);
  ctx.fillText('VOL 99 · VIS 87 · FTR 92',24*DPR,H-46*DPR);
  if(frameCount%12!==0)return; // lag fix: DOM HUD + minimap at ~5Hz, not every frame
  const now=new Date(),pad=n=>String(n).padStart(2,'0');
