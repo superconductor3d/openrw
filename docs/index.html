@@ -49,7 +49,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 </div></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H,DPR;function rs(){DPR=Math.min(3,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}addEventListener('resize',rs);rs();
+let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}addEventListener('resize',rs);rs();
 // --- Tiered lazy loader (loading fix) ---
 // Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
 // so iPhone Safari choked before Play. Now: tier0 critical (~1-2MB) loads
@@ -85,7 +85,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
 // walking right up to it or seeing it from the side reveals it is flat —
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
-const SNAP_IMG={};for(const n of['ruins','nature','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles','house2','interior2','scenery3','detail2','bodycam1','bodycam2','bodycam3','bodycam4']){
+const SNAP_IMG={};for(const n of['ruins','nature','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles','house2','interior2','scenery3','detail2']){
  SNAP_IMG[n]=lazyImg('assets/snap-'+n+'.webp',['house2','nature','ruins'].includes(n)?0:1)}
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
@@ -107,7 +107,7 @@ const SNAP_DEF={
 
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',2)) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
-const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5,bodycam1:5,bodycam2:5,bodycam3:5,bodycam4:5};
+const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const ALIENS=lazyImg('assets/aliens.webp',1); // 4 photoreal alien types x front/side/back/three-quarter
 const GROUND=lazyImg('assets/ground-atlas.jpg',0); // 16 generated seamless ground photos (4x4)
 const GT=i=>[GROUND,(i%4)*256,Math.floor(i/4)*256,'#4f4638']; // ground tile picker
@@ -134,11 +134,7 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade a
  const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
  const f0=Math.max(0,Math.min(24,Math.floor(frameFloat))),f1=Math.min(24,f0+1);
  let fr=Math.max(0,Math.min(1,frameFloat-f0));fr=fr*fr*(3-2*fr); // smoothstep: generated in-between pose
- ctx.save();ctx.globalAlpha=(alpha==null?1:alpha)*.55;ctx.filter='brightness(.45) saturate(.55)';
- // hidden 3D underlay: slightly larger dark copy fills animation gaps
- // between photo poses so movement can run faster without seeing holes
- ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x-w*.016,y-h*.008,w*1.032,h*1.016);
- ctx.filter='none';ctx.globalAlpha=alpha==null?1:alpha;
+ ctx.save();ctx.globalAlpha=alpha==null?1:alpha; // no ctx.filter / underlay copy: lag fix (Safari filter = offscreen pass per sprite)
  ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x,y,w,h);
  if(fr>.02&&f1!==f0){ctx.globalAlpha=(alpha==null?1:alpha)*fr;
   // in-between pose drifts/scales slightly toward next frame (procedural interpolation)
@@ -269,25 +265,7 @@ Object.assign(SNAP_DEF,{
  dryFountain2:['detail2',22,2.4,0.75],
  cemeteryGate2:['detail2',23,3.4,0.75],
  swingSet2:['detail2',24,3,0.75]});
-const SNAP_V3_COUNT=100;
 const SNAP_LIBRARY_COUNT=Object.keys(SNAP_DEF).length; // 127 previous + 100 new = 227
-const SNAP_COMMON=['deadTree','deadTree','deadTree','tree','tree','pine','pine','bush','bush','bush','grassTuft','grassTuft','grassTuft','boulders','boulders','log','rubble','barriers','crates','sandbags'];
-const SNAP_BIG=['ruinWall','ruinHouse','shack','chimney','cliff','hillSnap','arch','tent','truck','car','ruinWall','shack','church','bus'];
-const SNAP_LAND=['tower','windmill','pylon'];
-const SNAP_GRID=15;
-function snapAt(i,j){ // deterministic copy placement for one world cell
- const h=hash(i*1.71,j*2.33);if(h>.34)return null;
- const x=i*SNAP_GRID+(hash(i,j*3.1)-.5)*9,y=j*SNAP_GRID+(hash(i*2.7,j)-.5)*9;
- if(Math.abs(x)<11&&Math.abs(y)<11)return null; // keep spawn clear
- const h2=hash(i*3.7,j*1.3);let type;
- const onRoad=((x%168)+168)%168<26||((y%168)+168)%168<26;
- if(h2<.72)type=SNAP_COMMON[Math.floor(hash(i*5.1,j*4.3)*SNAP_COMMON.length)];
- else if(h2<.94)type=SNAP_BIG[Math.floor(hash(i*4.9,j*5.7)*SNAP_BIG.length)];
- else if(i%4===0&&j%4===0)type=SNAP_LAND[Math.floor(hash(i,j*6.1)*SNAP_LAND.length)];
- else type=SNAP_BIG[Math.floor(hash(i*6.3,j*3.9)*SNAP_BIG.length)];
- if(onRoad&&hash(i*7.7,j*8.9)<.35)type=['truck','car','barriers','rubble','sandbags'][Math.floor(hash(i*9.1,j)*5)];
- return{type,x,y,scale:.8+hash(i*8.3,j*7.9)*.55,flip:hash(i*9.7,j*6.7)<.5,
-  bright:.84+hash(i*4.1,j*9.3)*.26,sat:.78+hash(i*6.9,j*4.7)*.34,seed:hash(i*11.3,j*10.1)}}
 function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  const img=SNAP_IMG[atlas];if(!img.complete||!img.naturalWidth)return false;
  const base=project(x,y,0),top=project(x,y,hgt);if(!base||!top)return false;
@@ -301,38 +279,13 @@ function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  ctx.fillStyle='#14100b';ctx.beginPath();
  ctx.ellipse(base.x+objW*(.14+TRACK.strafe*.03),base.y,objW*.46,Math.max(1.5,objW*.055),0,0,7);ctx.fill();ctx.restore();
  ctx.save();ctx.globalAlpha=fogA*(alphaMul==null?1:alphaMul);
- const sep=Math.min(.16,Math.max(0,(d-90)/700)); // ash/fog colour wash with distance
- const liveBright=(bright||1)*(0.96+0.07*Math.sin(Math.atan2(x-P.x,y-P.y)-P.yaw));ctx.filter='brightness('+liveBright.toFixed(2)+') saturate('+((sat||1)*1.05).toFixed(2)+') contrast(1.09) sepia('+sep.toFixed(2)+')'; // sharpening
+ // no per-sprite filter (lag fix): fog alpha carries distance instead
  const liveSway=(sway||0)+Math.sin(performance.now()/900+x*1.7+y*2.3)*Math.min(3,260/Math.max(18,d))*DPR*.22
   +TRACK.strafe*Math.min(5,420/Math.max(18,d))*DPR*.18; // every photo sways/parallaxes live
  ctx.translate(base.x+liveSway,base.y);if(flip)ctx.scale(-1,1);
- if(d<70&&objH>36){ctx.save();ctx.globalAlpha*=.5;ctx.filter='brightness(.42) saturate(.55)';
-  // hidden 3D extrusion: dark offset copy = depth edge under the photo
-  ctx.drawImage(img,(idx%cols)*cellPx+cellPx*.015,Math.floor(idx/cols)*cellPx+cellPx*.015,cellPx*.97,cellPx*.97,
-   -cellW/2+objW*.045,-cellH*(box[3])+objH*.012,cellW,cellH);ctx.restore()}
  ctx.drawImage(img,(idx%cols)*cellPx+cellPx*.015,Math.floor(idx/cols)*cellPx+cellPx*.015,cellPx*.97,cellPx*.97,
   -cellW/2,-cellH*(box[3]),cellW,cellH);
  ctx.restore();return true}
-function drawSnaps(t,minD,maxD,cap){
- const ci=Math.round(P.x/SNAP_GRID),cj=Math.round(P.y/SNAP_GRID),R=17,list=[];
- for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){
-  const s=snapAt(i,j);if(!s)continue;
-  const d=Math.hypot(s.x-P.x,s.y-P.y);
-  const tall=SNAP_DEF[s.type][2]>=11;
-  if(d<minD||d>(tall?330:maxD))continue;list.push([d,s])}
- list.sort((a,b)=>b[0]-a[0]);
- let drawn=0;
- for(const[d,s]of list){if(drawn>(cap||80))break;
-  const def=SNAP_DEF[s.type];
-  const sway=(s.type==='tree'||s.type==='pine'||s.type==='bush'||s.type==='grassTuft')
-   ?Math.sin(t*1.3+s.seed*20)*Math.min(6,900/Math.max(20,d))*DPR*.4:0; // wind sway = parallax life
-  if(drawBillboard(def[0],def[1],s.x,s.y,def[2]*s.scale,s.flip,s.bright,s.sat,1,sway))drawn++}}
-function drawRidges(){ // distant mountain snapshot copies on the horizon
- const ci=Math.round(P.x/260),cj=Math.round(P.y/260);
- for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){
-  const x=i*260+(hash(i,j*3)-.5)*80,y=j*260+(hash(i*3,j)-.5)*80;
-  const d=Math.hypot(x-P.x,y-P.y);if(d<150||d>460)continue;
-  drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
 const P={x:0,y:-26.5,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:.05,pitchVel:0}; // weapon-motion spring: look lag, cant, recoil, idle inspect (GIF-reference motion, original code)
@@ -366,7 +319,6 @@ const OpenRWGen={hooks:[],cache:new Map(),
   this.cache.set(key,out);if(this.cache.size>40)this.cache.delete(this.cache.keys().next().value);
   return out}};
 window.OpenRWGen=OpenRWGen;
-function genAround(){return inHouse()?[]:OpenRWGen.around(P.x,P.y)}
 let curFov=142;function fovNow(){return curFov} // smoothed dynamic FOV
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
@@ -427,18 +379,6 @@ function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){
  for(let i=1;i<pts.length-1;i++)
   texTri(img,[pts[0],pts[i],pts[i+1]],
    [[clipped[0].u,clipped[0].v],[clipped[i].u,clipped[i].v],[clipped[i+1].u,clipped[i+1].v]],a)}
-function drawTree(x,y,s,ry){const b=project(x,y,0),t=project(x,y,5.2*s);if(!b||!t)return;
- const w=110*s*b.f/b.ry*.02*DPR+8*DPR,hh=b.y-t.y;
- ctx.strokeStyle='#4a3520';ctx.lineWidth=Math.max(1,3*s*DPR*8/b.ry);
- ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(t.x,t.y+hh*.35);ctx.stroke();
- if(hash(x*3,y*3)<.45){ctx.strokeStyle='#2e2620';ctx.lineWidth=Math.max(1,2*DPR);
-   for(let k=0;k<6;k++){ctx.beginPath();ctx.moveTo(t.x,t.y+hh*.3);
-    ctx.lineTo(t.x+(hash(k,x)-.5)*w*2.2,t.y-hh*.12+hash(k,y)*hh*.3);ctx.stroke()}return} // dead tree
- // foliage: atlas leaves quadrant clipped in blobs
- for(let k=0;k<5;k++){const cx=t.x+(hash(x,k)-.5)*w*1.2,cy=t.y+hh*(.05+k*.11),r=w*(.55-k*.05);
-  ctx.save();ctx.beginPath();ctx.arc(cx,cy,Math.max(2,r),0,7);ctx.clip();
-  if(TEX.atlas.complete&&TEX.atlas.naturalWidth)ctx.drawImage(TEX.atlas,0,384,384,384,cx-r,cy-r,r*2,r*2);
-  else{ctx.fillStyle='#2e5d2a';ctx.fillRect(cx-r,cy-r,r*2,r*2)}ctx.restore()}}
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
 const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-26,x1:26,y0:-30,y1:30}; // wide 130° POV, smaller tighter area
 const IX=500; // interior world offset
@@ -522,9 +462,9 @@ function drawDetail1000(){
  const cand=[];
  for(const d of DETAIL_PLACES){const inside=d[1]>400;
   if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
-  const dist=Math.hypot(d[1]-P.x,d[2]-P.y);if(dist<38)cand.push([dist,d])}
+  const dx=d[1]-P.x,dy=d[2]-P.y,q=dx*dx+dy*dy;if(q<900)cand.push([q,d])}
  cand.sort((a,b)=>a[0]-b[0]);
- for(const[dist,d]of cand.slice(0,inI?60:120)){ // clean + perf: fewer detail patches inside
+ for(const[q,d]of cand.slice(0,inI?36:64)){const dist=Math.sqrt(q); // lag fix: fewer detail patches
   const is2k=d[0]>=1000,idx=is2k?d[0]-1000:d[0];
   const img=is2k?DETAIL2000[Math.floor(idx/200)]:DETAIL1000[Math.floor(idx/100)];
   if(!img||!img.complete||!img.naturalWidth)continue;
@@ -678,9 +618,6 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
    const frame=(b.aimT>0)?row+4:row+cyc*3.999; // frames 0-3 walk, frame 4 aiming
    const uw=hgt*.78;
    ctx.save();ctx.globalAlpha=Math.max(.45,Math.min(1,1.12-feet.ry/160));
-   ctx.filter='brightness(1.03) saturate(1.02) contrast(1.05)';
-   ctx.shadowColor=b.alien%2?'rgba(180,255,60,.45)':'rgba(60,220,255,.45)';
-   ctx.shadowBlur=Math.max(0,14-feet.ry*.15)*DPR;
    const flip=Math.sin(b.yaw-Math.atan2(P.x-b.x,P.y-b.y))<0;
    if(flip){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
    drawMoveFrame(MOVE_ALIENS,frame,feet.x-uw/2,head.y-hgt*.06,uw,hgt*1.06,ctx.globalAlpha);
@@ -718,10 +655,7 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
     const uw=w*2.05,uh=hips.y-head.y+hgt*.14;
     ctx.save();if(fl){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
     ctx.globalAlpha=Math.max(.4,Math.min(1,1.12-feet.ry/160));
-    ctx.filter='brightness(1.03) saturate(1.02) contrast(1.05)';
-    ctx.shadowColor=b.alien%2?'rgba(180,255,60,.55)':'rgba(60,220,255,.55)';
-    ctx.shadowBlur=Math.max(0,18-feet.ry*.18)*DPR; // 3D-effect energy glow around photo
-    ctx.drawImage(img,col*cell+cell*.015,(b.alien%4)*cell+cell*.015,cell*.97,cell*.97,
+     ctx.drawImage(img,col*cell+cell*.015,(b.alien%4)*cell+cell*.015,cell*.97,cell*.97,
      feet.x-uw/2,head.y-hgt*.10,uw,uh);ctx.restore()}
    if(b.shield>0){ctx.strokeStyle='rgba(90,230,255,'+(.25+b.shield*.5)+')';ctx.lineWidth=2.5*DPR;
     ctx.beginPath();ctx.ellipse(feet.x,(head.y+feet.y)/2,w*.85,hgt*.52,0,0,7);ctx.stroke()} // energy shield ripple
@@ -731,7 +665,6 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
     const uw=w*1.55,uh=hips.y-head.y+hgt*.06;
     ctx.save();if(fl){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
     ctx.globalAlpha=Math.max(.35,Math.min(1,1.1-feet.ry/160));
-    ctx.filter='brightness(1.02) saturate(.85)';
     ctx.drawImage(img,(ai%2)*cell+cell*.04,Math.floor(ai/2)*cell+cell*.02,cell*.92,cell*.96,
      feet.x-uw/2,head.y-hgt*.04,uw,uh);ctx.restore()}}
   // 3D arms to rifle + skin hands
@@ -742,36 +675,11 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
   ctx.strokeStyle='#14171a';ctx.lineWidth=Math.max(2,w*.11);
   ctx.beginPath();ctx.moveTo(gunX-w*.3,gunY+hgt*.02);ctx.lineTo(gunX+w*.62,gunY-hgt*.03);ctx.stroke();
   ctx.fillStyle=b.team?(b.alien%2?'#6a7a3a':'#7d8b8d'):'#8a5a3b';ctx.beginPath();ctx.arc(gunX-w*.16,gunY,w*.09,0,7);ctx.arc(gunX,gunY,w*.09,0,7);ctx.fill();
-  if(b.team){ctx.strokeStyle=b.alien%2?'rgba(190,255,70,.9)':'rgba(80,230,255,.9)';ctx.lineWidth=Math.max(1.5,w*.045);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=10*DPR;ctx.beginPath();ctx.moveTo(gunX-w*.28,gunY+hgt*.015);ctx.lineTo(gunX+w*.62,gunY-hgt*.035);ctx.stroke();ctx.shadowBlur=0} // plasma weapon glow
+  if(b.team){ctx.strokeStyle=b.alien%2?'rgba(190,255,70,.9)':'rgba(80,230,255,.9)';ctx.lineWidth=Math.max(1.5,w*.045);ctx.beginPath();ctx.moveTo(gunX-w*.28,gunY+hgt*.015);ctx.lineTo(gunX+w*.62,gunY-hgt*.035);ctx.stroke()} // plasma weapon glow
   ctx.fillStyle=b.team?'#b6ff4d':'#44aaff';ctx.font='800 '+Math.max(9,10*DPR)+'px monospace';
   ctx.fillText('▼',feet.x-5*DPR,head.y-10*DPR);
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w,3*DPR);
   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w*b.hp/100,3*DPR)}}
-// Messy lived-in clutter (reference: real bodycam interiors) — extra photo
-// props layered in, no collision: TV/laundry/kitchen piles, clothes, boxes.
-const CLUTTER={
- ground:[['crtTv2',486,-14,.8],['sofa2',482,-9,.85],['cardboardBoxes2',488,-18,.8],['bottles2',491,-12,.7],
-  ['rolledRug2',484,-4,.8],['suitcase',494,-16,.75],['floorLamp2',479,-18,.75],['bookshelf2',480,-2,.8],
-  ['fridge2',512,-16,.85],['stove2',517,-10,.8],['farmSink',514,-4,.8],['hangingPots',510,-14,.7],
-  ['cardboardBoxes2',506,-18,.75],['bottles2',509,-8,.65],['diningSet',515,2,.8],['mattress2',486,12,.85],
-  ['wardrobe2',481,16,.85],['dresser2',490,18,.8],['suitcase',495,14,.7],['clawTub',514,14,.9],
-  ['toilet2',518,8,.75],['pedestalSink',511,18,.75],['radiator2',506,16,.75]],
- base:[['cardboardBoxes2',786,-14,.85],['bottles2',790,-8,.7],['suitcase',794,-16,.75],['pallets2',782,-4,.85],
-  ['tireStack2',798,-14,.8],['gardenTools',788,2,.8],['ladder',796,6,.8],['debrisPile2',784,10,.85],
-  ['rolledRug2',792,14,.8],['mattress2',806,12,.8],['cardboardBoxes2',812,6,.8],['bottles2',808,-2,.65],
-  ['farmSink',814,-12,.8],['hangingPots',810,-16,.7],['radiator2',802,-18,.75]],
- up:[['bedFrame2',1086,-14,.9],['mattress2',1090,-8,.85],['dresser2',1082,-16,.8],['wardrobe2',1084,-2,.85],
-  ['suitcase',1094,-14,.7],['cardboardBoxes2',1096,-6,.75],['crib2',1088,8,.85],['highChair',1094,12,.75],
-  ['bookshelf2',1104,-12,.85],['crtTv2',1110,-6,.75],['floorLamp2',1106,-16,.7],['clawTub',1114,12,.9],
-  ['toilet2',1116,6,.75],['pedestalSink',1110,16,.75],['rolledRug2',1102,14,.75]]};
-// 100 original generated interior/porch/street photos (4 sheets x 25, green-screen keyed)
-for(let s=1;s<=4;s++)for(let i=0;i<25;i++)SNAP_DEF['bc'+s+'_'+i]=['bodycam'+s,i,s===4?3.2:1.6,0];
-const BC_CLUTTER={ground:[],base:[],up:[],yard:[]};
-for(let i=0;i<25;i++){BC_CLUTTER.ground.push(['bc1_'+i,482+(i%5)*7,-16+Math.floor(i/5)*7,.8]);
- BC_CLUTTER.base.push(['bc3_'+i,782+(i%5)*7,-16+Math.floor(i/5)*7,.8]);
- BC_CLUTTER.up.push(['bc1_'+((i+12)%25),1082+(i%5)*7,-16+Math.floor(i/5)*7,.75]);
- BC_CLUTTER.yard.push(['bc2_'+i,-18+(i%5)*8,-6+Math.floor(i/5)*4,.8]);
- BC_CLUTTER.yard.push(['bc4_'+i,-36+(i%5)*17,-40+Math.floor(i/5)*2,1.0])}
 function drawInterior(t){const ox=zoneOX();
  ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
  // floor: worn boards / debris texture (basement: concrete/ash)
@@ -818,7 +726,7 @@ function drawInterior(t){const ox=zoneOX();
  ctx.restore();
  // dust motes in daylight
  ctx.fillStyle='rgba(230,228,218,.5)';
- for(let i=0;i<40;i++){const dx=(hash(i,7)*W+t*12*DPR)%W,dy=(hash(i,11)*H+t*8*DPR)%H;ctx.fillRect(dx,dy,1.8*DPR,1.8*DPR)}
+ for(let i=0;i<18;i++){const dx=(hash(i,7)*W+t*12*DPR)%W,dy=(hash(i,11)*H+t*8*DPR)%H;ctx.fillRect(dx,dy,1.8*DPR,1.8*DPR)}
  if(zoneOf()==='base'){ // dark basement: flashlight cone + furnace glow
   const fl=ctx.createRadialGradient(W/2,H/2,H*.08,W/2,H/2,H*.85);
   fl.addColorStop(0,'rgba(0,0,0,0)');fl.addColorStop(.55,'rgba(0,0,0,.38)');fl.addColorStop(1,'rgba(0,0,0,.88)');
@@ -826,6 +734,19 @@ function drawInterior(t){const ox=zoneOX();
   const fp=project(785,-17,1);if(fp&&fp.ry<40){const g=ctx.createRadialGradient(fp.x,fp.y,2,fp.x,fp.y,180*DPR/Math.max(4,fp.ry)*4);
    g.addColorStop(0,'rgba(255,140,40,.55)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
 }
+function buildOverlay(){overlayDirty=false;overlayCv=document.createElement('canvas');overlayCv.width=W;overlayCv.height=H;
+ const c=overlayCv.getContext('2d');
+ const caL=c.createLinearGradient(0,0,W*.16,0);caL.addColorStop(0,'rgba(255,0,70,.20)');caL.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caL;c.fillRect(0,0,W*.16,H);
+ const caR=c.createLinearGradient(W,0,W*.84,0);caR.addColorStop(0,'rgba(0,220,255,.20)');caR.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caR;c.fillRect(W*.84,0,W*.16,H);
+ const caT=c.createLinearGradient(0,0,0,H*.12);caT.addColorStop(0,'rgba(0,220,255,.13)');caT.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caT;c.fillRect(0,0,W,H*.12);
+ const caB=c.createLinearGradient(0,H,0,H*.88);caB.addColorStop(0,'rgba(255,0,70,.13)');caB.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caB;c.fillRect(0,H*.88,W,H*.12);
+ const vg=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.64);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.48,'rgba(0,0,0,.24)');vg.addColorStop(.78,'rgba(0,0,0,.64)');vg.addColorStop(1,'rgba(0,0,0,.96)');
+ c.fillStyle=vg;c.fillRect(0,0,W,H);
+ c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=Math.max(W,H)*.05;
+ c.beginPath();c.ellipse(W/2,H/2,W*.565,H*.60,0,0,7);c.stroke();
+ const fe=c.createLinearGradient(0,0,W*.10,0);fe.addColorStop(0,'rgba(0,0,0,.45)');fe.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=fe;c.fillRect(0,0,W*.10,H);
+ const fe2=c.createLinearGradient(W,0,W*.90,0);fe2.addColorStop(0,'rgba(0,0,0,.45)');fe2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=fe2;c.fillRect(W*.90,0,W*.10,H)}
 function draw(){const t=performance.now()/1000;
  if(inHouse())drawInterior(t);else drawYard(t);
  // grenade explosions
@@ -837,16 +758,16 @@ function draw(){const t=performance.now()/1000;
  tracers=tracers.filter(tr=>t-tr.t<.12);
  for(const tr of tracers){const age=(t-tr.t)/.12;
   if(tr.plasma){const col=tr.alien%2?'190,255,70':'80,230,255';
-   ctx.strokeStyle='rgba('+col+','+(.9-age*.6)+')';ctx.lineWidth=3.5*DPR;ctx.shadowColor='rgba('+col+',.9)';ctx.shadowBlur=14*DPR;
+   ctx.strokeStyle='rgba('+col+','+(.9-age*.6)+')';ctx.lineWidth=3.5*DPR;
    ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke();
-   ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(tr.x,tr.y,5*DPR,0,7);ctx.fill();ctx.shadowBlur=0}
+   ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(tr.x,tr.y,5*DPR,0,7);ctx.fill()}
   else{ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=2*DPR;
    ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke()}}
  // 3D-only effects layer: world-space particles (plasma sparks, alien dissolve, spores) over photo scenery
  fx3d=fx3d.filter(f=>t-f.t<f.life);
  for(const f of fx3d){const age=(t-f.t)/f.life,p=project(f.x+f.vx*(t-f.t),f.y+f.vy*(t-f.t),f.z+f.vz*(t-f.t)-1.2*(t-f.t)*(t-f.t));
-  if(p){ctx.fillStyle='rgba('+f.col+','+(1-age)+')';ctx.shadowColor='rgba('+f.col+',.9)';ctx.shadowBlur=8*DPR;
-   ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,f.r*(1-age)*90/p.ry*DPR),0,7);ctx.fill();ctx.shadowBlur=0}}
+  if(p){ctx.fillStyle='rgba('+f.col+','+(1-age)+')';
+   ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,f.r*(1-age)*90/p.ry*DPR),0,7);ctx.fill()}}
  if(Math.random()<.25)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
   vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.25,t,life:2.6,r:.035,col:'140,255,190'}); // ambient alien spores
  // interior window light: original procedural sun shafts + dust (reference: bright window pools)
@@ -856,7 +777,7 @@ function draw(){const t=performance.now()/1000;
    const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(255,238,190,'+(sunA*(1-i*.22))+')');g.addColorStop(1,'rgba(255,220,160,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+W*.075,y0+H*.04);ctx.lineTo(x1+W*.16,y1);ctx.lineTo(x1,y1);ctx.closePath();ctx.fill()}
   ctx.fillStyle='rgba(255,244,205,.5)';
-  for(let i=0;i<42;i++){const dx=(hash(i,31)*W+Math.sin(t*.35+i)*18*DPR+W)%W,dy=(hash(i,37)*H+((t*9+i*13)%H))%H;
+  for(let i=0;i<20;i++){const dx=(hash(i,31)*W+Math.sin(t*.35+i)*18*DPR+W)%W,dy=(hash(i,37)*H+((t*9+i*13)%H))%H;
    ctx.globalAlpha=.10+.25*hash(i,41);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,43)*1.8)*DPR,0,7);ctx.fill()}
   ctx.restore()}
  drawAvatar(t);
@@ -904,40 +825,17 @@ function draw(){const t=performance.now()/1000;
   fog.addColorStop(0,'rgba(168,170,164,0)');fog.addColorStop(.45,'rgba(168,170,164,.22)');fog.addColorStop(.75,'rgba(168,170,164,.12)');fog.addColorStop(1,'rgba(168,170,164,0)');
   ctx.fillStyle=fog;ctx.fillRect(0,H*.08,W,H*.77);
   ctx.fillStyle='rgba(225,224,216,.55)';
-  for(let i=0;i<50;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
+  for(let i=0;i<24;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  // muzzle light spills onto room/yard + fine bodycam grain (quality pass)
  if(flash>0){const mg=ctx.createRadialGradient(W*.56,H*.72,10,W*.56,H*.72,H*.75);
   mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H)}
- ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<90;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
- ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<70;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
- // chromatic aberration: red/cyan fringing toward frame edges (bodycam lens)
- const caL=ctx.createLinearGradient(0,0,W*.16,0);
- caL.addColorStop(0,'rgba(255,0,70,.20)');caL.addColorStop(1,'rgba(255,0,70,0)');
- ctx.fillStyle=caL;ctx.fillRect(0,0,W*.16,H);
- const caR=ctx.createLinearGradient(W,0,W*.84,0);
- caR.addColorStop(0,'rgba(0,220,255,.20)');caR.addColorStop(1,'rgba(0,220,255,0)');
- ctx.fillStyle=caR;ctx.fillRect(W*.84,0,W*.16,H);
- const caT=ctx.createLinearGradient(0,0,0,H*.12);
- caT.addColorStop(0,'rgba(0,220,255,.13)');caT.addColorStop(1,'rgba(0,220,255,0)');
- ctx.fillStyle=caT;ctx.fillRect(0,0,W,H*.12);
- const caB=ctx.createLinearGradient(0,H,0,H*.88);
- caB.addColorStop(0,'rgba(255,0,70,.13)');caB.addColorStop(1,'rgba(255,0,70,0)');
- ctx.fillStyle=caB;ctx.fillRect(0,H*.88,W,H*.12);
- // FISHEYE VIEW ALWAYS: circular barrel falloff + edge stretch, every zone
- const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.64);
- vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.48,'rgba(0,0,0,.24)');
- vg.addColorStop(.78,'rgba(0,0,0,.64)');vg.addColorStop(1,'rgba(0,0,0,.96)');
- ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=Math.max(W,H)*.05;
- ctx.beginPath();ctx.ellipse(W/2,H/2,W*.565,H*.60,0,0,7);ctx.stroke(); // fisheye barrel edge
- // barrel-distortion edge smear: darkened stretched bands at frame edges
- const fe=ctx.createLinearGradient(0,0,W*.10,0);
- fe.addColorStop(0,'rgba(0,0,0,.45)');fe.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=fe;ctx.fillRect(0,0,W*.10,H);
- const fe2=ctx.createLinearGradient(W,0,W*.90,0);
- fe2.addColorStop(0,'rgba(0,0,0,.45)');fe2.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=fe2;ctx.fillRect(W*.90,0,W*.10,H);
+ ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<36;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<28;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ // chromatic aberration + fisheye vignette: pre-rendered overlay (lag fix:
+ // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
+ if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
+ ctx.drawImage(overlayCv,0,0);
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
@@ -947,6 +845,7 @@ function draw(){const t=performance.now()/1000;
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  ctx.fillText('BODY CAM 01 · ACTIVE',24*DPR,44*DPR);
  ctx.fillText('VOL 99 · VIS 87 · FTR 92',24*DPR,H-46*DPR);
+ if(frameCount%12!==0)return; // lag fix: DOM HUD + minimap at ~5Hz, not every frame
  const now=new Date(),pad=n=>String(n).padStart(2,'0');
  const tz=-now.getTimezoneOffset(),tzs=(tz<0?'-':'+')+pad(Math.floor(Math.abs(tz)/60))+pad(Math.abs(tz)%60);
  document.getElementById('stamp').innerHTML=
@@ -1008,39 +907,38 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   if(reloading>0)poseF=20+Math.min(.999,1-reloading/1.5)*4.999;       // reload frames 20-24
   else if(flash>.25)poseF=P.ads>.2?15.5+Math.min(.999,1-flash)*.999:18+Math.min(.999,1-flash)*1.999; // straight scoped shot / hip fire flash
   else if(P.ads>.35)poseF=15+P.ads*1.999;                             // aim frames 15-17
-  else if(P.sprint&&sp>2.5)poseF=10+cyc*4.999;                        // sprint frames 10-14
+  else if(P.sprint&&sp>2.5)poseF=5+cyc*4.999;                         // sprint uses straight walk poses, faster cycle (no sideways canted frames)
   else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
   else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;                           // idle breathing frames 0-4
-  const vw=Math.min(W*1.04,H*1.5)*(1+P.ads*.10),vh=vw; // HUGE gun fills lower frame // arms/gun low in wide bodycam frame
-  const insp=WM.inspect,rel=reloading>0?1-reloading/1.5:0;
+  const vw=Math.min(W*.82,H*1.18)*(1+P.ads*.08),vh=vw; // person/gun a little smaller, centered straight ahead
+  const insp=0,rel=reloading>0?1-reloading/1.5:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
-  const vx=W/2-vw/2+bobX*.7+WM.lagX*W*.035+insp*W*.045-relDip*W*.018,
-        vy=H-vh*.80+bobY+WM.lagY*H*.030+Math.sin(t*1.6)*2*DPR*(1-run*.6)-WM.kick*H*.018+relDip*H*.055+insp*H*.025+P.ads*H*.34; // scoped: rifle sinks below lens
+  const vx=W/2-vw/2+bobX*.25+WM.lagX*W*.008, // centered: only a whisper of sway, never sideways
+        vy=H-vh*.80+bobY*.7+WM.lagY*H*.012+Math.sin(t*1.6)*2*DPR*(1-run*.6)-WM.kick*H*.014+relDip*H*.04+P.ads*H*.34; // scoped: rifle sinks below lens
   ctx.save();ctx.translate(W/2,H);
-  const cant=(P.sprint&&sp>2.5?-.13*(1-P.ads):0)+WM.tilt+insp*-.22+relDip*.20-WM.kick*.05;
-  ctx.rotate(cant+Math.sin(P.bob)*.038*run+TRACK.lean*.045);
-  const ws=1+insp*.045+WM.kick*.012;ctx.scale(ws,ws);ctx.translate(-W/2,-H);
+  ctx.rotate(Math.sin(P.bob)*.012*run); // gun points straight ahead: no cant/tilt/lean
+  const ws=1+WM.kick*.01;ctx.scale(ws,ws);ctx.translate(-W/2,-H);
   // shoulders: photo sleeve masses at both bottom corners, pumping opposite
   // each other with stride (left up while right down), bigger when running
-  for(const side of[-1,1]){const shx=side<0?-W*.06:W*.82,shy=H*.86+Math.sin(P.bob+(side<0?0:Math.PI))*22*run*DPR;
+  for(const side of[-1,1]){const shx=side<0?-W*.04:W*.84,shy=H*.88+Math.sin(P.bob+(side<0?0:Math.PI))*16*run*DPR;
    ctx.save();ctx.globalAlpha=.92;ctx.beginPath();
-   ctx.ellipse(shx+W*.12,shy+H*.16,W*.17,H*.20,side*.35,0,7);ctx.clip();
+   ctx.ellipse(shx+W*.10,shy+H*.15,W*.135,H*.16,side*.35,0,7);ctx.clip();
    if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
-    ctx.drawImage(TEX.avatar,side<0?0:512,256,512,512,shx-W*.05,shy-H*.06,W*.36,H*.44);
-   else{ctx.fillStyle='#2e3238';ctx.fillRect(shx-W*.05,shy-H*.06,W*.36,H*.44)}
+    ctx.drawImage(TEX.avatar,side<0?0:512,256,512,512,shx-W*.04,shy-H*.05,W*.28,H*.35);
+   else{ctx.fillStyle='#2e3238';ctx.fillRect(shx-W*.04,shy-H*.05,W*.28,H*.35)}
    ctx.restore()}
   drawMoveFrame(MOVE_ARMS,AIAnim.blend(poseF,frameDt,flash>.25?240:85),vx,vy,vw,vh,1); // AI-blended pose
   // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
-  if(sp>.35&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.16,vy+vh*.18,vw*.34,vw*.34,.55);
-   drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.20,H-vh*.52,vw*.30,vw*.30,.5)}
+  if(sp>.35&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5);
+   drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.17,H-vh*.50,vw*.24,vw*.24,.45)}
   ctx.restore();return}
  // ARMS + rifle (drawn fallback / pistol)
- const cx=W*(.55-P.ads*.05)+bobX,cy=H*(1.0-P.ads*.30)+bobY,s=H/900*(1+P.ads*.3);
+ const cx=W/2+bobX*.25,cy=H*(1.0-P.ads*.30)+bobY,s=H/1060*(1+P.ads*.3); // straight ahead, a little smaller
  const shR={x:W*1.02,y:H*1.05},shL={x:-W*.02,y:H*1.08};
  const grip={x:cx-26*s,y:cy-78*s},fore={x:cx-8*s,y:cy-238*s};
  limb(shR.x,shR.y,grip.x+34*s,grip.y+46*s,W*.07,TEX.avatar,512,0);   // right arm sleeve
  limb(shL.x,shL.y,fore.x-30*s,fore.y+40*s,W*.065,TEX.avatar,512,0);   // left arm sleeve
- ctx.save();ctx.translate(cx,cy);if(weapon){ctx.translate(-W*.03,-H*.10);ctx.scale(.58,.58)}ctx.rotate(-.05+P.ads*.05+(firing?Math.random()*.008:0));
+ ctx.save();ctx.translate(cx,cy);if(weapon){ctx.translate(-W*.03,-H*.10);ctx.scale(.58,.58)}ctx.rotate(firing?Math.random()*.006:0); // straight ahead
  ctx.fillStyle='#15181c';
  ctx.fillRect(-13*s,-330*s,25*s,330*s);ctx.fillRect(-20*s,-218*s,40*s,122*s);
  ctx.fillRect(-8*s,-120*s,18*s,88*s);ctx.fillRect(-34*s,-98*s,30*s,54*s);
@@ -1084,9 +982,9 @@ function collides(px,py){const R=px>400?.30:.42;
 let frameEMA=16,frameCount=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
  frameEMA=frameEMA*.95+dt*1000*.05;
- if(++frameCount%90===0){ // adaptive render scale: sharp centre when fast, lighter when slow (less pixelation than fixed low res)
-  const want=frameEMA>27?1.6:frameEMA>21?2.2:3; // max resolution perf balance
-  if(Math.abs(want-DPR)>.01&&want<=(devicePixelRatio||1)){DPR=want;W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.imageSmoothingQuality='high'}}
+ if(++frameCount%45===0){ // adaptive render scale (lag fix): cap DPR 2, step down fast when frame time slips
+  const want=Math.min(2,devicePixelRatio||1,frameEMA>26?1.1:frameEMA>21?1.35:frameEMA>18.5?1.6:2);
+  if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}
  curFov=damp(curFov,142+Math.min(20,speed()*2.4)-P.ads*50-(scopeOn&&!weapon?P.ads*62:0),5,dt); // run FOV zoom, smoothed
  if(playing){
   // smooth look inertia
@@ -1135,7 +1033,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    const adsLock=1-P.ads*.82; // weapon lags look, locks straight in ADS/scope
    WM.lagX=damp(WM.lagX,Math.max(-1,Math.min(1,-TRACK.turn*.16+st*.05))*adsLock,16,dt); // gun follows gyro same frame
    WM.lagY=damp(WM.lagY,Math.max(-1,Math.min(1,-WM.pitchVel*.14))*adsLock,16,dt);
-   WM.tilt=damp(WM.tilt,Math.max(-.16,Math.min(.16,-st*.028-TRACK.turn*.018))*adsLock,16,dt);
+   WM.tilt=damp(WM.tilt,0,16,dt); // gun straight ahead, never sideways
    WM.kick=damp(WM.kick,flash>.25?1:0,flash>.25?34:9,dt); // fast muzzle rise, slow recovery
    const idle=speed()<.35&&P.ads<.12&&!firing&&reloading<=0;
    WM.idleT=idle?WM.idleT+dt:0;
@@ -1181,7 +1079,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    b.liveSpeed=Math.hypot(b.x-ox,b.y-oy)/Math.max(dt,.001);
    if(Math.abs(b.x)>25||b.y<-29||b.y>6){b.x=(Math.random()-.5)*36;b.y=-24+Math.random()*26}}
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
-  document.getElementById('score').textContent='TEAM '+teamScore+' — '+enemyScore+' ALIENS · FIRST TO 25'}
+  if(frameCount%30===0)document.getElementById('score').textContent='TEAM '+teamScore+' — '+enemyScore+' ALIENS · FIRST TO 25'}
 
  draw()}
 
