@@ -4,7 +4,7 @@
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ground-atlas.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas2.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/move-arms-plasma.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
 <style>
@@ -124,7 +124,7 @@ const SNAP_DEF={
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
-const GROUND=lazyImg('assets/ground-atlas.jpg',0); // 16 generated seamless ground photos (4x4)
+const GROUND=lazyImg('assets/ground-atlas2.jpg',0); // 16 colour-matched earthy ground photos (4x4), seamless, no wood/rug/tire squares
 const GT=i=>[GROUND,(i%4)*256,Math.floor(i/4)*256,'#4f4638']; // ground tile picker
 const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 252KB->204KB, PSNR 43dB vs the JPG // generated planet panorama: ringed planet, moons, spires, seamless wrap
 const SPIRES=lazyImg('assets/panorama-spires.webp',1); // foreground rock-spire parallax layer
@@ -294,14 +294,13 @@ function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  ctx.ellipse(base.x+objW*(.14+TRACK.strafe*.03),base.y,objW*.46,Math.max(1.5,objW*.055),0,0,7);ctx.fill();ctx.restore();
  ctx.save();ctx.globalAlpha=fogA*(alphaMul==null?1:alphaMul);
  // no per-sprite filter (lag fix): fog alpha carries distance instead
- const liveSway=(sway||0)+Math.sin(performance.now()/900+x*1.7+y*2.3)*Math.min(3,260/Math.max(18,d))*DPR*.22
-  +TRACK.strafe*Math.min(5,420/Math.max(18,d))*DPR*.18; // every photo sways/parallaxes live
- ctx.translate(base.x+liveSway,base.y);if(flip)ctx.scale(-1,1);
+ ctx.translate(base.x,base.y);if(flip) // no sway: props stay planted
+ ctx.scale(-1,1);
  ctx.drawImage(img,(idx%cols)*cellPx+cellPx*.015,Math.floor(idx/cols)*cellPx+cellPx*.015,cellPx*.97,cellPx*.97,
   -cellW/2,-cellH*(box[3]),cellW,cellH);
  ctx.restore();return true}
 const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
-const P={x:0,y:-13.5,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
+const P={x:0,y:-9.5,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:0,pitchVel:0}; // weapon-motion spring: look lag, cant, recoil, idle inspect (GIF-reference motion, original code)
 let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
@@ -336,12 +335,12 @@ function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
  const fov=fovNow(); // dynamic: widens/zooms with run speed, scope ~33°
  const f=(W/2)/Math.tan(fov*Math.PI/360);
- const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
+ const bobY=-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, no sway/bob
  let sx=W/2+rx/ry*f,sy=H/2-(z-1.28-P.z+bobY)/ry*f+P.pitch*f; // chest-mounted camera
  const nx=(sx-W/2)/(W/2),ny=(sy-H/2)/(H/2),r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.88); // fisheye, less edge blur // fisheye edge stretch, eases off in ADS/scope
  sx=W/2+(sx-W/2)*fish;sy=H/2+(sy-H/2)*fish;
- const roll=(TRACK.lean*.045+TRACK.turn*.012)*(1-P.ads*.8); // body roll into strafe/turns
+ const roll=0; // no sway/roll
  const ca=Math.cos(roll),sa=Math.sin(roll),dx2=sx-W/2,dy2=sy-H/2;
  return{x:W/2+dx2*ca-dy2*sa,y:H/2+dx2*sa+dy2*ca,ry,f}}
 function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
@@ -380,11 +379,11 @@ function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){
  if(clipped.length<3)return;
  const pts=clipped.map(c=>{const fov=fovNow();
   const f=(W/2)/Math.tan(fov*Math.PI/360);
-  const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0);
+  const bobY=-P.land-(stance===1?.45:stance===2?.85:0); // no sway/bob
   let px=W/2+c.rx/c.ry*f,py=H/2-(-1.28-P.z+bobY)/c.ry*f+P.pitch*f;
   const nx=(px-W/2)/(W/2),ny=(py-H/2)/(H/2),fish=1+.16*(nx*nx+ny*ny)*(1-P.ads*.88); // same as project(): flat, even ground
   px=W/2+(px-W/2)*fish;py=H/2+(py-H/2)*fish;
-  const roll=(TRACK.lean*.045+TRACK.turn*.012)*(1-P.ads*.8),ca=Math.cos(roll),sa=Math.sin(roll);
+  const roll=0,ca=1,sa=0; // no sway/roll
   return{x:W/2+(px-W/2)*ca-(py-H/2)*sa,y:H/2+(px-W/2)*sa+(py-H/2)*ca,ry:c.ry}});
  const ry=Math.min(...clipped.map(c=>c.ry)),a=1; // even opacity: no patchy distance fade on ground
  quad(pts,color,a); // colour fill under photo
@@ -392,7 +391,7 @@ function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){
   texTri(img,[pts[0],pts[i],pts[i+1]],
    [[clipped[0].u,clipped[0].v],[clipped[i].u,clipped[i].v],[clipped[i+1].u,clipped[i+1].v]],a)}
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
-const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-16,x1:16,y0:-18,y1:18}; // smaller 32x36m play area
+const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-11,x1:11,y0:-13,y1:13}; // even smaller 22x26m play area
 const IX=500; // interior world offset
 const inHouse=()=>P.x>400;
 // fixed yard snapshot placements [type,x,y,scale] — selected from 102 scenery library
@@ -500,15 +499,16 @@ function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha,z0){z0=z0||0;
   if(pts.every(q=>q&&q.ry>.85)&&pts[0].ry<90)
    if(!texQuad(img,pts,sx+sw*a,sy,sw/n,sh,alpha==null?1:alpha))quad(pts,'#5a554c',alpha)}}
 function groundGrid(x0,x1,y0,y1,step,texFn){
+ const fx=Math.sin(P.yaw),fy=Math.cos(P.yaw); // forward: cull cells wholly behind camera
  for(let x=x0;x<x1;x+=step)for(let y=y0;y<y1;y+=step){
-  if(Math.hypot(x+step/2-P.x,y+step/2-P.y)>62)continue;
+  const dx=x+step/2-P.x,dy=y+step/2-P.y;
+  if(dx*dx+dy*dy>3844||dx*fx+dy*fy<-step*.8)continue; // >62m or behind: no draw
   const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],256,256,t[3])}}
 function drawProps(list,t){
  const sorted=list.map(p=>[Math.hypot(p[1]-P.x,p[2]-P.y),p]).sort((a,b)=>b[0]-a[0]);
  for(const[d,p]of sorted){if(d>PERF.t.prop)continue; // scaler prop distance
   const def=SNAP_DEF[p[0]];if(!def)continue;
-  const sway=/tree|willow|birch|pine|bush|grass|reed|fern|flower|juniper/.test(p[0])
-   ?Math.sin(t*.9+p[1])*Math.min(4,500/Math.max(15,d))*DPR*.3:0;
+  const sway=0; // no sway
   if(p[0]==='burntPickup'){ // multi-angle photo: front/side/back/three-quarter by viewing angle
     const rel=Math.atan2(P.x-p[1],P.y-p[2]);let ai=3,fl=false;
     const sec=((rel%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
@@ -591,14 +591,18 @@ function drawYard(t){
   haze2.addColorStop(0,'rgba(176,168,148,0)');haze2.addColorStop(1,'rgba(176,168,148,.18)');
   ctx.fillStyle=haze2;ctx.fillRect(0,horizonY-H*.06,W,H*.11)}
  ctx.fillStyle='#55503f';ctx.fillRect(0,Math.max(horizonY,H*.40),W,H);
- // ALL ground is photo, condensed evenly: all 16 ground images repeat in a
- // regular 4x4 pattern on flat 2m cells (no random patchwork, no big stretched
- // cells). Far ring uses the same pattern on 8m cells out to the horizon.
+ // ALL ground is photo, condensed finer + natural: colour-matched earthy
+ // atlas in a regular 4x4 pattern. LOD rings around the player keep the
+ // pixels small where you can see them without extra load/lag:
+ // 1m cells near (features half the old size), 2m mid, 8m far to horizon.
+ // Behind-camera cells are culled in groundGrid, so draw count stays flat.
  const groundTile=(x,y,step)=>GT((((Math.round(x/step)%4)+4)%4)+4*(((Math.round(y/step)%4)+4)%4));
- groundGrid(-64,64,-64,64,8,(x,y)=>(x>=-24&&x<24&&y>=-24&&y<24)?null:groundTile(x,y,8));
- groundGrid(-24,24,-24,24,2,(x,y)=>groundTile(x,y,2));
+ const gcx=Math.round(P.x/2)*2,gcy=Math.round(P.y/2)*2; // snapped LOD centre: no swimming
+ groundGrid(-64,64,-64,64,8,(x,y)=>groundTile(x,y,8));
+ groundGrid(gcx-16,gcx+16,gcy-16,gcy+16,2,(x,y)=>groundTile(x,y,2));
+ groundGrid(Math.round(P.x)-9,Math.round(P.x)+9,Math.round(P.y)-9,Math.round(P.y)+9,1,(x,y)=>groundTile(x,y,1));
  // puddles
- for(const[px,py]of[[-7,-10],[8,-14],[-11,6],[12,-4],[3,12]]){
+ for(const[px,py]of[[-6,-8],[7,-10],[-8,5],[9,-3],[3,10]]){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
    ctx.beginPath();ctx.ellipse(p.x,p.y,260/p.ry*DPR,42/p.ry*DPR,0,0,7);ctx.fill()}}
  // scenery trimmed: ground, sky panorama, house, a few silhouettes only
@@ -732,11 +736,10 @@ function draw(){const t=performance.now()/1000;
   const pl=ctx.createRadialGradient(W/2,H*.38,10,W/2,H*.38,H*.85);
   pl.addColorStop(0,'rgba(255,196,120,.20)');pl.addColorStop(1,'rgba(255,180,100,0)');
   ctx.fillStyle=pl;ctx.fillRect(0,0,W,H)}
- // RIFLE SCOPE overlay: circular lens, reticle, reflection, sway / hold breath
+ // RIFLE SCOPE overlay: circular lens, reticle, reflection (no sway)
  if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
-  const swayAmp=breathHeld?.06:1,tt=performance.now()/1000;
-  scopeSway.x=Math.sin(tt*.9)*14*DPR*swayAmp;scopeSway.y=Math.cos(tt*.73)*11*DPR*swayAmp;
-  const cx2=W/2+scopeSway.x,cy2=H/2+scopeSway.y,R=Math.min(W,H)*.492;
+  scopeSway.x=0;scopeSway.y=0; // scope locked centre, no sway
+  const cx2=W/2,cy2=H/2,R=Math.min(W,H)*.492;
   ctx.save();ctx.globalAlpha=a;
   ctx.fillStyle='rgba(0,0,0,.96)';ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx2,cy2,R,0,7,true);ctx.fill('evenodd');
   const lens=ctx.createRadialGradient(cx2-R*.35,cy2-R*.4,R*.1,cx2,cy2,R);
@@ -792,11 +795,11 @@ function draw(){const t=performance.now()/1000;
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
  // BIRD-EYE minimap: top-down roofs/street/trees/path, player view cone
  const mm=document.getElementById('minimap').getContext('2d');
- const mx=x=>8+(x+20)/40*116,my=y=>6+(20-y)/40*120;
+ const mx=x=>8+(x+15)/30*116,my=y=>6+(15-y)/30*120;
  mm.fillStyle='#3d4a34';mm.fillRect(0,0,132,132); // grass
  for(let i=0;i<46;i++){mm.fillStyle=i%3?'#46563a':'#55663f';
   mm.beginPath();mm.arc(hash(i,3)*132,hash(i,9)*132,3+hash(i,5)*6,0,7);mm.fill()} // tree canopy blobs
- mm.strokeStyle='rgba(230,225,205,.8)';mm.lineWidth=1.5;mm.strokeRect(mx(YARD.x0),my(YARD.y1),32/40*116,36/40*120); // play-area edge
+ mm.strokeStyle='rgba(230,225,205,.8)';mm.lineWidth=1.5;mm.strokeRect(mx(YARD.x0),my(YARD.y1),(YARD.x1-YARD.x0)/30*116,(YARD.y1-YARD.y0)/30*120); // play-area edge
  const px2=mx(P.x);
  const py2=my(P.y);
  mm.fillStyle='rgba(255,240,180,.30)';mm.beginPath();mm.moveTo(px2,py2);
@@ -817,7 +820,7 @@ function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4
  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5*DPR;
  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
 function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
- const bobY=Math.sin(P.bob*2)*13*run*DPR,bobX=Math.sin(P.bob)*11*run*DPR; // figure-8 stride sway
+ const bobY=0,bobX=0; // no sway: gun/avatar locked straight ahead
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
  if(!weapon&&MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
@@ -826,7 +829,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   else if(flash>.25)poseF=P.ads>.2?15.5+Math.min(.999,1-flash)*.999:18+Math.min(.999,1-flash)*1.999; // straight scoped shot / hip fire flash
   else if(P.z>FLOAT_Z+.08)poseF=15.5+Math.min(.999,P.z*.6);                   // airborne tuck pose
   else if(stance===2)poseF=16.5;                                      // prone steady pose
-  else if(stance===1)poseF=15.2+cyc*.8;                               // crouch pose, breathing sway
+  else if(stance===1)poseF=15.2+cyc*.8;                               // crouch pose
   else if(P.ads>.35)poseF=15+P.ads*1.999;                             // aim frames 15-17
   else if(P.sprint&&sp>2.5)poseF=5+cyc*4.999;                         // sprint uses straight walk poses, faster cycle (no sideways canted frames)
   else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
@@ -834,8 +837,8 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
   const insp=0,rel=reloading>0?1-reloading/1.5:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
-  const vx=W/2-vw/2+bobX*.25+WM.lagX*W*.008, // centered: only a whisper of sway, never sideways
-        vy=H-vh*.94+bobY*.7+WM.lagY*H*.012+Math.sin(t*1.6)*2*DPR*(1-run*.6)-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26; // up near horizon, off the ground // scoped: rifle sinks below lens
+  const vx=W/2-vw/2, // centred, no sway/lag, never sideways
+        vy=H-vh*.94-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26; // recoil/reload only // up near horizon, off the ground // scoped: rifle sinks below lens
   // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
   // Squash/stretch, shoulder roll, crouch/prone/jump/land body flex, breathing
   // scale -- all interpolated per frame, gun axis stays straight ahead.
@@ -844,11 +847,11 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   const flexX=1-Math.sin(P.bob*2)*.010*run+(stance===2?.04:0)+P.land*.30;
   const dipY=(stance===1?H*.045:stance===2?H*.10:0)+(P.z>FLOAT_Z+.08?-H*.02:0)+P.land*H*.35;
   ctx.save();ctx.translate(W/2,H+dipY);
-  ctx.rotate(Math.sin(P.bob)*.012*run); // gun points straight ahead: no cant/tilt/lean
+  ctx.rotate(0); // gun points straight ahead: no sway/cant/tilt/lean
   const ws=1+WM.kick*.01;ctx.scale(ws*flexX,ws*flexY);ctx.translate(-W/2,-H);
   // shoulders: photo sleeve masses at both bottom corners, pumping opposite
   // each other with stride (left up while right down), bigger when running
-  for(const side of[-1,1]){const shx=side<0?-W*.04:W*.84,shy=H*.78+Math.sin(P.bob+(side<0?0:Math.PI))*16*run*DPR+(stance===1?H*.03:stance===2?H*.07:0)+P.land*H*.2;
+  for(const side of[-1,1]){const shx=side<0?-W*.04:W*.84,shy=H*.78+(stance===1?H*.03:stance===2?H*.07:0)+P.land*H*.2; // shoulders steady, no sway
    ctx.save();ctx.globalAlpha=.92;ctx.beginPath();
    ctx.ellipse(shx+W*.10,shy+H*.15,W*.135,H*.16,side*.35,0,7);ctx.clip();
    if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
