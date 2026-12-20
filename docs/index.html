@@ -84,6 +84,7 @@ const SNAP_DEF={
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
 const DETAIL1000=[];for(let i=0;i<10;i++){const im=new Image();im.decoding='async';im.src='assets/detail1000-'+i+'.webp';DETAIL1000.push(im)} // 10 atlases x 100 = 1000 detail photo variants
+const DETAIL2000=[];for(let i=0;i<10;i++){const im=new Image();im.decoding='async';im.src='assets/detail2000-'+i+'.webp';DETAIL2000.push(im)} // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
 const GROUND=new Image();GROUND.decoding='async';GROUND.src='assets/ground-atlas.jpg'; // 16 generated seamless ground photos (4x4)
@@ -475,6 +476,14 @@ for(let i=0;i<1000;i++){
  else{const k=i-600;let x=-24+(k%25)*2,y=-28+Math.floor(k/25)*3.6;
   if(Math.abs(x)<11&&y>5&&y<28)x=x<0?-13-(k%5):13+(k%5); // keep house body clear
   DETAIL_PLACES.push([i,x,y,.6+((k*31)%10)/12])}}
+// 2000 MORE detail variants, ALL inside the house (668 ground / 666 basement /
+// 666 upstairs), denser grid along rooms/walls, no collision. Index 1000+i.
+for(let i=0;i<2000;i++){
+ const floor=i<668?0:i<1334?1:2,ox=[500,800,1100][floor];
+ const k=floor===0?i:floor===1?i-668:i-1334;
+ const gx=-21+(k%26)*1.68,gy=-21+Math.floor(k/26)*1.68;
+ DETAIL_PLACES.push([1000+i,ox+gx+(((k*41+floor*17)%10)/10-.5)*.9,
+  gy+(((k*59+floor*23)%10)/10-.5)*.9,.45+((k*37)%10)/18])}
 function drawDetail1000(){
  const inI=P.x>400,ox=inI?(P.x>1000?1100:P.x>650?800:500):0;
  const cand=[];
@@ -482,13 +491,15 @@ function drawDetail1000(){
   if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
   const dist=Math.hypot(d[1]-P.x,d[2]-P.y);if(dist<38)cand.push([dist,d])}
  cand.sort((a,b)=>a[0]-b[0]);
- for(const[dist,d]of cand.slice(0,150)){ // perf cap: nearest 150 only
-  const img=DETAIL1000[Math.floor(d[0]/100)];if(!img.complete||!img.naturalWidth)continue;
-  const cell=img.naturalWidth/10,c=d[0]%100;
+ for(const[dist,d]of cand.slice(0,180)){ // perf cap: nearest 180 only (1000+2000 sets)
+  const is2k=d[0]>=1000,idx=is2k?d[0]-1000:d[0];
+  const img=is2k?DETAIL2000[Math.floor(idx/200)]:DETAIL1000[Math.floor(idx/100)];
+  if(!img||!img.complete||!img.naturalWidth)continue;
+  const cols=is2k?20:10,cell=img.naturalWidth/cols,c=idx%(is2k?200:100);
   const feet=project(d[1],d[2],0),top=project(d[1],d[2],d[3]*1.7);
   if(!feet||!top)continue;const h=feet.y-top.y;if(h<3)continue;
   ctx.save();ctx.globalAlpha=Math.max(.25,Math.min(.92,1.05-dist/48));
-  ctx.drawImage(img,(c%10)*cell,Math.floor(c/10)*cell,cell,cell,feet.x-h/2,top.y,h,h);ctx.restore()}}
+  ctx.drawImage(img,(c%cols)*cell,Math.floor(c/cols)*cell,cell,cell,feet.x-h/2,top.y,h,h);ctx.restore()}}
 let zoneCooldown=0;
 function zoneWalls(){return zoneOf()==='up'?UP_WALLS:zoneOf()==='base'?BASE_WALLS:INT_WALLS}
 function zoneProps(){return zoneOf()==='up'?UP_PROPS:zoneOf()==='base'?BASE_PROPS:INT_PROPS}
