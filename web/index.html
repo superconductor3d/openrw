@@ -226,6 +226,7 @@ const MOVE_DETAIL=lazyImg('assets/move-detail.webp',2);
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
 const GUN_STRAIGHT=lazyImg('assets/gun-straight.webp',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
 const GUN_RUNNING=lazyImg('assets/gun-running.webp',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload.webp',1); // 25 generated straight-forward reload frames, streams after Play
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
@@ -396,7 +397,7 @@ const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 const P={x:0,y:-9.5,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:0,pitchVel:0}; // weapon-motion spring: look lag, cant, recoil, idle inspect (GIF-reference motion, original code)
-let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
+let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,reloadDur=1.8,autoReloadT=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let playerHP=100; // aliens removed
@@ -1118,7 +1119,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  if(!weapon&&(straightReady||(MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth))){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
   let poseF,sheet=MOVE_ARMS; // continuous frame across 25 arms/gun photos, cross-faded
-  if(reloading>0)poseF=20+Math.min(.999,1-reloading/1.5)*4.999;       // reload: original sheet frames 20-24
+  if(reloading>0){const rp=Math.min(.999,1-reloading/reloadDur);if(GUN_RELOAD.complete&&GUN_RELOAD.naturalWidth){sheet=GUN_RELOAD;poseF=rp*24.999}else poseF=20+rp*4.999} // reload: 25 straight-forward frames
   else if(flash>.25)poseF=P.ads>.2?15.5+Math.min(.999,1-flash)*.999:18+Math.min(.999,1-flash)*1.999; // fire: original sheet
   else if(P.sprint&&sp>2.5&&runningReady){sheet=GUN_RUNNING;poseF=cyc*24.999} // RUNNING photos only while sprinting
   else if(straightReady){sheet=GUN_STRAIGHT;                          // mainly straight forward
@@ -1135,7 +1136,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   else if(sp>.35)poseF=5+cyc*4.999;
   else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;
   const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
-  const insp=0,rel=reloading>0?1-reloading/1.5:0; // no idle inspect tilt: gun stays straight
+  const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
   const vx=W/2-vw/2, // centred, no sway/lag, never sideways
         vy=H-vh*.94-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26; // recoil/reload only // up near horizon, off the ground // scoped: rifle sinks below lens
@@ -1271,6 +1272,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(P.slide>0)P.slide-=dt;
   if(P.z>FLOAT_Z||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=FLOAT_Z){P.z=FLOAT_Z;P.vz=0;P.land=.09;Snd.land(P.sprint?1.15:.85)}} // lands back at float height
   P.land*=Math.pow(.001,dt);
+  if(autoReloadT>0){autoReloadT-=dt;if(autoReloadT<=0&&ammo<=0)reload(true)} // auto reload the instant the mag empties
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
   if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
   flash=Math.max(0,flash-dt*14);updateMonster(performance.now()/1000,dt);
@@ -1395,7 +1397,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.unlock()});
 addEventListener('pageshow',()=>Snd.unlock());addEventListener('focus',()=>Snd.unlock());
 
-function shoot(){if(ammo<=0){Snd.dry();firing=0;reload();return}ammo--;flash=1;Snd.gun();
+function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gun();if(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
  lookVY+=.35;lookVX+=(Math.random()-.5)*.12; // recoil kicks view up, recovers via inertia
  const spread=(1-P.ads)*.018;
  const tx=W/2+(Math.random()-.5)*W*spread*4,ty=H/2+(Math.random()-.5)*H*spread*4;
@@ -1421,7 +1423,7 @@ function monsterShot(tx,ty){ // crosshair ray vs monster screen rect (last frame
   Snd.hit(true);Snd.shriek();Snd.explosion(0,60);
   msg('GIANT DOWN');setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT DOWN')msg('')},2600)}
  else Snd.hit(false)}
-function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.5;msg('RELOADING…');Snd.reload()}}
+function reload(auto){if(ammo<30&&reserve>0&&reloading<=0){reloading=reloadDur;msg(auto?'AUTO RELOADING…':'RELOADING…');Snd.reload()}else if(auto&&reserve<=0)msg('NO AMMO')}
 function msg(s){document.getElementById('msg').textContent=s}
 requestAnimationFrame(loop);
 // --- input: unified pointer events, true multi-touch ---
