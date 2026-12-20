@@ -83,6 +83,7 @@ const SNAP_DEF={
  crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
+const DETAIL1000=[];for(let i=0;i<10;i++){const im=new Image();im.decoding='async';im.src='assets/detail1000-'+i+'.webp';DETAIL1000.push(im)} // 10 atlases x 100 = 1000 detail photo variants
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
 const GROUND=new Image();GROUND.decoding='async';GROUND.src='assets/ground-atlas.jpg'; // 16 generated seamless ground photos (4x4)
@@ -431,7 +432,7 @@ INT_PROPS.push(['wallpaperPatch', 489, -6, 0.95],['graffitiPatch', 511, 6, 0.95]
 // interior walls [x1,y1,x2,y2,wallTextureQuadrant]
 const INT_WALLS=[
  [488,-12,499,-12,0],[501,-12,512,-12,0],[488,12,512,12,3],[488,-12,488,12,1],[512,-12,512,12,2],
- [500,-12,500,-7.3,0],[500,-4.7,500,4.7,1],[500,7.3,500,12,3],
+ [500,-9,500,-7.3,0],[500,-4.7,500,4.7,1],[500,7.3,500,12,3],
  [488,0,492.7,0,2],[495.3,0,504.7,0,0],[507.3,0,512,0,1]];
 
 // --- many rooms: ground floor (500) + basement (800) + upstairs (1100) ---
@@ -456,12 +457,44 @@ const UP_PROPS=[ // bedrooms / bath / nursery / study / dressing / hall
  ['crib2',1092,3,.9],['highChair',1096,5,.8],['armchair2',1090,9,.85],['rolledRug2',1095,10,.8],['staircase2',1100,-10.5,.9],
  ['clawTub',1108,9,.95],['toilet2',1111,3,.8],['pedestalSink',1105,11,.8],['mirrorCabinet',1110,11,.75],['radiator2',1103,3,.8],
  ['diningSet',1100,8,.85],['fireplace2',1090,11,.85],['bottles2',1106,5,.7],['cardboardBoxes2',1097,9,.8],['grandfatherClock',1100,4,.8]];
+// BIGGER HOUSE INTERIOR: scale every floor 1.9x (24m -> 45.6m across).
+// Rooms ~15m wide, doorways ~4.9m, props spread out: walk/run freely inside.
+const INT_SCALE=1.9,INT_HALF=12*INT_SCALE;
+function scaleInterior(list,ox,isWall){for(const a of list){
+ if(isWall){a[0]=ox+(a[0]-ox)*INT_SCALE;a[1]*=INT_SCALE;a[2]=ox+(a[2]-ox)*INT_SCALE;a[3]*=INT_SCALE}
+ else{a[1]=ox+(a[1]-ox)*INT_SCALE;a[2]*=INT_SCALE;a[3]=(a[3]||1)*1.3}}}
+scaleInterior(INT_WALLS,500,true);scaleInterior(BASE_WALLS,800,true);scaleInterior(UP_WALLS,1100,true);
+scaleInterior(INT_PROPS,500);scaleInterior(BASE_PROPS,800);scaleInterior(UP_PROPS,1100);
+// 1000 detail photo placements: every variant placed once, no collision.
+// 600 interior (200/floor, along walls/rooms), 400 yard/house exterior.
+const DETAIL_PLACES=[];
+for(let i=0;i<1000;i++){
+ if(i<600){const ox=[500,800,1100][Math.floor(i/200)],k=i%200;
+  const gx=-20+(k%20)*2.1,gy=-20+Math.floor(k/20)*4.2;
+  DETAIL_PLACES.push([i,ox+gx+((k*37)%10)/10-0.5,gy+((k*53)%10)/10-0.5,.55+((k*29)%10)/14])}
+ else{const k=i-600;let x=-24+(k%25)*2,y=-28+Math.floor(k/25)*3.6;
+  if(Math.abs(x)<11&&y>5&&y<28)x=x<0?-13-(k%5):13+(k%5); // keep house body clear
+  DETAIL_PLACES.push([i,x,y,.6+((k*31)%10)/12])}}
+function drawDetail1000(){
+ const inI=P.x>400,ox=inI?(P.x>1000?1100:P.x>650?800:500):0;
+ const cand=[];
+ for(const d of DETAIL_PLACES){const inside=d[1]>400;
+  if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
+  const dist=Math.hypot(d[1]-P.x,d[2]-P.y);if(dist<38)cand.push([dist,d])}
+ cand.sort((a,b)=>a[0]-b[0]);
+ for(const[dist,d]of cand.slice(0,150)){ // perf cap: nearest 150 only
+  const img=DETAIL1000[Math.floor(d[0]/100)];if(!img.complete||!img.naturalWidth)continue;
+  const cell=img.naturalWidth/10,c=d[0]%100;
+  const feet=project(d[1],d[2],0),top=project(d[1],d[2],d[3]*1.7);
+  if(!feet||!top)continue;const h=feet.y-top.y;if(h<3)continue;
+  ctx.save();ctx.globalAlpha=Math.max(.25,Math.min(.92,1.05-dist/48));
+  ctx.drawImage(img,(c%10)*cell,Math.floor(c/10)*cell,cell,cell,feet.x-h/2,top.y,h,h);ctx.restore()}}
 let zoneCooldown=0;
 function zoneWalls(){return zoneOf()==='up'?UP_WALLS:zoneOf()==='base'?BASE_WALLS:INT_WALLS}
 function zoneProps(){return zoneOf()==='up'?UP_PROPS:zoneOf()==='base'?BASE_PROPS:INT_PROPS}
 function roomName(){const ox=zoneOX(),lx=P.x-ox,ly=P.y;
- if(zoneOf()==='base')return ly<-6?'BASEMENT — FURNACE / STORAGE':ly<3?'BASEMENT — WORKSHOP / LAUNDRY':'BASEMENT — CELLAR / BOILER';
- if(zoneOf()==='up')return ly<-6?'UPSTAIRS — BEDROOMS':ly<3?'UPSTAIRS — NURSERY / STUDY':'UPSTAIRS — BATH / HALL';
+ if(zoneOf()==='base')return ly<-11?'BASEMENT — FURNACE / STORAGE':ly<6?'BASEMENT — WORKSHOP / LAUNDRY':'BASEMENT — CELLAR / BOILER';
+ if(zoneOf()==='up')return ly<-11?'UPSTAIRS — BEDROOMS':ly<6?'UPSTAIRS — NURSERY / STUDY':'UPSTAIRS — BATH / HALL';
  return lx<0?(ly<0?'LIVING ROOM':'BEDROOM'):(ly<0?'KITCHEN':'BATHROOM')}
 function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha){
  const len=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(len/1.2));
@@ -558,7 +591,7 @@ function drawYard(t){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
    ctx.beginPath();ctx.ellipse(p.x,p.y,260/p.ry*DPR,42/p.ry*DPR,0,0,7);ctx.fill()}}
  const far=YARD_PROPS.filter(p=>p[2]>=8),near=YARD_PROPS.filter(p=>p[2]<8);
- drawProps(far,t);drawHouse();drawProps(near.concat(genAround()),t); // + AI-generated scenery detail
+ drawProps(far,t);drawHouse();drawDetail1000();drawProps(near.concat(genAround()),t); // + AI-generated scenery detail
  // perimeter fence snapshots (front gate gap at path)
  const fence=[];
  for(let x=-25;x<=25;x+=5){if(Math.abs(x)>4)fence.push(['barbedFence',x,-29.5,.9]);fence.push(['barbedFence',x,29.5,.9])}
@@ -649,11 +682,11 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
 function drawInterior(t){const ox=zoneOX();
  ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
  // floor: worn boards / debris texture (basement: concrete/ash)
- groundGrid(ox-12,ox+12,-12,12,4,(x,y)=>zoneOf()==='base'
+ groundGrid(ox-INT_HALF,ox+INT_HALF,-INT_HALF,INT_HALF,4,(x,y)=>zoneOf()==='base'
   ?GT(hash(x,y)<.65?12:4)          // basement concrete / ash photos
   :GT(hash(x,y)<.78?11:13));       // floorboards / dirty rug photos
  // ceiling
- for(let x=ox-12;x<ox+12;x+=4)for(let y=-12;y<12;y+=4){
+ for(let x=ox-INT_HALF;x<ox+INT_HALF;x+=4)for(let y=-INT_HALF;y<INT_HALF;y+=4){
   const cp=[project(x,y,3.25),project(x+4,y,3.25),project(x+4,y+4,3.25),project(x,y+4,3.25)];
   if(cp.every(q=>q&&q.ry>1.1))quad(cp,'#29251f',.98)} // no near-plane ceiling smear
  // walls far-to-near, graffiti / peeling / broken-window textures
@@ -663,10 +696,10 @@ function drawInterior(t){const ox=zoneOX();
   texWall(w[0],w[1],w[2],w[3],3.25,TEX['interior-walls'],(q%2)*800,Math.floor(q/2)*800,800,800,.98)}
  // doorway darkness + daylight shafts from broken windows
  ctx.fillStyle='rgba(215,225,230,.10)';
- for(const[wx,wy]of[[489,-6],[511,6],[494,11],[506,-11]]){
+ for(const[wx,wy]of[[479,-11],[521,11],[489,21],[511,-21]]){
   const a=project(wx,wy,2.6),b=project(wx,wy,.4);
   if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+W*.16,b.y);ctx.lineTo(b.x-W*.05,H);ctx.lineTo(a.x-W*.1,a.y);ctx.fill()}}
- drawProps(zoneProps(),t);
+ drawDetail1000();drawProps(zoneProps(),t);
  // dust motes in daylight
  ctx.fillStyle='rgba(230,228,218,.5)';
  for(let i=0;i<40;i++){const dx=(hash(i,7)*W+t*12*DPR)%W,dy=(hash(i,11)*H+t*8*DPR)%H;ctx.fillRect(dx,dy,1.8*DPR,1.8*DPR)}
@@ -674,7 +707,7 @@ function drawInterior(t){const ox=zoneOX();
   const fl=ctx.createRadialGradient(W/2,H/2,H*.08,W/2,H/2,H*.85);
   fl.addColorStop(0,'rgba(0,0,0,0)');fl.addColorStop(.55,'rgba(0,0,0,.38)');fl.addColorStop(1,'rgba(0,0,0,.88)');
   ctx.fillStyle=fl;ctx.fillRect(0,0,W,H);
-  const fp=project(792,-9,1);if(fp&&fp.ry<40){const g=ctx.createRadialGradient(fp.x,fp.y,2,fp.x,fp.y,180*DPR/Math.max(4,fp.ry)*4);
+  const fp=project(785,-17,1);if(fp&&fp.ry<40){const g=ctx.createRadialGradient(fp.x,fp.y,2,fp.x,fp.y,180*DPR/Math.max(4,fp.ry)*4);
    g.addColorStop(0,'rgba(255,140,40,.55)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
 }
 function draw(){const t=performance.now()/1000;
@@ -748,7 +781,7 @@ function draw(){const t=performance.now()/1000;
  mm.fillStyle='rgba(18,22,20,.94)';mm.fillRect(0,0,132,132);
  if(inHouse()){mm.strokeStyle='#c9bfa8';mm.lineWidth=2;mm.strokeRect(26,16,80,100);
   mm.beginPath();mm.moveTo(66,16);mm.lineTo(66,116);mm.moveTo(26,66);mm.lineTo(106,66);mm.stroke();
-  mm.fillStyle='#fff';mm.beginPath();mm.arc(26+(P.x-(zoneOX()-12))/24*80,116-(P.y+12)/24*100,4,0,7);mm.fill();
+  mm.fillStyle='#fff';mm.beginPath();mm.arc(26+(P.x-(zoneOX()-INT_HALF))/(2*INT_HALF)*80,116-(P.y+INT_HALF)/(2*INT_HALF)*100,4,0,7);mm.fill();
   mm.font='bold 10px monospace';mm.fillText(zoneOf()==='base'?'BASEMENT':zoneOf()==='up'?'UPSTAIRS':'HOUSE',40,12)}
  else{mm.strokeStyle='#8a927f';mm.strokeRect(16,8,100,116);
   mm.fillStyle='#d8d2c4';mm.fillRect(16+(HOUSE.x0+26)/52*100,8+(30-HOUSE.y1)/60*116,18/52*100,16/60*116);
@@ -817,17 +850,17 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  ctx.restore();
  hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
 }
-function collides(px,py){const R=.42;
+function collides(px,py){const R=px>400?.30:.42;
  if(px>400){ // interior zones: outer walls, partitions with doorways
   const ox=px>1000?1100:px>650?800:500;
-  if(px<ox-12+R||px>ox+12-R||py>12-R)return true;
-  if(py<-12+R&&(ox!==500||Math.abs(px-500)>1.0))return true;
+  if(px<ox-INT_HALF+R||px>ox+INT_HALF-R||py>INT_HALF-R)return true;
+  if(py<-INT_HALF+R&&(ox!==500||Math.abs(px-500)>1.9))return true;
   for(const w of (ox===1100?UP_WALLS:ox===800?BASE_WALLS:INT_WALLS)){const dx=w[2]-w[0],dy=w[3]-w[1],L2=dx*dx+dy*dy;
    let u=L2?((px-w[0])*dx+(py-w[1])*dy)/L2:0;u=Math.max(0,Math.min(1,u));
    const cx=w[0]+dx*u,cy=w[1]+dy*u;
-   if((px-cx)**2+(py-cy)**2<(R+.12)**2)return true}
+   if((px-cx)**2+(py-cy)**2<(R+.05)**2)return true}
   for(const pr of (px>1000?UP_PROPS:px>650?BASE_PROPS:INT_PROPS)){if(pr[0]==='staircase'||pr[0]==='staircase2')continue; // walk onto stairs, never blocked
-   const rad=SNAP_DEF[pr[0]][3]*(pr[3]||1)*.45;if(rad<.35)continue;
+   const rad=Math.min(.38,SNAP_DEF[pr[0]][3]*(pr[3]||1)*.16);if(rad<.22)continue; // props barely block: walk around/through clutter
    if(rad&&(px-pr[1])**2+(py-pr[2])**2<(rad+R)**2)return true}
   return false}
  // yard bounds / fence
@@ -892,15 +925,15 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
     const tgt=Math.sin(P.bob)*.035*Math.min(1,sp2/6);
     P.bobAmt+=(tgt-P.bobAmt)*Math.min(1,dt*12)}
    else P.bobAmt+=(Math.sin(P.breath)*.006-P.bobAmt)*Math.min(1,dt*8)}
-  if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=500;P.y=-10.1;P.yaw=0;P.vx=P.vy=0;msg('INSIDE');setTimeout(()=>msg(''),3200)}
-  else if(inHouse()&&zoneOf()==='ground'&&Math.abs(P.x-500)<1.1&&P.y<-11.5){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
+  if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=493;P.y=-19.5;P.yaw=0;P.vx=P.vy=0;msg('INSIDE');setTimeout(()=>msg(''),3200)}
+  else if(inHouse()&&zoneOf()==='ground'&&Math.abs(P.x-500)<1.9&&P.y<-21.8){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
   if(zoneCooldown>0)zoneCooldown-=dt;
   else if(inHouse()){
    const near=(x,y,r)=>Math.hypot(P.x-x,P.y-y)<r;
-   if(zoneOf()==='ground'&&near(502,4,2.1)){P.x=1100;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('UPSTAIRS');setTimeout(()=>msg(''),3200)}
-   else if(zoneOf()==='up'&&near(1100,-10.5,2.0)){P.x=502;P.y=1.8;P.yaw=Math.PI;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR');setTimeout(()=>msg(''),2200)}
-   else if(zoneOf()==='ground'&&near(510,-2,2.1)){P.x=800;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('BASEMENT');setTimeout(()=>msg(''),3400)}
-   else if(zoneOf()==='base'&&near(800,-10.5,2.0)){P.x=508.6;P.y=-2;P.yaw=-Math.PI/2;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR');setTimeout(()=>msg(''),2200)}
+   if(zoneOf()==='ground'&&near(503.8,7.6,3.2)){P.x=1100;P.y=-16.5;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('UPSTAIRS');setTimeout(()=>msg(''),3200)}
+   else if(zoneOf()==='up'&&near(1100,-20,3.2)){P.x=503.8;P.y=3.4;P.yaw=Math.PI;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR');setTimeout(()=>msg(''),2200)}
+   else if(zoneOf()==='ground'&&near(519,-3.8,3.2)){P.x=800;P.y=-16.5;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('BASEMENT');setTimeout(()=>msg(''),3400)}
+   else if(zoneOf()==='base'&&near(800,-20,3.2)){P.x=516;P.y=-3.8;P.yaw=-Math.PI/2;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR');setTimeout(()=>msg(''),2200)}
   }
   if(P.slide>0)P.slide-=dt;
   if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=0){P.z=0;P.vz=0;P.land=.09;Snd.land(P.sprint?1.15:.85)}}
