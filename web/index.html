@@ -626,8 +626,8 @@ function drawYard(t){
  // mid mountains slower — depth between planet sky and yard
  if(SPIRES.complete&&SPIRES.naturalWidth){
   const iw=SPIRES.naturalWidth,ih=SPIRES.naturalHeight;
-  const srcW=iw*Math.min(1,fov/300); // nearer layer = wider angular sweep
-  let cx=(((P.yaw*1.28)/(Math.PI*2))%1+1)%1*iw; // parallax factor 1.28
+  const srcW=iw*Math.min(1,fov/360); // same angular sweep as sky/ground: locked sync
+  let cx=(((P.yaw)/(Math.PI*2))%1+1)%1*iw; // 1:1 yaw sync, no drift vs horizon
   let sx=cx-srcW/2;const destH=ih*W/srcW*.62,destY=horizonY-destH*.92;
   ctx.save();ctx.globalAlpha=.92;let drawn=0;
   while(drawn<srcW){const segX=((sx%iw)+iw)%iw,segW=Math.min(srcW-drawn,iw-segX);
@@ -656,17 +656,10 @@ function drawYard(t){
  for(const[px,py]of[[-7,-16],[8,-24],[-14,-30],[15,-8],[3,-36]]){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
    ctx.beginPath();ctx.ellipse(p.x,p.y,260/p.ry*DPR,42/p.ry*DPR,0,0,7);ctx.fill()}}
- // street + neighbouring houses beyond the fence (porch/doorbell reference)
- drawProps([['cottage',-38,-44,1.15],['barn',-14,-50,1.1],['cottage',12,-46,1.2],['ruinHouse',36,-42,1.05],
-  ['streetlight',-18,-36,1],['streetlight',16,-36,1],['roadSigns',-6,-34,.9],['mailbox',5,-31,.8],
-  ['rustySedan',-24,-38,.95],['burntPickup',26,-38,.95],['deadTree',-32,-36,1],['tree',32,-34,1]],t);
+ // scenery trimmed: ground, sky panorama, house, a few silhouettes only
+ drawProps([['deadTree',-32,-36,1],['tree',32,-34,1]],t);
  const far=YARD_PROPS.filter(p=>p[2]>=8),near=YARD_PROPS.filter(p=>p[2]<8);
- drawProps(far,t);drawHouse();drawDetail1000();drawProps(near.concat(genAround()),t); // + AI-generated scenery detail
- // porch realism: swing, screen door, chairs, firewood, clothesline, doghouse
- drawProps(BC_CLUTTER.yard,t);
- drawProps([['porchSwing',-6.5,9.2,.85],['screenDoor',0,9.8,.9],['lawnChair',5.5,7.5,.8],
-  ['firewood',8.2,8.6,.85],['wheelbarrow',-8.4,6.8,.8],['clothesline',-14,14,.9],
-  ['doghouse',13,4,.85],['mailbox',3.2,-27,.8]],t);
+ drawProps(far,t);drawHouse();drawProps(near,t); // ground/sky focus, excess scenery removed
  // perimeter fence snapshots (front gate gap at path)
  const fence=[];
  for(let x=-25;x<=25;x+=5){if(Math.abs(x)>4)fence.push(['barbedFence',x,-29.5,.9]);fence.push(['barbedFence',x,29.5,.9])}
@@ -1099,10 +1092,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+lookVY*dt));
   lookVX*=Math.pow(.002,dt);lookVY*=Math.pow(.002,dt); // heavier turn inertia
-  if(gyroOn&&gyroBase){ // stabilized gyro: slow steady damping + deadzone, no jitter/drift
-   const ny=damp(gyroYaw,gyroTargetYaw,4.5,dt),np=damp(gyroPitch,gyroTargetPitch,4.5,dt);
-   if(Math.abs(ny-gyroYaw)>.0035)P.yaw+=ny-gyroYaw; // deadzone ~0.2deg
-   if(Math.abs(np-gyroPitch)>.0035)P.pitch=Math.max(-.85,Math.min(.95,P.pitch+np-gyroPitch));
+  if(gyroOn&&gyroBase){ // gyro sync: one fast stage, full delta to camera this frame.
+   // Panorama, ground, horizon, gun all read same P.yaw/P.pitch -> locked together.
+   const ny=damp(gyroYaw,gyroTargetYaw,18,dt),np=damp(gyroPitch,gyroTargetPitch,18,dt);
+   P.yaw+=ny-gyroYaw; // every increment applied, nothing swallowed = no drift
+   P.pitch=Math.max(-.85,Math.min(.95,P.pitch+np-gyroPitch));
    gyroYaw=ny;gyroPitch=np}
   P.ads=damp(P.ads,(keys.mouse2||adsHeld)?1:0,7,dt); // responsive ADS, damped
   // Analog joystick: drag direction = move direction (up forward, down back,
@@ -1139,9 +1133,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    TRACK.lean=damp(TRACK.lean,Math.max(-1,Math.min(1,st/3)),9,dt);
    WM.pitchVel=damp(WM.pitchVel,(P.pitch-WM.lastPitch)/Math.max(dt,.001),10,dt);WM.lastPitch=P.pitch;
    const adsLock=1-P.ads*.82; // weapon lags look, locks straight in ADS/scope
-   WM.lagX=damp(WM.lagX,Math.max(-1,Math.min(1,-TRACK.turn*.16+st*.05))*adsLock,7,dt);
-   WM.lagY=damp(WM.lagY,Math.max(-1,Math.min(1,-WM.pitchVel*.14))*adsLock,7,dt);
-   WM.tilt=damp(WM.tilt,Math.max(-.16,Math.min(.16,-st*.028-TRACK.turn*.018))*adsLock,8,dt);
+   WM.lagX=damp(WM.lagX,Math.max(-1,Math.min(1,-TRACK.turn*.16+st*.05))*adsLock,16,dt); // gun follows gyro same frame
+   WM.lagY=damp(WM.lagY,Math.max(-1,Math.min(1,-WM.pitchVel*.14))*adsLock,16,dt);
+   WM.tilt=damp(WM.tilt,Math.max(-.16,Math.min(.16,-st*.028-TRACK.turn*.018))*adsLock,16,dt);
    WM.kick=damp(WM.kick,flash>.25?1:0,flash>.25?34:9,dt); // fast muzzle rise, slow recovery
    const idle=speed()<.35&&P.ads<.12&&!firing&&reloading<=0;
    WM.idleT=idle?WM.idleT+dt:0;
@@ -1373,8 +1367,8 @@ function gyroOrient(e){
  let dpitch;
  if(Math.abs(Math.sin(screenA))>.5)dpitch=wrapAngle(g-gyroBase.g)*(Math.sin(screenA)>0?-1:1);
  else dpitch=wrapAngle(b-gyroBase.b);
- gyroTargetYaw=damp(gyroTargetYaw,Math.max(-2.8,Math.min(2.8,dyaw*sens*.85)),.35,1); // pre-smoothed target
- gyroTargetPitch=damp(gyroTargetPitch,Math.max(-.8,Math.min(.85,dpitch*sens*.72)),.35,1);
+ gyroTargetYaw=Math.max(-2.8,Math.min(2.8,dyaw*sens*.85)); // raw absolute target: no double-smoothing lag
+ gyroTargetPitch=Math.max(-.8,Math.min(.85,dpitch*sens*.72));
 }
 async function setGyro(on){
  if(on){
