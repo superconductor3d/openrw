@@ -41,14 +41,14 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> BODYCAM 01</div><div id="stamp"></div>
- <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ENEMY · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div>
+ <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ALIENS · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div>
  <div id="stick"><div id="nub"></div></div>
  <button class="btn" id="sprint">≫<small>SPRINT</small></button>
  <button class="btn" id="fire">◎<small>FIRE</small></button><button class="btn" id="ads">⌖<small>ADS</small></button>
  <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:158px;bottom:24px;width:48px;height:48px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="scopeBtn">⊕<small id="scopeLabel">SCOPE</small></button><button class="btn" id="breathBtn">◌<small>BREATH</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn">⛶ FULLSCREEN</button><button id="gyroBtn" aria-pressed="false">🧭 GYRO OFF</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
-  <p class="sub">One house. One yard. Bodycam FPS — even wider 130° bodycam POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris — a lot of rooms: ground floor, upstairs bedrooms/nursery/bath/study, and a dark basement with furnace, storage, workshop and cellar. Stairs by the hall go up; basement door is in the kitchen. 227 photoreal snapshots (100 new detail photos fill house, yard, interior seams and mistakes) support the house, yard and interior. People are hybrid: photoreal upper body, 3D animated arms and legs. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands, rifle and legs/feet are photo poses synced live to stride, speed and direction; every photo element parallaxes, sways, angle-switches and shadows live with your movement. 130° fisheye chest bodycam, arms/gun low.</p>
+  <p class="sub">One house. One yard. Bodycam FPS — even wider 130° bodycam POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris — a lot of rooms: ground floor, upstairs bedrooms/nursery/bath/study, and a dark basement with furnace, storage, workshop and cellar. Stairs by the hall go up; basement door is in the kitchen. 227 photoreal snapshots (100 new detail photos fill house, yard, interior seams and mistakes) support the house, yard and interior. Enemies are photoreal alien shooters — four realistic alien types, front/side/back/three-quarter photos, hybrid 3D limbs, plasma weapons, energy shields; teammates are human. Photo-first rendering: 3D only for particles, lighting, plasma and effects, colour-filled under every photo so no missing-colour spots. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands, rifle and legs/feet are photo poses synced live to stride, speed and direction; every photo element parallaxes, sways, angle-switches and shadows live with your movement. 130° fisheye chest bodycam, arms/gun low.</p>
   <p class="sub"><b>Your game, your files:</b> pick your legitimate game folder. Files stay on your device — nothing uploaded or hosted. Without files, the built-in open scenery plays.</p>
   <input type="file" id="picker" webkitdirectory multiple hidden>
   <button class="cta" id="pick">📁 Pick my game folder</button>
@@ -96,6 +96,7 @@ const SNAP_DEF={
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
+const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
 const LEGS=new Image();LEGS.decoding='async';LEGS.src='assets/legs.webp'; // 12 photo leg/foot poses
 const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
 // 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
@@ -284,12 +285,12 @@ function drawRidges(){ // distant mountain snapshot copies on the horizon
   drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
 const P={x:0,y:-30,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
-let weapon=0,stance=0,grenades=3,grenadeFx=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
+let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let teamScore=0,enemyScore=0,playerHP=100;const bots=[];
  function spawnBots(){while(bots.length<6){bots.push({x:(Math.random()-.5)*36,y:-24+Math.random()*26,team:bots.length%2,hp:100,
-   yaw:Math.random()*6.28,t:Math.random()*3,phase:Math.random()*6})}}
+   yaw:Math.random()*6.28,t:Math.random()*3,phase:Math.random()*6,alien:bots.length%4,shield:0})}}
  spawnBots();
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
 const CELL=28,items=new Map();
@@ -311,7 +312,8 @@ function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
  ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=fill;ctx.fill();ctx.globalAlpha=1}
 // draw image texture mapped onto a 3D quad (affine approx)
 function texQuad(img,pts,sx,sy,sw,sh,alpha){if(!img.complete||!img.naturalWidth||!pts.every(Boolean))return false;
- const[p0,p1,,p3]=pts;ctx.save();ctx.beginPath();
+ const[p0,p1,,p3]=pts;quad(pts,'#4c463c',alpha==null?1:alpha); // colour fill under photo: no missing-colour gaps
+ ctx.save();ctx.beginPath();
  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();
  ctx.globalAlpha=alpha==null?1:alpha;
  ctx.transform((p1.x-p0.x)/sw,(p1.y-p0.y)/sw,(p3.x-p0.x)/sh,(p3.y-p0.y)/sh,p0.x,p0.y);
@@ -479,7 +481,7 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
    const sx=Math.sin(ph)*w*.42,lift=Math.max(0,Math.cos(ph))*hgt*.07;
    const hipX=hips.x+side*w*.20,kneeX=hips.x+side*w*.24+sx*.55,kneeY=hips.y+(feet.y-hips.y)*.52-lift*.4;
    const footX=hips.x+sx,footY=feet.y-lift;
-   ctx.strokeStyle=b.team?'#4a3a30':'#2e3a44';ctx.lineWidth=Math.max(2,w*.20);
+   ctx.strokeStyle=b.team?(b.alien%2?'#3d4a22':'#33424a'):'#2e3a44';ctx.lineWidth=Math.max(2,w*.20);
    ctx.beginPath();ctx.moveTo(hipX,hips.y);ctx.lineTo(kneeX,kneeY);ctx.lineTo(footX,footY);ctx.stroke();
    ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=Math.max(1,w*.07);
    ctx.beginPath();ctx.moveTo(hipX,hips.y);ctx.lineTo(kneeX,kneeY);ctx.stroke();
@@ -489,23 +491,39 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
   let diff=Math.atan2(Math.sin(b.yaw-toCam),Math.cos(b.yaw-toCam));
   let ai=3,fl=false;const ad=Math.abs(diff);
   if(ad<.65)ai=2;else if(ad>2.45)ai=0;else if(ad>1.85)ai=3;else{ai=1;fl=diff>0}
-  const img=SNAP_IMG['soldier-angles'];
-  if(img.complete&&img.naturalWidth){const cell=img.naturalWidth/2;
-   const uw=w*1.55,uh=hips.y-head.y+hgt*.06;
-   ctx.save();if(fl){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
-   ctx.globalAlpha=Math.max(.35,Math.min(1,1.1-feet.ry/160));
-   ctx.filter='brightness('+(b.team?.92:1.02)+') saturate(.85)';
-   ctx.drawImage(img,(ai%2)*cell+cell*.04,Math.floor(ai/2)*cell+cell*.02,cell*.92,cell*.96,
-    feet.x-uw/2,head.y-hgt*.04,uw,uh);ctx.restore()}
+  if(b.team){ // ALIEN enemy: photoreal snapshot upper body, angle-switching, hybrid 3D limbs below/arms
+   const img=ALIENS;
+   if(img.complete&&img.naturalWidth){const cell=img.naturalWidth/4;
+    const col=ai===2?2:ai===0?0:ai===3?3:1; // front/side/back/three-quarter
+    const uw=w*2.05,uh=hips.y-head.y+hgt*.14;
+    ctx.save();if(fl){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
+    ctx.globalAlpha=Math.max(.4,Math.min(1,1.12-feet.ry/160));
+    ctx.filter='brightness(1.03) saturate(1.02) contrast(1.05)';
+    ctx.shadowColor=b.alien%2?'rgba(180,255,60,.55)':'rgba(60,220,255,.55)';
+    ctx.shadowBlur=Math.max(0,18-feet.ry*.18)*DPR; // 3D-effect energy glow around photo
+    ctx.drawImage(img,col*cell+cell*.015,(b.alien%4)*cell+cell*.015,cell*.97,cell*.97,
+     feet.x-uw/2,head.y-hgt*.10,uw,uh);ctx.restore()}
+   if(b.shield>0){ctx.strokeStyle='rgba(90,230,255,'+(.25+b.shield*.5)+')';ctx.lineWidth=2.5*DPR;
+    ctx.beginPath();ctx.ellipse(feet.x,(head.y+feet.y)/2,w*.85,hgt*.52,0,0,7);ctx.stroke()} // energy shield ripple
+  }else{
+   const img=SNAP_IMG['soldier-angles'];
+   if(img.complete&&img.naturalWidth){const cell=img.naturalWidth/2;
+    const uw=w*1.55,uh=hips.y-head.y+hgt*.06;
+    ctx.save();if(fl){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
+    ctx.globalAlpha=Math.max(.35,Math.min(1,1.1-feet.ry/160));
+    ctx.filter='brightness(1.02) saturate(.85)';
+    ctx.drawImage(img,(ai%2)*cell+cell*.04,Math.floor(ai/2)*cell+cell*.02,cell*.92,cell*.96,
+     feet.x-uw/2,head.y-hgt*.04,uw,uh);ctx.restore()}}
   // 3D arms to rifle + skin hands
   const shY=head.y+hgt*.24,gunX=feet.x+w*.34,gunY=head.y+hgt*.40;
-  ctx.strokeStyle=b.team?'#54453a':'#36434e';ctx.lineWidth=Math.max(2,w*.15);
+  ctx.strokeStyle=b.team?(b.alien%2?'#4c5a2a':'#3d4f57'):'#36434e';ctx.lineWidth=Math.max(2,w*.15);
   ctx.beginPath();ctx.moveTo(feet.x-w*.34,shY);ctx.lineTo(feet.x-w*.05,gunY+hgt*.07);ctx.lineTo(gunX-w*.18,gunY);ctx.stroke();
   ctx.beginPath();ctx.moveTo(feet.x+w*.34,shY);ctx.lineTo(feet.x+w*.42,gunY+hgt*.08);ctx.lineTo(gunX,gunY);ctx.stroke();
   ctx.strokeStyle='#14171a';ctx.lineWidth=Math.max(2,w*.11);
   ctx.beginPath();ctx.moveTo(gunX-w*.3,gunY+hgt*.02);ctx.lineTo(gunX+w*.62,gunY-hgt*.03);ctx.stroke();
-  ctx.fillStyle='#8a5a3b';ctx.beginPath();ctx.arc(gunX-w*.16,gunY,w*.09,0,7);ctx.arc(gunX,gunY,w*.09,0,7);ctx.fill();
-  ctx.fillStyle=b.team?'#ff5544':'#44aaff';ctx.font='800 '+Math.max(9,10*DPR)+'px monospace';
+  ctx.fillStyle=b.team?(b.alien%2?'#6a7a3a':'#7d8b8d'):'#8a5a3b';ctx.beginPath();ctx.arc(gunX-w*.16,gunY,w*.09,0,7);ctx.arc(gunX,gunY,w*.09,0,7);ctx.fill();
+  if(b.team){ctx.strokeStyle=b.alien%2?'rgba(190,255,70,.9)':'rgba(80,230,255,.9)';ctx.lineWidth=Math.max(1.5,w*.045);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=10*DPR;ctx.beginPath();ctx.moveTo(gunX-w*.28,gunY+hgt*.015);ctx.lineTo(gunX+w*.62,gunY-hgt*.035);ctx.stroke();ctx.shadowBlur=0} // plasma weapon glow
+  ctx.fillStyle=b.team?'#b6ff4d':'#44aaff';ctx.font='800 '+Math.max(9,10*DPR)+'px monospace';
   ctx.fillText('▼',feet.x-5*DPR,head.y-10*DPR);
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w,3*DPR);
   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w*b.hp/100,3*DPR)}}
@@ -547,9 +565,21 @@ function draw(){const t=performance.now()/1000;
   ctx.fillStyle='rgba(255,150,50,.75)';ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
   ctx.fillStyle='rgba(255,230,170,.9)';ctx.beginPath();ctx.arc(p.x,p.y,r*.45,0,7);ctx.fill()}}
  // tracers
- ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=2*DPR;
- tracers=tracers.filter(tr=>t-tr.t<.07);
- for(const tr of tracers){ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke()}
+ tracers=tracers.filter(tr=>t-tr.t<.12);
+ for(const tr of tracers){const age=(t-tr.t)/.12;
+  if(tr.plasma){const col=tr.alien%2?'190,255,70':'80,230,255';
+   ctx.strokeStyle='rgba('+col+','+(.9-age*.6)+')';ctx.lineWidth=3.5*DPR;ctx.shadowColor='rgba('+col+',.9)';ctx.shadowBlur=14*DPR;
+   ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(tr.x,tr.y,5*DPR,0,7);ctx.fill();ctx.shadowBlur=0}
+  else{ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=2*DPR;
+   ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke()}}
+ // 3D-only effects layer: world-space particles (plasma sparks, alien dissolve, spores) over photo scenery
+ fx3d=fx3d.filter(f=>t-f.t<f.life);
+ for(const f of fx3d){const age=(t-f.t)/f.life,p=project(f.x+f.vx*(t-f.t),f.y+f.vy*(t-f.t),f.z+f.vz*(t-f.t)-1.2*(t-f.t)*(t-f.t));
+  if(p){ctx.fillStyle='rgba('+f.col+','+(1-age)+')';ctx.shadowColor='rgba('+f.col+',.9)';ctx.shadowBlur=8*DPR;
+   ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,f.r*(1-age)*90/p.ry*DPR),0,7);ctx.fill();ctx.shadowBlur=0}}
+ if(Math.random()<.25)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
+  vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.25,t,life:2.6,r:.035,col:'140,255,190'}); // ambient alien spores
  drawAvatar(t);
  // RIFLE SCOPE overlay: circular lens, reticle, reflection, sway / hold breath
  if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
@@ -750,11 +780,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
   if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
   flash=Math.max(0,flash-dt*14);
-  for(const b of bots){b.t-=dt;const dx=P.x-b.x,dy=P.y-b.y,dist=Math.hypot(dx,dy);
+  for(const b of bots){b.t-=dt;b.shield=Math.max(0,(b.shield||0)-dt*2.2);const dx=P.x-b.x,dy=P.y-b.y,dist=Math.hypot(dx,dy);
    if(b.t<=0){b.t=1.5+Math.random()*2;b.yaw=Math.atan2(dx,dy)+(Math.random()-.5)*1.6;
     if(dist<75&&Math.random()<.55){ // shoot
-     const hit=Math.random()<(b.team?.22:.3);Snd.gun(dist,Math.max(-1,Math.min(1,Math.sin(Math.atan2(dx,dy)-P.yaw))));
-     tracers.push({x:W/2+(Math.random()-.5)*W*.3,y:H/2+(Math.random()-.5)*H*.3,t:performance.now()/1000});
+     const hit=Math.random()<(b.team?.22:.3);if(b.team)Snd.zap(dist,Math.max(-1,Math.min(1,Math.sin(Math.atan2(dx,dy)-P.yaw))));else Snd.gun(dist,Math.max(-1,Math.min(1,Math.sin(Math.atan2(dx,dy)-P.yaw))));
+     tracers.push({x:W/2+(Math.random()-.5)*W*.3,y:H/2+(Math.random()-.5)*H*.3,t:performance.now()/1000,plasma:!!b.team,alien:b.alien});
      if(b.team&&hit){playerHP=Math.max(0,playerHP-7);Snd.hurt();
       document.getElementById('health').innerHTML='♥ '+playerHP+'&nbsp;&nbsp;'+'▰'.repeat(Math.ceil(playerHP/20));
       if(playerHP<=0){enemyScore++;playerHP=100;msg('DOWN — RESPAWN');P.x=0;P.y=-30;P.yaw=0}}
@@ -766,7 +796,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    b.liveSpeed=Math.hypot(b.x-ox,b.y-oy)/Math.max(dt,.001);
    if(Math.abs(b.x)>25||b.y<-29||b.y>6){b.x=(Math.random()-.5)*36;b.y=-24+Math.random()*26}}
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
-  document.getElementById('score').textContent='TEAM '+teamScore+' — '+enemyScore+' ENEMY · FIRST TO 25'}
+  document.getElementById('score').textContent='TEAM '+teamScore+' — '+enemyScore+' ALIENS · FIRST TO 25'}
 
  draw()}
 
@@ -854,7 +884,12 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function updateButton(){const b=document.getElementById('soundBtn');if(b)b.textContent=muted?'🔇 MUTED':'🔊 SOUND'}
  function toggle(){ensure();muted=!muted;localStorage.setItem('openrw-muted',muted?'1':'0');
   if(master)master.gain.setTargetAtTime(muted?0:volume,ac.currentTime,.03);updateButton();if(!muted)hit(false)}
- return{ensure,gun,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted}}})();
+ function zap(dist=0,pan=0){if(!ensure())return;const v=dist?clamp(16/(dist+8),.05,.5):.6;
+  tone(.18,{type:'sawtooth',freq:1900,freq2:240,gain:.16*v,pan,echo:.25*v});
+  noise(.14,{type:'bandpass',freq:3200,freq2:700,q:3,gain:.22*v,pan,echo:.2*v})}
+ function shriek(){if(!ensure())return;tone(.55,{type:'sawtooth',freq:1500,freq2:420,gain:.10,echo:.35});
+  tone(.5,{type:'triangle',freq:2250,freq2:640,gain:.07,echo:.3,when:.05})}
+ return{ensure,gun,zap,shriek,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted}}})();
 addEventListener('pointerdown',()=>Snd.ensure(),{once:true}); // mobile autoplay unlock on first tap
 addEventListener('keydown',()=>Snd.ensure(),{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.ensure()});
@@ -864,8 +899,9 @@ function shoot(){if(ammo<=0){msg('RELOAD');Snd.dry();firing=0;return}ammo--;flas
  const spread=(1-P.ads)*.018;
  for(const b of bots){if(!b.team)continue;const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy);
   let ang=Math.atan2(dx,dy)-P.yaw;ang=Math.atan2(Math.sin(ang),Math.cos(ang));
-  if(d<140&&Math.abs(ang)<.035+P.ads*.01+(scopeOn&&P.ads>.55?.012:0)){b.hp-=(scopeOn&&P.ads>.55)?85:(P.ads>.5?50:34);msg('HIT');Snd.hit(b.hp<=0);
-   if(b.hp<=0){teamScore++;msg('ELIMINATED +1');b.hp=100;
+  if(d<140&&Math.abs(ang)<.035+P.ads*.01+(scopeOn&&P.ads>.55?.012:0)){b.hp-=(scopeOn&&P.ads>.55)?85:(P.ads>.5?50:34);b.shield=1;msg('ALIEN HIT');Snd.hit(b.hp<=0);
+   for(let i=0;i<14;i++)fx3d.push({x:b.x,y:b.y,z:1+Math.random(),vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,vz:Math.random()*2.4,t:performance.now()/1000,life:.7,r:.05,col:b.alien%2?'190,255,70':'80,230,255'});
+   if(b.hp<=0){teamScore++;msg('ALIEN DOWN +1');Snd.shriek();for(let i=0;i<36;i++)fx3d.push({x:b.x,y:b.y,z:Math.random()*1.8,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,vz:Math.random()*3.2,t:performance.now()/1000,life:1.1,r:.06,col:b.alien%2?'190,255,70':'80,230,255'});b.hp=100;
     b.x=(Math.random()-.5)*36;b.y=-24+Math.random()*26}break}}
  tracers.push({x:W/2+(Math.random()-.5)*W*spread*4,y:H/2+(Math.random()-.5)*H*spread*4,t:performance.now()/1000})}
 function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.5;msg('RELOADING…');Snd.reload()}}
