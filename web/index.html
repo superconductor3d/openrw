@@ -83,13 +83,11 @@ const SNAP_DEF={
 
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
-const LEGS=new Image();LEGS.decoding='async';LEGS.src='assets/legs.webp'; // 12 photo leg/foot poses
 const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + legs 25 + alien walk cycles 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
 const MOVE_ARMS=new Image();MOVE_ARMS.decoding='async';MOVE_ARMS.src='assets/move-arms.webp';
-const MOVE_LEGS=new Image();MOVE_LEGS.decoding='async';MOVE_LEGS.src='assets/move-legs.webp';
 const MOVE_ALIENS=new Image();MOVE_ALIENS.decoding='async';MOVE_ALIENS.src='assets/move-aliens.webp';
 const MOVE_DETAIL=new Image();MOVE_DETAIL.decoding='async';MOVE_DETAIL.src='assets/move-detail.webp';
 function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade adjacent frames
@@ -659,7 +657,7 @@ function draw(){const t=performance.now()/1000;
   mm.fillStyle='#fff';mm.beginPath();mm.arc(16+(P.x+26)/52*100,8+(30-P.y)/60*116,4,0,7);mm.fill();
   mm.font='bold 10px monospace';mm.fillText('YARD',52,12)}
 }
-// --- partial avatar: arms/hands on rifle + legs/feet, skin/clothing textures ---
+// --- partial avatar: arms/hands on rifle only (no legs) ---
 function limb(x1,y1,x2,y2,w,tex,sx,sy){ctx.save();ctx.lineCap='round';
  ctx.strokeStyle='#2b2f36';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
  ctx.clip(); // clothing texture from generated arms image sleeve area
@@ -672,39 +670,6 @@ function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4
  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
 function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  const bobY=Math.sin(P.bob*2)*5*run*DPR,bobX=Math.cos(P.bob)*3.5*run*DPR;
- const lookDown=Math.max(0,Math.min(1,(P.pitch-.08)*2.2)); // legs show looking down
- const legVis=Math.max(lookDown*.95,run*.45,P.slide>0?.9:0);
- // PHOTO legs + feet: pose synced to live stride phase, speed, direction, stance
- if(legVis>.03&&MOVE_LEGS.complete&&MOVE_LEGS.naturalWidth){
-  const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
-  let poseF=0; // continuous frame, cross-faded = smooth photo movement
-  if(stance===1)poseF=22;else if(P.z>.25)poseF=23;else if(P.land>.035)poseF=24;
-  else if(sp>3.2)poseF=20+cyc*1.999;                    // sprint frames
-  else if(Math.abs(TRACK.strafe)>Math.abs(TRACK.fwd)&&sp>.35)poseF=17+cyc*2.999; // strafe frames
-  else if(sp>.25)poseF=1+cyc*13.999;                    // walk cycle frames 1-14
-  const lw=Math.min(W*.50,H*.82)*(0.72+legVis*.38),lh=lw;
-  const lx=W/2-lw/2+bobX*1.4+TRACK.strafe*W*.018;
-  const ly=H-lh*(0.50+legVis*.50)+bobY*1.3+P.pitch*H*.10;
-  ctx.save();
-  ctx.translate(W/2,H);ctx.rotate(TRACK.lean*.035+TRACK.strafe*.02);ctx.translate(-W/2,-H);
-  if(TRACK.strafe<-.45){ctx.translate(W,0);ctx.scale(-1,1)} // direction flip strafing left
-  drawMoveFrame(MOVE_LEGS,poseF,lx,ly,lw,lh,Math.min(1,legVis*1.25));
-  // boot detail photos (move-detail row 2) while sprinting / looking down
-  if(sp>3.2||lookDown>.55)drawMoveFrame(MOVE_DETAIL,5+cyc*3.999,W/2-lw*.30,H-lh*.34,lw*.60,lw*.60,Math.min(.92,legVis));
-  ctx.restore();
- }else if(legVis>.03){ctx.save();ctx.globalAlpha=legVis;
-  for(let side=-1;side<=1;side+=2){const ph=P.bob+(side>0?Math.PI:0);
-   const stride=P.slide>0?(side>0?1:-.4):Math.sin(ph)*run;
-   const lift=P.slide>0?0:Math.max(0,Math.cos(ph))*run;
-   const hipX=W/2+side*W*.085+bobX,hipY=H*1.02;
-   const kneeX=hipX+side*W*.02+stride*W*.015,kneeY=H*(.93-lift*.05-lookDown*.1);
-   const footX=hipX+stride*W*.055,footY=H*(1.0-lift*.13-lookDown*.16)+(P.slide>0?side*H*.03:0);
-   limb(hipX,hipY,kneeX,kneeY,W*.075,TEX.avatar,512,0);          // thigh, pants texture
-   limb(kneeX,kneeY,footX,footY,W*.058,TEX.avatar,512,0);       // shin
-   ctx.fillStyle='#191b1e';ctx.save();ctx.translate(footX,footY);ctx.rotate(stride*.25);
-   ctx.beginPath();ctx.ellipse(W*.018,0,W*.045,H*.022,0,0,7);ctx.fill(); // shoe
-   ctx.fillStyle='#e8e8e8';ctx.fillRect(-W*.028,H*.012,W*.09,H*.008);ctx.restore()}
-  ctx.restore()}
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
  if(!weapon&&MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
@@ -791,16 +756,19 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   let sp=0;
   if(m>.08){const mag=(m-.08)/.92; // deadzone, then 0..1 push
    mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
-   sp=mag<.55?.35+(mag/.55)*1.45:1.8+Math.pow((mag-.55)/.45,2)*5.4; // 1.8 normal -> 7.2 full-push sprint
-   if(my<-.25)sp=Math.min(sp,.4+mag*1.3);        // backward slower
-   else if(Math.abs(mx)>Math.abs(my))sp=Math.min(sp,.4+mag*2.2); // strafe slower
+   sp=.3+Math.pow(mag,1.35)*6.9; // smooth analog: gentle walk near center -> 7.2 free run at full push
+   if(my<-.25)sp*=.55;        // backward naturally slower, still free
+   else if(Math.abs(mx)>Math.abs(my))sp*=.78; // strafe naturally slower
    sp*=(1-P.ads*.55)*(stance===1?.5:1)}
   else{mx=0;my=0}
   P.sprint=(sp>3.2&&my>0)?1:0;
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
   const tx=(mx*c+my*s)*sp,ty=(my*c-mx*s)*sp;
-  const accel=P.z>0?1.6:(m>.08?(P.sprint?5.5:3.4):5); // responsive sprint, firm stop
-  P.vx+=(tx-P.vx)*Math.min(1,dt*accel);P.vy+=(ty-P.vy)*Math.min(1,dt*accel);
+  // Natural momentum: velocity steers toward target with limited acceleration,
+  // so starting, stopping and turning arc smoothly instead of snapping.
+  const dvx=tx-P.vx,dvy=ty-P.vy,dv=Math.hypot(dvx,dvy);
+  const maxAccel=(P.z>0?3.5:(m>.08?7.5:9))*dt; // m/s gained this frame
+  if(dv>0){const k=Math.min(1,maxAccel/dv);P.vx+=dvx*k;P.vy+=dvy*k}
   const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
   if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
   if(!collides(P.x,ny))P.y=ny;else P.vy*=.25;
@@ -808,7 +776,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
    TRACK.lean+=(Math.max(-1,Math.min(1,st/3))-TRACK.lean)*Math.min(1,dt*6)}
-  P.bob+=speed()*dt*1.15; // subtle head bob
+  P.bob+=dt*(1.2+speed()*1.05); // natural stride bob, rate follows speed
   if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=500;P.y=-10.1;P.yaw=0;P.vx=P.vy=0;msg('INSIDE');setTimeout(()=>msg(''),3200)}
   else if(inHouse()&&zoneOf()==='ground'&&Math.abs(P.x-500)<1.1&&P.y<-11.5){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
   if(zoneCooldown>0)zoneCooldown-=dt;
