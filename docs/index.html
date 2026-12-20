@@ -24,7 +24,6 @@
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/gun-straight.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/move-arms-plasma.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas2.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
@@ -219,7 +218,6 @@ const MONSTER_LEAP=lazyImg('assets/monster-leap.webp',1); // 6 generated leap fr
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_ARMS=lazyImg('assets/move-arms-plasma.webp',0);MOVE_ARMS._prio=-1; // photo gun/arms: first tier0 download, Play waits for it
 const MOVE_DETAIL=lazyImg('assets/move-detail.webp',2);
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
@@ -227,6 +225,7 @@ const MOVE_DETAIL=lazyImg('assets/move-detail.webp',2);
 const GUN_STRAIGHT=lazyImg('assets/gun-straight.webp',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
 const GUN_RUNNING=lazyImg('assets/gun-running.webp',1); // sprint only, streams after Play
 const GUN_RELOAD=lazyImg('assets/gun-reload.webp',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight.webp',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
@@ -1116,11 +1115,11 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
  const straightReady=GUN_STRAIGHT.complete&&GUN_STRAIGHT.naturalWidth;
  const runningReady=GUN_RUNNING.complete&&GUN_RUNNING.naturalWidth;
- if(!weapon&&(straightReady||(MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth))){
+ if(!weapon&&straightReady){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
-  let poseF,sheet=MOVE_ARMS; // continuous frame across 25 arms/gun photos, cross-faded
-  if(reloading>0){const rp=Math.min(.999,1-reloading/reloadDur);if(GUN_RELOAD.complete&&GUN_RELOAD.naturalWidth){sheet=GUN_RELOAD;poseF=rp*24.999}else poseF=20+rp*4.999} // reload: 25 straight-forward frames
-  else if(flash>.25)poseF=P.ads>.2?15.5+Math.min(.999,1-flash)*.999:18+Math.min(.999,1-flash)*1.999; // fire: original sheet
+  let poseF,sheet=GUN_STRAIGHT; // straight-forward only standing/shooting; other angles running only
+  if(reloading>0){const rp=Math.min(.999,1-reloading/reloadDur);if(GUN_RELOAD.complete&&GUN_RELOAD.naturalWidth){sheet=GUN_RELOAD;poseF=rp*24.999}else poseF=10+rp*4.999} // reload straight; fallback straight aim frames, never side
+  else if(firing||flash>.05){if(GUN_FIRE.complete&&GUN_FIRE.naturalWidth){sheet=GUN_FIRE;poseF=(t*18)%24.999}else poseF=10+Math.min(.999,1-flash)*4.999} // shooting: new straight frames only, continuous cross-faded cycle
   else if(P.sprint&&sp>2.5&&runningReady){sheet=GUN_RUNNING;poseF=cyc*24.999} // RUNNING photos only while sprinting
   else if(straightReady){sheet=GUN_STRAIGHT;                          // mainly straight forward
    if(P.z>FLOAT_Z+.08)poseF=15.5+Math.min(.999,P.z*.6);               // airborne straight
@@ -1129,12 +1128,6 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    else if(P.ads>.35)poseF=10+P.ads*4.999;                            // aim straight, sight centred frames 10-14
    else if(sp>.35)poseF=5+cyc*4.999;                                  // walk straight frames 5-9
    else poseF=(Math.sin(t*1.6)*.5+.5)*4.999}                          // idle straight breathing frames 0-4
-  else if(P.z>FLOAT_Z+.08)poseF=15.5+Math.min(.999,P.z*.6);           // fallback: original sheet
-  else if(stance===2)poseF=16.5;
-  else if(stance===1)poseF=15.2+cyc*.8;
-  else if(P.ads>.35)poseF=15+P.ads*1.999;
-  else if(sp>.35)poseF=5+cyc*4.999;
-  else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;
   const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
   const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
@@ -1158,10 +1151,23 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
     ctx.drawImage(TEX.avatar,side<0?0:512,256,512,512,shx-W*.04,shy-H*.05,W*.28,H*.35);
    ctx.restore()}
-  if(AIAnim.sheet!==sheet){AIAnim.sheet=sheet;AIAnim.pose=poseF;AIAnim.vel=0} // no cross-sheet pose swing
-  drawMoveFrame(sheet,AIAnim.blend(poseF,frameDt,flash>.25?240:85),vx,vy,vw,vh,1); // AI-blended pose
+  // Smooth animation: cross-fade sheet changes and pose wraps/jumps over
+  // 140ms instead of snapping; within a sheet, adjacent frames cross-fade
+  // in drawMoveFrame and the spring eases small pose changes.
+  if(AIAnim.sheet!==sheet||Math.abs(poseF-AIAnim.pose)>3){
+   if(AIAnim.sheet&&AIAnim.sheet!==sheet||Math.abs(poseF-AIAnim.pose)>3){
+    AIAnim.prevSheet=AIAnim.sheet||sheet;AIAnim.prevPose=AIAnim.pose;AIAnim.trans=0}
+   AIAnim.sheet=sheet;AIAnim.pose=poseF;AIAnim.vel=0}
+  const drawPose=AIAnim.blend(poseF,frameDt,(firing||flash>.05)?260:110);
+  if(AIAnim.trans!=null&&AIAnim.trans<1&&AIAnim.prevSheet){
+   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.14);
+   const e=AIAnim.trans*AIAnim.trans*(3-2*AIAnim.trans);
+   drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,1-e);
+   drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e);
+   if(AIAnim.trans>=1)AIAnim.prevSheet=null;
+  }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,1);
   // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
-  if(sp>.35&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5);
+  if(P.sprint&&sp>2.5&&!firing&&flash<=.05&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5);
    drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.17,H-vh*.50,vw*.24,vw*.24,.45)}
   ctx.restore();return}
  if(!weapon)return; // photo gun only: never show the drawn fallback rifle
