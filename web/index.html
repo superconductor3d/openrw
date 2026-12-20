@@ -17,7 +17,7 @@
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.9}
 #ammo{position:absolute;right:16px;bottom:104px;font:800 30px monospace;text-shadow:0 2px 4px #000}
 #msg{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
-.btn{position:absolute;pointer-events:auto;border:1.5px solid rgba(255,255,255,.34);background:rgba(10,14,18,.20);color:rgba(255,255,255,.92);border-radius:50%;width:50px;height:50px;font:800 16px system-ui;touch-action:none;user-select:none;backdrop-filter:blur(2px);text-shadow:0 1px 3px #000}
+.btn{position:absolute;pointer-events:auto;border:1.5px solid rgba(255,255,255,.34);background:rgba(10,14,18,.20);color:rgba(255,255,255,.92);border-radius:50%;width:50px;height:50px;font:800 16px system-ui;touch-action:none;user-select:none;text-shadow:0 1px 3px #000}
 .btn small{display:block;font:800 8px system-ui;letter-spacing:.5px}
 #crouch{right:110px;bottom:96px;width:52px;height:52px}
 @media (orientation:landscape){#ammo{bottom:100px}#health{bottom:112px}#fire{width:78px;height:78px;right:20px;bottom:16px}
@@ -54,8 +54,8 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  </div>
 </div></div>
 <script>
-const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}addEventListener('resize',rs);rs();
+const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no page compositing per frame
+let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(1.75,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}addEventListener('resize',rs);rs();
 // --- Tiered lazy loader (loading fix) ---
 // Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
 // so iPhone Safari choked before Play. Now: tier0 critical (~1-2MB) loads
@@ -505,7 +505,14 @@ function groundGrid(x0,x1,y0,y1,step,texFn){
   if(dx*dx+dy*dy>3844||dx*fx+dy*fy<-step*.8)continue; // >62m or behind: no draw
   const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],256,256,t[3])}}
 function drawProps(list,t){
- const sorted=list.map(p=>[Math.hypot(p[1]-P.x,p[2]-P.y),p]).sort((a,b)=>b[0]-a[0]);
+ // rotation culling: drop behind/off-axis props before sorting or drawing
+ const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),vis=[];
+ for(const p of list){const dx=p[1]-P.x,dy=p[2]-P.y,d2=dx*dx+dy*dy;
+  if(d2>PERF.t.prop*PERF.t.prop)continue;
+  const ry=-dx*sy+dy*cy,rx=dx*cy+dy*sy; // camera space
+  if(ry<-3||Math.abs(rx)>ry*3.6+8)continue; // outside 142deg view + margin
+  vis.push([Math.sqrt(d2),p])}
+ const sorted=vis.sort((a,b)=>b[0]-a[0]);
  for(const[d,p]of sorted){if(d>PERF.t.prop)continue; // scaler prop distance
   const def=SNAP_DEF[p[0]];if(!def)continue;
   const sway=0; // no sway
@@ -548,67 +555,105 @@ function drawHouse(){
  // porch steps center
  for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,256,512,256,256,'#55483c');
 }
+// --- Rotation-lag fix: pre-rendered sky strip + ground depth bands ---
+// Before: every frame redrew sky gradient + panorama + haze + spires + haze
+// (5 large passes) and ~414 ground cells, each cell a colour fill plus two
+// clipped full-atlas triangle draws (~435 drawImage + ~429 clips/frame,
+// ~9x screen overdraw) — worst exactly while rotating, when nothing can be
+// reused. Now the whole sky (gradient+panorama+haze+spires) is baked once
+// into a 360 strip and blitted as 1-2 slices, and the flat ground is 14
+// depth bands x 3 lateral segments of pattern fill (42 fills, mip-scaled
+// patterns far away). Same photos, same look, far less per-frame work.
+let skyStrip=null,skyKey='',groundPats=null;
+function buildSkyStrip(){
+ const panoH=Math.round(W*.7127); // panorama dest height at 142deg FOV
+ const stripW=Math.min(4096,Math.round(W*360/142));
+ skyStrip=document.createElement('canvas');skyStrip.width=stripW;skyStrip.height=panoH;
+ const c=skyStrip.getContext('2d'),hz=panoH*.88; // horizon line in strip coords
+ const sky=c.createLinearGradient(0,0,0,panoH*.87);
+ sky.addColorStop(0,'#565d63');sky.addColorStop(.6,'#8b8f8c');sky.addColorStop(1,'#b0a894');
+ c.fillStyle=sky;c.fillRect(0,0,stripW,panoH);
+ if(PANO.complete&&PANO.naturalWidth)c.drawImage(PANO,0,0,stripW,panoH);
+ let hz1=c.createLinearGradient(0,hz-panoH*.14,0,hz+panoH*.11);
+ hz1.addColorStop(0,'rgba(176,168,148,0)');hz1.addColorStop(1,'rgba(176,168,148,.20)');
+ c.fillStyle=hz1;c.fillRect(0,hz-panoH*.14,stripW,panoH*.25);
+ if(SPIRES.complete&&SPIRES.naturalWidth){const spH=panoH*(SPIRES.naturalHeight/720)*.62;
+  c.globalAlpha=.92;c.drawImage(SPIRES,0,hz-spH*.92,stripW,spH);c.globalAlpha=1;
+  const hz2=c.createLinearGradient(0,hz-panoH*.085,0,hz+panoH*.07);
+  hz2.addColorStop(0,'rgba(176,168,148,0)');hz2.addColorStop(1,'rgba(176,168,148,.18)');
+  c.fillStyle=hz2;c.fillRect(0,hz-panoH*.085,stripW,panoH*.155)}
+ skyStrip._panoH=panoH}
+function drawSky(fov,horizonY){
+ const key=W+'x'+H+'|'+(PANO.complete&&PANO.naturalWidth?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
+ if(key!==skyKey){skyKey=key;buildSkyStrip()}
+ ctx.fillStyle='#55503f';ctx.fillRect(0,0,W,H); // base behind strip/ground gaps
+ const destH=720*W/(2560*fov/360),destY=horizonY-destH*.88;
+ const srcW=skyStrip.width*fov/360;
+ let sx=skyStrip.width*(((P.yaw/(Math.PI*2))%1)+1)%1-srcW/2,drawn=0;
+ while(drawn<srcW){const segX=((sx%skyStrip.width)+skyStrip.width)%skyStrip.width;
+  const segW=Math.min(srcW-drawn,skyStrip.width-segX);
+  ctx.drawImage(skyStrip,segX,0,segW,skyStrip.height,drawn/srcW*W-2,destY,segW/srcW*W+4,destH);
+  sx+=segW;drawn+=segW}} // 2px overlap: no seam line
+function groundPatterns(){
+ if(groundPats||!GROUND.complete||!GROUND.naturalWidth)return groundPats;
+ groundPats=[256,128,64].map(px=>{ // pattern px per metre: near/mid/far mips
+  let src=GROUND;
+  if(px<256){src=document.createElement('canvas');src.width=src.height=px*4;
+   src.getContext('2d').drawImage(GROUND,0,0,px*4,px*4)}
+  return{pat:ctx.createPattern(src,'repeat'),px}});
+ return groundPats}
+const GROUND_BANDS=[.55,.85,1.25,1.8,2.6,3.7,5.2,7.3,10,14,19,26,36,50,70];
+function drawGroundBands(fov){
+ const pats=groundPatterns();if(!pats)return;
+ const tanH=Math.tan(fov*Math.PI/360),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+ const segs=[[-1,-.38],[-.38,.38],[.38,1]];
+ for(let bi=0;bi<GROUND_BANDS.length-1;bi++){
+  const ry0=GROUND_BANDS[bi],ry1=GROUND_BANDS[bi+1];
+  const pat=pats[ry1<=7.3?0:ry1<=19?1:2];
+  for(const[fa,fb]of segs){
+   // world corners: camera (rx,ry) -> world P + right*rx + fwd*ry
+   const corners=[[fa,ry0],[fb,ry0],[fb,ry1],[fa,ry1]].map(([fr,ry])=>{
+    const rx=fr*(ry*tanH*1.22+.6);
+    return{wx:P.x+rx*cy-ry*sy,wy:P.y+rx*sy+ry*cy}}); // inverse of project() rotation
+   const pts=corners.map(c=>project(c.wx,c.wy,0));
+   if(!pts.every(Boolean))continue;
+   if(Math.max(pts[0].y,pts[1].y)<0||Math.min(pts[2].y,pts[3].y)>H)continue; // off-screen band
+   if(Math.max(...pts.map(q=>q.x))<0||Math.min(...pts.map(q=>q.x))>W)continue;
+   // affine world->screen from 3 corners (exact at corners, graded bands
+   // keep perspective error invisible on a flat photo ground)
+   const[w0,w1,w3]=[corners[0],corners[1],corners[3]];
+   const den=(w1.wx-w0.wx)*(w3.wy-w0.wy)-(w3.wx-w0.wx)*(w1.wy-w0.wy);
+   if(!den)continue;
+   const a=((pts[1].x-pts[0].x)*(w3.wy-w0.wy)-(pts[3].x-pts[0].x)*(w1.wy-w0.wy))/den;
+   const b=((pts[1].y-pts[0].y)*(w3.wy-w0.wy)-(pts[3].y-pts[0].y)*(w1.wy-w0.wy))/den;
+   const cc=((w1.wx-w0.wx)*(pts[3].x-pts[0].x)-(w3.wx-w0.wx)*(pts[1].x-pts[0].x))/den;
+   const d=((w1.wx-w0.wx)*(pts[3].y-pts[0].y)-(w3.wx-w0.wx)*(pts[1].y-pts[0].y))/den;
+   ctx.save();ctx.beginPath();
+   pts.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));
+   ctx.closePath();ctx.clip();
+   ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip(); // never rasterise off-screen
+   // pattern space u=wx*px, v=wy*px (atlas period = 4m, tiles match old grid)
+   ctx.setTransform(a/pat.px,b/pat.px,cc/pat.px,d/pat.px,
+    pts[0].x-a*w0.wx-cc*w0.wy,pts[0].y-b*w0.wx-d*w0.wy);
+   ctx.fillStyle=pat.pat;
+   ctx.beginPath(); // fill the quad polygon in pattern space, not its bbox
+   corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
+   ctx.closePath();ctx.fill();
+   ctx.restore()}}}
+let YARD_ESS=null; // computed once, not filtered from 100+ props every frame
 function drawYard(t){
- // Panorama photo covers all far distance: sci-fi sky + mountains wrap the
- // horizon seamlessly (image edges cross-faded tileable). Yaw scrolls it,
- // pitch shifts the horizon, ADS/scope zooms into it. 3D is only near field.
  const fov=fovNow();
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const horizonY=H/2+P.pitch*f; // matches project(): far ground line
- const sky=ctx.createLinearGradient(0,0,0,H*.62);
- sky.addColorStop(0,'#565d63');sky.addColorStop(.6,'#8b8f8c');sky.addColorStop(1,'#b0a894');
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- if(PANO.complete&&PANO.naturalWidth){
-  const iw=PANO.naturalWidth,ih=PANO.naturalHeight;
-  const srcW=iw*Math.min(1,fov/360); // visible slice of the 360 panorama
-  let cx=((P.yaw/(Math.PI*2))%1+1)%1*iw; // yaw 0 = facing house (+y)
-  let sx=cx-srcW/2;
-  const destH=ih*W/srcW,destY=horizonY-destH*.88; // true aspect; mountain base on horizon, foothills behind ground
-  // draw in wrapping segments so the seam never shows
-  let drawn=0;
-  while(drawn<srcW){
-   const segX=((sx%iw)+iw)%iw,segW=Math.min(srcW-drawn,iw-segX);
-   ctx.drawImage(PANO,segX,0,segW,ih,drawn/srcW*W-2,destY,segW/srcW*W+4,destH); // 2px overlap: no segment seam line
-   sx+=segW;drawn+=segW}
-  // ash haze band where panorama meets the yard
-  const haze=ctx.createLinearGradient(0,horizonY-H*.10,0,horizonY+H*.08);
-  haze.addColorStop(0,'rgba(176,168,148,0)');haze.addColorStop(1,'rgba(176,168,148,.20)');
-  ctx.fillStyle=haze;ctx.fillRect(0,horizonY-H*.10,W,H*.18);
- }
- // layered parallax: foreground rock spires scroll faster than sky,
- // mid mountains slower — depth between planet sky and yard
- if(SPIRES.complete&&SPIRES.naturalWidth){
-  const iw=SPIRES.naturalWidth,ih=SPIRES.naturalHeight;
-  const srcW=iw*Math.min(1,fov/360); // same angular sweep as sky/ground: locked sync
-  let cx=(((P.yaw)/(Math.PI*2))%1+1)%1*iw; // 1:1 yaw sync, no drift vs horizon
-  let sx=cx-srcW/2;const destH=ih*W/srcW*.62,destY=horizonY-destH*.92;
-  ctx.save();ctx.globalAlpha=.92;let drawn=0;
-  while(drawn<srcW){const segX=((sx%iw)+iw)%iw,segW=Math.min(srcW-drawn,iw-segX);
-   ctx.drawImage(SPIRES,segX,0,segW,ih,drawn/srcW*W-2,destY,segW/srcW*W+4,destH); // overlap: no seam
-   sx+=segW;drawn+=segW}
-  ctx.restore();
-  const haze2=ctx.createLinearGradient(0,horizonY-H*.06,0,horizonY+H*.05);
-  haze2.addColorStop(0,'rgba(176,168,148,0)');haze2.addColorStop(1,'rgba(176,168,148,.18)');
-  ctx.fillStyle=haze2;ctx.fillRect(0,horizonY-H*.06,W,H*.11)}
- ctx.fillStyle='#55503f';ctx.fillRect(0,Math.max(horizonY,H*.40),W,H);
- // ALL ground is photo, condensed finer + natural: colour-matched earthy
- // atlas in a regular 4x4 pattern. LOD rings around the player keep the
- // pixels small where you can see them without extra load/lag:
- // 1m cells near (features half the old size), 2m mid, 8m far to horizon.
- // Behind-camera cells are culled in groundGrid, so draw count stays flat.
- const groundTile=(x,y,step)=>GT((((Math.round(x/step)%4)+4)%4)+4*(((Math.round(y/step)%4)+4)%4));
- const gcx=Math.round(P.x/2)*2,gcy=Math.round(P.y/2)*2; // snapped LOD centre: no swimming
- groundGrid(-64,64,-64,64,8,(x,y)=>groundTile(x,y,8));
- groundGrid(gcx-16,gcx+16,gcy-16,gcy+16,2,(x,y)=>groundTile(x,y,2));
- groundGrid(Math.round(P.x)-9,Math.round(P.x)+9,Math.round(P.y)-9,Math.round(P.y)+9,1,(x,y)=>groundTile(x,y,1));
+ drawSky(fov,horizonY); // 1-2 blits of the baked 360 sky strip
+ drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
  // puddles
  for(const[px,py]of[[-6,-8],[7,-10],[-8,5],[9,-3],[3,10]]){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
    ctx.beginPath();ctx.ellipse(p.x,p.y,260/p.ry*DPR,42/p.ry*DPR,0,0,7);ctx.fill()}}
- // scenery trimmed: ground, sky panorama, house, a few silhouettes only
- const ESS=new Set(['deadOak','willow','pine','tree','burntPickup','juniper','mossBoulder','stump','barrels','pallets','crates','sandbags']);
- const yardEss=YARD_PROPS.filter(p=>ESS.has(p[0])&&p[1]>YARD.x0&&p[1]<YARD.x1&&p[2]>YARD.y0&&p[2]<YARD.y1);
- drawProps(yardEss,t); // ground/sky focus, essentials inside smaller area only
+ if(!YARD_ESS){const ESS=new Set(['deadOak','willow','pine','tree','burntPickup','juniper','mossBoulder','stump','barrels','pallets','crates','sandbags']);
+  YARD_ESS=YARD_PROPS.filter(p=>ESS.has(p[0])&&p[1]>YARD.x0&&p[1]<YARD.x1&&p[2]>YARD.y0&&p[2]<YARD.y1)}
+ drawProps(YARD_ESS,t); // ground/sky focus, essentials inside smaller area only
 }
 function drawInterior(t){const ox=zoneOX();
  ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
@@ -666,6 +711,10 @@ function drawInterior(t){const ox=zoneOX();
 }
 function buildOverlay(){overlayDirty=false;overlayCv=document.createElement('canvas');overlayCv.width=W;overlayCv.height=H;
  const c=overlayCv.getContext('2d');
+ const fog=c.createLinearGradient(0,H*.08,0,H*.85); // static fog: baked, was a full-screen gradient fill every frame
+ fog.addColorStop(0,'rgba(168,170,164,0)');fog.addColorStop(.45,'rgba(168,170,164,.22)');
+ fog.addColorStop(.75,'rgba(168,170,164,.12)');fog.addColorStop(1,'rgba(168,170,164,0)');
+ c.fillStyle=fog;c.fillRect(0,H*.08,W,H*.77);
  const caL=c.createLinearGradient(0,0,W*.16,0);caL.addColorStop(0,'rgba(255,0,70,.20)');caL.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caL;c.fillRect(0,0,W*.16,H);
  const caR=c.createLinearGradient(W,0,W*.84,0);caR.addColorStop(0,'rgba(0,220,255,.20)');caR.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caR;c.fillRect(W*.84,0,W*.16,H);
  const caT=c.createLinearGradient(0,0,0,H*.12);caT.addColorStop(0,'rgba(0,220,255,.13)');caT.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caT;c.fillRect(0,0,W,H*.12);
@@ -708,14 +757,14 @@ function draw(){const t=performance.now()/1000;
   ctx.restore()}
  // subtle 3D filler: grass blades + dust motes near camera, scaler-capped
  if(!inHouse()&&PERF.t.fx>0){ctx.lineCap='round';
-  const gn=Math.round(46*PERF.t.fx);
+  const gn=Math.round(26*PERF.t.fx);
   for(let i=0;i<gn;i++){const gx=P.x+((hash(i,Math.floor(P.x/3))-.5)*22),gy=P.y+((hash(i*3,Math.floor(P.y/3))-.5)*22);
    const b=project(gx,gy,0),tp=project(gx+Math.sin(t*1.7+i)*.06,gy,.34+hash(i,9)*.3);
    if(b&&tp&&b.ry<26){ctx.strokeStyle='rgba(96,110,62,'+Math.max(.12,.55-b.ry/50)+')';
     ctx.lineWidth=Math.max(1,26/b.ry*DPR*.4);ctx.beginPath();ctx.moveTo(b.x,b.y);
     ctx.quadraticCurveTo(b.x+(tp.x-b.x)*.4,b.y+(tp.y-b.y)*.6,tp.x,tp.y);ctx.stroke()}}
   ctx.fillStyle='rgba(232,226,205,.35)';
-  const dn=Math.round(26*PERF.t.fx);
+  const dn=Math.round(14*PERF.t.fx);
   for(let i=0;i<dn;i++){const dx=(hash(i,53)*W+t*(9+i%5)*DPR)%W,dy=(hash(i,59)*H*.72+t*6*DPR)%(H*.72);
    ctx.globalAlpha=.10+.16*hash(i,61);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,67)*1.6)*DPR,0,7);ctx.fill()}
   ctx.globalAlpha=1}
@@ -759,17 +808,14 @@ function draw(){const t=performance.now()/1000;
   ctx.restore()}
  // fog / grade: grey fog outside, dim inside
  if(inHouse()){ctx.fillStyle='rgba(18,16,12,.34)';ctx.fillRect(0,0,W,H)}
- else{const fog=ctx.createLinearGradient(0,H*.08,0,H*.85);
-  fog.addColorStop(0,'rgba(168,170,164,0)');fog.addColorStop(.45,'rgba(168,170,164,.22)');fog.addColorStop(.75,'rgba(168,170,164,.12)');fog.addColorStop(1,'rgba(168,170,164,0)');
-  ctx.fillStyle=fog;ctx.fillRect(0,H*.08,W,H*.77);
-  ctx.fillStyle='rgba(225,224,216,.55)';
-  for(let i=0;i<24;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
+ else{ctx.fillStyle='rgba(225,224,216,.55)'; // fog baked into overlay
+  for(let i=0;i<12;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  // muzzle light spills onto room/yard + fine bodycam grain (quality pass)
  if(flash>0){const mg=ctx.createRadialGradient(W*.56,H*.72,10,W*.56,H*.72,H*.75);
   mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H)}
- ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<36*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
- ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<28*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<18*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<14*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
  // chromatic aberration + fisheye vignette: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
@@ -894,15 +940,16 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:2,detail:1,prop:72,fx:1},{dpr:1.6,detail:.7,prop:60,fx:.6},
-        {dpr:1.35,detail:.45,prop:48,fx:.3},{dpr:1.1,detail:.25,prop:38,fx:0}],
+ tiers:[{dpr:1.75,detail:1,prop:72,fx:1},{dpr:1.5,detail:.7,prop:60,fx:.6},
+        {dpr:1.25,detail:.45,prop:48,fx:.3},{dpr:1,detail:.25,prop:38,fx:0}],
  get t(){return this.tiers[this.level]},
- update(dtMs){this.ema=this.ema*.92+dtMs*.08;
-  this.spike=Math.max(dtMs,this.spike*.94); // decaying worst-frame memory
+ update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
+  this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
   if(this.cool>0)this.cool--;
-  const load=Math.max(this.ema,this.spike*.72);
-  if(load>24&&this.level<3&&this.cool===0){this.level++;this.cool=90;this.apply()}       // drop fast
-  else if(load<17.2&&this.level>0&&this.cool===0){this.level--;this.cool=300;this.apply()}}, // recover slow
+  const load=Math.max(this.ema,this.spike*.8);
+  if(load>21&&this.level<3&&this.cool===0){this.level+=load>34?2:1;if(this.level>3)this.level=3;
+   this.cool=18;this.apply()} // drop fast (was 90-frame cooldown: ~3s to bottom tier)
+  else if(load<16.5&&this.level>0&&this.cool===0){this.level--;this.cool=240;this.apply()}}, // recover slow
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(innerWidth*DPR);
    H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
