@@ -283,7 +283,7 @@ function drawRidges(){ // distant mountain snapshot copies on the horizon
   const x=i*260+(hash(i,j*3)-.5)*80,y=j*260+(hash(i*3,j)-.5)*80;
   const d=Math.hypot(x-P.x,y-P.y);if(d<150||d>460)continue;
   drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
-const P={x:0,y:-30,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
+const P={x:0,y:-30,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
 let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
@@ -299,7 +299,7 @@ function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
  const fov=130+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*47:0); // 130° bodycam, scope zoom to ~33°
  const f=(W/2)/Math.tan(fov*Math.PI/360);
- const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/4)*.014-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
+ const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
  let sx=W/2+rx/ry*f,sy=H/2-(z-1.28-P.z+bobY)/ry*f+P.pitch*f; // chest-mounted camera
  const nx=(sx-W/2)/(W/2),ny=(sy-H/2)/(H/2),r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.85); // fisheye edge stretch, eases off in ADS/scope
@@ -775,8 +775,15 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   {const fv=P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)-P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
-   TRACK.lean+=(Math.max(-1,Math.min(1,st/3))-TRACK.lean)*Math.min(1,dt*6)}
-  P.bob+=dt*(1.2+speed()*1.05); // natural stride bob, rate follows speed
+   TRACK.lean+=(Math.max(-1,Math.min(1,st/3))-TRACK.lean)*Math.min(1,dt*7)} // Bodycam roll smoothing dt*7 (rwengine FpsMode.hpp)
+  // Adapted from rwengine FpsCamera::update + Bodycam::update (FpsMode.hpp):
+  // bobPhase += dt*speed*1.6, bobAmount lerped dt*12 toward
+  // sin(phase)*0.035*clamp(speed/6); breathPhase rate 2.6 sprint / 1.1 idle.
+  {const sp2=speed();P.breath+=dt*(P.sprint?2.6:1.1);
+   if(sp2>.5&&P.ads<.5){P.bob+=dt*sp2*1.6;
+    const tgt=Math.sin(P.bob)*.035*Math.min(1,sp2/6);
+    P.bobAmt+=(tgt-P.bobAmt)*Math.min(1,dt*12)}
+   else P.bobAmt+=(Math.sin(P.breath)*.006-P.bobAmt)*Math.min(1,dt*8)}
   if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=500;P.y=-10.1;P.yaw=0;P.vx=P.vy=0;msg('INSIDE');setTimeout(()=>msg(''),3200)}
   else if(inHouse()&&zoneOf()==='ground'&&Math.abs(P.x-500)<1.1&&P.y<-11.5){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
   if(zoneCooldown>0)zoneCooldown-=dt;
