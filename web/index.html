@@ -592,7 +592,7 @@ function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha,z0){z0=z0||0;
   if(pts.every(q=>q&&q.ry>.85)&&pts[0].ry<90)
    if(!texQuad(img,pts,sx+sw*a,sy,sw/n,sh,alpha==null?1:alpha))quad(pts,'#5a554c',alpha)}}
 function groundGrid(x0,x1,y0,y1,step,texFn){
- const fx=Math.sin(P.yaw),fy=Math.cos(P.yaw); // forward: cull cells wholly behind camera
+ const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw); // camera forward (matches project): cull behind
  for(let x=x0;x<x1;x+=step)for(let y=y0;y<y1;y+=step){
   const dx=x+step/2-P.x,dy=y+step/2-P.y;
   if(dx*dx+dy*dy>3844||dx*fx+dy*fy<-step*.8)continue; // >62m or behind: no draw
@@ -1080,7 +1080,7 @@ function draw(){const t=performance.now()/1000;
  const hEl=document.getElementById('health'),hBars=Math.max(0,Math.ceil(playerHP/20));
  hEl.textContent='♥ '+Math.ceil(playerHP)+'  '+'▰'.repeat(hBars)+'▱'.repeat(5-hBars);
  hEl.style.color=playerHP<=30?'#ff5040':'';
- const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((P.yaw*180/Math.PI)%360+360)%360;
+ const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((-P.yaw*180/Math.PI)%360+360)%360; // yaw+ = view left, so heading is -yaw
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
  // BIRD-EYE minimap: top-down roofs/street/trees/path, player view cone
  const mm=document.getElementById('minimap').getContext('2d');
@@ -1092,8 +1092,8 @@ function draw(){const t=performance.now()/1000;
  const px2=mx(P.x);
  const py2=my(P.y);
  mm.fillStyle='rgba(255,240,180,.30)';mm.beginPath();mm.moveTo(px2,py2);
- mm.arc(px2,py2,17,P.yaw-Math.PI/2-.55,P.yaw-Math.PI/2+.55);mm.closePath();mm.fill(); // view cone
- mm.save();mm.translate(px2,py2);mm.rotate(P.yaw);mm.fillStyle='#fff';
+ mm.arc(px2,py2,17,-P.yaw-Math.PI/2-.55,-P.yaw-Math.PI/2+.55);mm.closePath();mm.fill(); // view cone
+ mm.save();mm.translate(px2,py2);mm.rotate(-P.yaw);mm.fillStyle='#fff';
  mm.beginPath();mm.moveTo(0,-6);mm.lineTo(4,5);mm.lineTo(-4,5);mm.closePath();mm.fill();mm.restore();
  if(MON.state==='alive'){const mxx=Math.max(8,Math.min(124,mx(MON.x))),myy=Math.max(8,Math.min(124,my(MON.y)));
   mm.fillStyle='#ff3b30';mm.beginPath();mm.arc(mxx,myy,4.5,0,7);mm.fill();
@@ -1247,7 +1247,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   else{mx=0;my=0}
   P.sprint=(sp>3.2&&my>0)?1:0;
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
-  const tx=(mx*c+my*s)*sp,ty=(my*c-mx*s)*sp;
+  // Camera basis, same as project(): forward=(-s,c), right=(c,s).
+  // Stick up (my+) = forward toward giant, down = back, left (mx-) = left, right = right, at ANY yaw.
+  const tx=(mx*c-my*s)*sp,ty=(my*c+mx*s)*sp;
   // Natural momentum: velocity steers toward target with limited acceleration,
   // so starting, stopping and turning arc smoothly instead of snapping.
   // Exponential-damped velocity (own version of CodePen FPS smoothing):
@@ -1257,7 +1259,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
   if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
   if(!collides(P.x,ny))P.y=ny;else P.vy*=.25;
-  {const fv=P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)-P.vy*Math.sin(P.yaw);
+  {const fv=-P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)+P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
    TRACK.lean=damp(TRACK.lean,Math.max(-1,Math.min(1,st/3)),9,dt);
@@ -1459,6 +1461,7 @@ function onGyro(e){if(e.alpha==null)return;
  GYRO.targetPitch=Math.max(-.75,Math.min(.75,tilt*Math.PI/180*.8));
  GYRO.on=true}
 function enableGyro(){ // called on PLAY tap (user gesture iOS requires)
+ GYRO.lastAlpha=null;GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch; // recalibrate: spawn faces giant, stick-up = forward
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
    DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',onGyro)}).catch(()=>{});
   }else addEventListener('deviceorientation',onGyro)}catch(e){}}
