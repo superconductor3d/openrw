@@ -11,6 +11,10 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
+#pano{position:absolute;inset:0;overflow:hidden;background:#55503f;pointer-events:none}
+#panoTrack{position:absolute;left:0;top:0;width:6400px;height:900px;will-change:transform;transform-origin:0 0}
+#panoTrack canvas{position:absolute;top:0;width:3200px;height:900px}
+#game{position:absolute;inset:0}
 #hud{position:absolute;inset:0;pointer-events:none}
 #rec{position:absolute;top:14px;left:16px;font:700 15px monospace;text-shadow:0 1px 3px #000}
 #rec b{color:#ff3b30;animation:blink 1.2s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
@@ -52,6 +56,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #msg{bottom:150px;font-size:12px}
 }
 </style></head><body><div id="wrap">
+<div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3200px"></canvas></div></div>
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> AXON BODY 3</div><div id="stamp"></div>
@@ -64,7 +69,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  </div>
 </div></div>
 <script>
-const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no page compositing per frame
+const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
 let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(1.75,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}addEventListener('resize',rs);rs();
 // --- Tiered lazy loader (loading fix) ---
 // Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
@@ -578,36 +583,39 @@ function drawHouse(){
 // into a 360 strip and blitted as 1-2 slices, and the flat ground is 14
 // depth bands x 3 lateral segments of pattern fill (42 fills, mip-scaled
 // patterns far away). Same photos, same look, far less per-frame work.
-let skyStrip=null,skyKey='',groundPats=null;
+let skyKey='',groundPats=null,panoTransform='';
+const PANO_W=3200,PANO_H=900,panoTrack=document.getElementById('panoTrack');
 function buildSkyStrip(){
- const panoH=Math.round(W*.7127); // panorama dest height at 142deg FOV
- const stripW=Math.min(4096,Math.round(W*360/142));
- skyStrip=document.createElement('canvas');skyStrip.width=stripW;skyStrip.height=panoH;
- const c=skyStrip.getContext('2d'),hz=panoH*.88; // horizon line in strip coords
- const sky=c.createLinearGradient(0,0,0,panoH*.87);
- sky.addColorStop(0,'#565d63');sky.addColorStop(.6,'#8b8f8c');sky.addColorStop(1,'#b0a894');
- c.fillStyle=sky;c.fillRect(0,0,stripW,panoH);
- if(PANO.complete&&PANO.naturalWidth)c.drawImage(PANO,0,0,stripW,panoH);
- let hz1=c.createLinearGradient(0,hz-panoH*.14,0,hz+panoH*.11);
- hz1.addColorStop(0,'rgba(176,168,148,0)');hz1.addColorStop(1,'rgba(176,168,148,.20)');
- c.fillStyle=hz1;c.fillRect(0,hz-panoH*.14,stripW,panoH*.25);
- if(SPIRES.complete&&SPIRES.naturalWidth){const spH=panoH*(SPIRES.naturalHeight/720)*.62;
-  c.globalAlpha=.92;c.drawImage(SPIRES,0,hz-spH*.92,stripW,spH);c.globalAlpha=1;
-  const hz2=c.createLinearGradient(0,hz-panoH*.085,0,hz+panoH*.07);
-  hz2.addColorStop(0,'rgba(176,168,148,0)');hz2.addColorStop(1,'rgba(176,168,148,.18)');
-  c.fillStyle=hz2;c.fillRect(0,hz-panoH*.085,stripW,panoH*.155)}
- skyStrip._panoH=panoH}
+ // Baked ONCE at fixed resolution (never on resize/DPR/rotation): gradient +
+ // panorama photo + haze + spires into two identical side-by-side copies so
+ // the wrap seam is covered by the second copy. After this, turning only
+ // translates the layer (GPU compositing) — zero canvas redraw per frame.
+ for(const id of['panoA','panoB']){
+  const c=document.getElementById(id).getContext('2d'),hz=PANO_H*.88;
+  const sky=c.createLinearGradient(0,0,0,PANO_H*.87);
+  sky.addColorStop(0,'#565d63');sky.addColorStop(.6,'#8b8f8c');sky.addColorStop(1,'#b0a894');
+  c.fillStyle=sky;c.fillRect(0,0,PANO_W,PANO_H);
+  if(PANO.complete&&PANO.naturalWidth)c.drawImage(PANO,0,0,PANO_W,PANO_H);
+  let hz1=c.createLinearGradient(0,hz-PANO_H*.14,0,hz+PANO_H*.11);
+  hz1.addColorStop(0,'rgba(176,168,148,0)');hz1.addColorStop(1,'rgba(176,168,148,.20)');
+  c.fillStyle=hz1;c.fillRect(0,hz-PANO_H*.14,PANO_W,PANO_H*.25);
+  if(SPIRES.complete&&SPIRES.naturalWidth){const spH=PANO_H*(SPIRES.naturalHeight/720)*.62;
+   c.globalAlpha=.92;c.drawImage(SPIRES,0,hz-spH*.92,PANO_W,spH);c.globalAlpha=1;
+   const hz2=c.createLinearGradient(0,hz-PANO_H*.085,0,hz+PANO_H*.07);
+   hz2.addColorStop(0,'rgba(176,168,148,0)');hz2.addColorStop(1,'rgba(176,168,148,.18)');
+   c.fillStyle=hz2;c.fillRect(0,hz-PANO_H*.085,PANO_W,PANO_H*.155)}}}
 function drawSky(fov,horizonY){
- const key=W+'x'+H+'|'+(PANO.complete&&PANO.naturalWidth?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
+ // Rebuild only when a source photo arrives — never for yaw/pitch/resize.
+ const key=(PANO.complete&&PANO.naturalWidth?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
  if(key!==skyKey){skyKey=key;buildSkyStrip()}
- ctx.fillStyle='#55503f';ctx.fillRect(0,0,W,H); // base behind strip/ground gaps
- const destH=720*W/(2560*fov/360),destY=horizonY-destH*.88;
- const srcW=skyStrip.width*fov/360;
- let sx=skyStrip.width*(((P.yaw/(Math.PI*2))%1)+1)%1-srcW/2,drawn=0;
- while(drawn<srcW){const segX=((sx%skyStrip.width)+skyStrip.width)%skyStrip.width;
-  const segW=Math.min(srcW-drawn,skyStrip.width-segX);
-  ctx.drawImage(skyStrip,segX,0,segW,skyStrip.height,drawn/srcW*W-2,destY,segW/srcW*W+4,destH);
-  sx+=segW;drawn+=segW}} // 2px overlap: no seam line
+ ctx.clearRect(0,0,W,H); // reveal the stable panorama layer behind
+ const cssW=innerWidth,scale=(cssW*360/fov)/PANO_W;
+ const destH=PANO_H*scale,destY=horizonY/DPR-destH*.88;
+ const srcW=PANO_W*fov/360;
+ let sx=PANO_W*(((P.yaw/(Math.PI*2))%1)+1)%1-srcW/2;
+ sx=((sx%PANO_W)+PANO_W)%PANO_W; // wrap into first copy; second covers seam
+ const tr='translate3d('+(-sx*scale).toFixed(2)+'px,'+destY.toFixed(2)+'px,0) scale('+scale.toFixed(5)+')';
+ if(tr!==panoTransform){panoTransform=tr;panoTrack.style.transform=tr}} // offset only, no redraw
 function groundPatterns(){
  if(groundPats||!GROUND.complete||!GROUND.naturalWidth)return groundPats;
  groundPats=[256,128,64].map(px=>{ // pattern px per metre: near/mid/far mips
