@@ -53,7 +53,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}addEventListener('resize',rs);rs();
 // generated realistic texture images (original, in assets/)
-const TEX={};for(const n of['building','road','atlas','arms']){const i=new Image();i.src='assets/'+n+'.jpg';TEX[n]=i}
+const TEX={};for(const n of['building','road','atlas','arms','facades','ground','nature','avatar']){const i=new Image();i.src='assets/'+n+'.jpg';TEX[n]=i}
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 const P={x:0,y:0,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
 let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
@@ -78,7 +78,7 @@ function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
  const fov=115+Math.min(14,speed()*1.4)-P.ads*38;
  const f=(W/2)/Math.tan(fov*Math.PI/360);
- const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/6)*.045-P.land;
+ const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/6)*.022-P.land;
  return{x:W/2+rx/ry*f,y:H/2-(z-1.35-P.z+bobY)/ry*f+P.pitch*f,ry,f}}
 function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
@@ -110,7 +110,7 @@ function draw(){const t=performance.now()/1000;genAround();
  const sky=ctx.createLinearGradient(0,0,0,H*.62);sky.addColorStop(0,'#3a3f4a');sky.addColorStop(.45,'#7a6a58');sky.addColorStop(.75,'#c98a4b');sky.addColorStop(1,'#e0b27a');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  if(TEX.atlas.complete&&TEX.atlas.naturalWidth){ctx.globalAlpha=.55;
-  ctx.drawImage(TEX.atlas,384,384,384,384,-W*.1,-H*.25,W*1.2,H*.85);ctx.globalAlpha=1}
+  ctx.drawImage(TEX.nature.complete&&TEX.nature.naturalWidth?TEX.nature:TEX.atlas,0,512,512,512,-W*.1,-H*.25,W*1.2,H*.85);ctx.globalAlpha=1}
  ctx.fillStyle='rgba(255,150,60,.55)';ctx.beginPath();ctx.arc(W*.8,H*.15,H*.07,0,7);ctx.fill();
  // distant hills silhouette
  ctx.fillStyle='rgba(60,58,52,.7)';ctx.beginPath();ctx.moveTo(0,H*.58);
@@ -120,21 +120,24 @@ function draw(){const t=performance.now()/1000;genAround();
  const sorted=[...items.values()].sort((a,b)=>((b.x-P.x)**2+(b.y-P.y)**2)-((a.x-P.x)**2+(a.y-P.y)**2));
  // ground first
  for(const it of sorted){const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>290)continue;
-  if(it.t==='road')groundQuad(it.x,it.y,CELL,CELL,TEX.road,0,0,768,768,'#33373c');
-  else if(it.t==='field')groundQuad(it.x,it.y,CELL,CELL,TEX.atlas,384,0,384,384,'#7a8a4a');
-  else if(it.t==='water'){groundQuad(it.x,it.y,CELL,CELL,null,0,0,1,1,'#3d6f8e');
+  if(it.t==='road')groundQuad(it.x,it.y,CELL,CELL,hash(it.x,it.y)<.5?TEX.ground:TEX.road,0,0,512,512,'#33373c');
+  else if(it.t==='field')groundQuad(it.x,it.y,CELL,CELL,TEX.nature,0,0,512,512,'#7a8a4a');
+  else if(it.t==='water'){groundQuad(it.x,it.y,CELL,CELL,TEX.nature,512,0,512,512,'#3d6f8e');
    const p=project(it.x+14,it.y+14,.05);if(p){ctx.fillStyle='rgba(255,255,255,.35)';
     ctx.fillRect(p.x-30*DPR,p.y,60*DPR,2*DPR)}}
   else if(it.t==='grass'||it.t==='trees'||it.t==='rocks'||it.t==='hill')
-   groundQuad(it.x,it.y,CELL,CELL,TEX.atlas,384,0,384,384,'#5d7a42');
-  else if(it.t==='building')groundQuad(it.x-5,it.y-5,CELL,CELL,TEX.atlas,0,0,384,384,'#8b8f8c')}
+   groundQuad(it.x,it.y,CELL,CELL,hash(it.x*3,it.y)<.4?TEX.ground:TEX.nature,hash(it.x*3,it.y)<.4?512:0,hash(it.x*3,it.y)<.4?0:0,512,512,'#5d7a42');
+  else if(it.t==='building')groundQuad(it.x-5,it.y-5,CELL,CELL,TEX.nature,512,512,512,512,'#8b8f8c')}
  // objects
  for(const it of sorted){const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>290)continue;
   if(it.t==='building'){const cs=[[it.x,it.y],[it.x+it.w,it.y],[it.x+it.w,it.y+it.d],[it.x,it.y+it.d]];
    for(let i=0;i<4;i++){const a=cs[i],b=cs[(i+1)%4];
     const pts=[project(a[0],a[1],0),project(b[0],b[1],0),project(b[0],b[1],it.h),project(a[0],a[1],it.h)];
     if(!pts.every(Boolean))continue;const a2=Math.max(.25,1-pts[0].ry/280);
-    if(!texQuad(TEX.building,pts,0,0,768,768,a2))quad(pts,'#6e6258',a2);
+    const fv=Math.floor(hash(it.x+i,it.y)*5);
+    const fok=fv<4?texQuad(TEX.facades,pts,(fv%2)*512,Math.floor(fv/2)*512,512,512,a2)
+                  :texQuad(TEX.building,pts,0,0,768,768,a2);
+    if(!fok)quad(pts,'#6e6258',a2);
     if(i%2)quad(pts,'rgba(0,0,0,.22)',a2)}
    quad(cs.map(c=>project(c[0],c[1],it.h)),'#2c2a26',.95);
    const rp=project(it.x+it.w/2,it.y+it.d/2,it.h);if(rp&&rp.ry<160){ctx.fillStyle='rgba(20,18,16,.55)';
@@ -186,12 +189,12 @@ function limb(x1,y1,x2,y2,w,tex,sx,sy){ctx.save();ctx.lineCap='round';
  if(tex&&tex.complete&&tex.naturalWidth)ctx.drawImage(tex,sx,sy,300,300,Math.min(x1,x2)-w,Math.min(y1,y2)-w,Math.abs(x2-x1)+w*2,Math.abs(y2-y1)+w*2);
  ctx.restore()}
 function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4,0,7);ctx.clip();
- if(TEX.arms.complete&&TEX.arms.naturalWidth)ctx.drawImage(TEX.arms,250,250,280,280,x-r*1.4,y-r*1.4,r*2.8,r*2.8);
+ if(TEX.arms.complete&&TEX.arms.naturalWidth)ctx.drawImage(TEX.avatar.complete&&TEX.avatar.naturalWidth?TEX.avatar:TEX.arms,0,0,512,512,x-r*1.4,y-r*1.4,r*2.8,r*2.8);
  else{ctx.fillStyle='#8a5a3b';ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.restore();
  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5*DPR;
  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
 function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
- const bobY=Math.sin(P.bob*2)*10*run*DPR,bobX=Math.cos(P.bob)*7*run*DPR;
+ const bobY=Math.sin(P.bob*2)*5*run*DPR,bobX=Math.cos(P.bob)*3.5*run*DPR;
  const lookDown=Math.max(0,Math.min(1,(P.pitch-.08)*2.2)); // legs show looking down
  const legVis=Math.max(lookDown*.95,run*.45,P.slide>0?.9:0);
  // LEGS + feet (stride animated)
@@ -202,18 +205,18 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    const hipX=W/2+side*W*.085+bobX,hipY=H*1.02;
    const kneeX=hipX+side*W*.02+stride*W*.015,kneeY=H*(.93-lift*.05-lookDown*.1);
    const footX=hipX+stride*W*.055,footY=H*(1.0-lift*.13-lookDown*.16)+(P.slide>0?side*H*.03:0);
-   limb(hipX,hipY,kneeX,kneeY,W*.075,TEX.arms,60,60);          // thigh, pants texture
-   limb(kneeX,kneeY,footX,footY,W*.058,TEX.arms,60,420);       // shin
+   limb(hipX,hipY,kneeX,kneeY,W*.075,TEX.avatar,512,0);          // thigh, pants texture
+   limb(kneeX,kneeY,footX,footY,W*.058,TEX.avatar,512,0);       // shin
    ctx.fillStyle='#191b1e';ctx.save();ctx.translate(footX,footY);ctx.rotate(stride*.25);
    ctx.beginPath();ctx.ellipse(W*.018,0,W*.045,H*.022,0,0,7);ctx.fill(); // shoe
    ctx.fillStyle='#e8e8e8';ctx.fillRect(-W*.028,H*.012,W*.09,H*.008);ctx.restore()}
   ctx.restore()}
  // ARMS + rifle
- const cx=W*(.585-P.ads*.085)+bobX,cy=H*(1.0-P.ads*.30)+bobY,s=H/900*(1+P.ads*.3);
+ const cx=W*(.55-P.ads*.05)+bobX,cy=H*(1.0-P.ads*.30)+bobY,s=H/900*(1+P.ads*.3);
  const shR={x:W*1.02,y:H*1.05},shL={x:-W*.02,y:H*1.08};
  const grip={x:cx-26*s,y:cy-78*s},fore={x:cx-8*s,y:cy-238*s};
- limb(shR.x,shR.y,grip.x+34*s,grip.y+46*s,W*.07,TEX.arms,420,80);   // right arm sleeve
- limb(shL.x,shL.y,fore.x-30*s,fore.y+40*s,W*.065,TEX.arms,40,80);   // left arm sleeve
+ limb(shR.x,shR.y,grip.x+34*s,grip.y+46*s,W*.07,TEX.avatar,512,0);   // right arm sleeve
+ limb(shL.x,shL.y,fore.x-30*s,fore.y+40*s,W*.065,TEX.avatar,512,0);   // left arm sleeve
  ctx.save();ctx.translate(cx,cy);ctx.rotate(-.05+P.ads*.05+(firing?Math.random()*.008:0));
  ctx.fillStyle='#15181c';
  ctx.fillRect(-13*s,-330*s,25*s,330*s);ctx.fillRect(-20*s,-218*s,40*s,122*s);
@@ -227,7 +230,16 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  ctx.restore();
  hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
 }
-let last=performance.now(),lookVX=0,lookVY=0;
+function collides(px,py){const R=.48;
+  for(const it of items.values()){if(Math.abs(it.x-px)>60||Math.abs(it.y-py)>60)continue;
+   if(it.t==='building'&&px>it.x-R&&px<it.x+it.w+R&&py>it.y-R&&py<it.y+it.d+R)return true;
+   if(it.t==='trees')for(let k=0;k<it.n;k++){const tx=it.x+4+hash(it.x,k)*20,ty=it.y+4+hash(it.y,k*2)*20;
+    if((px-tx)**2+(py-ty)**2<(.55+R)**2)return true}
+   if(it.t==='rocks')for(let k=0;k<it.n;k++){const tx=it.x+5+hash(it.x,k)*18,ty=it.y+5+hash(it.y,k)*18;
+    if((px-tx)**2+(py-ty)**2<(1.1+R)**2)return true}
+   if(it.t==='hill'&&P.z<1&&(px-it.x-14)**2+(py-it.y-14)**2<36)return true}
+  return false}
+ let last=performance.now(),lookVX=0,lookVY=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(playing){
   // smooth look inertia
@@ -245,7 +257,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const tx=(mx*c+my*s)*sp,ty=(my*c-mx*s)*sp;
   const accel=P.z>0?2.2:(m>.12?7.5:9); // fluid accel / friction
   P.vx+=(tx-P.vx)*Math.min(1,dt*accel);P.vy+=(ty-P.vy)*Math.min(1,dt*accel);
-  P.x+=P.vx*dt;P.y+=P.vy*dt;P.bob+=speed()*dt*1.55;
+  const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
+  if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
+  if(!collides(P.x,ny))P.y=ny;else P.vy*=.25;
+  P.bob+=speed()*dt*1.55;
   if(P.slide>0)P.slide-=dt;
   if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=0){P.z=0;P.vz=0;P.land=.09}}
   P.land*=Math.pow(.001,dt);
