@@ -40,7 +40,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump">JUMP</button><button class="btn" id="reload">RELOAD</button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
-  <p class="sub">Open-world bodycam FPS — wide 115° POV, assault rifle, fast fluid movement, visible arms &amp; legs, end-of-world scenery: ruined sparse buildings, cracked roads, overgrowth, dead trees, ash, fog, debris, hills and water.</p>
+  <p class="sub">Open-world bodycam FPS — wide 115° POV, assault rifle, fast fluid movement, visible arms &amp; legs, end-of-world scenery built from photorealistic snapshots — ruins, wrecked trucks, dead trees, rocks, soldiers — copied and placed around you as you move, with ash, fog and debris.</p>
   <p class="sub"><b>Your game, your files:</b> pick your legitimate game folder. Files stay on your device — nothing uploaded or hosted. Without files, the built-in open scenery plays.</p>
   <input type="file" id="picker" webkitdirectory multiple hidden>
   <button class="cta" id="pick">📁 Pick my game folder</button>
@@ -57,6 +57,91 @@ let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWi
 // generated realistic texture images (original, in assets/)
 const TEX={};for(const n of['building','road','atlas','arms','facades','ground','nature','avatar']){const i=new Image();i.src='assets/'+n+'.jpg';TEX[n]=i}
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
+// --- PHOTOREAL SNAPSHOT BILLBOARDS ---
+// Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
+// placing them where needed while you play. Each snapshot is a flat photo
+// cutout (transparent WebP atlas) stood upright in the world and always turned
+// to face the camera ("billboard" — the technique classic games used for
+// trees/props). Copies stream in procedurally around the player as they move,
+// with scale, mirror-flip, tint, fog fade and a ground shadow varied per copy
+// so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
+// walking right up to it or seeing it from the side reveals it is flat —
+// collision keeps you from walking through solid ones, and fog/ash hide edges.
+const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks']){
+ const i=new Image();i.src='assets/snap-'+n+'.webp';SNAP_IMG[n]=i}
+// object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
+const SNAP_BOX={
+ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
+nature:[[.18,.073,.815,.995],[.047,.049,.964,.995],[.102,.281,.878,.831],[.016,.297,.995,.776],[.07,.182,.945,.857],[.026,.31,.961,.781],[.19,.031,.81,.969],[.065,.336,.984,.773],[.151,.036,.888,.969]],
+soldiers:[[.273,.018,.763,.982],[.104,.086,.948,.935],[.156,.031,.857,.987],[.073,.078,.953,.94],[.297,.018,.729,.997],[.091,.047,.906,.995],[.255,.023,.87,.987],[.156,.01,.911,.99],[.198,.018,.802,.979]],
+landmarks:[[.302,.062,.763,.997],[.211,.055,.833,.997],[.195,.078,.76,.997],[.047,.02,.951,.815],[.031,.02,.964,.81],[.039,.02,.966,.935],[.0,.284,.997,.721],[.0,.284,.997,.763],[.0,.195,.997,.802]]};
+// [atlas, cell, world height m, collision radius m]
+const SNAP_DEF={
+ ruinWall:['ruins',0,7,4.5],church:['ruins',1,11,6],ruinHouse:['ruins',2,7,4.5],
+ truck:['ruins',3,2.3,3],car:['ruins',4,1.9,2.6],rubble:['ruins',5,2.6,3],
+ barriers:['ruins',6,1.7,2.6],shack:['ruins',7,4.2,3.5],chimney:['ruins',8,7.5,3.5],
+ deadTree:['nature',0,8.5,.8],tree:['nature',1,9,.8],boulders:['nature',2,3.2,2.6],
+ hillSnap:['nature',3,4.5,6],bush:['nature',4,1.7,0],log:['nature',5,1.5,1.6],
+ cliff:['nature',6,11,4],grassTuft:['nature',7,1.1,0],pine:['nature',8,9.5,.8],
+ tower:['landmarks',0,17,3],windmill:['landmarks',1,14,3.5],pylon:['landmarks',2,19,2.5],
+ crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
+ ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
+const SNAP_COMMON=['deadTree','deadTree','deadTree','tree','tree','pine','pine','bush','bush','bush','grassTuft','grassTuft','grassTuft','boulders','boulders','log','rubble','barriers','crates','sandbags'];
+const SNAP_BIG=['ruinWall','ruinHouse','shack','chimney','cliff','hillSnap','arch','tent','truck','car','ruinWall','shack','church','bus'];
+const SNAP_LAND=['tower','windmill','pylon'];
+const SNAP_GRID=15;
+function snapAt(i,j){ // deterministic copy placement for one world cell
+ const h=hash(i*1.71,j*2.33);if(h>.34)return null;
+ const x=i*SNAP_GRID+(hash(i,j*3.1)-.5)*9,y=j*SNAP_GRID+(hash(i*2.7,j)-.5)*9;
+ if(Math.abs(x)<11&&Math.abs(y)<11)return null; // keep spawn clear
+ const h2=hash(i*3.7,j*1.3);let type;
+ const onRoad=((x%168)+168)%168<26||((y%168)+168)%168<26;
+ if(h2<.72)type=SNAP_COMMON[Math.floor(hash(i*5.1,j*4.3)*SNAP_COMMON.length)];
+ else if(h2<.94)type=SNAP_BIG[Math.floor(hash(i*4.9,j*5.7)*SNAP_BIG.length)];
+ else if(i%4===0&&j%4===0)type=SNAP_LAND[Math.floor(hash(i,j*6.1)*SNAP_LAND.length)];
+ else type=SNAP_BIG[Math.floor(hash(i*6.3,j*3.9)*SNAP_BIG.length)];
+ if(onRoad&&hash(i*7.7,j*8.9)<.35)type=['truck','car','barriers','rubble','sandbags'][Math.floor(hash(i*9.1,j)*5)];
+ return{type,x,y,scale:.8+hash(i*8.3,j*7.9)*.55,flip:hash(i*9.7,j*6.7)<.5,
+  bright:.84+hash(i*4.1,j*9.3)*.26,sat:.78+hash(i*6.9,j*4.7)*.34,seed:hash(i*11.3,j*10.1)}}
+function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
+ const img=SNAP_IMG[atlas];if(!img.complete||!img.naturalWidth)return false;
+ const base=project(x,y,0),top=project(x,y,hgt);if(!base||!top)return false;
+ const box=SNAP_BOX[atlas][idx],bw=box[2]-box[0],bh=box[3]-box[1];
+ const objH=Math.max(1,base.y-top.y),objW=objH*(bw/bh);
+ if(objH<3||base.x<-objW||base.x>W+objW)return false; // off-screen / too small
+ const cellW=objW/bw,cellH=objH/bh;
+ const d=base.ry,fogA=Math.max(.32,Math.min(1,1.12-d/300));
+ // ground shadow / contact darkening, offset away from sun
+ ctx.save();ctx.globalAlpha=.34*fogA*(alphaMul==null?1:alphaMul);
+ ctx.fillStyle='#14100b';ctx.beginPath();
+ ctx.ellipse(base.x+objW*.14,base.y,objW*.46,Math.max(1.5,objW*.055),0,0,7);ctx.fill();ctx.restore();
+ ctx.save();ctx.globalAlpha=fogA*(alphaMul==null?1:alphaMul);
+ const sep=Math.min(.42,Math.max(0,(d-70)/520)); // ash/fog colour wash with distance
+ ctx.filter='brightness('+(bright||1).toFixed(2)+') saturate('+(sat||1).toFixed(2)+') sepia('+sep.toFixed(2)+')';
+ ctx.translate(base.x+(sway||0),base.y);if(flip)ctx.scale(-1,1);
+ ctx.drawImage(img,(idx%3)*384,Math.floor(idx/3)*384,384,384,
+  -cellW/2,-cellH*(box[3]),cellW,cellH);
+ ctx.restore();return true}
+function drawSnaps(t,minD,maxD,cap){
+ const ci=Math.round(P.x/SNAP_GRID),cj=Math.round(P.y/SNAP_GRID),R=17,list=[];
+ for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){
+  const s=snapAt(i,j);if(!s)continue;
+  const d=Math.hypot(s.x-P.x,s.y-P.y);
+  const tall=SNAP_DEF[s.type][2]>=11;
+  if(d<minD||d>(tall?330:maxD))continue;list.push([d,s])}
+ list.sort((a,b)=>b[0]-a[0]);
+ let drawn=0;
+ for(const[d,s]of list){if(drawn>(cap||80))break;
+  const def=SNAP_DEF[s.type];
+  const sway=(s.type==='tree'||s.type==='pine'||s.type==='bush'||s.type==='grassTuft')
+   ?Math.sin(t*1.3+s.seed*20)*Math.min(6,900/Math.max(20,d))*DPR*.4:0; // wind sway = parallax life
+  if(drawBillboard(def[0],def[1],s.x,s.y,def[2]*s.scale,s.flip,s.bright,s.sat,1,sway))drawn++}}
+function drawRidges(){ // distant mountain snapshot copies on the horizon
+ const ci=Math.round(P.x/260),cj=Math.round(P.y/260);
+ for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){
+  const x=i*260+(hash(i,j*3)-.5)*80,y=j*260+(hash(i*3,j)-.5)*80;
+  const d=Math.hypot(x-P.x,y-P.y);if(d<150||d>460)continue;
+  drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
 const P={x:0,y:0,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
 let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
@@ -123,6 +208,7 @@ function draw(){const t=performance.now()/1000;genAround();
  ctx.fillStyle='rgba(60,58,52,.7)';ctx.beginPath();ctx.moveTo(0,H*.58);
  for(let x=0;x<=W;x+=W/24)ctx.lineTo(x,H*.58-Math.abs(Math.sin(x*.004+P.yaw*3))*H*.09-((x/W*7+P.yaw)%1)*8*DPR);
  ctx.lineTo(W,H*.62);ctx.lineTo(0,H*.62);ctx.fill();
+ drawRidges(); // photoreal mountain snapshots on horizon
  ctx.fillStyle='#4c4a3a';ctx.fillRect(0,H*.585,W,H*.415);
  const sorted=[...items.values()].sort((a,b)=>((b.x-P.x)**2+(b.y-P.y)**2)-((a.x-P.x)**2+(a.y-P.y)**2));
  // ground first
@@ -135,6 +221,7 @@ function draw(){const t=performance.now()/1000;genAround();
   else if(it.t==='grass'||it.t==='trees'||it.t==='rocks'||it.t==='hill')
    groundQuad(it.x,it.y,CELL,CELL,hash(it.x*3,it.y)<.4?TEX.ground:TEX.nature,hash(it.x*3,it.y)<.4?512:0,hash(it.x*3,it.y)<.4?0:0,512,512,'#5d7a42');
   else if(it.t==='building')groundQuad(it.x-5,it.y-5,CELL,CELL,TEX.nature,512,512,512,512,'#8b8f8c')}
+ drawSnaps(t,72,255,70); // far snapshot copies (behind buildings)
  // objects
  for(const it of sorted){const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>290)continue;
   if(it.t==='building'){const cs=[[it.x,it.y],[it.x+it.w,it.y],[it.x+it.w,it.y+it.d],[it.x,it.y+it.d]];
@@ -155,15 +242,16 @@ function draw(){const t=performance.now()/1000;genAround();
    const rp=project(it.x+it.w/2,it.y+it.d/2,it.h);if(rp&&rp.ry<160){ctx.fillStyle='rgba(20,18,16,.55)';
     ctx.beginPath();ctx.moveTo(rp.x-40*DPR,rp.y);ctx.lineTo(rp.x-12*DPR,rp.y-26*DPR);
     ctx.lineTo(rp.x+8*DPR,rp.y-6*DPR);ctx.lineTo(rp.x+34*DPR,rp.y-30*DPR);ctx.lineTo(rp.x+44*DPR,rp.y);ctx.fill()}}
-  else if(it.t==='trees')for(let k=0;k<it.n;k++)
+  else if(it.t==='trees'&&!SNAP_IMG.nature.complete)for(let k=0;k<it.n;k++)
    drawTree(it.x+4+hash(it.x,k)*20,it.y+4+hash(it.y,k*2)*20,.8+hash(k,it.x)*.9,d);
-  else if(it.t==='rocks')for(let k=0;k<it.n;k++){const x=it.x+5+hash(it.x,k)*18,y=it.y+5+hash(it.y,k)*18,s=1+hash(k,it.y)*2.2;
+  else if(it.t==='rocks'&&!SNAP_IMG.nature.complete)for(let k=0;k<it.n;k++){const x=it.x+5+hash(it.x,k)*18,y=it.y+5+hash(it.y,k)*18,s=1+hash(k,it.y)*2.2;
    const pts=[project(x,y,0),project(x+s*2,y,0),project(x+s,y+s*.8,s),project(x+s*.2,y+s*.6,s*.7)];
    quad(pts,'#6d6a63',Math.max(.3,1-d/280));quad(pts,'rgba(255,255,255,.12)')}
-  else if(it.t==='hill'){const pts=[project(it.x,it.y+CELL,0),project(it.x+CELL,it.y+CELL,0),
+  else if(it.t==='hill'&&!SNAP_IMG.nature.complete){const pts=[project(it.x,it.y+CELL,0),project(it.x+CELL,it.y+CELL,0),
     project(it.x+14,it.y+14,it.h)];quad(pts,'#55703f',Math.max(.25,1-d/300));
    const pts2=[project(it.x,it.y,0),project(it.x+CELL,it.y,0),project(it.x+14,it.y+14,it.h)];
    quad(pts2,'#476233',Math.max(.25,1-d/300))}}
+ drawSnaps(t,0,72,60); // near snapshot copies (in front)
  // cracks + debris + abandoned props
  for(const it of sorted){const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>150)continue;
   if(it.t==='road'){ctx.strokeStyle='rgba(10,10,10,.65)';ctx.lineWidth=2*DPR;
@@ -174,7 +262,7 @@ function draw(){const t=performance.now()/1000;genAround();
    if(p&&p.ry<120){const sc=900/p.ry*DPR;ctx.fillStyle=hash(it.x,it.y)<.5?'#4a3b2c':'#5a4a38';
     ctx.save();ctx.translate(p.x,p.y);ctx.rotate(hash(it.y,it.x)*.8);
     ctx.fillRect(-14*sc,-7*sc,28*sc,7*sc);ctx.fillStyle='#333';ctx.fillRect(-10*sc,-12*sc,18*sc,6*sc);
-    if(hash(it.x*13,it.y*13)<.18){ctx.fillStyle='#4e4234';ctx.fillRect(-26*sc,-20*sc,52*sc,20*sc);
+    if(hash(it.x*13,it.y*13)<.18&&!SNAP_IMG.ruins.complete){ctx.fillStyle='#4e4234';ctx.fillRect(-26*sc,-20*sc,52*sc,20*sc);
      ctx.fillStyle='#2b2b2b';ctx.beginPath();ctx.arc(-16*sc,0,7*sc,0,7);ctx.arc(16*sc,0,7*sc,0,7);ctx.fill();
      ctx.fillStyle='rgba(180,200,210,.5)';ctx.fillRect(8*sc,-18*sc,14*sc,9*sc)} // abandoned truck
     ctx.restore()}}} // wreck debris
@@ -195,7 +283,20 @@ function draw(){const t=performance.now()/1000;genAround();
     ctx.beginPath();ctx.moveTo(fp.x-sc,fp.y);ctx.lineTo(fp.x,fp.y-sc*1.5);ctx.lineTo(fp.x+sc,fp.y);ctx.lineTo(fp.x,fp.y+sc*.7);ctx.fill()}}}
  // AI soldiers: teammates (blue) / enemies (red), original figures
  for(const b of bots){const feet=project(b.x,b.y,0),head=project(b.x,b.y,1.78);
-  if(!feet||!head||feet.ry>170)continue;const hgt=feet.y-head.y,w=hgt*.34;
+  if(!feet||!head||feet.ry>170)continue;
+  if(SNAP_IMG.soldiers.complete&&SNAP_IMG.soldiers.naturalWidth){
+   const poses=b.team?[1,3,6,7,1,3]:[2,5,8,0,4];
+   const pose=poses[Math.floor(t*1.6+b.phase)%poses.length];
+   const bh=(pose===1||pose===3)?1.38:1.8;
+   const bobS=Math.abs(Math.sin(t*7+b.phase))*.05;
+   drawBillboard('soldiers',pose,b.x,b.y,bh+bobS,Math.sin(b.yaw-P.yaw)>0,b.team?1.02:.94,b.team?1.05:.9,1,0);
+   const bw2=(feet.y-head.y)*.5;
+   ctx.fillStyle=b.team?'#ff5544':'#44aaff';ctx.font='800 '+Math.max(9,10*DPR)+'px monospace';
+   ctx.fillText('▼',feet.x-5*DPR,head.y-8*DPR);
+   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-bw2/2,head.y-6*DPR,bw2,3*DPR);
+   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-bw2/2,head.y-6*DPR,bw2*b.hp/100,3*DPR);
+   continue}
+  const hgt=feet.y-head.y,w=hgt*.34;
   const stride=Math.sin(performance.now()/140+b.phase)*w*.35;
   ctx.strokeStyle=b.team?'#7a2e22':'#24344a';ctx.lineWidth=Math.max(2,w*.22);ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(feet.x,feet.y-hgt*.48);ctx.lineTo(feet.x+stride,feet.y);
@@ -291,6 +392,10 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
 }
 function collides(px,py){const R=.48;
+  {const ci=Math.round(px/SNAP_GRID),cj=Math.round(py/SNAP_GRID);
+   for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const sn=snapAt(i,j);if(!sn)continue;
+    const rad=SNAP_DEF[sn.type][3]*sn.scale;if(!rad)continue;
+    if((px-sn.x)**2+(py-sn.y)**2<(rad+R)**2)return true}}
   for(const it of items.values()){if(Math.abs(it.x-px)>60||Math.abs(it.y-py)>60)continue;
    if(it.t==='building'&&px>it.x-R&&px<it.x+it.w+R&&py>it.y-R&&py<it.y+it.d+R)return true;
    if(it.t==='trees')for(let k=0;k<it.n;k++){const tx=it.x+4+hash(it.x,k)*20,ty=it.y+4+hash(it.y,k*2)*20;
@@ -509,5 +614,5 @@ picker.onchange=async()=>{const files=[...picker.files];if(!files.length)return;
    'No recognised game data files in that folder — open scenery will play.');
  document.getElementById('play').textContent='▶ Play'};
 document.getElementById('play').onclick=()=>{Snd.ensure();document.getElementById('panel').style.display='none';playing=true;
- msg('BODYCAM LIVE — scenery generates as you move');setTimeout(()=>msg(''),3500)};
+ msg('BODYCAM LIVE — photoreal snapshots copy in as you move');setTimeout(()=>msg(''),3500)};
 </script></body></html>
