@@ -23,12 +23,12 @@
 <link rel="apple-touch-icon" href="assets/syfy-icon-512.png">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
-<link rel="preload" as="image" href="assets/gun-straight-v2.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/gun-straight-v3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-v2.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v2.webp">
+<link rel="preload" as="image" href="assets/snap-nature-v3.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-v3.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v3.webp">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -187,7 +187,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
 const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
 for(const n of['nature','nature2','ruins2','landmarks','truck-angles']){
- SNAP_IMG[n]=lazyImg('assets/snap-'+n+'.webp',n==='nature'?0:1)}
+ SNAP_IMG[n]=lazyImg('assets/snap-'+n+'-v3.webp',n==='nature'?0:1)} // v3: alpha-hardened, no green rectangle
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
 ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
@@ -212,21 +212,21 @@ const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,land
 const GROUND=lazyImg('assets/ground-atlas3.webp',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
 const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 252KB->204KB, PSNR 43dB vs the JPG // generated planet panorama: ringed planet, moons, spires, seamless wrap
-const SPIRES=lazyImg('assets/panorama-spires.webp',1); // foreground rock-spire parallax layer
-const MONSTER_IMG=lazyImg('assets/monster-v2.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v2.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const SPIRES=lazyImg('assets/panorama-spires-v3.webp',1); // foreground rock-spire parallax layer
+const MONSTER_IMG=lazyImg('assets/monster-v3.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v3.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_DETAIL=lazyImg('assets/move-detail-v2.webp',2);
+const MOVE_DETAIL=lazyImg('assets/move-detail-v3.webp',2);
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
-const GUN_STRAIGHT=lazyImg('assets/gun-straight-v2.webp',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
-const GUN_RUNNING=lazyImg('assets/gun-running-v2.webp',1); // sprint only, streams after Play
-const GUN_RELOAD=lazyImg('assets/gun-reload-v2.webp',1); // 25 generated straight-forward reload frames, streams after Play
-const GUN_FIRE=lazyImg('assets/gun-fire-straight-v2.webp',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
-const GUN_STRAFE=lazyImg('assets/gun-strafe-v2.webp',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
+const GUN_STRAIGHT=lazyImg('assets/gun-straight-v3.webp',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
+const GUN_RUNNING=lazyImg('assets/gun-running-v3.webp',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload-v3.webp',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight-v3.webp',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe-v3.webp',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
