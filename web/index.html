@@ -468,7 +468,7 @@ function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha){
  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
   const pts=[project(x1+(x2-x1)*a,y1+(y2-y1)*a,0),project(x1+(x2-x1)*b,y1+(y2-y1)*b,0),
    project(x1+(x2-x1)*b,y1+(y2-y1)*b,h),project(x1+(x2-x1)*a,y1+(y2-y1)*a,h)];
-  if(pts.every(Boolean)&&pts[0].ry<90)
+  if(pts.every(q=>q&&q.ry>.85)&&pts[0].ry<90)
    if(!texQuad(img,pts,sx+sw*a,sy,sw/n,sh,alpha==null?1:alpha))quad(pts,'#5a554c',alpha)}}
 function groundGrid(x0,x1,y0,y1,step,texFn){
  for(let x=x0;x<x1;x+=step)for(let y=y0;y<y1;y+=step){
@@ -653,8 +653,9 @@ function drawInterior(t){const ox=zoneOX();
   ?GT(hash(x,y)<.65?12:4)          // basement concrete / ash photos
   :GT(hash(x,y)<.78?11:13));       // floorboards / dirty rug photos
  // ceiling
- for(let x=ox-12;x<ox+12;x+=4)for(let y=-12;y<12;y+=4)
-  quad([project(x,y,3.25),project(x+4,y,3.25),project(x+4,y+4,3.25),project(x,y+4,3.25)],'#29251f',.98);
+ for(let x=ox-12;x<ox+12;x+=4)for(let y=-12;y<12;y+=4){
+  const cp=[project(x,y,3.25),project(x+4,y,3.25),project(x+4,y+4,3.25),project(x,y+4,3.25)];
+  if(cp.every(q=>q&&q.ry>1.1))quad(cp,'#29251f',.98)} // no near-plane ceiling smear
  // walls far-to-near, graffiti / peeling / broken-window textures
  const walls=[...zoneWalls()].sort((a,b)=>
   Math.hypot((b[0]+b[2])/2-P.x,(b[1]+b[3])/2-P.y)-Math.hypot((a[0]+a[2])/2-P.x,(a[1]+a[3])/2-P.y));
