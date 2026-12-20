@@ -49,7 +49,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 </div></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}addEventListener('resize',rs);rs();
+let W,H,DPR;function rs(){DPR=Math.min(3,devicePixelRatio||1); // max pixels, adaptive belowW=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}addEventListener('resize',rs);rs();
 // --- Tiered lazy loader (loading fix) ---
 // Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
 // so iPhone Safari choked before Play. Now: tier0 critical (~1-2MB) loads
@@ -366,9 +366,10 @@ const OpenRWGen={hooks:[],cache:new Map(),
   return out}};
 window.OpenRWGen=OpenRWGen;
 function genAround(){return inHouse()?[]:OpenRWGen.around(P.x,P.y)}
+let curFov=142;function fovNow(){return curFov} // smoothed dynamic FOV
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
- const fov=142+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*62:0); // 142° dramatic bodycam, scope zoom to ~33°
+ const fov=fovNow(); // dynamic: widens/zooms with run speed, scope ~33°
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
  let sx=W/2+rx/ry*f,sy=H/2-(z-1.28-P.z+bobY)/ry*f+P.pitch*f; // chest-mounted camera
@@ -412,7 +413,7 @@ function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){
   if((cur.ry>=.55)!==(nxt.ry>=.55)){const t=(.55-cur.ry)/(nxt.ry-cur.ry);
    clipped.push({rx:cur.rx+(nxt.rx-cur.rx)*t,ry:.55,u:cur.u+(nxt.u-cur.u)*t,v:cur.v+(nxt.v-cur.v)*t})}}
  if(clipped.length<3)return;
- const pts=clipped.map(c=>{const fov=142+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*62:0);
+ const pts=clipped.map(c=>{const fov=fovNow();
   const f=(W/2)/Math.tan(fov*Math.PI/360);
   const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0);
   let px=W/2+c.rx/c.ry*f,py=H/2-(-1.28-P.z+bobY)/c.ry*f+P.pitch*f;
@@ -597,7 +598,7 @@ function drawYard(t){
  // Panorama photo covers all far distance: sci-fi sky + mountains wrap the
  // horizon seamlessly (image edges cross-faded tileable). Yaw scrolls it,
  // pitch shifts the horizon, ADS/scope zooms into it. 3D is only near field.
- const fov=142+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*62:0);
+ const fov=fovNow();
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const horizonY=H/2+P.pitch*f; // matches project(): far ground line
  const sky=ctx.createLinearGradient(0,0,0,H*.62);
@@ -998,8 +999,8 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   else if(P.sprint&&sp>2.5)poseF=10+cyc*4.999;                        // sprint frames 10-14
   else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
   else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;                           // idle breathing frames 0-4
-  const vw=Math.min(W*.74,H*1.08)*(1+P.ads*.10),vh=vw; // arms/gun low in wide bodycam frame
-  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.72+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)+P.ads*H*.34; // scoped: rifle sinks below lens
+  const vw=Math.min(W*1.04,H*1.5)*(1+P.ads*.10),vh=vw; // HUGE gun fills lower frame // arms/gun low in wide bodycam frame
+  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.80+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)+P.ads*H*.34; // scoped: rifle sinks below lens
   ctx.save();ctx.translate(W/2,H);ctx.rotate((P.sprint&&sp>2.5?-.05:0)+Math.sin(P.bob)*.038*run+TRACK.lean*.04-TRACK.turn*.014+(firing?.06:0));ctx.translate(-W/2,-H);
   // shoulders: photo sleeve masses at both bottom corners, pumping opposite
   // each other with stride (left up while right down), bigger when running
@@ -1062,7 +1063,13 @@ function collides(px,py){const R=px>400?.30:.42;
   if(rad&&(px-pr[1])**2+(py-pr[2])**2<(rad+R)**2)return true}
  return false}
  let last=performance.now(),frameDt=.016,lookVX=0,lookVY=0;
+let frameEMA=16,frameCount=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
+ frameEMA=frameEMA*.95+dt*1000*.05;
+ if(++frameCount%90===0){ // adaptive render scale: sharp centre when fast, lighter when slow (less pixelation than fixed low res)
+  const want=frameEMA>27?1.6:frameEMA>21?2.2:3; // max resolution perf balance
+  if(Math.abs(want-DPR)>.01&&want<=(devicePixelRatio||1)){DPR=want;W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.imageSmoothingQuality='high'}}
+ curFov=damp(curFov,142+Math.min(20,speed()*2.4)-P.ads*50-(scopeOn&&!weapon?P.ads*62:0),5,dt); // run FOV zoom, smoothed
  if(playing){
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+lookVY*dt));
