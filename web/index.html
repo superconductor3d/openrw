@@ -7,7 +7,7 @@
 #hud{position:absolute;inset:0;pointer-events:none}
 #rec{position:absolute;top:14px;left:16px;font:700 15px monospace;text-shadow:0 1px 3px #000}
 #rec b{color:#ff3b30;animation:blink 1.2s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
-#stamp{position:absolute;top:14px;right:16px;font:13px monospace;text-align:right;text-shadow:0 1px 3px #000}
+#stamp{position:absolute;top:12px;right:14px;font:700 13px "Courier New",monospace;color:#ffe9a8;text-align:right;text-shadow:1px 1px 0 #000,-1px 0 0 rgba(255,0,60,.55),1px 0 0 rgba(0,220,255,.55);letter-spacing:.4px;line-height:1.35}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.9}
 #ammo{position:absolute;right:16px;bottom:104px;font:800 30px monospace;text-shadow:0 2px 4px #000}
 #msg{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
@@ -38,7 +38,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 </style></head><body><div id="wrap">
 <canvas id="game"></canvas>
 <div id="hud">
- <div id="rec"><b>● REC</b> BODYCAM 01</div><div id="stamp"></div>
+ <div id="rec"><b>● REC</b> AXON BODY 3</div><div id="stamp"></div>
  <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ALIENS · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div>
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
@@ -690,6 +690,23 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
   ctx.fillText('▼',feet.x-5*DPR,head.y-10*DPR);
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w,3*DPR);
   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w*b.hp/100,3*DPR)}}
+// Messy lived-in clutter (reference: real bodycam interiors) — extra photo
+// props layered in, no collision: TV/laundry/kitchen piles, clothes, boxes.
+const CLUTTER={
+ ground:[['crtTv2',486,-14,.8],['sofa2',482,-9,.85],['cardboardBoxes2',488,-18,.8],['bottles2',491,-12,.7],
+  ['rolledRug2',484,-4,.8],['suitcase',494,-16,.75],['floorLamp2',479,-18,.75],['bookshelf2',480,-2,.8],
+  ['fridge2',512,-16,.85],['stove2',517,-10,.8],['farmSink',514,-4,.8],['hangingPots',510,-14,.7],
+  ['cardboardBoxes2',506,-18,.75],['bottles2',509,-8,.65],['diningSet',515,2,.8],['mattress2',486,12,.85],
+  ['wardrobe2',481,16,.85],['dresser2',490,18,.8],['suitcase',495,14,.7],['clawTub',514,14,.9],
+  ['toilet2',518,8,.75],['pedestalSink',511,18,.75],['radiator2',506,16,.75]],
+ base:[['cardboardBoxes2',786,-14,.85],['bottles2',790,-8,.7],['suitcase',794,-16,.75],['pallets2',782,-4,.85],
+  ['tireStack2',798,-14,.8],['gardenTools',788,2,.8],['ladder',796,6,.8],['debrisPile2',784,10,.85],
+  ['rolledRug2',792,14,.8],['mattress2',806,12,.8],['cardboardBoxes2',812,6,.8],['bottles2',808,-2,.65],
+  ['farmSink',814,-12,.8],['hangingPots',810,-16,.7],['radiator2',802,-18,.75]],
+ up:[['bedFrame2',1086,-14,.9],['mattress2',1090,-8,.85],['dresser2',1082,-16,.8],['wardrobe2',1084,-2,.85],
+  ['suitcase',1094,-14,.7],['cardboardBoxes2',1096,-6,.75],['crib2',1088,8,.85],['highChair',1094,12,.75],
+  ['bookshelf2',1104,-12,.85],['crtTv2',1110,-6,.75],['floorLamp2',1106,-16,.7],['clawTub',1114,12,.9],
+  ['toilet2',1116,6,.75],['pedestalSink',1110,16,.75],['rolledRug2',1102,14,.75]]};
 function drawInterior(t){const ox=zoneOX();
  ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
  // floor: worn boards / debris texture (basement: concrete/ash)
@@ -710,7 +727,26 @@ function drawInterior(t){const ox=zoneOX();
  for(const[wx,wy]of[[479,-11],[521,11],[489,21],[511,-21]]){
   const a=project(wx,wy,2.6),b=project(wx,wy,.4);
   if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+W*.16,b.y);ctx.lineTo(b.x-W*.05,H);ctx.lineTo(a.x-W*.1,a.y);ctx.fill()}}
- drawDetail1000();drawProps(zoneProps(),t);
+ drawDetail1000();drawProps(zoneProps(),t);drawProps(CLUTTER[zoneOf()]||[],t);
+ // lived-in practical lighting: warm lamp/TV flicker, cool kitchen/laundry
+ // fluorescent buzz, wood-floor sheen streaks toward windows
+ const flick=.92+.08*Math.sin(t*23)+ (hash(Math.floor(t*7),3)>.92?-.25:0);
+ const warm=ctx.createRadialGradient(W*.32,H*.42,10,W*.32,H*.42,H*.9);
+ warm.addColorStop(0,'rgba(255,190,110,'+(.20*flick)+')');warm.addColorStop(1,'rgba(255,160,80,0)');
+ ctx.fillStyle=warm;ctx.fillRect(0,0,W,H);
+ const tv=ctx.createRadialGradient(W*.68,H*.48,8,W*.68,H*.48,H*.62);
+ const tvf=.75+.25*Math.sin(t*9.3)*Math.sin(t*3.7);
+ tv.addColorStop(0,'rgba(150,190,255,'+(.16*tvf)+')');tv.addColorStop(1,'rgba(120,170,255,0)');
+ ctx.fillStyle=tv;ctx.fillRect(0,0,W,H);
+ if(P.x-zoneOX()>0||zoneOf()==='base'){const fl2=ctx.createLinearGradient(0,0,0,H*.5);
+  fl2.addColorStop(0,'rgba(190,230,210,'+(.13*flick)+')');fl2.addColorStop(1,'rgba(190,230,210,0)');
+  ctx.fillStyle=fl2;ctx.fillRect(0,0,W,H*.5)} // kitchen/laundry fluorescent
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<7;i++){const sx=W*(.12+i*.13)+Math.sin(t*.4+i)*6*DPR;
+  const sheen=ctx.createLinearGradient(sx,H*.62,sx+W*.05,H);
+  sheen.addColorStop(0,'rgba(255,225,180,0)');sheen.addColorStop(.5,'rgba(255,225,180,.07)');sheen.addColorStop(1,'rgba(255,225,180,0)');
+  ctx.fillStyle=sheen;ctx.beginPath();ctx.moveTo(sx,H*.62);ctx.lineTo(sx+W*.035,H*.62);ctx.lineTo(sx+W*.09,H);ctx.lineTo(sx-W*.02,H);ctx.fill()}
+ ctx.restore();
  // dust motes in daylight
  ctx.fillStyle='rgba(230,228,218,.5)';
  for(let i=0;i<40;i++){const dx=(hash(i,7)*W+t*12*DPR)%W,dy=(hash(i,11)*H+t*8*DPR)%H;ctx.fillRect(dx,dy,1.8*DPR,1.8*DPR)}
@@ -745,6 +781,22 @@ function draw(){const t=performance.now()/1000;
  if(Math.random()<.25)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
   vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.25,t,life:2.6,r:.035,col:'140,255,190'}); // ambient alien spores
  drawAvatar(t);
+ // dark staircase / basement: pistol + flashlight cone (bodycam reference)
+ if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
+  const cone=ctx.createRadialGradient(W/2,H*.46,H*.05,W/2,H*.46,H*.78);
+  cone.addColorStop(0,'rgba(255,244,200,.20)');cone.addColorStop(.5,'rgba(255,240,190,.06)');cone.addColorStop(1,'rgba(0,0,0,.42)');
+  ctx.fillStyle=cone;ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W*.60,H*.99);ctx.rotate(-.04+Math.sin(t*1.8)*.006);const ps=H/820;
+  ctx.fillStyle='#101216';ctx.fillRect(-14*ps,-300*ps,30*ps,150*ps); // pistol slide
+  ctx.fillRect(-10*ps,-168*ps,24*ps,120*ps);ctx.fillStyle='#1d2126';ctx.fillRect(-16*ps,-310*ps,34*ps,22*ps);
+  ctx.fillStyle='rgba(255,246,205,.95)';ctx.beginPath();ctx.arc(1*ps,-318*ps,9*ps,0,7);ctx.fill(); // weapon light
+  ctx.fillStyle='rgba(255,246,205,.28)';ctx.beginPath();ctx.arc(1*ps,-318*ps,26*ps,0,7);ctx.fill();
+  ctx.restore()}
+ // porch bodycam: warm porch light spill when approaching the house
+ if(!inHouse()&&P.y>2&&P.y<12&&Math.abs(P.x)<14){
+  const pl=ctx.createRadialGradient(W/2,H*.38,10,W/2,H*.38,H*.85);
+  pl.addColorStop(0,'rgba(255,196,120,.20)');pl.addColorStop(1,'rgba(255,180,100,0)');
+  ctx.fillStyle=pl;ctx.fillRect(0,0,W,H)}
  // RIFLE SCOPE overlay: circular lens, reticle, reflection, sway / hold breath
  if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
   const swayAmp=breathHeld?.06:1,tt=performance.now()/1000;
@@ -775,6 +827,19 @@ function draw(){const t=performance.now()/1000;
   ctx.fillStyle='rgba(225,224,216,.55)';
   for(let i=0;i<50;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  ctx.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<60;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.4,1.4);
+ // chromatic aberration: red/cyan fringing toward frame edges (bodycam lens)
+ const caL=ctx.createLinearGradient(0,0,W*.16,0);
+ caL.addColorStop(0,'rgba(255,0,70,.20)');caL.addColorStop(1,'rgba(255,0,70,0)');
+ ctx.fillStyle=caL;ctx.fillRect(0,0,W*.16,H);
+ const caR=ctx.createLinearGradient(W,0,W*.84,0);
+ caR.addColorStop(0,'rgba(0,220,255,.20)');caR.addColorStop(1,'rgba(0,220,255,0)');
+ ctx.fillStyle=caR;ctx.fillRect(W*.84,0,W*.16,H);
+ const caT=ctx.createLinearGradient(0,0,0,H*.12);
+ caT.addColorStop(0,'rgba(0,220,255,.13)');caT.addColorStop(1,'rgba(0,220,255,0)');
+ ctx.fillStyle=caT;ctx.fillRect(0,0,W,H*.12);
+ const caB=ctx.createLinearGradient(0,H,0,H*.88);
+ caB.addColorStop(0,'rgba(255,0,70,.13)');caB.addColorStop(1,'rgba(255,0,70,0)');
+ ctx.fillStyle=caB;ctx.fillRect(0,H*.88,W,H*.12);
  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.30,W/2,H/2,Math.max(W,H)*.74);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.55,'rgba(0,0,0,.16)');vg.addColorStop(.82,'rgba(0,0,0,.52)');vg.addColorStop(1,'rgba(0,0,0,.86)');
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
@@ -784,7 +849,12 @@ function draw(){const t=performance.now()/1000;
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
  ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);
  ctx.fillText('SPD '+speed().toFixed(1)+' m/s  HDG '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
- document.getElementById('stamp').innerHTML=new Date().toLocaleString()+'<br>142° BODYCAM '+(inHouse()?'· '+roomName():'· YARD')+(gyroOn?' · GYRO':'')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
+ const now=new Date(),pad=n=>String(n).padStart(2,'0');
+ const tz=-now.getTimezoneOffset(),tzs=(tz<0?'-':'+')+pad(Math.floor(Math.abs(tz)/60))+pad(Math.abs(tz)%60);
+ document.getElementById('stamp').innerHTML=
+  now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+
+  pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+' '+tzs+
+  '<br>AXON BODY 3 · X60A00001<br>'+(inHouse()?roomName():'YARD / PORCH')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
  document.getElementById('ammo').textContent=ammo+' / '+reserve;
  const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((P.yaw*180/Math.PI)%360+360)%360;
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
