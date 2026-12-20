@@ -1,24 +1,24 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>OpenRW Web — Bodycam FPS</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
 #hud{position:absolute;inset:0;pointer-events:none}
 #rec{position:absolute;top:14px;left:16px;font:700 15px monospace;text-shadow:0 1px 3px #000}
 #rec b{color:#ff3b30;animation:blink 1.2s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
 #stamp{position:absolute;top:14px;right:16px;font:13px monospace;text-align:right;text-shadow:0 1px 3px #000}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.9}
-#ammo{position:absolute;right:18px;bottom:118px;font:800 30px monospace;text-shadow:0 2px 4px #000}
-#msg{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000}
-.btn{position:absolute;pointer-events:auto;border:2px solid #ffffff55;background:#0008;color:#fff;border-radius:50%;width:64px;height:64px;font:800 11px system-ui;touch-action:none}
-.btn:active{background:#fff4}
-#fire{right:18px;bottom:18px;width:84px;height:84px;background:#c1272d99}
-#ads{right:116px;bottom:24px}#jump{right:28px;bottom:196px;width:56px;height:56px}
-#reload{right:116px;bottom:104px;width:56px;height:56px}#sprint{left:118px;bottom:24px;width:56px;height:56px}
-#stick{position:absolute;left:22px;bottom:22px;width:118px;height:118px;border:2px solid #ffffff44;border-radius:50%;background:#0006;pointer-events:auto;touch-action:none}
-#nub{position:absolute;left:39px;top:39px;width:40px;height:40px;border-radius:50%;background:#fff8}
-#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2a3a,#05070a 75%);pointer-events:auto;padding:18px}
+#ammo{position:absolute;right:18px;bottom:150px;font:800 30px monospace;text-shadow:0 2px 4px #000}
+#msg{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
+.btn{position:absolute;pointer-events:auto;border:2px solid #ffffff55;background:#0008;color:#fff;border-radius:50%;width:64px;height:64px;font:800 11px system-ui;touch-action:none;user-select:none}
+.btn.on{background:#ffffff55}
+#fire{right:18px;bottom:22px;width:92px;height:92px;background:#c1272d99;font-size:14px}
+#ads{right:124px;bottom:30px}#jump{right:30px;bottom:216px;width:56px;height:56px}
+#reload{right:124px;bottom:112px;width:56px;height:56px}#sprint{left:142px;bottom:30px;width:60px;height:60px}
+#stick{position:absolute;left:24px;bottom:26px;width:124px;height:124px;border:2px solid #ffffff44;border-radius:50%;background:#0006;pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:42px;top:42px;width:40px;height:40px;border-radius:50%;background:#fff9;pointer-events:none}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2a3a,#05070a 75%);pointer-events:auto;padding:18px;z-index:5}
 .card{max-width:640px;width:100%;background:#0d141cd9;border:1px solid #ffffff2a;border-radius:16px;padding:24px}
 h1{margin:0 0 6px;font-size:30px}.sub{color:#aebccb;line-height:1.45}
 button.cta{background:#c1272d;color:#fff;border:0;border-radius:10px;padding:14px 20px;font:800 16px system-ui;cursor:pointer;margin:6px 6px 0 0}
@@ -27,6 +27,7 @@ button.ghost{background:#22303f}
 #fill{height:100%;width:0;background:#35c759;transition:width .2s}
 #files{font:12px monospace;color:#9fd3a8;white-space:pre-wrap;max-height:110px;overflow:auto}
 .small{font-size:12px;color:#8fa0b3;line-height:1.5}
+label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical-align:middle}
 </style></head><body><div id="wrap">
 <canvas id="game"></canvas>
 <div id="hud">
@@ -38,138 +39,270 @@ button.ghost{background:#22303f}
  <button class="btn" id="jump">JUMP</button><button class="btn" id="reload">RELOAD</button>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
-  <p class="sub">Open-world bodycam FPS in your browser — very wide 115° POV, assault rifle, fast movement, touchscreen controls, scenery generated as you move.</p>
-  <p class="sub"><b>Your game, your files:</b> pick your legitimate game folder below. Files stay on your device — nothing is uploaded, hosted, or distributed. Without files, the built-in demo city plays.</p>
+  <p class="sub">Open-world bodycam FPS — wide 115° POV, assault rifle, fast fluid movement, visible arms &amp; legs, end-of-world scenery: ruined sparse buildings, cracked roads, overgrowth, dead trees, ash, fog, debris, hills and water.</p>
+  <p class="sub"><b>Your game, your files:</b> pick your legitimate game folder. Files stay on your device — nothing uploaded or hosted. Without files, the built-in open scenery plays.</p>
   <input type="file" id="picker" webkitdirectory multiple hidden>
   <button class="cta" id="pick">📁 Pick my game folder</button>
-  <button class="cta ghost" id="play">▶ Play demo city</button>
+  <button class="cta ghost" id="play">▶ Play end of world</button>
+  <label class="small">Look sensitivity <input type="range" id="sens" min="40" max="220" value="110"></label>
   <div id="bar"><div id="fill"></div></div><div id="files"></div>
-  <p class="small">Desktop: WASD + mouse (click to lock), Shift sprint, R reload, right-click ADS. Phone: left stick move, drag right side to look. Full-engine WebAssembly build pipeline: see WEB_BUILD.md — engine WASM is not bundled yet, this shell is the playable player + asset loader it plugs into.</p>
+  <p class="small">Phone: left stick move (push far to sprint), drag anywhere else to look, hold FIRE while looking — multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
  </div></div>
 </div></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}addEventListener('resize',rs);rs();
-// --- procedural city: deterministic blocks generated as you move ---
+let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}addEventListener('resize',rs);rs();
+// generated realistic texture images (original, in assets/)
+const TEX={};for(const n of['building','road','atlas','arms']){const i=new Image();i.src='assets/'+n+'.jpg';TEX[n]=i}
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
-const P={x:0,y:0,yaw:0,pitch:0,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0};
-let ammo=30,reserve=90,reloading=0,firing=0,flash=0,tracers=[],playing=false,keys={},move={x:0,y:0};
-const buildings=[]; // {x,y,w,d,h,c}
-function genAround(){const R=9,cx=Math.round(P.x/24),cy=Math.round(P.y/24);
- for(let i=cx-R;i<=cx+R;i++)for(let j=cy-R;j<=cy+R;j++){const id=i+','+j;
-  if(buildings.some(b=>b.id===id))continue;
-  if(hash(i,j)<.28)continue; // streets / open lots
-  buildings.push({id,x:i*24+4,y:j*24+4,w:16,d:16,h:10+hash(j,i)*38,
-   c:['#5b6670','#6e6258','#4d5a66','#71685e','#59636e'][Math.floor(hash(i*3,j)*5)]})}
- for(let k=buildings.length-1;k>=0;k--){const b=buildings[k];
-  if(Math.abs(b.x-P.x)>260||Math.abs(b.y-P.y)>260)buildings.splice(k,1)}}
+const P={x:0,y:0,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
+let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
+document.getElementById('sens').oninput=e=>sens=e.target.value/100;
+const speed=()=>Math.hypot(P.vx,P.vy);
+// --- world: original map-like grid, LESS buildings, MORE scenery ---
+const CELL=28,items=new Map();
+function genAround(){const R=10,cx=Math.round(P.x/CELL),cy=Math.round(P.y/CELL);
+ for(let i=cx-R;i<=cx+R;i++)for(let j=cy-R;j<=cy+R;j++){const id=i+','+j;if(items.has(id))continue;
+  const h=hash(i,j),x=i*CELL,y=j*CELL;let it=null;
+  if(i%6===0||j%6===0)it={t:'road',x,y};                       // sparse road grid
+  else if(h<.10)it={t:'building',x:x+5,y:y+5,w:17,d:17,h:7+hash(j,i)*16}; // few, low
+  else if(h<.42)it={t:'trees',x,y,n:3+Math.floor(hash(i*2,j)*5)};
+  else if(h<.55)it={t:'field',x,y};
+  else if(h<.63)it={t:'water',x,y};
+  else if(h<.72)it={t:'rocks',x,y,n:2+Math.floor(hash(i,j*3)*4)};
+  else if(h<.82)it={t:'hill',x,y,h:4+hash(j*2,i)*9};
+  else it={t:'grass',x,y};
+  items.set(id,it)}
+ for(const[k,it]of items)if(Math.abs(it.x-P.x)>320||Math.abs(it.y-P.y)>320)items.delete(k)}
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
- const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.6)return null;
- const f=(W/2)/Math.tan(115*Math.PI/360)*(1+P.ads*.9); // 115° bodycam, ADS zoom
- return{x:W/2+rx/ry*f,y:H/2-(z-1.35-Math.sin(performance.now()/90)*speed()*.004)/ry*f+P.pitch*f,ry,f}}
-function speed(){return Math.hypot(P.vx,P.vy)}
-function draw(){const t=performance.now()/1000;
- const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#87a8c4');sky.addColorStop(.55,'#cfd8dc');sky.addColorStop(.56,'#3c4147');sky.addColorStop(1,'#22262b');
+ const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
+ const fov=115+Math.min(14,speed()*1.4)-P.ads*38;
+ const f=(W/2)/Math.tan(fov*Math.PI/360);
+ const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/6)*.045-P.land;
+ return{x:W/2+rx/ry*f,y:H/2-(z-1.35-P.z+bobY)/ry*f+P.pitch*f,ry,f}}
+function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
+ pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+ ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=fill;ctx.fill();ctx.globalAlpha=1}
+// draw image texture mapped onto a 3D quad (affine approx)
+function texQuad(img,pts,sx,sy,sw,sh,alpha){if(!img.complete||!img.naturalWidth||!pts.every(Boolean))return false;
+ const[p0,p1,,p3]=pts;ctx.save();ctx.beginPath();
+ pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();
+ ctx.globalAlpha=alpha==null?1:alpha;
+ ctx.transform((p1.x-p0.x)/sw,(p1.y-p0.y)/sw,(p3.x-p0.x)/sh,(p3.y-p0.y)/sh,p0.x,p0.y);
+ ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);ctx.restore();return true}
+function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){const pts=[project(x,y,0),project(x+w,y,0),project(x+w,y+d,0),project(x,y+d,0)];
+ if(!pts.every(Boolean))return;const ry=pts[0].ry,a=Math.max(.15,1-ry/300);
+ if(!texQuad(img,pts,sx,sy,sw,sh,a))quad(pts,color,a)}
+function drawTree(x,y,s,ry){const b=project(x,y,0),t=project(x,y,5.2*s);if(!b||!t)return;
+ const w=110*s*b.f/b.ry*.02*DPR+8*DPR,hh=b.y-t.y;
+ ctx.strokeStyle='#4a3520';ctx.lineWidth=Math.max(1,3*s*DPR*8/b.ry);
+ ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(t.x,t.y+hh*.35);ctx.stroke();
+ if(hash(x*3,y*3)<.45){ctx.strokeStyle='#2e2620';ctx.lineWidth=Math.max(1,2*DPR);
+   for(let k=0;k<6;k++){ctx.beginPath();ctx.moveTo(t.x,t.y+hh*.3);
+    ctx.lineTo(t.x+(hash(k,x)-.5)*w*2.2,t.y-hh*.12+hash(k,y)*hh*.3);ctx.stroke()}return} // dead tree
+ // foliage: atlas leaves quadrant clipped in blobs
+ for(let k=0;k<5;k++){const cx=t.x+(hash(x,k)-.5)*w*1.2,cy=t.y+hh*(.05+k*.11),r=w*(.55-k*.05);
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,Math.max(2,r),0,7);ctx.clip();
+  if(TEX.atlas.complete&&TEX.atlas.naturalWidth)ctx.drawImage(TEX.atlas,0,384,384,384,cx-r,cy-r,r*2,r*2);
+  else{ctx.fillStyle='#2e5d2a';ctx.fillRect(cx-r,cy-r,r*2,r*2)}ctx.restore()}}
+function draw(){const t=performance.now()/1000;genAround();
+ // sky from atlas sky quadrant + gradient
+ const sky=ctx.createLinearGradient(0,0,0,H*.62);sky.addColorStop(0,'#3a3f4a');sky.addColorStop(.45,'#7a6a58');sky.addColorStop(.75,'#c98a4b');sky.addColorStop(1,'#e0b27a');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // sun glare + film grain + vignette (bodycam)
- ctx.fillStyle='rgba(255,240,200,.25)';ctx.beginPath();ctx.arc(W*.78,H*.16,H*.09,0,7);ctx.fill();
- genAround();
- const faces=[];
- for(const b of buildings){const cs=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.d],[b.x,b.y+b.d]];
-  for(let i=0;i<4;i++){const a=cs[i],d=cs[(i+1)%4];
-   const p1=project(a[0],a[1],0),p2=project(d[0],d[1],0),p3=project(d[0],d[1],b.h),p4=project(a[0],a[1],b.h);
-   if(p1&&p2&&p3&&p4)faces.push({p:[p1,p2,p3,p4],ry:(p1.ry+p2.ry)/2,c:b.c,shade:i%2?.82:1,b})}
-  const top=cs.map(c=>project(c[0],c[1],b.h));if(top.every(Boolean))faces.push({p:top,ry:top[0].ry,c:'#33383e',shade:1})}
- faces.sort((a,b)=>b.ry-a.ry);
- for(const f of faces){ctx.beginPath();f.p.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
-  ctx.globalAlpha=Math.max(.25,1-f.ry/240);ctx.fillStyle=f.c;ctx.fill();
-  ctx.globalAlpha*=.35;ctx.fillStyle=f.shade<1?'#000':'#fff';ctx.fill();ctx.globalAlpha=1;
-  if(f.b&&f.ry<90){ctx.fillStyle='rgba(255,230,160,.75)'; // lit windows
-   for(let wy=0;wy<6;wy++)for(let wx=0;wx<4;wx++){if(hash(f.b.x+wx,f.b.y+wy)<.45)continue;
-    const u=.12+wx*.22,v=.1+wy*.15;
-    const bx=f.p[0].x+(f.p[1].x-f.p[0].x)*u,by=f.p[0].y+(f.p[1].y-f.p[0].y)*u;
-    const tx=f.p[3].x+(f.p[2].x-f.p[3].x)*u,ty=f.p[3].y+(f.p[2].y-f.p[3].y)*u;
-    ctx.fillRect(bx+(tx-bx)*v,by+(ty-by)*v,Math.max(1,W*.004),Math.max(1,H*.008))}}}
+ if(TEX.atlas.complete&&TEX.atlas.naturalWidth){ctx.globalAlpha=.55;
+  ctx.drawImage(TEX.atlas,384,384,384,384,-W*.1,-H*.25,W*1.2,H*.85);ctx.globalAlpha=1}
+ ctx.fillStyle='rgba(255,150,60,.55)';ctx.beginPath();ctx.arc(W*.8,H*.15,H*.07,0,7);ctx.fill();
+ // distant hills silhouette
+ ctx.fillStyle='rgba(60,58,52,.7)';ctx.beginPath();ctx.moveTo(0,H*.58);
+ for(let x=0;x<=W;x+=W/24)ctx.lineTo(x,H*.58-Math.abs(Math.sin(x*.004+P.yaw*3))*H*.09-((x/W*7+P.yaw)%1)*8*DPR);
+ ctx.lineTo(W,H*.62);ctx.lineTo(0,H*.62);ctx.fill();
+ ctx.fillStyle='#4c4a3a';ctx.fillRect(0,H*.585,W,H*.415);
+ const sorted=[...items.values()].sort((a,b)=>((b.x-P.x)**2+(b.y-P.y)**2)-((a.x-P.x)**2+(a.y-P.y)**2));
+ // ground first
+ for(const it of sorted){const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>290)continue;
+  if(it.t==='road')groundQuad(it.x,it.y,CELL,CELL,TEX.road,0,0,768,768,'#33373c');
+  else if(it.t==='field')groundQuad(it.x,it.y,CELL,CELL,TEX.atlas,384,0,384,384,'#7a8a4a');
+  else if(it.t==='water'){groundQuad(it.x,it.y,CELL,CELL,null,0,0,1,1,'#3d6f8e');
+   const p=project(it.x+14,it.y+14,.05);if(p){ctx.fillStyle='rgba(255,255,255,.35)';
+    ctx.fillRect(p.x-30*DPR,p.y,60*DPR,2*DPR)}}
+  else if(it.t==='grass'||it.t==='trees'||it.t==='rocks'||it.t==='hill')
+   groundQuad(it.x,it.y,CELL,CELL,TEX.atlas,384,0,384,384,'#5d7a42');
+  else if(it.t==='building')groundQuad(it.x-5,it.y-5,CELL,CELL,TEX.atlas,0,0,384,384,'#8b8f8c')}
+ // objects
+ for(const it of sorted){const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>290)continue;
+  if(it.t==='building'){const cs=[[it.x,it.y],[it.x+it.w,it.y],[it.x+it.w,it.y+it.d],[it.x,it.y+it.d]];
+   for(let i=0;i<4;i++){const a=cs[i],b=cs[(i+1)%4];
+    const pts=[project(a[0],a[1],0),project(b[0],b[1],0),project(b[0],b[1],it.h),project(a[0],a[1],it.h)];
+    if(!pts.every(Boolean))continue;const a2=Math.max(.25,1-pts[0].ry/280);
+    if(!texQuad(TEX.building,pts,0,0,768,768,a2))quad(pts,'#6e6258',a2);
+    if(i%2)quad(pts,'rgba(0,0,0,.22)',a2)}
+   quad(cs.map(c=>project(c[0],c[1],it.h)),'#2c2a26',.95);
+   const rp=project(it.x+it.w/2,it.y+it.d/2,it.h);if(rp&&rp.ry<160){ctx.fillStyle='rgba(20,18,16,.55)';
+    ctx.beginPath();ctx.moveTo(rp.x-40*DPR,rp.y);ctx.lineTo(rp.x-12*DPR,rp.y-26*DPR);
+    ctx.lineTo(rp.x+8*DPR,rp.y-6*DPR);ctx.lineTo(rp.x+34*DPR,rp.y-30*DPR);ctx.lineTo(rp.x+44*DPR,rp.y);ctx.fill()}}
+  else if(it.t==='trees')for(let k=0;k<it.n;k++)
+   drawTree(it.x+4+hash(it.x,k)*20,it.y+4+hash(it.y,k*2)*20,.8+hash(k,it.x)*.9,d);
+  else if(it.t==='rocks')for(let k=0;k<it.n;k++){const x=it.x+5+hash(it.x,k)*18,y=it.y+5+hash(it.y,k)*18,s=1+hash(k,it.y)*2.2;
+   const pts=[project(x,y,0),project(x+s*2,y,0),project(x+s,y+s*.8,s),project(x+s*.2,y+s*.6,s*.7)];
+   quad(pts,'#6d6a63',Math.max(.3,1-d/280));quad(pts,'rgba(255,255,255,.12)')}
+  else if(it.t==='hill'){const pts=[project(it.x,it.y+CELL,0),project(it.x+CELL,it.y+CELL,0),
+    project(it.x+14,it.y+14,it.h)];quad(pts,'#55703f',Math.max(.25,1-d/300));
+   const pts2=[project(it.x,it.y,0),project(it.x+CELL,it.y,0),project(it.x+14,it.y+14,it.h)];
+   quad(pts2,'#476233',Math.max(.25,1-d/300))}}
+ // cracks + debris + abandoned props
+ for(const it of sorted){const d=Math.hypot(it.x-P.x,it.y-P.y);if(d>150)continue;
+  if(it.t==='road'){ctx.strokeStyle='rgba(10,10,10,.65)';ctx.lineWidth=2*DPR;
+   for(let k=0;k<3;k++){const a=project(it.x+hash(it.x,k)*26,it.y+hash(it.y,k)*26,.02),
+     b=project(it.x+hash(k,it.x)*26,it.y+hash(k,it.y)*26,.02);
+    if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+b.x)/2+8*DPR,(a.y+b.y)/2);ctx.lineTo(b.x,b.y);ctx.stroke()}}}
+  if(hash(it.x*7,it.y*7)<.5){const p=project(it.x+6+hash(it.x,9)*16,it.y+6+hash(it.y,9)*16,0);
+   if(p&&p.ry<120){const sc=900/p.ry*DPR;ctx.fillStyle=hash(it.x,it.y)<.5?'#4a3b2c':'#5a4a38';
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(hash(it.y,it.x)*.8);
+    ctx.fillRect(-14*sc,-7*sc,28*sc,7*sc);ctx.fillStyle='#333';ctx.fillRect(-10*sc,-12*sc,18*sc,6*sc);ctx.restore()}}} // wreck debris
+ // grass blades near camera
+ ctx.strokeStyle='rgba(86,96,52,.85)';ctx.lineWidth=1.4*DPR;
+ for(let i=0;i<70;i++){const gx=P.x+(hash(i,Math.floor(P.x/6))-.5)*36,gy=P.y+(hash(Math.floor(P.y/6),i)-.5)*36;
+  const p=project(gx,gy,0),q=project(gx,gy,.55);if(p&&q&&p.ry<26){
+   ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x+Math.sin(t*2+i)*3*DPR,q.y);ctx.stroke()}}
  // tracers
- ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=2*devicePixelRatio;
+ ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=2*DPR;
  tracers=tracers.filter(tr=>t-tr.t<.07);
- for(const tr of tracers){ctx.beginPath();ctx.moveTo(W*.58,H*.82);ctx.lineTo(tr.x,tr.y);ctx.stroke()}
- drawRifle(t);
- // grain + vignette
- ctx.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<160;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.4,1.4);
- const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#000a');
+ for(const tr of tracers){ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke()}
+ drawAvatar(t);
+ ctx.fillStyle='rgba(120,110,95,.18)';ctx.fillRect(0,0,W,H); // desaturated ash grade
+ const fog=ctx.createLinearGradient(0,H*.35,0,H*.75);fog.addColorStop(0,'rgba(180,165,140,0)');fog.addColorStop(.6,'rgba(180,165,140,.28)');fog.addColorStop(1,'rgba(180,165,140,0)');
+ ctx.fillStyle=fog;ctx.fillRect(0,H*.35,W,H*.4);
+ ctx.fillStyle='rgba(230,225,215,.75)';for(let i=0;i<180;i++){const ax=(hash(i,7)*W+t*(18+hash(i,3)*30)*DPR)%W,ay=(hash(i,11)*H+t*(26+hash(i,5)*40)*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)} // falling ash
+ ctx.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<110;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.4,1.4);
+ const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.98);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#000a');
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
- document.getElementById('stamp').innerHTML=new Date().toLocaleString()+'<br>115° BODYCAM · '+(P.sprint?'SPRINT':'')+(P.ads>.5?' ADS':'');
+ document.getElementById('stamp').innerHTML=new Date().toLocaleString()+'<br>115° BODYCAM '+(P.sprint?'· SPRINT':'')+(P.ads>.5?' · ADS':'')+(P.slide>0?' · SLIDE':'');
  document.getElementById('ammo').textContent=ammo+' / '+reserve;
 }
-function drawRifle(t){const bob=Math.sin(t*9)*speed()*.9,sway=Math.sin(t*1.7)*4;
- const cx=W*(.60-P.ads*.10)+sway*devicePixelRatio,cy=H*(.98-P.ads*.30)+bob*devicePixelRatio,s=H/900*(1+P.ads*.35);
- ctx.save();ctx.translate(cx,cy);ctx.rotate(-.06+P.ads*.06);
- ctx.fillStyle='#15181c'; // original procedural rifle silhouette, low in frame
- ctx.fillRect(-14*s,-330*s,26*s,330*s);            // barrel/handguard
- ctx.fillRect(-20*s,-215*s,40*s,120*s);            // receiver
- ctx.fillRect(-8*s,-118*s,18*s,86*s);              // magazine
- ctx.fillRect(-34*s,-96*s,30*s,52*s);              // grip
- ctx.fillRect(-5*s,-392*s,10*s,66*s);              // front sight post
- ctx.fillStyle='#23282e';ctx.fillRect(-16*s,-268*s,34*s,26*s); // optic
- ctx.fillStyle='#3a2c22';ctx.beginPath();ctx.ellipse(-30*s,-70*s,30*s,20*s,.5,0,7);ctx.fill(); // hand
- if(flash>0){ctx.fillStyle='rgba(255,190,60,.95)';ctx.beginPath();
-  ctx.moveTo(0,-398*s);ctx.lineTo(38*s,-452*s);ctx.lineTo(6*s,-438*s);ctx.lineTo(-34*s,-456*s);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(255,240,180,.8)';ctx.beginPath();ctx.arc(0,-430*s,26*s,0,7);ctx.fill()}
+// --- partial avatar: arms/hands on rifle + legs/feet, skin/clothing textures ---
+function limb(x1,y1,x2,y2,w,tex,sx,sy){ctx.save();ctx.lineCap='round';
+ ctx.strokeStyle='#2b2f36';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ ctx.clip(); // clothing texture from generated arms image sleeve area
+ if(tex&&tex.complete&&tex.naturalWidth)ctx.drawImage(tex,sx,sy,300,300,Math.min(x1,x2)-w,Math.min(y1,y2)-w,Math.abs(x2-x1)+w*2,Math.abs(y2-y1)+w*2);
  ctx.restore()}
-let last=performance.now();
+function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4,0,7);ctx.clip();
+ if(TEX.arms.complete&&TEX.arms.naturalWidth)ctx.drawImage(TEX.arms,250,250,280,280,x-r*1.4,y-r*1.4,r*2.8,r*2.8);
+ else{ctx.fillStyle='#8a5a3b';ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.restore();
+ ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5*DPR;
+ for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
+function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
+ const bobY=Math.sin(P.bob*2)*10*run*DPR,bobX=Math.cos(P.bob)*7*run*DPR;
+ const lookDown=Math.max(0,Math.min(1,(P.pitch-.08)*2.2)); // legs show looking down
+ const legVis=Math.max(lookDown*.95,run*.45,P.slide>0?.9:0);
+ // LEGS + feet (stride animated)
+ if(legVis>.03){ctx.save();ctx.globalAlpha=legVis;
+  for(let side=-1;side<=1;side+=2){const ph=P.bob+(side>0?Math.PI:0);
+   const stride=P.slide>0?(side>0?1:-.4):Math.sin(ph)*run;
+   const lift=P.slide>0?0:Math.max(0,Math.cos(ph))*run;
+   const hipX=W/2+side*W*.085+bobX,hipY=H*1.02;
+   const kneeX=hipX+side*W*.02+stride*W*.015,kneeY=H*(.93-lift*.05-lookDown*.1);
+   const footX=hipX+stride*W*.055,footY=H*(1.0-lift*.13-lookDown*.16)+(P.slide>0?side*H*.03:0);
+   limb(hipX,hipY,kneeX,kneeY,W*.075,TEX.arms,60,60);          // thigh, pants texture
+   limb(kneeX,kneeY,footX,footY,W*.058,TEX.arms,60,420);       // shin
+   ctx.fillStyle='#191b1e';ctx.save();ctx.translate(footX,footY);ctx.rotate(stride*.25);
+   ctx.beginPath();ctx.ellipse(W*.018,0,W*.045,H*.022,0,0,7);ctx.fill(); // shoe
+   ctx.fillStyle='#e8e8e8';ctx.fillRect(-W*.028,H*.012,W*.09,H*.008);ctx.restore()}
+  ctx.restore()}
+ // ARMS + rifle
+ const cx=W*(.585-P.ads*.085)+bobX,cy=H*(1.0-P.ads*.30)+bobY,s=H/900*(1+P.ads*.3);
+ const shR={x:W*1.02,y:H*1.05},shL={x:-W*.02,y:H*1.08};
+ const grip={x:cx-26*s,y:cy-78*s},fore={x:cx-8*s,y:cy-238*s};
+ limb(shR.x,shR.y,grip.x+34*s,grip.y+46*s,W*.07,TEX.arms,420,80);   // right arm sleeve
+ limb(shL.x,shL.y,fore.x-30*s,fore.y+40*s,W*.065,TEX.arms,40,80);   // left arm sleeve
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(-.05+P.ads*.05+(firing?Math.random()*.008:0));
+ ctx.fillStyle='#15181c';
+ ctx.fillRect(-13*s,-330*s,25*s,330*s);ctx.fillRect(-20*s,-218*s,40*s,122*s);
+ ctx.fillRect(-8*s,-120*s,18*s,88*s);ctx.fillRect(-34*s,-98*s,30*s,54*s);
+ ctx.fillRect(-5*s,-394*s,10*s,68*s);
+ ctx.fillStyle='#23282e';ctx.fillRect(-16*s,-272*s,34*s,27*s);
+ ctx.fillStyle='#39424c';for(let i=0;i<6;i++)ctx.fillRect(-13*s,-320*s+i*20*s,25*s,4*s); // rails
+ if(flash>0){ctx.fillStyle='rgba(255,190,60,.95)';ctx.beginPath();
+  ctx.moveTo(0,-400*s);ctx.lineTo(40*s,-456*s);ctx.lineTo(6*s,-440*s);ctx.lineTo(-36*s,-460*s);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,240,180,.85)';ctx.beginPath();ctx.arc(0,-432*s,27*s,0,7);ctx.fill()}
+ ctx.restore();
+ hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
+}
+let last=performance.now(),lookVX=0,lookVY=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
- if(playing){const sp=(keys.shift||P.sprint?9.5:5.2)*(1-P.ads*.45);
+ if(playing){
+  // smooth look inertia
+  P.yaw+=lookVX*dt;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+lookVY*dt));
+  lookVX*=Math.pow(.0001,dt);lookVY*=Math.pow(.0001,dt);
+  P.ads+=(((keys.mouse2||adsHeld)?1:0)-P.ads)*Math.min(1,dt*11);
+  const wantSprint=keys.shift||sprintHeld||Math.hypot(move.x,move.y)>.92;
+  P.sprint=wantSprint&&move.y>-.2?1:0;
+  if((keys.c||keys.control)&&P.slide<=0&&speed()>5){P.slide=.65}
+  const sp=P.slide>0?11.5:(P.sprint?9.5:5.4)*(1-P.ads*.45);
   let mx=move.x+(keys.d?1:0)-(keys.a?1:0),my=move.y+(keys.w?1:0)-(keys.s?1:0);
-  const m=Math.hypot(mx,my)||1;mx/=Math.max(1,m);my/=Math.max(1,m);
+  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+  if(m<.12){mx=0;my=0} // deadzone
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
-  P.vx=(mx*c+my*s)*sp;P.vy=(my*c-mx*s)*sp;P.x+=P.vx*dt;P.y+=P.vy*dt;
-  if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<0){P.z=0;P.vz=0}}
+  const tx=(mx*c+my*s)*sp,ty=(my*c-mx*s)*sp;
+  const accel=P.z>0?2.2:(m>.12?7.5:9); // fluid accel / friction
+  P.vx+=(tx-P.vx)*Math.min(1,dt*accel);P.vy+=(ty-P.vy)*Math.min(1,dt*accel);
+  P.x+=P.vx*dt;P.y+=P.vy*dt;P.bob+=speed()*dt*1.55;
+  if(P.slide>0)P.slide-=dt;
+  if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=0){P.z=0;P.vz=0;P.land=.09}}
+  P.land*=Math.pow(.001,dt);
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
   if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>60/750){fireAcc-=60/750;shoot()}}
   flash=Math.max(0,flash-dt*14)}
  draw()}
-let fireAcc=0;
-function shoot(){if(ammo<=0){msg('RELOAD — R');firing=0;return}ammo--;flash=1;
- P.pitch+=.006;const spread=(1-P.ads)*.02;
+function shoot(){if(ammo<=0){msg('RELOAD');firing=0;return}ammo--;flash=1;
+ lookVY-=.35;lookVX+=(Math.random()-.5)*.12; // recoil kick, recovers via inertia
+ const spread=(1-P.ads)*.018;
  tracers.push({x:W/2+(Math.random()-.5)*W*spread*4,y:H/2+(Math.random()-.5)*H*spread*4,t:performance.now()/1000})}
-function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.6;msg('RELOADING…')}}
+function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.5;msg('RELOADING…')}}
 function msg(s){document.getElementById('msg').textContent=s}
 requestAnimationFrame(loop);
-// --- input: keyboard/mouse ---
+// --- input: unified pointer events, true multi-touch ---
+let adsHeld=0,sprintHeld=0;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Shift')keys.shift=1;
- if(e.key.toLowerCase()==='r')reload();if(e.key===' '&&P.z===0)P.vz=7});
+ if(e.key.toLowerCase()==='r')reload();if(e.key===' '&&P.z===0)P.vz=7.2;e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==='Shift')keys.shift=0});
 cv.addEventListener('click',()=>{if(playing&&matchMedia('(pointer:fine)').matches)cv.requestPointerLock()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===cv){
- P.yaw+=e.movementX*.0022;P.pitch=Math.max(-.6,Math.min(.6,P.pitch+e.movementY*.0022))}});
-cv.addEventListener('mousedown',e=>{if(e.button===0)firing=1;if(e.button===2)P.ads=1});
-addEventListener('mouseup',e=>{if(e.button===0)firing=0;if(e.button===2)P.ads=0});
+ lookVX+=e.movementX*.11*sens;lookVY+=e.movementY*.11*sens}});
+cv.addEventListener('mousedown',e=>{if(e.button===0)firing=1;if(e.button===2)keys.mouse2=1});
+addEventListener('mouseup',e=>{if(e.button===0)firing=0;if(e.button===2)keys.mouse2=0});
 addEventListener('contextmenu',e=>e.preventDefault());
-// --- input: touch stick + look drag + buttons ---
-const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickId=null,lookId=null,lx=0,ly=0;
-stick.addEventListener('touchstart',e=>{stickId=e.changedTouches[0].identifier},{passive:true});
-addEventListener('touchmove',e=>{for(const t of e.changedTouches){
- if(t.identifier===stickId){const r=stick.getBoundingClientRect();
-  let dx=(t.clientX-r.left-59)/48,dy=(t.clientY-r.top-59)/48;
-  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}move.x=dx;move.y=-dy;
-  nub.style.left=(39+dx*38)+'px';nub.style.top=(39+dy*38)+'px'}
- else if(t.identifier===lookId){P.yaw+=(t.clientX-lx)*.005;
-  P.pitch=Math.max(-.6,Math.min(.6,P.pitch+(t.clientY-ly)*.005));lx=t.clientX;ly=t.clientY}}},{passive:true});
-addEventListener('touchend',e=>{for(const t of e.changedTouches){
- if(t.identifier===stickId){stickId=null;move.x=move.y=0;nub.style.left='39px';nub.style.top='39px'}
- if(t.identifier===lookId)lookId=null}});
-cv.addEventListener('touchstart',e=>{const t=e.changedTouches[0];
- if(t.clientX>innerWidth*.4){lookId=t.identifier;lx=t.clientX;ly=t.clientY}},{passive:true});
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');
+const pointers=new Map();
+function setStick(dx,dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+ const dz=.12,mm=Math.hypot(dx,dy);
+ if(mm<dz){move.x=move.y=0}else{const sc=(mm-dz)/(1-dz)/mm;move.x=dx*sc;move.y=-dy*sc}
+ nub.style.left=(42+dx*40)+'px';nub.style.top=(42+dy*40)+'px'}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{kind:'stick'});moveStick(e)});
+function moveStick(e){const r=stick.getBoundingClientRect();
+ setStick((e.clientX-r.left-r.width/2)/(r.width/2),(e.clientY-r.top-r.height/2)/(r.height/2))}
+stick.addEventListener('pointermove',e=>{if(pointers.get(e.pointerId)?.kind==='stick')moveStick(e)});
+function endPointer(e){const p=pointers.get(e.pointerId);if(!p)return;pointers.delete(e.pointerId);
+ if(p.kind==='stick')setStick(0,0)}
+addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;
+ pointers.set(e.pointerId,{kind:'look',x:e.clientX,y:e.clientY,t:performance.now()})});
+cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);
+ if(!p||p.kind!=='look')return;const now=performance.now(),dt=Math.max(8,now-p.t)/1000;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ P.yaw+=dx*.0042*sens;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+dy*.0042*sens));
+ lookVX=dx*.0042*sens/dt*.35;lookVY=dy*.0042*sens/dt*.35; // flick inertia
+ p.x=e.clientX;p.y=e.clientY;p.t=now});
 function bind(id,down,up){const el=document.getElementById(id);
- el.addEventListener('touchstart',e=>{e.preventDefault();down()},{passive:false});
- el.addEventListener('touchend',e=>{e.preventDefault();up&&up()},{passive:false});
- el.addEventListener('mousedown',down);el.addEventListener('mouseup',()=>up&&up())}
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+  el.setPointerCapture(e.pointerId);el.classList.add('on');down()});
+ const end=e=>{el.classList.remove('on');up&&up()};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 bind('fire',()=>firing=1,()=>firing=0);
-bind('ads',()=>P.ads=P.ads?0:1);
-bind('jump',()=>{if(P.z===0)P.vz=7});
+bind('ads',()=>adsHeld=adsHeld?0:1);
+bind('jump',()=>{if(P.z===0)P.vz=7.2});
 bind('reload',reload);
-bind('sprint',()=>P.sprint=P.sprint?0:1);
+bind('sprint',()=>sprintHeld=sprintHeld?0:1);
 // --- asset picker: user's legitimate files, local only ---
 const picker=document.getElementById('picker');
 document.getElementById('pick').onclick=()=>picker.click();
@@ -181,10 +314,10 @@ picker.onchange=async()=>{const files=[...picker.files];if(!files.length)return;
  for(let i=0;i<files.length;i++){const f=files[i];total+=f.size;
   if(wanted.includes(f.name.toLowerCase()))found.add(f.name.toLowerCase());
   fill.style.width=Math.round((i+1)/files.length*100)+'%';
-  if(i%40===0)await new Promise(r=>setTimeout(r))} // progress without freezing
+  if(i%40===0)await new Promise(r=>setTimeout(r))}
  out.textContent=files.length+' files · '+(total/1e9).toFixed(2)+' GB · stayed on this device\n'+
   (found.size?'Game data recognised: '+[...found].join(', ')+'\nReady for engine WASM mount (see WEB_BUILD.md). Press Play.':
-   'No recognised game data files in that folder — demo city will play. Pick the folder containing models/gta3.img.');
+   'No recognised game data files in that folder — open scenery will play.');
  document.getElementById('play').textContent='▶ Play'};
 document.getElementById('play').onclick=()=>{document.getElementById('panel').style.display='none';playing=true;
  msg('BODYCAM LIVE — scenery generates as you move');setTimeout(()=>msg(''),3500)};
