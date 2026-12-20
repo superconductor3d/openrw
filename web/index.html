@@ -5,7 +5,7 @@
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas2.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="assets/move-arms-plasma.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/move-arms-plasma.webp?v=12" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster.webp" fetchpriority="high">
 <style>
@@ -133,7 +133,7 @@ const MONSTER_IMG=lazyImg('assets/monster.webp',0); // original generated giant,
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_ARMS=lazyImg('assets/move-arms-plasma.webp',0);
+const MOVE_ARMS=lazyImg('assets/move-arms-plasma.webp?v=12',0) // tier0 critical: photo arms/gun, cache-busted;
 const MOVE_DETAIL=lazyImg('assets/move-detail.webp',2);
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
@@ -941,16 +941,17 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  if(!weapon&&MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
   let poseF; // continuous frame across 25 arms/gun photos, cross-faded
-  if(reloading>0)poseF=20+Math.min(.999,1-reloading/1.5)*4.999;       // reload frames 20-24
-  else if(flash>.25)poseF=P.ads>.2?15.5+Math.min(.999,1-flash)*.999:18+Math.min(.999,1-flash)*1.999; // straight scoped shot / hip fire flash
-  else if(P.z>FLOAT_Z+.08)poseF=15.5+Math.min(.999,P.z*.6);                   // airborne tuck pose
-  else if(stance===2)poseF=16.5;                                      // prone steady pose
-  else if(stance===1)poseF=15.2+cyc*.8;                               // crouch pose
+  // PHOTO frames 15-19 are the straight-ahead arms/gun row. Frames 0-14
+  // point sideways/diagonal, so they are never used for the viewmodel.
+  if(reloading>0)poseF=22+Math.min(.999,1-reloading/1.5)*1.999;       // reload frames 22-24
+  else if(flash>.25)poseF=18+Math.min(.999,1-flash)*.999;             // straight fire frames 18-19
+  else if(P.z>FLOAT_Z+.08)poseF=15.5+Math.min(.999,P.z*.6);           // airborne, straight
+  else if(stance===2)poseF=16.5;                                      // prone steady, straight
+  else if(stance===1)poseF=15.2+cyc*.8;                               // crouch, straight
   else if(P.ads>.35)poseF=15+P.ads*1.999;                             // aim frames 15-17
-  else if(P.sprint&&sp>2.5)poseF=5+cyc*4.999;                         // sprint uses straight walk poses, faster cycle (no sideways canted frames)
-  else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
-  else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;                           // idle breathing frames 0-4
-  const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
+  else if(sp>.35)poseF=15+(Math.sin(TRACK.stride)*.5+.5)*1.999;       // walk/sprint: straight photo frames 15-17
+  else poseF=15+(Math.sin(t*1.6)*.5+.5)*.999;                         // idle breathing frames 15-16
+  const vw=Math.min(W*.62,H*.86)*(1+P.ads*.08),vh=vw; // photo arms/gun, straight ahead, a little smaller
   const insp=0,rel=reloading>0?1-reloading/1.5:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
   const vx=W/2-vw/2, // centred, no sway/lag, never sideways
