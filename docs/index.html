@@ -1,18 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Syfy Shooter — Bodycam FPS</title>
-<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. Run up and shoot the giant on the horizon.">
+<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. The giant chases you. Shoot it before it reaches you.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Syfy Shooter">
 <meta property="og:title" content="Syfy Shooter">
-<meta property="og:description" content="Bodycam sci-fi FPS. Run up. Shoot the giant.">
+<meta property="og:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
 <meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant monster on an alien horizon">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syfy Shooter">
-<meta name="twitter:description" content="Bodycam sci-fi FPS. Run up. Shoot the giant.">
+<meta name="twitter:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
 <meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -109,7 +109,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
  <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button>
- <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>RUN UP · SHOOT THE GIANT</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>IT CHASES YOU · SHOOT THE GIANT</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
   <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">🔊 Sound starts on PLAY · iPhone: silent switch OFF if you hear nothing</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
@@ -731,13 +731,14 @@ function drawGroundBands(fov){
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
    ctx.closePath();ctx.fill();
    ctx.restore()}}}
-// --- ONE GIANT MONSTER on the horizon ---
-// Dead centre (x=0) far beyond the north edge (y=46, spawn is y=-9.5), feet
-// planted on the ground line where sky meets earth, 30m tall. It grows as
-// you run up to it; shots only bite inside 42m, so you have to close in.
-// Perf: ONE drawImage per frame (+1 brief red-flash copy on hit), no filters.
+// --- ONE GIANT MONSTER: starts on the horizon, CHASES you slowly ---
+// Dead centre (x=0) far beyond the north edge (y=46, spawn is y=-9.5), 30m
+// tall. It lumbers toward the player at 1.35m/s (1.75 enraged under 35% HP),
+// stops at 11.5m and swipes for damage; shots only bite inside 42m.
+// Perf: O(1) steering, ONE drawImage per frame (+brief flash fills), no filters.
 const MON={x:0,y:46,h:30,hp:900,max:900,state:'alive',hitT:-9,hitmarkT:-9,headshot:false,
- deadT:0,respawnAt:0,bornT:0,roared:false,rect:null,dist:999,farMsgT:-9};
+ deadT:0,respawnAt:0,bornT:0,roared:false,rect:null,dist:999,farMsgT:-9,
+ atkT:0,hurtT:-9,lastHurtT:-9,moving:0};
 window.__monster=MON;
 let monTint=null; // pre-rendered red silhouette for hit flash, built once
 function monsterTint(){if(monTint||!MONSTER_IMG.complete||!MONSTER_IMG.naturalWidth)return monTint;
@@ -747,6 +748,8 @@ function monsterTint(){if(monTint||!MONSTER_IMG.complete||!MONSTER_IMG.naturalWi
  return monTint}
 function drawMonster(t){
  MON.dist=Math.hypot(MON.x-P.x,MON.y-P.y);
+ const hurtA=Math.max(0,1-(t-MON.hurtT)/.45); // red flash when its swipe lands
+ if(hurtA>0){ctx.fillStyle='rgba(200,20,10,'+(hurtA*.30)+')';ctx.fillRect(0,0,W,H)}
  if(MON.state==='dead'){MON.rect=null;return}
  const base=project(MON.x,MON.y,0),top=project(MON.x,MON.y,MON.h);
  if(!base||!top){MON.rect=null;return}
@@ -764,7 +767,9 @@ function drawMonster(t){
  else if(t-MON.bornT<1.2)alpha*=Math.max(0,(t-MON.bornT)/1.2); // respawn fade-in
  const breathe=1+Math.sin(t*1.1)*.008; // slow giant breathing, feet anchored
  const flinch=Math.max(0,1-(t-MON.hitT)/.25);
- const dx=flinch*objW*.018,dy=-flinch*objH*.006;
+ let dx=flinch*objW*.018,dy=-flinch*objH*.006;
+ if(MON.moving&&MON.state==='alive'){const step=Math.sin(t*2.4); // lumbering stride
+  dy-=Math.abs(step)*objH*.012;tilt+=step*.012}
  ctx.save();ctx.globalAlpha=alpha;
  ctx.translate(base.x+dx,base.y+sink);ctx.rotate(tilt);ctx.scale(1,breathe);
  ctx.drawImage(MONSTER_IMG,-objW/2,-objH+dy,objW,objH);
@@ -783,10 +788,28 @@ function drawMonster(t){
   ctx.fillRect(bx,by,bw*Math.max(0,MON.hp/MON.max),bh);
   ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
   ctx.restore()}}
-function updateMonster(t){
+function updateMonster(t,dt){
+ dt=dt||0;
+ if(MON.state==='alive'&&dt>0){ // chase: steer straight at the player, slow
+  const dx=P.x-MON.x,dy=P.y-MON.y,d=Math.hypot(dx,dy);MON.dist=d;
+  const RANGE=11.5; // stops here and swipes; sprite still fits the screen
+  if(d>RANGE){const sp=MON.hp/MON.max<=.35?1.75:1.35; // slow lumber, enraged faster
+   const step=Math.min(sp*dt,d-RANGE);MON.x+=dx/d*step;MON.y+=dy/d*step;MON.moving=1}
+  else{MON.moving=0;
+   if(t>=MON.atkT){MON.atkT=t+1.7;MON.hurtT=t;MON.lastHurtT=t; // swipe cooldown
+    const dmg=Math.round(10+Math.max(0,RANGE-d)*1.2); // closer = harder hit
+    playerHP=Math.max(0,playerHP-dmg);Snd.hurt();
+    if(playerHP<=0){playerHP=100;P.x=0;P.y=-9.5;P.vx=0;P.vy=0; // death: back to spawn,
+     MON.x=0;MON.y=46;MON.atkT=t+3; // giant returns to horizon, keeps its HP
+     msg('YOU DIED — BACK AT SPAWN');
+     setTimeout(()=>{if(document.getElementById('msg').textContent==='YOU DIED — BACK AT SPAWN')msg('')},2600)}
+    else{msg('GIANT HIT YOU — RUN');
+     setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT HIT YOU — RUN')msg('')},1400)}}}
+  if(playerHP<100&&t-MON.lastHurtT>6)playerHP=Math.min(100,playerHP+4*dt)} // slow regen
+ else MON.moving=0;
  if(MON.state==='dying'&&t-MON.deadT>2.6){MON.state='dead';MON.respawnAt=t+12;MON.rect=null}
  else if(MON.state==='dead'&&t>=MON.respawnAt){MON.state='alive';MON.hp=MON.max;
-  MON.bornT=t;MON.roared=false;msg('THE GIANT RETURNS');setTimeout(()=>{if(document.getElementById('msg').textContent==='THE GIANT RETURNS')msg('')},2200)}}
+  MON.x=0;MON.y=46;MON.atkT=t+2;MON.bornT=t;MON.roared=false;msg('THE GIANT RETURNS');setTimeout(()=>{if(document.getElementById('msg').textContent==='THE GIANT RETURNS')msg('')},2200)}}
 let YARD_ESS=null; // computed once, not filtered from 100+ props every frame
 function drawYard(t){
  const fov=fovNow();
@@ -993,6 +1016,9 @@ function draw(){const t=performance.now()/1000;
   pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+' '+tzs+
   '<br>AXON BODY 3 · X60A00001<br>'+(inHouse()?roomName():'OPEN GROUND')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
  document.getElementById('ammo').textContent=ammo+' / '+reserve;
+ const hEl=document.getElementById('health'),hBars=Math.max(0,Math.ceil(playerHP/20));
+ hEl.textContent='♥ '+Math.ceil(playerHP)+'  '+'▰'.repeat(hBars)+'▱'.repeat(5-hBars);
+ hEl.style.color=playerHP<=30?'#ff5040':'';
  const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((P.yaw*180/Math.PI)%360+360)%360;
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
  // BIRD-EYE minimap: top-down roofs/street/trees/path, player view cone
@@ -1177,7 +1203,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   P.land*=Math.pow(.001,dt);
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
   if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
-  flash=Math.max(0,flash-dt*14);updateMonster(performance.now()/1000);
+  flash=Math.max(0,flash-dt*14);updateMonster(performance.now()/1000,dt);
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
  }
 
