@@ -1292,8 +1292,8 @@ function gyroOrient(e){
  let dpitch;
  if(Math.abs(Math.sin(screenA))>.5)dpitch=wrapAngle(g-gyroBase.g)*(Math.sin(screenA)>0?-1:1);
  else dpitch=wrapAngle(b-gyroBase.b);
- gyroTargetYaw=Math.max(-2.8,Math.min(2.8,dyaw*sens*.85)); // raw absolute target: no double-smoothing lag
- gyroTargetPitch=Math.max(-.8,Math.min(.85,dpitch*sens*.72));
+ gyroTargetYaw=Math.max(-2.8,Math.min(2.8,dyaw*sens*.5)); // less gyro sensitivity, still raw absolute target: synced, no lag
+ gyroTargetPitch=Math.max(-.8,Math.min(.85,dpitch*sens*.45));
 }
 async function setGyro(on){
  if(on){
