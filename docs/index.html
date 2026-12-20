@@ -39,7 +39,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> AXON BODY 3</div><div id="stamp"></div>
- <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ALIENS · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div>
+ <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ALIENS · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
  <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><div id="rotate" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none;font-size:64px;text-shadow:0 2px 8px #000">↻</div>
@@ -50,8 +50,30 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let W,H,DPR;function rs(){DPR=Math.min(1.5,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}addEventListener('resize',rs);rs();
+// --- Tiered lazy loader (loading fix) ---
+// Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
+// so iPhone Safari choked before Play. Now: tier0 critical (~1-2MB) loads
+// immediately; tier1/2 stream in after Play (3 at a time); tier3 detail
+// atlases defer until inside the house or idle. Draw code already skips
+// images that are not complete yet, so Play is instant and detail fills in.
+const LOADQ=[];let loadTotal=0,loadDone=0,loadActive=0,playAt=0;
+function lazyImg(url,tier){const i=new Image();i.decoding='async';i._url=url;i._tier=tier;i._tried=0;LOADQ.push(i);loadTotal++;return i}
+function loadGate(i){if(i._tier===0)return true;if(!playing)return false;
+ if(i._tier<3)return true;
+ return P.x>400||(playAt&&Date.now()-playAt>25000)} // detail2000: inside, or idle-cached later
+function pumpLoads(){LOADQ.sort((a,b)=>a._tier-b._tier);
+ for(const i of LOADQ){if(loadActive>=3)break;if(i._started||!loadGate(i))continue;
+  i._started=true;loadActive++;
+  const fin=ok=>{loadActive--;if(ok){loadDone++}else if(++i._tried<2){i._started=false;setTimeout(pumpLoads,2000)}
+   else loadDone++;updLoad();pumpLoads()};
+  i.onload=()=>fin(true);i.onerror=()=>fin(false);i.src=i._url}
+ updLoad()}
+function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
+ const pct=loadTotal?Math.round(loadDone/loadTotal*100):100;
+ el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block'}
+setInterval(pumpLoads,1000);
 // generated realistic texture images (original, in assets/)
-const TEX={};for(const n of['building','road','atlas','arms','facades','ground','nature','avatar','house-front','house-side','house-back','interior-walls']){const i=new Image();i.decoding='async';i.src='assets/'+n+'.jpg';TEX[n]=i}
+const TEX={};for(const n of['atlas','arms','avatar','house-front','house-side','house-back','interior-walls']){TEX[n]=lazyImg('assets/'+n+'.jpg',n==='house-front'?0:['house-side','house-back','interior-walls','avatar','arms','atlas'].includes(n)?1:2)}
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 // --- PHOTOREAL SNAPSHOT BILLBOARDS ---
 // Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
@@ -63,8 +85,8 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
 // walking right up to it or seeing it from the side reveals it is flat —
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
-const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles','house2','interior2','scenery3','detail2','bodycam1','bodycam2','bodycam3','bodycam4']){
- const i=new Image();i.src='assets/snap-'+n+'.webp';SNAP_IMG[n]=i}
+const SNAP_IMG={};for(const n of['ruins','nature','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles','house2','interior2','scenery3','detail2','bodycam1','bodycam2','bodycam3','bodycam4']){
+ SNAP_IMG[n]=lazyImg('assets/snap-'+n+'.webp',['house2','nature','ruins'].includes(n)?0:1)}
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
 ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
@@ -83,25 +105,25 @@ const SNAP_DEF={
  crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
-const DETAIL1000=[];for(let i=0;i<10;i++){const im=new Image();im.decoding='async';im.src='assets/detail1000-'+i+'.webp';DETAIL1000.push(im)} // 10 atlases x 100 = 1000 detail photo variants
-const DETAIL2000=[];for(let i=0;i<10;i++){const im=new Image();im.decoding='async';im.src='assets/detail2000-'+i+'.webp';DETAIL2000.push(im)} // 10 atlases x 200 = 2000 more variants, all placed inside house
+const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',2)) // 10 atlases x 100 = 1000 detail photo variants
+const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5,bodycam1:5,bodycam2:5,bodycam3:5,bodycam4:5};
-const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
-const GROUND=new Image();GROUND.decoding='async';GROUND.src='assets/ground-atlas.jpg'; // 16 generated seamless ground photos (4x4)
-const GT=i=>[GROUND,(i%4)*512,Math.floor(i/4)*512,'#4f4638']; // ground tile picker
-const PANO=new Image();PANO.decoding='async';PANO.src='assets/panorama-sky2.jpg'; // generated alien planet panorama: ringed planet, moons, spires, seamless wrap
-const SPIRES=new Image();SPIRES.decoding='async';SPIRES.src='assets/panorama-spires.webp'; // foreground rock-spire parallax layer
-const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
+const ALIENS=lazyImg('assets/aliens.webp',1); // 4 photoreal alien types x front/side/back/three-quarter
+const GROUND=lazyImg('assets/ground-atlas.jpg',0); // 16 generated seamless ground photos (4x4)
+const GT=i=>[GROUND,(i%4)*256,Math.floor(i/4)*256,'#4f4638']; // ground tile picker
+const PANO=lazyImg('assets/panorama-sky2.jpg',0); // generated alien planet panorama: ringed planet, moons, spires, seamless wrap
+const SPIRES=lazyImg('assets/panorama-spires.webp',1); // foreground rock-spire parallax layer
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + legs 25 + alien walk cycles 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_ARMS=new Image();MOVE_ARMS.decoding='async';MOVE_ARMS.src='assets/move-arms-plasma.webp';
-const MOVE_ALIENS=new Image();MOVE_ALIENS.decoding='async';MOVE_ALIENS.src='assets/move-aliens.webp';
-const MOVE_DETAIL=new Image();MOVE_DETAIL.decoding='async';MOVE_DETAIL.src='assets/move-detail.webp';
+const MOVE_ARMS=lazyImg('assets/move-arms-plasma.webp',0);
+const MOVE_ALIENS=lazyImg('assets/move-aliens.webp',1);
+const MOVE_DETAIL=lazyImg('assets/move-detail.webp',2);
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
 // instead of snapping between photo poses.
+const damp=(a,b,l,dt)=>a+(b-a)*(1-Math.exp(-l*dt)); // frame-rate-independent smoothing
 const AIAnim={pose:0,vel:0,blend(target,dt,stiff){stiff=stiff||90;
   const acc=(target-this.pose)*stiff-this.vel*2*Math.sqrt(stiff); // spring-damper
   this.vel+=acc*dt;this.pose+=this.vel*dt;
@@ -112,7 +134,11 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade a
  const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
  const f0=Math.max(0,Math.min(24,Math.floor(frameFloat))),f1=Math.min(24,f0+1);
  let fr=Math.max(0,Math.min(1,frameFloat-f0));fr=fr*fr*(3-2*fr); // smoothstep: generated in-between pose
- ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+ ctx.save();ctx.globalAlpha=(alpha==null?1:alpha)*.55;ctx.filter='brightness(.45) saturate(.55)';
+ // hidden 3D underlay: slightly larger dark copy fills animation gaps
+ // between photo poses so movement can run faster without seeing holes
+ ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x-w*.016,y-h*.008,w*1.032,h*1.016);
+ ctx.filter='none';ctx.globalAlpha=alpha==null?1:alpha;
  ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x,y,w,h);
  if(fr>.02&&f1!==f0){ctx.globalAlpha=(alpha==null?1:alpha)*fr;
   // in-between pose drifts/scales slightly toward next frame (procedural interpolation)
@@ -280,6 +306,10 @@ function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  const liveSway=(sway||0)+Math.sin(performance.now()/900+x*1.7+y*2.3)*Math.min(3,260/Math.max(18,d))*DPR*.22
   +TRACK.strafe*Math.min(5,420/Math.max(18,d))*DPR*.18; // every photo sways/parallaxes live
  ctx.translate(base.x+liveSway,base.y);if(flip)ctx.scale(-1,1);
+ if(d<70&&objH>36){ctx.save();ctx.globalAlpha*=.5;ctx.filter='brightness(.42) saturate(.55)';
+  // hidden 3D extrusion: dark offset copy = depth edge under the photo
+  ctx.drawImage(img,(idx%cols)*cellPx+cellPx*.015,Math.floor(idx/cols)*cellPx+cellPx*.015,cellPx*.97,cellPx*.97,
+   -cellW/2+objW*.045,-cellH*(box[3])+objH*.012,cellW,cellH);ctx.restore()}
  ctx.drawImage(img,(idx%cols)*cellPx+cellPx*.015,Math.floor(idx/cols)*cellPx+cellPx*.015,cellPx*.97,cellPx*.97,
   -cellW/2,-cellH*(box[3]),cellW,cellH);
  ctx.restore();return true}
@@ -492,7 +522,7 @@ function drawDetail1000(){
   if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
   const dist=Math.hypot(d[1]-P.x,d[2]-P.y);if(dist<38)cand.push([dist,d])}
  cand.sort((a,b)=>a[0]-b[0]);
- for(const[dist,d]of cand.slice(0,180)){ // perf cap: nearest 180 only (1000+2000 sets)
+ for(const[dist,d]of cand.slice(0,inI?60:120)){ // clean + perf: fewer detail patches inside
   const is2k=d[0]>=1000,idx=is2k?d[0]-1000:d[0];
   const img=is2k?DETAIL2000[Math.floor(idx/200)]:DETAIL1000[Math.floor(idx/100)];
   if(!img||!img.complete||!img.naturalWidth)continue;
@@ -508,17 +538,17 @@ function roomName(){const ox=zoneOX(),lx=P.x-ox,ly=P.y;
  if(zoneOf()==='base')return ly<-11?'BASEMENT — FURNACE / STORAGE':ly<6?'BASEMENT — WORKSHOP / LAUNDRY':'BASEMENT — CELLAR / BOILER';
  if(zoneOf()==='up')return ly<-11?'UPSTAIRS — BEDROOMS':ly<6?'UPSTAIRS — NURSERY / STUDY':'UPSTAIRS — BATH / HALL';
  return lx<0?(ly<0?'LIVING ROOM':'BEDROOM'):(ly<0?'KITCHEN':'BATHROOM')}
-function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha){
+function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha,z0){z0=z0||0;
  const len=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(len/1.2));
  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
-  const pts=[project(x1+(x2-x1)*a,y1+(y2-y1)*a,0),project(x1+(x2-x1)*b,y1+(y2-y1)*b,0),
-   project(x1+(x2-x1)*b,y1+(y2-y1)*b,h),project(x1+(x2-x1)*a,y1+(y2-y1)*a,h)];
+  const pts=[project(x1+(x2-x1)*a,y1+(y2-y1)*a,z0),project(x1+(x2-x1)*b,y1+(y2-y1)*b,z0),
+   project(x1+(x2-x1)*b,y1+(y2-y1)*b,z0+h),project(x1+(x2-x1)*a,y1+(y2-y1)*a,z0+h)];
   if(pts.every(q=>q&&q.ry>.85)&&pts[0].ry<90)
    if(!texQuad(img,pts,sx+sw*a,sy,sw/n,sh,alpha==null?1:alpha))quad(pts,'#5a554c',alpha)}}
 function groundGrid(x0,x1,y0,y1,step,texFn){
  for(let x=x0;x<x1;x+=step)for(let y=y0;y<y1;y+=step){
   if(Math.hypot(x+step/2-P.x,y+step/2-P.y)>62)continue;
-  const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],512,512,t[3])}}
+  const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],256,256,t[3])}}
 function drawProps(list,t){
  const sorted=list.map(p=>[Math.hypot(p[1]-P.x,p[2]-P.y),p]).sort((a,b)=>b[0]-a[0]);
  for(const[d,p]of sorted){if(d>72)continue;const def=SNAP_DEF[p[0]];if(!def)continue;
@@ -533,15 +563,15 @@ function drawProps(list,t){
 function drawHouse(){
  // sides + back first, then hero front facade in vertical strips (perspective-correct)
  // live angle switching: only facades facing the player are drawn (no see-through mistakes)
- if(P.x<HOUSE.x0+2)texWall(HOUSE.x0,HOUSE.y1,HOUSE.x0,HOUSE.y0,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
- if(P.x>HOUSE.x1-2)texWall(HOUSE.x1,HOUSE.y0,HOUSE.x1,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
- if(P.y>HOUSE.y1-4)texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-back'],0,0,1400,1337,.95);
+ if(P.x<HOUSE.x0+2)texWall(HOUSE.x0,HOUSE.y1,HOUSE.x0,HOUSE.y0,HOUSE.h,TEX['house-side'],0,0,1024,978,.96);
+ if(P.x>HOUSE.x1-2)texWall(HOUSE.x1,HOUSE.y0,HOUSE.x1,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1024,978,.96);
+ if(P.y>HOUSE.y1-4)texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-back'],0,0,1024,978,.95);
  // roof slopes
  quad([project(-9.6,9.6,9.5),project(9.6,9.6,9.5),project(9.6,18,12),project(-9.6,18,12)],'#4a3428',1);
  quad([project(9.6,26.4,9.5),project(-9.6,26.4,9.5),project(-9.6,18,12),project(9.6,18,12)],'#3c2b21',1);
- if(P.y<HOUSE.y0+3)texWall(HOUSE.x0,HOUSE.y0,HOUSE.x1,HOUSE.y0,HOUSE.h,TEX['house-front'],0,0,1400,1337,1);
+ if(P.y<HOUSE.y0+3)texWall(HOUSE.x0,HOUSE.y0,HOUSE.x1,HOUSE.y0,HOUSE.h,TEX['house-front'],0,0,1024,978,1);
  // wraparound porch: floor, roof, posts, railing (center steps open)
- groundQuad(-9.4,6.6,18.8,3.6,GROUND,1024,1024,512,512,'#4c4238');
+ groundQuad(-9.4,6.6,18.8,3.6,GROUND,512,512,256,256,'#4c4238');
  quad([project(-9.6,6.4,3.5),project(9.6,6.4,3.5),project(9.6,10.2,4.3),project(-9.6,10.2,4.3)],'#3a2e26',.97);
  quad([project(-9.6,6.4,3.5),project(-9.6,10.2,4.3),project(-9.6,10.2,3.5)],'#2e251f',.95);
  quad([project(9.6,10.2,4.3),project(9.6,6.4,3.5),project(9.6,10.2,3.5)],'#2e251f',.95);
@@ -553,8 +583,15 @@ function drawHouse(){
   if(a&&b){ctx.lineWidth=Math.max(1.5,150/a.ry*DPR);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
    for(let i=0;i<=14;i++){const px=rx1+(rx2-rx1)*i/14,u=project(px,6.8,0),v=project(px,6.8,1.05);
     if(u&&v){ctx.lineWidth=Math.max(1,70/u.ry*DPR);ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(v.x,v.y);ctx.stroke()}}}}
+ // OPEN front door: dark doorway in facade centre + door swung open inward,
+ // warm light spill. This is the ONLY way in/out (walls solid, see collides).
+ if(P.y<HOUSE.y0+3){const dl=project(-1.15,10,0),dr=project(1.15,10,0),dt2=project(1.15,10,3.1),dtl=project(-1.15,10,3.1);
+  quad([dl,dr,dt2,dtl],'#0b0906',1); // open doorway darkness
+  const hinge=project(-1.15,10,0),edge=project(-2.5,8.9,0),edgeT=project(-2.5,8.9,3.1),hingeT=project(-1.15,10,3.1);
+  texQuad(TEX['house-front'],[hinge,edge,edgeT,hingeT],430,520,120,300,.98); // swung-open door panel (photo)
+  quad([project(-1.15,10,.02),project(1.15,10,.02),project(1.7,6.8,.02),project(-1.7,6.8,.02)],'rgba(255,196,110,.20)',1)} // light spill on porch
  // porch steps center
- for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,512,1024,512,512,'#55483c');
+ for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,256,512,256,256,'#55483c');
 }
 function drawYard(t){
  // Panorama photo covers all far distance: sci-fi sky + mountains wrap the
@@ -749,18 +786,22 @@ function drawInterior(t){const ox=zoneOX();
  // ceiling
  for(let x=ox-INT_HALF;x<ox+INT_HALF;x+=4)for(let y=-INT_HALF;y<INT_HALF;y+=4){
   const cp=[project(x,y,3.25),project(x+4,y,3.25),project(x+4,y+4,3.25),project(x,y+4,3.25)];
-  if(cp.every(q=>q&&q.ry>1.1))quad(cp,'#29251f',.98)} // no near-plane ceiling smear
+  if(cp.every(q=>q&&q.ry>1.1)){ // panorama ceiling: sky photo wraps overhead
+   const u=((x-ox+INT_HALF)/(2*INT_HALF))*2304,v=((y+INT_HALF)/(2*INT_HALF))*648;
+   if(!texQuad(PANO,cp,u,v,256,72,.96))quad(cp,'#29251f',.98)}}
  // walls far-to-near, graffiti / peeling / broken-window textures
  const walls=[...zoneWalls()].sort((a,b)=>
   Math.hypot((b[0]+b[2])/2-P.x,(b[1]+b[3])/2-P.y)-Math.hypot((a[0]+a[2])/2-P.x,(a[1]+a[3])/2-P.y));
  for(const w of walls){const q=w[4];
-  texWall(w[0],w[1],w[2],w[3],3.25,TEX['interior-walls'],(q%2)*800,Math.floor(q/2)*800,800,800,.98)}
+  texWall(w[0],w[1],w[2],w[3],2.35,TEX['interior-walls'],(q%2)*512,Math.floor(q/2)*512,512,512,.98);
+  // panorama wall band: alien sky/mountains wrap the top of every wall
+  texWall(w[0],w[1],w[2],w[3],.9,PANO,q*640,120,640,300,.95,2.35)}
  // doorway darkness + daylight shafts from broken windows
  ctx.fillStyle='rgba(215,225,230,.10)';
  for(const[wx,wy]of[[479,-11],[521,11],[489,21],[511,-21]]){
   const a=project(wx,wy,2.6),b=project(wx,wy,.4);
   if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+W*.16,b.y);ctx.lineTo(b.x-W*.05,H);ctx.lineTo(a.x-W*.1,a.y);ctx.fill()}}
- drawDetail1000();drawProps(zoneProps(),t);drawProps(CLUTTER[zoneOf()]||[],t);drawProps(BC_CLUTTER[zoneOf()]||[],t);
+ drawDetail1000();drawProps(zoneProps(),t); // clean functional interior: furniture only, excess clutter removed
  // lived-in practical lighting: warm lamp/TV flicker, cool kitchen/laundry
  // fluorescent buzz, wood-floor sheen streaks toward windows
  const flick=.92+.08*Math.sin(t*23)+ (hash(Math.floor(t*7),3)>.92?-.25:0);
@@ -1026,12 +1067,12 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+lookVY*dt));
   lookVX*=Math.pow(.002,dt);lookVY*=Math.pow(.002,dt); // heavier turn inertia
-  if(gyroOn&&gyroBase){const k=Math.min(1,dt*7); // smooth gyro, deadzone
+  if(gyroOn&&gyroBase){const k=1-Math.exp(-10*dt); // smooth gyro, frame-rate independent
    const ny=gyroYaw+(gyroTargetYaw-gyroYaw)*k,np=gyroPitch+(gyroTargetPitch-gyroPitch)*k;
    if(Math.abs(ny-gyroYaw)>.0004)P.yaw+=ny-gyroYaw;
    if(Math.abs(np-gyroPitch)>.0004)P.pitch=Math.max(-.85,Math.min(.95,P.pitch+np-gyroPitch));
    gyroYaw=ny;gyroPitch=np}
-  P.ads+=(((keys.mouse2||adsHeld)?1:0)-P.ads)*Math.min(1,dt*4.5); // slow realistic ADS
+  P.ads=damp(P.ads,(keys.mouse2||adsHeld)?1:0,7,dt); // responsive ADS, damped
   // Analog joystick: drag direction = move direction (up forward, down back,
   // left left, right right). Magnitude = speed: near center normal walk,
   // pushed all the way up = sprint really fast.
@@ -1041,9 +1082,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    const km=Math.hypot(mx,my);if(km>0){const target=keys.shift?1:.55;mx=mx/km*target;my=my/km*target}}
   let m=Math.min(1,Math.hypot(mx,my));
   let sp=0;
-  if(m>.08){const mag=(m-.08)/.92; // deadzone, then 0..1 push
+  if(m>.05){const mag=(m-.05)/.95; // deadzone, then 0..1 push
    mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
-   sp=.3+Math.pow(mag,1.35)*6.9; // smooth analog: gentle walk near center -> 7.2 free run at full push
+   sp=.35+Math.pow(mag,1.18)*8.3; // smooth analog: gentle walk near center -> 8.65 fast free run at full push
    if(my<-.25)sp*=.55;        // backward naturally slower, still free
    else if(Math.abs(mx)>Math.abs(my))sp*=.78; // strafe naturally slower
    sp*=(1-P.ads*.55)*(stance===1?.5:1)}
@@ -1053,24 +1094,25 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const tx=(mx*c+my*s)*sp,ty=(my*c-mx*s)*sp;
   // Natural momentum: velocity steers toward target with limited acceleration,
   // so starting, stopping and turning arc smoothly instead of snapping.
-  const dvx=tx-P.vx,dvy=ty-P.vy,dv=Math.hypot(dvx,dvy);
-  const maxAccel=(P.z>0?3.5:(m>.08?7.5:9))*dt; // m/s gained this frame
-  if(dv>0){const k=Math.min(1,maxAccel/dv);P.vx+=dvx*k;P.vy+=dvy*k}
+  // Exponential-damped velocity (own version of CodePen FPS smoothing):
+  // responsive start, smooth arc turns, quick clean stop, same feel any fps.
+  const lam=P.z>0?3.5:(m>.05?11:13);
+  P.vx=damp(P.vx,tx,lam,dt);P.vy=damp(P.vy,ty,lam,dt)
   const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
   if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
   if(!collides(P.x,ny))P.y=ny;else P.vy*=.25;
   {const fv=P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)-P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
-   TRACK.lean+=(Math.max(-1,Math.min(1,st/3))-TRACK.lean)*Math.min(1,dt*7)} // Bodycam roll smoothing dt*7 (rwengine FpsMode.hpp)
+   TRACK.lean=damp(TRACK.lean,Math.max(-1,Math.min(1,st/3)),9,dt)} // Bodycam roll smoothing dt*7 (rwengine FpsMode.hpp)
   // Adapted from rwengine FpsCamera::update + Bodycam::update (FpsMode.hpp):
   // bobPhase += dt*speed*1.6, bobAmount lerped dt*12 toward
   // sin(phase)*0.035*clamp(speed/6); breathPhase rate 2.6 sprint / 1.1 idle.
   {const sp2=speed();P.breath+=dt*(P.sprint?2.6:1.1);
    if(sp2>.5&&P.ads<.5){P.bob+=dt*sp2*1.6;
     const tgt=Math.sin(P.bob)*.035*Math.min(1,sp2/6);
-    P.bobAmt+=(tgt-P.bobAmt)*Math.min(1,dt*12)}
-   else P.bobAmt+=(Math.sin(P.breath)*.006-P.bobAmt)*Math.min(1,dt*8)}
+    P.bobAmt=damp(P.bobAmt,tgt,14,dt)}
+   else P.bobAmt=damp(P.bobAmt,Math.sin(P.breath)*.006,9,dt)}
   if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=493;P.y=-19.5;P.yaw=0;P.vx=P.vy=0;msg('INSIDE');setTimeout(()=>msg(''),3200)}
   else if(inHouse()&&zoneOf()==='ground'&&Math.abs(P.x-500)<1.9&&P.y<-21.8){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
   if(zoneCooldown>0)zoneCooldown-=dt;
@@ -1251,8 +1293,8 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;
 cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);
  if(!p||p.kind!=='look')return;const now=performance.now(),dt=Math.max(8,now-p.t)/1000;
  const dx=e.clientX-p.x,dy=e.clientY-p.y;
- P.yaw+=dx*.0026*sens;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+dy*.0026*sens)); // slower look
- lookVX=dx*.0026*sens/dt*.22;lookVY=dy*.0026*sens/dt*.22; // flick inertia
+ P.yaw+=dx*.0031*sens;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+dy*.0031*sens)); // responsive look
+ lookVX=damp(lookVX,dx*.0031*sens/dt*.16,18,dt);lookVY=damp(lookVY,dy*.0031*sens/dt*.16,18,dt); // smoothed flick inertia
  p.x=e.clientX;p.y=e.clientY;p.t=now});
 function bind(id,down,up){const el=document.getElementById(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
@@ -1315,7 +1357,7 @@ async function goFullscreen(){try{const el=document.documentElement;
 function checkRotate(){const portrait=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches;
  document.getElementById('rotate').style.display=(portrait&&playing)?'flex':'none'}
 addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>setTimeout(checkRotate,250));
-document.getElementById('play').onclick=async()=>{Snd.ensure();
+document.getElementById('play').onclick=async()=>{Snd.ensure();playAt=Date.now();pumpLoads();
  document.getElementById('panel').style.display='none';playing=true;msg('');
  goFullscreen();          // fullscreen always on
  setGyro(true);           // gyro always on (permission from this tap)
@@ -1323,4 +1365,6 @@ document.getElementById('play').onclick=async()=>{Snd.ensure();
 // Fullscreen + gyro are requested once, from the PLAY tap only. Re-requesting
 // them on gameplay taps (old behaviour) made iOS cancel the active joystick
 // touch, so walking died. If fullscreen is refused, the game plays windowed.
+pumpLoads(); // tier0 critical only, before Play
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
