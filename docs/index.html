@@ -7,6 +7,7 @@
 <link rel="preload" as="image" href="assets/ground-atlas2.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/move-arms-plasma.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster.webp" fetchpriority="high">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -128,6 +129,7 @@ const GROUND=lazyImg('assets/ground-atlas2.jpg',0); // 16 colour-matched earthy 
 const GT=i=>[GROUND,(i%4)*256,Math.floor(i/4)*256,'#4f4638']; // ground tile picker
 const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 252KB->204KB, PSNR 43dB vs the JPG // generated planet panorama: ringed planet, moons, spires, seamless wrap
 const SPIRES=lazyImg('assets/panorama-spires.webp',1); // foreground rock-spire parallax layer
+const MONSTER_IMG=lazyImg('assets/monster.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
@@ -640,6 +642,62 @@ function drawGroundBands(fov){
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
    ctx.closePath();ctx.fill();
    ctx.restore()}}}
+// --- ONE GIANT MONSTER on the horizon ---
+// Dead centre (x=0) far beyond the north edge (y=46, spawn is y=-9.5), feet
+// planted on the ground line where sky meets earth, 30m tall. It grows as
+// you run up to it; shots only bite inside 42m, so you have to close in.
+// Perf: ONE drawImage per frame (+1 brief red-flash copy on hit), no filters.
+const MON={x:0,y:46,h:30,hp:900,max:900,state:'alive',hitT:-9,hitmarkT:-9,headshot:false,
+ deadT:0,respawnAt:0,bornT:0,roared:false,rect:null,dist:999,farMsgT:-9};
+window.__monster=MON;
+let monTint=null; // pre-rendered red silhouette for hit flash, built once
+function monsterTint(){if(monTint||!MONSTER_IMG.complete||!MONSTER_IMG.naturalWidth)return monTint;
+ monTint=document.createElement('canvas');monTint.width=MONSTER_IMG.naturalWidth;monTint.height=MONSTER_IMG.naturalHeight;
+ const c=monTint.getContext('2d');c.drawImage(MONSTER_IMG,0,0);
+ c.globalCompositeOperation='source-in';c.fillStyle='rgb(255,64,40)';c.fillRect(0,0,monTint.width,monTint.height);
+ return monTint}
+function drawMonster(t){
+ MON.dist=Math.hypot(MON.x-P.x,MON.y-P.y);
+ if(MON.state==='dead'){MON.rect=null;return}
+ const base=project(MON.x,MON.y,0),top=project(MON.x,MON.y,MON.h);
+ if(!base||!top){MON.rect=null;return}
+ const objH=base.y-top.y,objW=objH*.684; // sprite aspect 561x820
+ if(objH<4||base.x<-objW||base.x>W+objW){MON.rect=null;return}
+ MON.rect={x:base.x,y:top.y,w:objW,h:objH,baseY:base.y};
+ // ground shadow at the horizon line
+ ctx.save();ctx.globalAlpha=.38;ctx.fillStyle='#14100b';ctx.beginPath();
+ ctx.ellipse(base.x,base.y,objW*.52,Math.max(1.5,objW*.05),0,0,7);ctx.fill();ctx.restore();
+ if(!MONSTER_IMG.complete||!MONSTER_IMG.naturalWidth)return;
+ let alpha=Math.max(.84,Math.min(1,1.14-MON.dist/260)); // slight distance haze
+ let sink=0,tilt=0;
+ if(MON.state==='dying'){const k=Math.min(1,(t-MON.deadT)/2.6);
+  sink=k*k*objH*.88;tilt=k*.14;alpha*=1-k*.85} // topples and sinks below horizon
+ else if(t-MON.bornT<1.2)alpha*=Math.max(0,(t-MON.bornT)/1.2); // respawn fade-in
+ const breathe=1+Math.sin(t*1.1)*.008; // slow giant breathing, feet anchored
+ const flinch=Math.max(0,1-(t-MON.hitT)/.25);
+ const dx=flinch*objW*.018,dy=-flinch*objH*.006;
+ ctx.save();ctx.globalAlpha=alpha;
+ ctx.translate(base.x+dx,base.y+sink);ctx.rotate(tilt);ctx.scale(1,breathe);
+ ctx.drawImage(MONSTER_IMG,-objW/2,-objH+dy,objW,objH);
+ const flashA=Math.max(0,1-(t-MON.hitT)/.16);
+ if(flashA>0&&monsterTint()){ctx.globalAlpha=alpha*flashA*.55;
+  ctx.drawImage(monTint,-objW/2,-objH+dy,objW,objH)} // hit flash, brief extra blit only
+ ctx.restore();
+ // boss health bar (only while it is on screen): name, HP, distance to run
+ if(MON.state==='alive'){const bw=Math.min(W*.4,460*DPR),bh=11*DPR,bx=W/2-bw/2,by=58*DPR;
+  ctx.save();ctx.font='800 '+13*DPR+'px monospace';ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
+  ctx.fillText('GIANT  ·  '+Math.ceil(MON.hp)+' HP  ·  '+Math.round(MON.dist)+'m',W/2,by-6*DPR);
+  ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
+  ctx.fillStyle='#3a0d0d';ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle=MON.hp/MON.max>.35?'#e0342c':'#ff7a1a';
+  ctx.fillRect(bx,by,bw*Math.max(0,MON.hp/MON.max),bh);
+  ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
+  ctx.restore()}}
+function updateMonster(t){
+ if(MON.state==='dying'&&t-MON.deadT>2.6){MON.state='dead';MON.respawnAt=t+12;MON.rect=null}
+ else if(MON.state==='dead'&&t>=MON.respawnAt){MON.state='alive';MON.hp=MON.max;
+  MON.bornT=t;MON.roared=false;msg('THE GIANT RETURNS');setTimeout(()=>{if(document.getElementById('msg').textContent==='THE GIANT RETURNS')msg('')},2200)}}
 let YARD_ESS=null; // computed once, not filtered from 100+ props every frame
 function drawYard(t){
  const fov=fovNow();
@@ -647,6 +705,7 @@ function drawYard(t){
  const horizonY=H/2+P.pitch*f; // matches project(): far ground line
  drawSky(fov,horizonY); // 1-2 blits of the baked 360 sky strip
  drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
+ drawMonster(t); // giant on the horizon, behind nearer yard props
  // puddles
  for(const[px,py]of[[-6,-8],[7,-10],[-8,5],[9,-3],[3,10]]){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
@@ -769,6 +828,14 @@ function draw(){const t=performance.now()/1000;
    ctx.globalAlpha=.10+.16*hash(i,61);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,67)*1.6)*DPR,0,7);ctx.fill()}
   ctx.globalAlpha=1}
  drawAvatar(t);
+ {const hmAge=t-MON.hitmarkT; // hitmarker X at crosshair, red on headshot/kill
+  if(hmAge<.18){const r=(10+hmAge*40)*DPR,g=5*DPR;
+   ctx.save();ctx.globalAlpha=1-hmAge/.18;
+   ctx.strokeStyle=MON.headshot?'#ff3b30':'#ffffff';ctx.lineWidth=2.5*DPR;ctx.lineCap='round';
+   ctx.beginPath();
+   for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){
+    ctx.moveTo(W/2+sx*g,H/2+sy*g);ctx.lineTo(W/2+sx*(g+r*.6),H/2+sy*(g+r*.6))}
+   ctx.stroke();ctx.restore()}}
  // dark staircase / basement: pistol + flashlight cone (bodycam reference)
  if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
   const cone=ctx.createRadialGradient(W/2,H*.46,H*.05,W/2,H*.46,H*.78);
@@ -852,6 +919,9 @@ function draw(){const t=performance.now()/1000;
  mm.arc(px2,py2,17,P.yaw-Math.PI/2-.55,P.yaw-Math.PI/2+.55);mm.closePath();mm.fill(); // view cone
  mm.save();mm.translate(px2,py2);mm.rotate(P.yaw);mm.fillStyle='#fff';
  mm.beginPath();mm.moveTo(0,-6);mm.lineTo(4,5);mm.lineTo(-4,5);mm.closePath();mm.fill();mm.restore();
+ if(MON.state==='alive'){const mxx=Math.max(8,Math.min(124,mx(MON.x))),myy=Math.max(8,Math.min(124,my(MON.y)));
+  mm.fillStyle='#ff3b30';mm.beginPath();mm.arc(mxx,myy,4.5,0,7);mm.fill();
+  mm.strokeStyle='rgba(255,80,60,.7)';mm.lineWidth=1.5;mm.beginPath();mm.arc(mxx,myy,7.5,0,7);mm.stroke()} // giant: red dot, clamped to map edge
  mm.fillStyle='#fff';mm.font='bold 10px monospace';mm.fillText('N',62,12)
 }
 // --- partial avatar: arms/hands on rifle only (no legs) ---
@@ -1018,7 +1088,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   P.land*=Math.pow(.001,dt);
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
   if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
-  flash=Math.max(0,flash-dt*14);
+  flash=Math.max(0,flash-dt*14);updateMonster(performance.now()/1000);
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
  }
 
@@ -1121,7 +1191,29 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.ensure
 function shoot(){if(ammo<=0){Snd.dry();firing=0;reload();return}ammo--;flash=1;Snd.gun();
  lookVY+=.35;lookVX+=(Math.random()-.5)*.12; // recoil kicks view up, recovers via inertia
  const spread=(1-P.ads)*.018;
- tracers.push({x:W/2+(Math.random()-.5)*W*spread*4,y:H/2+(Math.random()-.5)*H*spread*4,t:performance.now()/1000})}
+ const tx=W/2+(Math.random()-.5)*W*spread*4,ty=H/2+(Math.random()-.5)*H*spread*4;
+ tracers.push({x:tx,y:ty,t:performance.now()/1000});
+ monsterShot(tx,ty)}
+function monsterShot(tx,ty){ // crosshair ray vs monster screen rect (last frame)
+ if(MON.state!=='alive'||!MON.rect)return;
+ const r=MON.rect,now=performance.now()/1000;
+ const inBody=Math.abs(tx-r.x)<r.w*.34&&ty>r.y+r.h*.04&&ty<r.baseY-r.h*.01;
+ if(!inBody)return;
+ if(MON.dist>42){ // too far: must run up to it first
+  if(now-MON.farMsgT>1.8){MON.farMsgT=now;msg('TOO FAR — RUN CLOSER');
+   setTimeout(()=>{if(document.getElementById('msg').textContent==='TOO FAR — RUN CLOSER')msg('')},1600)}
+  return}
+ MON.headshot=ty<r.y+r.h*.17;
+ let dmg=Math.max(7,Math.min(13,20-MON.dist*.22)); // closer = harder hits
+ if(MON.headshot)dmg*=1.8;
+ MON.hp-=dmg;MON.hitT=now;MON.hitmarkT=now;
+ if(!MON.roared){MON.roared=true;Snd.shriek()} // first hit: it notices you
+ for(let i=0;i<3;i++)fx3d.push({x:MON.x+(Math.random()-.5)*7,y:MON.y,z:8+Math.random()*16,
+  vx:(Math.random()-.5)*2.5,vy:-1-Math.random()*2,vz:1.5,t:now,life:.8,r:.16,col:'214,120,70'}); // impact dust/rock chips
+ if(MON.hp<=0){MON.hp=0;MON.state='dying';MON.deadT=now;MON.headshot=true;
+  Snd.hit(true);Snd.shriek();Snd.explosion(0,60);
+  msg('GIANT DOWN');setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT DOWN')msg('')},2600)}
+ else Snd.hit(false)}
 function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.5;msg('RELOADING…');Snd.reload()}}
 function msg(s){document.getElementById('msg').textContent=s}
 requestAnimationFrame(loop);
