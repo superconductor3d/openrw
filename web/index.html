@@ -25,7 +25,7 @@
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/gun-straight.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ground-atlas2.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster-leap.webp">
@@ -209,8 +209,8 @@ const SNAP_DEF={
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
-const GROUND=lazyImg('assets/ground-atlas2.jpg',0); // 16 colour-matched earthy ground photos (4x4), seamless, no wood/rug/tire squares
-const GT=i=>[GROUND,(i%4)*256,Math.floor(i/4)*256,'#4f4638']; // ground tile picker
+const GROUND=lazyImg('assets/ground-atlas3.webp',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
+const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
 const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 252KB->204KB, PSNR 43dB vs the JPG // generated planet panorama: ringed planet, moons, spires, seamless wrap
 const SPIRES=lazyImg('assets/panorama-spires.webp',1); // foreground rock-spire parallax layer
 const MONSTER_IMG=lazyImg('assets/monster.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
@@ -596,7 +596,7 @@ function groundGrid(x0,x1,y0,y1,step,texFn){
  for(let x=x0;x<x1;x+=step)for(let y=y0;y<y1;y+=step){
   const dx=x+step/2-P.x,dy=y+step/2-P.y;
   if(dx*dx+dy*dy>3844||dx*fx+dy*fy<-step*.8)continue; // >62m or behind: no draw
-  const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],256,256,t[3])}}
+  const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],t[4]||256,t[4]||256,t[3])}}
 function drawProps(list,t){
  // rotation culling: drop behind/off-axis props before sorting or drawing
  const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),vis=[];
@@ -626,7 +626,7 @@ function drawHouse(){
  quad([project(9.6,26.4,9.5),project(-9.6,26.4,9.5),project(-9.6,18,12),project(9.6,18,12)],'#3c2b21',1);
  if(P.y<HOUSE.y0+3)texWall(HOUSE.x0,HOUSE.y0,HOUSE.x1,HOUSE.y0,HOUSE.h,TEX['house-front'],0,0,1024,978,1);
  // wraparound porch: floor, roof, posts, railing (center steps open)
- groundQuad(-9.4,6.6,18.8,3.6,GROUND,512,512,256,256,'#4c4238');
+ groundQuad(-9.4,6.6,18.8,3.6,GROUND,400,400,200,200,'#4c4238');
  quad([project(-9.6,6.4,3.5),project(9.6,6.4,3.5),project(9.6,10.2,4.3),project(-9.6,10.2,4.3)],'#3a2e26',.97);
  quad([project(-9.6,6.4,3.5),project(-9.6,10.2,4.3),project(-9.6,10.2,3.5)],'#2e251f',.95);
  quad([project(9.6,10.2,4.3),project(9.6,6.4,3.5),project(9.6,10.2,3.5)],'#2e251f',.95);
@@ -646,7 +646,7 @@ function drawHouse(){
   texQuad(TEX['house-front'],[hinge,edge,edgeT,hingeT],430,520,120,300,.98); // swung-open door panel (photo)
   quad([project(-1.15,10,.02),project(1.15,10,.02),project(1.7,6.8,.02),project(-1.7,6.8,.02)],'rgba(255,196,110,.20)',1)} // light spill on porch
  // porch steps center
- for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,256,512,256,256,'#55483c');
+ for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,200,400,200,200,'#55483c');
 }
 // --- Rotation-lag fix: pre-rendered sky strip + ground depth bands ---
 // Before: every frame redrew sky gradient + panorama + haze + spires + haze
@@ -695,10 +695,11 @@ function drawSky(fov,horizonY){
  if(tr!==panoTransform){panoTransform=tr;panoTrack.style.transform=tr}} // offset only, no redraw
 function groundPatterns(){
  if(groundPats||!GROUND.complete||!GROUND.naturalWidth)return groundPats;
- groundPats=[256,128,64].map(px=>{ // pattern px per metre: near/mid/far mips
+ // Condensed ground: 25 images in a 3.2m period (0.64m tiles, was 16 in 4m)
+ groundPats=[312.5,156.25,78.125].map(px=>{ // pattern px per metre: near/mid/far mips
   let src=GROUND;
-  if(px<256){src=document.createElement('canvas');src.width=src.height=px*4;
-   src.getContext('2d').drawImage(GROUND,0,0,px*4,px*4)}
+  if(px<312.5){src=document.createElement('canvas');src.width=src.height=px*3.2;
+   src.getContext('2d').drawImage(GROUND,0,0,px*3.2,px*3.2)}
   return{pat:ctx.createPattern(src,'repeat'),px}});
  return groundPats}
 const GROUND_BANDS=[.55,.85,1.25,1.8,2.6,3.7,5.2,7.3,10,14,19,26,36,50,70];
@@ -731,7 +732,7 @@ function drawGroundBands(fov){
    pts.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));
    ctx.closePath();ctx.clip();
    ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip(); // never rasterise off-screen
-   // pattern space u=wx*px, v=wy*px (atlas period = 4m, tiles match old grid)
+   // pattern space u=wx*px, v=wy*px (atlas period = 3.2m condensed, 25 flat tiles)
    ctx.setTransform(a/pat.px,b/pat.px,cc/pat.px,d/pat.px,
     pts[0].x-a*w0.wx-cc*w0.wy,pts[0].y-b*w0.wx-d*w0.wy);
    ctx.fillStyle=pat.pat;
