@@ -1,6 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>OpenRW Web — Bodycam FPS</title>
+<!-- Preload critical tier0 photos: download starts in <head>, in parallel,
+     before the inline game script at the end of <body> is parsed. -->
+<link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/move-arms-plasma.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -57,14 +63,17 @@ let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(2,device
 // atlases defer until inside the house or idle. Draw code already skips
 // images that are not complete yet, so Play is instant and detail fills in.
 const LOADQ=[];let loadTotal=0,loadDone=0,loadActive=0,playAt=0;
-function lazyImg(url,tier){const i=new Image();i.decoding='async';i._url=url;i._tier=tier;i._tried=0;LOADQ.push(i);loadTotal++;return i}
+function lazyImg(url,tier){const i=new Image();i.decoding='async';try{i.fetchPriority=tier===0?'high':tier===1?'auto':'low'}catch(e){}i._url=url;i._tier=tier;i._tried=0;LOADQ.push(i);loadTotal++;return i}
 function loadGate(i){if(i._tier===0)return true;if(!playing)return false;
- if(i._tier<3)return true;
- return false} // tier3 house detail atlases: house removed, never load
+ if(i._tier===1)return true;
+ // tier2 (sprint detail) waits until tier1 is in AND 4s of play have passed,
+ // so it never competes with the scenery the player is looking at.
+ if(i._tier===2)return Date.now()-playAt>4000&&LOADQ.every(j=>j._tier!==1||j._done);
+ return false} // tier3 house/interior detail atlases: house removed, never load
 function pumpLoads(){LOADQ.sort((a,b)=>a._tier-b._tier);
- for(const i of LOADQ){if(loadActive>=3)break;if(i._started||!loadGate(i))continue;
+ for(const i of LOADQ){if(loadActive>=4)break; // HTTP/2: 4 parallel streamsif(i._started||!loadGate(i))continue;
   i._started=true;loadActive++;
-  const fin=ok=>{loadActive--;if(ok){loadDone++;i._done=true}else if(++i._tried<2){i._started=false;setTimeout(pumpLoads,2000)}
+  const fin=ok=>{loadActive--;if(ok){loadDone++;i._done=true;if(i.decode)i.decode().catch(()=>{})}else if(++i._tried<2){i._started=false;setTimeout(pumpLoads,2000)}
    else{loadDone++;i._done=true}updLoad();pumpLoads()};
   i.onload=()=>fin(true);i.onerror=()=>fin(false);i.src=i._url}
  updLoad()}
@@ -72,13 +81,14 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  // % counts only what is supposed to load now: tier0 before Play, tier<3
  // after. Tier3 detail atlases stream silently later. (Counting all 47
  // left the Play screen stuck at LOADING 15% forever: 7 critical / 47.)
- const rel=LOADQ.filter(i=>playing?i._tier<3:i._tier===0);
+ const rel=LOADQ.filter(i=>playing?i._tier<2:i._tier===0); // tier2+ stream silently
  const done=rel.filter(i=>i._done).length;
  const pct=rel.length?Math.round(done/rel.length*100):100;
  el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block'}
-setInterval(pumpLoads,1000);
+setInterval(pumpLoads,500);
 // generated realistic texture images (original, in assets/)
-const TEX={};for(const n of['atlas','arms','avatar']){TEX[n]=lazyImg('assets/'+n+'.jpg',1)}
+const TEX={};// atlas.jpg dropped: nothing drew it (143KB dead load)
+for(const n of['arms','avatar']){TEX[n]=lazyImg('assets/'+n+'.jpg',1)}
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 // --- PHOTOREAL SNAPSHOT BILLBOARDS ---
 // Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
@@ -90,7 +100,8 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
 // walking right up to it or seeing it from the side reveals it is flat —
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
-const SNAP_IMG={};for(const n of['nature','nature2','ruins2','landmarks','soldier-angles','truck-angles']){
+const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
+for(const n of['nature','nature2','ruins2','landmarks','truck-angles']){
  SNAP_IMG[n]=lazyImg('assets/snap-'+n+'.webp',n==='nature'?0:1)}
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
@@ -110,12 +121,12 @@ const SNAP_DEF={
  crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
-const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',2)) // 10 atlases x 100 = 1000 detail photo variants
+const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const GROUND=lazyImg('assets/ground-atlas.jpg',0); // 16 generated seamless ground photos (4x4)
 const GT=i=>[GROUND,(i%4)*256,Math.floor(i/4)*256,'#4f4638']; // ground tile picker
-const PANO=lazyImg('assets/panorama-sky2.jpg',0); // generated planet panorama: ringed planet, moons, spires, seamless wrap
+const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 252KB->204KB, PSNR 43dB vs the JPG // generated planet panorama: ringed planet, moons, spires, seamless wrap
 const SPIRES=lazyImg('assets/panorama-spires.webp',1); // foreground rock-spire parallax layer
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
@@ -270,7 +281,7 @@ Object.assign(SNAP_DEF,{
  swingSet2:['detail2',24,3,0.75]});
 const SNAP_LIBRARY_COUNT=Object.keys(SNAP_DEF).length; // 127 previous + 100 new = 227
 function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
- const img=SNAP_IMG[atlas];if(!img.complete||!img.naturalWidth)return false;
+ const img=SNAP_IMG[atlas];if(!img||!img.complete||!img.naturalWidth)return false;
  const base=project(x,y,0),top=project(x,y,hgt);if(!base||!top)return false;
  const cols=SNAP_COLS[atlas]||3,cellPx=img.naturalWidth/cols;const box=(SNAP_BOX[atlas]&&SNAP_BOX[atlas][idx])||[.02,.02,.98,.98],bw=box[2]-box[0],bh=box[3]-box[1];
  const objH=Math.max(1,base.y-top.y),objW=objH*(bw/bh);
@@ -1142,5 +1153,5 @@ document.getElementById('play').onclick=async()=>{Snd.ensure();playAt=Date.now()
 // them on gameplay taps (old behaviour) made iOS cancel the active joystick
 // touch, so walking died. If fullscreen is refused, the game plays windowed.
 pumpLoads(); // tier0 critical only, before Play
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{}); // register now, not on window load
 </script></body></html>
