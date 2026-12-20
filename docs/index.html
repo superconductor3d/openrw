@@ -912,7 +912,12 @@ function draw(){const t=performance.now()/1000;
   ctx.fillStyle=fog;ctx.fillRect(0,H*.08,W,H*.77);
   ctx.fillStyle='rgba(225,224,216,.55)';
   for(let i=0;i<50;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
- ctx.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<60;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.4,1.4);
+ // muzzle light spills onto room/yard + fine bodycam grain (quality pass)
+ if(flash>0){const mg=ctx.createRadialGradient(W*.56,H*.72,10,W*.56,H*.72,H*.75);
+  mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=mg;ctx.fillRect(0,0,W,H)}
+ ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<90;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<70;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
  // chromatic aberration: red/cyan fringing toward frame edges (bodycam lens)
  const caL=ctx.createLinearGradient(0,0,W*.16,0);
  caL.addColorStop(0,'rgba(255,0,70,.20)');caL.addColorStop(1,'rgba(255,0,70,0)');
