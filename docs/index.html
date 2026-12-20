@@ -982,7 +982,7 @@ function updateAimAssist(dt){AIM.assist=0;
  const pull=(1-Math.exp(-3.2*dt))*.55; // magnet, not a hard snap: user can still pull off
  P.yaw+=dyaw*pull;
  P.pitch=Math.max(-.75,Math.min(.75,P.pitch+dpitch*pull));
- if(typeof GYRO!=='undefined'&&GYRO.on){GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch}
+ if(typeof GYRO!=='undefined'&&GYRO.on)gyroRecenter()
  AIM.assist=1}
 function draw(){const t=performance.now()/1000;
  drawYard(t); // open scenery: ground + sky, no house
@@ -1474,22 +1474,28 @@ requestAnimationFrame(loop);
 // First reading calibrates to the current view (spawn faces the giant),
 // so joystick-up is forward toward the giant no matter which way the
 // phone is pointing when Play is tapped.
-const GYRO={on:false,lastAlpha:null,targetYaw:0,targetPitch:0};
-function gyroScreenAngle(){try{return (screen.orientation&&screen.orientation.angle)||window.orientation||0}catch(e){return 0}}
+const GYRO={on:false,lastAlpha:null,targetYaw:0,targetPitch:0,lastAng:null,baseTilt:0,basePitch:0};
+function gyroScreenAngle(){try{const a=screen.orientation&&screen.orientation.angle;
+ return (typeof a==='number'?a:(window.orientation||0))}catch(e){return 0}}
+function gyroTilt(e,ang){ // degrees, + = tilt up = look up, SAME in portrait and landscape
+ if(ang===180)return 90-(e.beta==null?90:e.beta);
+ if(ang===90)return (e.gamma||0);            // landscape: gamma sign flipped vs old code (was inverted: tilt up looked down)
+ if(ang===270)return -(e.gamma||0);          // other landscape side: opposite gamma, same tilt-up = look-up
+ return (e.beta==null?90:e.beta)-90}          // portrait (0): tilt up = look up, unchanged
+function gyroRecenter(){GYRO.basePitch+=P.pitch-GYRO.targetPitch;GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch}
 function onGyro(e){if(e.alpha==null)return;
- if(GYRO.lastAlpha===null){GYRO.lastAlpha=e.alpha;GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch;GYRO.on=true;return}
+ const ang=((gyroScreenAngle()%360)+360)%360,tilt=gyroTilt(e,ang);
+ if(GYRO.lastAlpha===null||ang!==GYRO.lastAng){ // first reading / rotated portrait<->landscape: recalibrate, no jump
+  GYRO.lastAlpha=e.alpha;GYRO.lastAng=ang;GYRO.baseTilt=tilt;GYRO.basePitch=P.pitch;
+  GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch;GYRO.on=true;return}
  let d=e.alpha-GYRO.lastAlpha;GYRO.lastAlpha=e.alpha;
  d=((d+540)%360)-180; // unwrap: continuous 360 turning, no jump at north
  GYRO.targetYaw+=d*Math.PI/180; // phone turn right -> view right, left -> left
- const ang=((gyroScreenAngle()%360)+360)%360;let tilt=0;
- if(ang===0)tilt=(e.beta||90)-90;            // portrait: tilt back = look up
- else if(ang===180)tilt=90-(e.beta||90);
- else if(ang===90)tilt=-(e.gamma||0);        // landscape
- else if(ang===270)tilt=(e.gamma||0);
- GYRO.targetPitch=Math.max(-.75,Math.min(.75,tilt*Math.PI/180*.8));
+ let dt2=tilt-GYRO.baseTilt;dt2=((dt2+540)%360)-180; // tilt up from neutral = look up, tilt down = look down
+ GYRO.targetPitch=Math.max(-.75,Math.min(.75,GYRO.basePitch+dt2*Math.PI/180*.8));
  GYRO.on=true}
 function enableGyro(){ // called on PLAY tap (user gesture iOS requires)
- GYRO.lastAlpha=null;GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch; // recalibrate: spawn faces giant, stick-up = forward
+ GYRO.lastAlpha=null;GYRO.lastAng=null;GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch; // recalibrate: spawn faces giant, stick-up = forward
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
    DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',onGyro)}).catch(()=>{});
   }else addEventListener('deviceorientation',onGyro)}catch(e){}}
@@ -1541,7 +1547,7 @@ cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);
  if(!p||p.kind!=='look')return;const now=performance.now(),dt=Math.max(8,now-p.t)/1000;
  const dx=e.clientX-p.x,dy=e.clientY-p.y;
  P.yaw+=dx*.0031*sens;P.pitch=Math.max(-.75,Math.min(.75,P.pitch-dy*.0031*sens)); // drag up = look up, drag down = look down
- GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch; // touch look re-centres gyro
+ gyroRecenter(); // touch look re-centres gyro
  lookVX=damp(lookVX,dx*.0031*sens/dt*.16,18,dt);lookVY=damp(lookVY,-dy*.0031*sens/dt*.16,18,dt); // smoothed flick inertia
  p.x=e.clientX;p.y=e.clientY;p.t=now});
 function bind(id,down,up){const el=document.getElementById(id);
