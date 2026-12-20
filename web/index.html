@@ -11,7 +11,14 @@
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.9}
 #ammo{position:absolute;right:18px;bottom:150px;font:800 30px monospace;text-shadow:0 2px 4px #000}
 #msg{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
-.btn{position:absolute;pointer-events:auto;border:2px solid #ffffff55;background:#0008;color:#fff;border-radius:50%;width:64px;height:64px;font:800 11px system-ui;touch-action:none;user-select:none}
+.btn{position:absolute;pointer-events:auto;border:2px solid rgba(255,255,255,.45);background:rgba(10,14,18,.42);color:#fff;border-radius:50%;width:64px;height:64px;font:800 20px system-ui;touch-action:none;user-select:none;backdrop-filter:blur(2px);text-shadow:0 1px 3px #000}
+.btn small{display:block;font:800 8px system-ui;letter-spacing:.5px}
+#crouch{right:196px;bottom:112px;width:56px;height:56px}#prone{right:268px;bottom:30px;width:56px;height:56px}
+#grenade{right:30px;bottom:292px;width:56px;height:56px}
+@media (orientation:landscape){#ammo{bottom:118px}#health{bottom:132px}#fire{width:104px;height:104px;right:26px;bottom:20px}
+#ads{right:148px;bottom:26px}#reload{right:148px;bottom:112px}#jump{right:42px;bottom:140px}
+#crouch{right:224px;bottom:104px}#prone{right:300px;bottom:24px}#weapon{right:224px;bottom:22px}#grenade{right:42px;bottom:214px}
+#stick{width:132px;height:132px;left:30px;bottom:24px}#sprint{left:178px;bottom:28px}}
 .btn.on{background:#ffffff55}
 #fire{right:18px;bottom:22px;width:92px;height:92px;background:#c1272d99;font-size:14px}
 #ads{right:124px;bottom:30px}#jump{right:30px;bottom:216px;width:56px;height:56px}
@@ -35,9 +42,9 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="rec"><b>● REC</b> BODYCAM 01</div><div id="stamp"></div>
  <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ENEMY · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div>
  <div id="stick"><div id="nub"></div></div>
- <button class="btn" id="sprint">SPRINT</button>
- <button class="btn" id="fire">FIRE</button><button class="btn" id="ads">ADS</button>
- <button class="btn" id="jump">JUMP</button><button class="btn" id="weapon" style="right:196px;bottom:30px;width:60px;height:60px">PISTOL</button><button class="btn" id="reload">RELOAD</button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn" style="position:absolute;top:196px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none">⛶ FULLSCREEN</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
+ <button class="btn" id="sprint">≫<small>SPRINT</small></button>
+ <button class="btn" id="fire">◎<small>FIRE</small></button><button class="btn" id="ads">⌖<small>ADS</small></button>
+ <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:196px;bottom:30px;width:60px;height:60px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn" style="position:absolute;top:196px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none">⛶ FULLSCREEN</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
   <p class="sub">One house. One yard. Bodycam FPS — wide 115° POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris. 127 photoreal snapshots support the house, yard and interior. People are hybrid: photoreal upper body, 3D animated arms and legs. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands and rifle are photo poses — idle, walk, sprint, ADS, fire, reload.</p>
@@ -46,9 +53,9 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
   <button class="cta" id="pick">📁 Pick my game folder</button>
   <button class="cta ghost" id="play">▶ Play the house</button>
   <label class="small">Look sensitivity <input type="range" id="sens" min="40" max="220" value="110"></label>
-  <label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
+  <label class="small">Button opacity <input type="range" id="btnOpacity" min="25" max="100" value="70"></label><label class="small">Button size <input type="range" id="btnSize" min="70" max="140" value="100"></label><label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
   <div id="bar"><div id="fill"></div></div><div id="files"></div>
-  <p class="small">Phone: left stick move (push far to sprint), drag anywhere else to look, hold FIRE while looking — multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Sound starts on first tap; 🔊 button mutes. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
+  <p class="small">Phone landscape, Call of Duty Mobile layout: left joystick, big FIRE right, ADS, jump, crouch, prone, sprint, reload, weapon switch, grenade — translucent icons, opacity and size adjustable above. Drag to look, hold FIRE while looking, multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Sound starts on first tap; 🔊 button mutes. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
  </div></div>
 </div></div>
 <script>
@@ -170,7 +177,7 @@ function drawRidges(){ // distant mountain snapshot copies on the horizon
   const d=Math.hypot(x-P.x,y-P.y);if(d<150||d>460)continue;
   drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
 const P={x:0,y:-30,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
-let weapon=0;let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
+let weapon=0,stance=0,grenades=3,grenadeFx=[];let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let teamScore=0,enemyScore=0,playerHP=100;const bots=[];
@@ -184,7 +191,7 @@ function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
  const fov=115+Math.min(14,speed()*1.4)-P.ads*38;
  const f=(W/2)/Math.tan(fov*Math.PI/360);
- const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/6)*.022-P.land;
+ const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/4)*.014-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
  return{x:W/2+rx/ry*f,y:H/2-(z-1.35-P.z+bobY)/ry*f+P.pitch*f,ry,f}}
 function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
@@ -378,6 +385,11 @@ function drawInterior(t){
 }
 function draw(){const t=performance.now()/1000;
  if(inHouse())drawInterior(t);else drawYard(t);
+ // grenade explosions
+ grenadeFx=grenadeFx.filter(g=>t-g.t<.7);
+ for(const g of grenadeFx){const p=project(g.x,g.y,.6);if(p){const r=(t-g.t)*900/p.ry*DPR;
+  ctx.fillStyle='rgba(255,150,50,.75)';ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,230,170,.9)';ctx.beginPath();ctx.arc(p.x,p.y,r*.45,0,7);ctx.fill()}}
  // tracers
  ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=2*DPR;
  tracers=tracers.filter(tr=>t-tr.t<.07);
@@ -500,7 +512,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const wantSprint=keys.shift||sprintHeld||Math.hypot(move.x,move.y)>.92;
   P.sprint=wantSprint&&move.y>-.2?1:0;
   if((keys.c||keys.control)&&P.slide<=0&&speed()>3.4){P.slide=.4;Snd.footstep(true,true)} // reduced crouch-step, no arcade slide
-  const sp=P.slide>0?3.2:(P.sprint?4.3:1.65)*(1-P.ads*.5); // realistic walk / run speeds
+  const sp=(P.slide>0?3.2:(P.sprint&&stance===0?4.3:1.65)*(1-P.ads*.5))*(stance===1?.55:stance===2?.28:1); // realistic walk / run speeds
   let mx=move.x+(keys.d?1:0)-(keys.a?1:0),my=move.y+(keys.w?1:0)-(keys.s?1:0);
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
   if(m<.12){mx=0;my=0} // deadzone
@@ -682,9 +694,28 @@ bind('ads',()=>adsHeld=adsHeld?0:1);
 bind('jump',()=>{if(P.z===0){P.vz=7.2;Snd.jump()}});
 bind('reload',reload);
 bind('sprint',()=>sprintHeld=sprintHeld?0:1);
-function toggleWeapon(){weapon=weapon?0:1;document.getElementById('weapon').textContent=weapon?'RIFLE':'PISTOL';msg(weapon?'PISTOL':'ASSAULT RIFLE')}
+function toggleWeapon(){weapon=weapon?0:1;document.getElementById('weaponLabel').textContent=weapon?'RIFLE':'PISTOL';msg(weapon?'PISTOL':'ASSAULT RIFLE')}
 bind('weapon',toggleWeapon);
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='q')toggleWeapon()});
+function setStance(n){stance=stance===n?0:n;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}
+bind('crouch',()=>setStance(1));bind('prone',()=>setStance(2));
+function throwGrenade(){if(grenades<=0){msg('NO GRENADES');return}grenades--;
+ document.getElementById('grenadeLabel').textContent='GRENADE '+grenades;
+ const gx=P.x+Math.sin(P.yaw)*11,gy=P.y+Math.cos(P.yaw)*11;
+ msg('GRENADE OUT');setTimeout(()=>{Snd.explosion(0,28);grenadeFx.push({x:gx,y:gy,t:performance.now()/1000});
+  for(const b of bots)if(b.team&&Math.hypot(b.x-gx,b.y-gy)<6){b.hp-=80;
+   if(b.hp<=0){teamScore++;b.hp=100;b.x=(Math.random()-.5)*46;b.y=-26+Math.random()*30;msg('GRENADE ELIMINATION +1')}}},850)}
+bind('grenade',throwGrenade);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g')throwGrenade();
+ if(e.key.toLowerCase()==='c')setStance(1);if(e.key.toLowerCase()==='z')setStance(2)});
+function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity')||'70',
+ sz=localStorage.getItem('openrw-btn-size')||'100';
+ document.getElementById('btnOpacity').value=op;document.getElementById('btnSize').value=sz;
+ document.querySelectorAll('.btn,#stick').forEach(el=>{el.style.opacity=op/100;
+  el.style.transform='scale('+(sz/100)+')'})}
+document.getElementById('btnOpacity').addEventListener('input',e=>{localStorage.setItem('openrw-btn-opacity',e.target.value);applyButtonPrefs()});
+document.getElementById('btnSize').addEventListener('input',e=>{localStorage.setItem('openrw-btn-size',e.target.value);applyButtonPrefs()});
+applyButtonPrefs();
 document.getElementById('soundBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.toggle()});
 document.getElementById('volume').addEventListener('input',e=>{Snd.ensure();Snd.setVolume(e.target.value/100)});
 Snd.setVolume(Snd.volume);
