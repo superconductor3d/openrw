@@ -25,7 +25,7 @@
 #reload{right:102px;bottom:90px;width:46px;height:46px}#sprint{left:124px;bottom:24px;width:48px;height:48px}
 #stick{position:absolute;left:20px;bottom:20px;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
-#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2a3a,#05070a 75%);pointer-events:auto;padding:18px;z-index:5}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,7,10,.25);pointer-events:auto;padding:18px;z-index:5}
 .card{max-width:640px;width:100%;background:#0d141cd9;border:1px solid #ffffff2a;border-radius:16px;padding:24px}
 h1{margin:0 0 6px;font-size:30px}.sub{color:#aebccb;line-height:1.45}
 button.cta{background:#c1272d;color:#fff;border:0;border-radius:10px;padding:14px 20px;font:800 16px system-ui;cursor:pointer;margin:6px 6px 0 0}
@@ -45,19 +45,10 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="stick"><div id="nub"></div></div>
  <button class="btn" id="sprint">≫<small>SPRINT</small></button>
  <button class="btn" id="fire">◎<small>FIRE</small></button><button class="btn" id="ads">⌖<small>ADS</small></button>
- <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:158px;bottom:24px;width:48px;height:48px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="scopeBtn">⊕<small id="scopeLabel">SCOPE</small></button><button class="btn" id="breathBtn">◌<small>BREATH</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn">⛶ FULLSCREEN</button><button id="gyroBtn" aria-pressed="false">🧭 GYRO OFF</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
- <div id="panel"><div class="card">
-  <h1>OpenRW Web</h1>
-  <p class="sub">One house. One yard. Bodycam FPS — even wider 130° bodycam POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris — a lot of rooms: ground floor, upstairs bedrooms/nursery/bath/study, and a dark basement with furnace, storage, workshop and cellar. Stairs by the hall go up; basement door is in the kitchen. 227 photoreal snapshots (100 new detail photos fill house, yard, interior seams and mistakes) support the house, yard and interior. Enemies are photoreal alien shooters — four realistic alien types, front/side/back/three-quarter photos, hybrid 3D limbs, plasma weapons, energy shields; teammates are human. Photo-first rendering: 3D only for particles, lighting, plasma and effects, colour-filled under every photo so no missing-colour spots. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands, rifle and legs/feet are photo poses synced live to stride, speed and direction; every photo element parallaxes, sways, angle-switches and shadows live with your movement. 130° fisheye chest bodycam, arms/gun low.</p>
-  <p class="sub"><b>Your game, your files:</b> pick your legitimate game folder. Files stay on your device — nothing uploaded or hosted. Without files, the built-in open scenery plays.</p>
-  <input type="file" id="picker" webkitdirectory multiple hidden>
-  <button class="cta" id="pick">📁 Pick my game folder</button>
-  <button class="cta ghost" id="play">▶ Play the house</button>
-  <label class="small">Look sensitivity <input type="range" id="sens" min="40" max="220" value="110"></label>
-  <label class="small"><input type="checkbox" id="scopeShoot"> Scope-shoot: tap SCOPE again while scoped to fire</label><label class="small">Button opacity <input type="range" id="btnOpacity" min="15" max="90" value="45"></label><label class="small">Button size <input type="range" id="btnSize" min="60" max="120" value="82"></label><label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
-  <div id="bar"><div id="fill"></div></div><div id="files"></div>
-  <p class="small">Phone landscape, Call of Duty Mobile layout: left joystick, big FIRE right, ADS, jump, crouch, prone, sprint, reload, weapon switch, grenade — smaller, more transparent icons, opacity and size adjustable above. Tap 🧭 GYRO and allow motion access to look by rotating your phone (tap again to recalibrate/off). Drag to look, hold FIRE while looking, multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Sound starts on first tap; 🔊 button mutes. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
- </div></div>
+ <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:158px;bottom:24px;width:48px;height:48px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="scopeBtn">⊕<small id="scopeLabel">SCOPE</small></button><button class="btn" id="breathBtn">◌<small>BREATH</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn">⛶ FULLSCREEN</button><button id="gyroBtn" aria-pressed="false">🧭 GYRO OFF</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;font-size:64px">↻</div>
+ <div id="panel"><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
+  <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
+ </div>
 </div></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
@@ -764,15 +755,15 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
    TRACK.lean+=(Math.max(-1,Math.min(1,st/3))-TRACK.lean)*Math.min(1,dt*6)}
   P.bob+=speed()*dt*1.15; // subtle head bob
-  if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=500;P.y=-10.1;P.yaw=0;P.vx=P.vy=0;msg('INSIDE — graffiti rooms, broken windows');setTimeout(()=>msg(''),3200)}
+  if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=500;P.y=-10.1;P.yaw=0;P.vx=P.vy=0;msg('INSIDE');setTimeout(()=>msg(''),3200)}
   else if(inHouse()&&zoneOf()==='ground'&&Math.abs(P.x-500)<1.1&&P.y<-11.5){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
   if(zoneCooldown>0)zoneCooldown-=dt;
   else if(inHouse()){
    const near=(x,y,r)=>Math.hypot(P.x-x,P.y-y)<r;
-   if(zoneOf()==='ground'&&near(502,4,1.5)){P.x=1100;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('UPSTAIRS — bedrooms, nursery, bath, study');setTimeout(()=>msg(''),3200)}
+   if(zoneOf()==='ground'&&near(502,4,1.5)){P.x=1100;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('UPSTAIRS');setTimeout(()=>msg(''),3200)}
    else if(zoneOf()==='up'&&near(1100,-10.5,1.4)){P.x=502;P.y=1.8;P.yaw=Math.PI;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR');setTimeout(()=>msg(''),2200)}
-   else if(zoneOf()==='ground'&&near(510,-2,1.5)){P.x=800;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('BASEMENT — dark. Furnace, storage, workshop, cellar');setTimeout(()=>msg(''),3400)}
-   else if(zoneOf()==='base'&&near(800,-10.5,1.4)){P.x=508.6;P.y=-2;P.yaw=-Math.PI/2;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR — KITCHEN');setTimeout(()=>msg(''),2200)}
+   else if(zoneOf()==='ground'&&near(510,-2,1.5)){P.x=800;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('BASEMENT');setTimeout(()=>msg(''),3400)}
+   else if(zoneOf()==='base'&&near(800,-10.5,1.4)){P.x=508.6;P.y=-2;P.yaw=-Math.PI/2;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR');setTimeout(()=>msg(''),2200)}
   }
   if(P.slide>0)P.slide-=dt;
   if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=0){P.z=0;P.vz=0;P.land=.09;Snd.land(P.sprint?1.15:.85)}}
@@ -965,7 +956,7 @@ bind('grenade',throwGrenade);
 function scopeTap(){const scoped=scopeOn&&!weapon&&P.ads>.55;
  if(scoped&&document.getElementById('scopeShoot').checked){shoot();return} // scope-shoot mode
  scopeOn=scopeOn?0:1;document.getElementById('scopeLabel').textContent=scopeOn?'SCOPE ON':'SCOPE';
- msg(scopeOn?'SCOPE ON — ADS to zoom':'SCOPE OFF');setTimeout(()=>msg(''),1400)}
+ msg(scopeOn?'SCOPE ON':'SCOPE OFF');setTimeout(()=>msg(''),1400)}
 bind('scopeBtn',scopeTap);
 bind('breathBtn',()=>{breathHeld=1;breathT2=4},()=>breathHeld=0);
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='v')scopeTap();
@@ -993,7 +984,7 @@ function gyroOrient(e){
  if(!gyroOn||e.alpha==null)return;
  const a=e.alpha*Math.PI/180,b=(e.beta||0)*Math.PI/180,g=(e.gamma||0)*Math.PI/180;
  const screenA=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
- if(!gyroBase){gyroBase={a,b,g,screenA};gyroYaw=gyroPitch=gyroTargetYaw=gyroTargetPitch=0;msg('GYRO CALIBRATED — rotate phone to look');setTimeout(()=>msg(''),2200);return}
+ if(!gyroBase){gyroBase={a,b,g,screenA};gyroYaw=gyroPitch=gyroTargetYaw=gyroTargetPitch=0;msg('GYRO ON');setTimeout(()=>msg(''),2200);return}
  // Landscape: alpha turns the view, gamma/beta tilt it. Relative to calibration pose.
  let dyaw=-wrapAngle(a-gyroBase.a);
  let dpitch;
@@ -1007,40 +998,24 @@ async function setGyro(on){
   try{
    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
     const r=await DeviceOrientationEvent.requestPermission(); // iOS motion permission
-    if(r!=='granted'){msg('GYRO permission denied — enable Motion & Orientation in Safari settings');return}
+    if(r!=='granted'){msg('GYRO DENIED');return}
    }
-  }catch(err){msg('GYRO unavailable in this browser');return}
-  if(!window.DeviceOrientationEvent){msg('GYRO not supported on this device');return}
+  }catch(err){msg('GYRO UNAVAILABLE');return}
+  if(!window.DeviceOrientationEvent){msg('GYRO UNAVAILABLE');return}
   gyroOn=true;gyroBase=null;gyroYaw=gyroPitch=gyroTargetYaw=gyroTargetPitch=0;
   addEventListener('deviceorientation',gyroOrient,true);
   gyroBtn.textContent='🧭 GYRO ON';gyroBtn.classList.add('on');gyroBtn.setAttribute('aria-pressed','true');
-  msg('GYRO ON — hold phone steady to calibrate');
+  msg('GYRO ON');
  }else{
   gyroOn=false;removeEventListener('deviceorientation',gyroOrient,true);
   gyroBtn.textContent='🧭 GYRO OFF';gyroBtn.classList.remove('on');gyroBtn.setAttribute('aria-pressed','false');
-  msg('GYRO OFF — drag to look');setTimeout(()=>msg(''),1600);
+  msg('GYRO OFF');setTimeout(()=>msg(''),1600);
  }
 }
 gyroBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.ensure();setGyro(!gyroOn)});
 // double-tap gyro button recalibrates while on
 let gyroTapT=0;gyroBtn.addEventListener('click',()=>{const now=Date.now();
- if(gyroOn&&now-gyroTapT<450){gyroBase=null;msg('GYRO recalibrating — hold steady')}gyroTapT=now});
-// --- asset picker: user's legitimate files, local only ---
-const picker=document.getElementById('picker');
-document.getElementById('pick').onclick=()=>{Snd.ensure();picker.click()};
-picker.onchange=async()=>{const files=[...picker.files];if(!files.length)return;
- const bar=document.getElementById('bar'),fill=document.getElementById('fill'),out=document.getElementById('files');
- bar.style.display='block';
- const wanted=['gta3.img','gta3.dir','main.scm','handling.cfg','default.ide','txd.img'];
- const found=new Set();let total=0;
- for(let i=0;i<files.length;i++){const f=files[i];total+=f.size;
-  if(wanted.includes(f.name.toLowerCase()))found.add(f.name.toLowerCase());
-  fill.style.width=Math.round((i+1)/files.length*100)+'%';
-  if(i%40===0)await new Promise(r=>setTimeout(r))}
- out.textContent=files.length+' files · '+(total/1e9).toFixed(2)+' GB · stayed on this device\n'+
-  (found.size?'Game data recognised: '+[...found].join(', ')+'\nReady for engine WASM mount (see WEB_BUILD.md). Press Play.':
-   'No recognised game data files in that folder — open scenery will play.');
- document.getElementById('play').textContent='▶ Play'};
+ if(gyroOn&&now-gyroTapT<450){gyroBase=null;msg('GYRO')}gyroTapT=now});
 async function goFullscreen(){try{const el=document.documentElement;
   if(el.requestFullscreen)await el.requestFullscreen();
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
@@ -1052,5 +1027,5 @@ addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>
 document.getElementById('fsBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goFullscreen()});
 document.getElementById('rotate').addEventListener('pointerdown',()=>goFullscreen());
 document.getElementById('play').onclick=()=>{Snd.ensure();document.getElementById('panel').style.display='none';playing=true;checkRotate();
- msg('BODYCAM LIVE — approach the porch, enter the house');setTimeout(()=>msg(''),3500)};
+ msg('')};
 </script></body></html>
