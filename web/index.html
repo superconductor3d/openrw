@@ -464,7 +464,7 @@ function drawDetail1000(){
   if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
   const dx=d[1]-P.x,dy=d[2]-P.y,q=dx*dx+dy*dy;if(q<900)cand.push([q,d])}
  cand.sort((a,b)=>a[0]-b[0]);
- for(const[q,d]of cand.slice(0,Math.round((inI?36:64)*PERF.t.detail))){const dist=Math.sqrt(q); // scaler-capped detail patches
+ for(const[q,d]of cand.slice(0,Math.round((inI?36:24)*PERF.t.detail))){const dist=Math.sqrt(q); // scaler-capped detail patches
   const is2k=d[0]>=1000,idx=is2k?d[0]-1000:d[0];
   const img=is2k?DETAIL2000[Math.floor(idx/200)]:DETAIL1000[Math.floor(idx/100)];
   if(!img||!img.complete||!img.naturalWidth)continue;
@@ -599,7 +599,9 @@ function drawYard(t){
    ctx.beginPath();ctx.ellipse(p.x,p.y,260/p.ry*DPR,42/p.ry*DPR,0,0,7);ctx.fill()}}
  // scenery trimmed: ground, sky panorama, house, a few silhouettes only
  drawProps([['deadTree',-32,-36,1],['tree',32,-34,1]],t);
- const far=YARD_PROPS.filter(p=>p[2]>=8),near=YARD_PROPS.filter(p=>p[2]<8);
+ const ESS=new Set(['deadOak','willow','pine','tree','burntPickup','juniper','mossBoulder','stump','barrels','pallets','crates','sandbags','firewood','stoneFoundation','ivyCorner','porchSwing','screenDoor']);
+ const yardEss=YARD_PROPS.filter(p=>ESS.has(p[0])); // unnecessary objects removed: essentials only
+ const far=yardEss.filter(p=>p[2]>=8),near=yardEss.filter(p=>p[2]<8);
  drawProps(far,t);drawHouse();drawProps(near,t); // ground/sky focus, excess scenery removed
  // perimeter fence snapshots (front gate gap at path)
  const fence=[];
