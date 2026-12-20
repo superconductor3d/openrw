@@ -107,7 +107,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
- <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
+ <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / ∞</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
  <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button>
@@ -397,7 +397,7 @@ const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 const P={x:0,y:-9.5,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:0,pitchVel:0}; // weapon-motion spring: look lag, cant, recoil, idle inspect (GIF-reference motion, original code)
-let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,reloadDur=1.8,autoReloadT=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
+let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=Infinity,reloading=0,reloadDur=1.8,autoReloadT=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let playerHP=100; // aliens removed
@@ -1076,7 +1076,7 @@ function draw(){const t=performance.now()/1000;
   now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+
   pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+' '+tzs+
   '<br>AXON BODY 3 · X60A00001<br>'+(inHouse()?roomName():'OPEN GROUND')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
- document.getElementById('ammo').textContent=ammo+' / '+reserve;
+ document.getElementById('ammo').textContent=ammo+' / ∞';
  const hEl=document.getElementById('health'),hBars=Math.max(0,Math.ceil(playerHP/20));
  hEl.textContent='♥ '+Math.ceil(playerHP)+'  '+'▰'.repeat(hBars)+'▱'.repeat(5-hBars);
  hEl.style.color=playerHP<=30?'#ff5040':'';
@@ -1423,7 +1423,7 @@ function monsterShot(tx,ty){ // crosshair ray vs monster screen rect (last frame
   Snd.hit(true);Snd.shriek();Snd.explosion(0,60);
   msg('GIANT DOWN');setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT DOWN')msg('')},2600)}
  else Snd.hit(false)}
-function reload(auto){if(ammo<30&&reserve>0&&reloading<=0){reloading=reloadDur;msg(auto?'AUTO RELOADING…':'RELOADING…');Snd.reload()}else if(auto&&reserve<=0)msg('NO AMMO')}
+function reload(auto){if(ammo<30&&reserve>0&&reloading<=0){reloading=reloadDur;msg(auto?'AUTO RELOADING…':'RELOADING…');Snd.reload()}}
 function msg(s){document.getElementById('msg').textContent=s}
 requestAnimationFrame(loop);
 // --- input: unified pointer events, true multi-touch ---
