@@ -1507,7 +1507,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Shift')ke
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==='Shift')keys.shift=0});
 cv.addEventListener('click',()=>{if(playing&&matchMedia('(pointer:fine)').matches)cv.requestPointerLock()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===cv){
- lookVX+=e.movementX*.055*sens;lookVY-=e.movementY*.055*sens}}); // mouse up = look up
+ lookVX-=e.movementX*.055*sens;lookVY-=e.movementY*.055*sens}}); // yaw+ = view left, so mouse/drag right = look right, up = look up
 cv.addEventListener('mousedown',e=>{if(e.button===0)firing=1;if(e.button===2)keys.mouse2=1});
 addEventListener('mouseup',e=>{if(e.button===0)firing=0;if(e.button===2)keys.mouse2=0});
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -1546,9 +1546,9 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;
 cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);
  if(!p||p.kind!=='look')return;const now=performance.now(),dt=Math.max(8,now-p.t)/1000;
  const dx=e.clientX-p.x,dy=e.clientY-p.y;
- P.yaw+=dx*.0031*sens;P.pitch=Math.max(-.75,Math.min(.75,P.pitch-dy*.0031*sens)); // drag up = look up, drag down = look down
+ P.yaw-=dx*.0031*sens;P.pitch=Math.max(-.75,Math.min(.75,P.pitch-dy*.0031*sens)); // right-hand drag: right = look right, left = look left (yaw+ = view left), up = up, down = down; same portrait + landscape
  gyroRecenter(); // touch look re-centres gyro
- lookVX=damp(lookVX,dx*.0031*sens/dt*.16,18,dt);lookVY=damp(lookVY,-dy*.0031*sens/dt*.16,18,dt); // smoothed flick inertia
+ lookVX=damp(lookVX,-dx*.0031*sens/dt*.16,18,dt);lookVY=damp(lookVY,-dy*.0031*sens/dt*.16,18,dt); // smoothed flick inertia, same signs as drag
  p.x=e.clientX;p.y=e.clientY;p.t=now});
 function bind(id,down,up){const el=document.getElementById(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
