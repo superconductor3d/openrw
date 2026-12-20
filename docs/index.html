@@ -49,7 +49,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 </div></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H,DPR;function rs(){DPR=Math.min(3,devicePixelRatio||1); // max pixels, adaptive belowW=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}addEventListener('resize',rs);rs();
+let W,H,DPR;function rs(){DPR=Math.min(3,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}addEventListener('resize',rs);rs();
 // --- Tiered lazy loader (loading fix) ---
 // Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
 // so iPhone Safari choked before Play. Now: tier0 critical (~1-2MB) loads
