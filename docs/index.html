@@ -1218,6 +1218,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-.75,Math.min(.75,P.pitch+lookVY*dt));
   lookVX*=Math.pow(.002,dt);lookVY*=Math.pow(.002,dt); // heavier turn inertia
+  if(GYRO.on){ // always-on gyro: smooth damped 360 turn, curves naturally
+   P.yaw=damp(P.yaw,GYRO.targetYaw,10,dt);
+   P.pitch=Math.max(-.75,Math.min(.75,damp(P.pitch,GYRO.targetPitch,10,dt)))}
   P.ads=damp(P.ads,(keys.mouse2||adsHeld)?1:0,7,dt); // responsive ADS, damped
   // Analog joystick: drag direction = move direction (up forward, down back,
   // left left, right right). Magnitude = speed: near center normal walk,
@@ -1426,6 +1429,33 @@ function monsterShot(tx,ty){ // crosshair ray vs monster screen rect (last frame
 function reload(auto){if(ammo<30&&reserve>0&&reloading<=0){reloading=reloadDur;msg(auto?'AUTO RELOADING…':'RELOADING…');Snd.reload()}}
 function msg(s){document.getElementById('msg').textContent=s}
 requestAnimationFrame(loop);
+
+// --- gyroscope: ALWAYS ON (permission asked once on the PLAY tap, iOS) ---
+// Turning the phone left/right turns the view a full smooth 360: alpha
+// deltas are unwrapped so crossing 0/360 never snaps, and yaw/pitch are
+// damped toward the gyro target in the loop so turns curve naturally.
+// First reading calibrates to the current view (spawn faces the giant),
+// so joystick-up is forward toward the giant no matter which way the
+// phone is pointing when Play is tapped.
+const GYRO={on:false,lastAlpha:null,targetYaw:0,targetPitch:0};
+function gyroScreenAngle(){try{return (screen.orientation&&screen.orientation.angle)||window.orientation||0}catch(e){return 0}}
+function onGyro(e){if(e.alpha==null)return;
+ if(GYRO.lastAlpha===null){GYRO.lastAlpha=e.alpha;GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch;GYRO.on=true;return}
+ let d=e.alpha-GYRO.lastAlpha;GYRO.lastAlpha=e.alpha;
+ d=((d+540)%360)-180; // unwrap: continuous 360 turning, no jump at north
+ GYRO.targetYaw+=d*Math.PI/180; // phone turn right -> view right, left -> left
+ const ang=((gyroScreenAngle()%360)+360)%360;let tilt=0;
+ if(ang===0)tilt=(e.beta||90)-90;            // portrait: tilt back = look up
+ else if(ang===180)tilt=90-(e.beta||90);
+ else if(ang===90)tilt=-(e.gamma||0);        // landscape
+ else if(ang===270)tilt=(e.gamma||0);
+ GYRO.targetPitch=Math.max(-.75,Math.min(.75,tilt*Math.PI/180*.8));
+ GYRO.on=true}
+function enableGyro(){ // called on PLAY tap (user gesture iOS requires)
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+   DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')addEventListener('deviceorientation',onGyro)}).catch(()=>{});
+  }else addEventListener('deviceorientation',onGyro)}catch(e){}}
+addEventListener('deviceorientation',onGyro); // Android/desktop: on immediately
 // --- input: unified pointer events, true multi-touch ---
 let adsHeld=0,sprintHeld=0;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Shift')keys.shift=1;
@@ -1440,7 +1470,9 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');
 const pointers=new Map();
 function setStick(dx,dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
- move.x=dx;move.y=-dy; // raw analog: up=+forward, down=back, left/right strafe; magnitude kept
+ // Screen directions, exact: push UP = forward (toward the giant at spawn),
+ // DOWN = backward, LEFT = go left, RIGHT = go right. Analog magnitude kept.
+ move.x=dx;move.y=-dy;
  const nr=stick.clientWidth/2-16;nub.style.left=(nr+dx*(nr-4))+'px';nub.style.top=(nr+dy*(nr-4))+'px'}
 const stickZone=document.getElementById('stickZone');let stickOrigin=null;
 function stickDown(e){e.preventDefault();e.stopPropagation();
@@ -1471,6 +1503,7 @@ cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);
  if(!p||p.kind!=='look')return;const now=performance.now(),dt=Math.max(8,now-p.t)/1000;
  const dx=e.clientX-p.x,dy=e.clientY-p.y;
  P.yaw+=dx*.0031*sens;P.pitch=Math.max(-.75,Math.min(.75,P.pitch-dy*.0031*sens)); // drag up = look up, drag down = look down
+ GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch; // touch look re-centres gyro
  lookVX=damp(lookVX,dx*.0031*sens/dt*.16,18,dt);lookVY=damp(lookVY,-dy*.0031*sens/dt*.16,18,dt); // smoothed flick inertia
  p.x=e.clientX;p.y=e.clientY;p.t=now});
 function bind(id,down,up){const el=document.getElementById(id);
@@ -1501,7 +1534,7 @@ async function goFullscreen(){try{const el=document.documentElement;
   // No orientation lock: landscape and portrait both play; turning the
   // phone just reflows HUD/controls/panorama/ground (see scheduleResize).
  }catch(e){}}
-document.getElementById('play').onclick=async()=>{if(!LOADQ.every(i=>i._tier!==0||i._done)){pumpLoads();return}const audioReady=Snd.unlock();audioReady.then(ok=>{if(ok)Snd.start()});playAt=Date.now();pumpLoads();
+document.getElementById('play').onclick=async()=>{enableGyro();if(!LOADQ.every(i=>i._tier!==0||i._done)){pumpLoads();return}const audioReady=Snd.unlock();audioReady.then(ok=>{if(ok)Snd.start()});playAt=Date.now();pumpLoads();
  document.getElementById('panel').style.display='none';playing=true;msg('');
  goFullscreen()};          // fullscreen always on, either orientation
 // Fullscreen is requested once, from the PLAY tap only. Re-requesting
