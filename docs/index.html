@@ -63,7 +63,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
 // walking right up to it or seeing it from the side reveals it is flat —
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
-const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles','house2','interior2','scenery3','detail2']){
+const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles','house2','interior2','scenery3','detail2','bodycam1','bodycam2','bodycam3','bodycam4']){
  const i=new Image();i.src='assets/snap-'+n+'.webp';SNAP_IMG[n]=i}
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
@@ -85,11 +85,12 @@ const SNAP_DEF={
 
 const DETAIL1000=[];for(let i=0;i<10;i++){const im=new Image();im.decoding='async';im.src='assets/detail1000-'+i+'.webp';DETAIL1000.push(im)} // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++){const im=new Image();im.decoding='async';im.src='assets/detail2000-'+i+'.webp';DETAIL2000.push(im)} // 10 atlases x 200 = 2000 more variants, all placed inside house
-const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
+const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5,bodycam1:5,bodycam2:5,bodycam3:5,bodycam4:5};
 const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
 const GROUND=new Image();GROUND.decoding='async';GROUND.src='assets/ground-atlas.jpg'; // 16 generated seamless ground photos (4x4)
 const GT=i=>[GROUND,(i%4)*512,Math.floor(i/4)*512,'#4f4638']; // ground tile picker
-const PANO=new Image();PANO.decoding='async';PANO.src='assets/panorama-sky.jpg'; // generated sci-fi sky/mountains panorama, seamless 360 wrap
+const PANO=new Image();PANO.decoding='async';PANO.src='assets/panorama-sky2.jpg'; // generated alien planet panorama: ringed planet, moons, spires, seamless wrap
+const SPIRES=new Image();SPIRES.decoding='async';SPIRES.src='assets/panorama-spires.webp'; // foreground rock-spire parallax layer
 const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + legs 25 + alien walk cycles 25 + movement detail 25. Frames are
@@ -582,6 +583,21 @@ function drawYard(t){
   haze.addColorStop(0,'rgba(176,168,148,0)');haze.addColorStop(1,'rgba(176,168,148,.55)');
   ctx.fillStyle=haze;ctx.fillRect(0,horizonY-H*.10,W,H*.18);
  }
+ // layered parallax: foreground alien rock spires scroll faster than sky,
+ // mid mountains slower — depth between planet sky and yard
+ if(SPIRES.complete&&SPIRES.naturalWidth){
+  const iw=SPIRES.naturalWidth,ih=SPIRES.naturalHeight;
+  const srcW=iw*Math.min(1,fov/300); // nearer layer = wider angular sweep
+  let cx=(((P.yaw*1.28)/(Math.PI*2))%1+1)%1*iw; // parallax factor 1.28
+  let sx=cx-srcW/2;const destH=ih*W/srcW*.62,destY=horizonY-destH*.92;
+  ctx.save();ctx.globalAlpha=.92;let drawn=0;
+  while(drawn<srcW){const segX=((sx%iw)+iw)%iw,segW=Math.min(srcW-drawn,iw-segX);
+   ctx.drawImage(SPIRES,segX,0,segW,ih,drawn/srcW*W,destY,segW/srcW*W+1,destH);
+   sx+=segW;drawn+=segW}
+  ctx.restore();
+  const haze2=ctx.createLinearGradient(0,horizonY-H*.06,0,horizonY+H*.05);
+  haze2.addColorStop(0,'rgba(176,168,148,0)');haze2.addColorStop(1,'rgba(176,168,148,.5)');
+  ctx.fillStyle=haze2;ctx.fillRect(0,horizonY-H*.06,W,H*.11)}
  ctx.fillStyle='#55503f';ctx.fillRect(0,Math.max(horizonY,H*.40),W,H);
  // ALL ground is photo: 16 generated seamless ground tiles, varied per cell.
  // Far ring first (big cells to the horizon/fence), then detailed yard cells.
@@ -608,6 +624,7 @@ function drawYard(t){
  const far=YARD_PROPS.filter(p=>p[2]>=8),near=YARD_PROPS.filter(p=>p[2]<8);
  drawProps(far,t);drawHouse();drawDetail1000();drawProps(near.concat(genAround()),t); // + AI-generated scenery detail
  // porch realism: swing, screen door, chairs, firewood, clothesline, doghouse
+ drawProps(BC_CLUTTER.yard,t);
  drawProps([['porchSwing',-6.5,9.2,.85],['screenDoor',0,9.8,.9],['lawnChair',5.5,7.5,.8],
   ['firewood',8.2,8.6,.85],['wheelbarrow',-8.4,6.8,.8],['clothesline',-14,14,.9],
   ['doghouse',13,4,.85],['mailbox',3.2,-27,.8]],t);
@@ -715,6 +732,14 @@ const CLUTTER={
   ['suitcase',1094,-14,.7],['cardboardBoxes2',1096,-6,.75],['crib2',1088,8,.85],['highChair',1094,12,.75],
   ['bookshelf2',1104,-12,.85],['crtTv2',1110,-6,.75],['floorLamp2',1106,-16,.7],['clawTub',1114,12,.9],
   ['toilet2',1116,6,.75],['pedestalSink',1110,16,.75],['rolledRug2',1102,14,.75]]};
+// 100 original generated interior/porch/street photos (4 sheets x 25, green-screen keyed)
+for(let s=1;s<=4;s++)for(let i=0;i<25;i++)SNAP_DEF['bc'+s+'_'+i]=['bodycam'+s,i,s===4?3.2:1.6,0];
+const BC_CLUTTER={ground:[],base:[],up:[],yard:[]};
+for(let i=0;i<25;i++){BC_CLUTTER.ground.push(['bc1_'+i,482+(i%5)*7,-16+Math.floor(i/5)*7,.8]);
+ BC_CLUTTER.base.push(['bc3_'+i,782+(i%5)*7,-16+Math.floor(i/5)*7,.8]);
+ BC_CLUTTER.up.push(['bc1_'+((i+12)%25),1082+(i%5)*7,-16+Math.floor(i/5)*7,.75]);
+ BC_CLUTTER.yard.push(['bc2_'+i,-18+(i%5)*8,-6+Math.floor(i/5)*4,.8]);
+ BC_CLUTTER.yard.push(['bc4_'+i,-36+(i%5)*17,-40+Math.floor(i/5)*2,1.0])}
 function drawInterior(t){const ox=zoneOX();
  ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
  // floor: worn boards / debris texture (basement: concrete/ash)
@@ -735,7 +760,7 @@ function drawInterior(t){const ox=zoneOX();
  for(const[wx,wy]of[[479,-11],[521,11],[489,21],[511,-21]]){
   const a=project(wx,wy,2.6),b=project(wx,wy,.4);
   if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+W*.16,b.y);ctx.lineTo(b.x-W*.05,H);ctx.lineTo(a.x-W*.1,a.y);ctx.fill()}}
- drawDetail1000();drawProps(zoneProps(),t);drawProps(CLUTTER[zoneOf()]||[],t);
+ drawDetail1000();drawProps(zoneProps(),t);drawProps(CLUTTER[zoneOf()]||[],t);drawProps(BC_CLUTTER[zoneOf()]||[],t);
  // lived-in practical lighting: warm lamp/TV flicker, cool kitchen/laundry
  // fluorescent buzz, wood-floor sheen streaks toward windows
  const flick=.92+.08*Math.sin(t*23)+ (hash(Math.floor(t*7),3)>.92?-.25:0);
