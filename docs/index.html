@@ -40,7 +40,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump">JUMP</button><button class="btn" id="weapon" style="right:196px;bottom:30px;width:60px;height:60px">PISTOL</button><button class="btn" id="reload">RELOAD</button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn" style="position:absolute;top:196px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none">⛶ FULLSCREEN</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
-  <p class="sub">One house. One yard. Bodycam FPS — wide 115° POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris. 127 photoreal snapshots support the house, yard and interior.</p>
+  <p class="sub">One house. One yard. Bodycam FPS — wide 115° POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris. 127 photoreal snapshots support the house, yard and interior. People are hybrid: photoreal upper body, 3D animated arms and legs. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands and rifle are photo poses — idle, walk, sprint, ADS, fire, reload.</p>
   <p class="sub"><b>Your game, your files:</b> pick your legitimate game folder. Files stay on your device — nothing uploaded or hosted. Without files, the built-in open scenery plays.</p>
   <input type="file" id="picker" webkitdirectory multiple hidden>
   <button class="cta" id="pick">📁 Pick my game folder</button>
@@ -55,7 +55,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}addEventListener('resize',rs);rs();
 // generated realistic texture images (original, in assets/)
-const TEX={};for(const n of['building','road','atlas','arms','facades','ground','nature','avatar','house-front','house-side','interior-walls']){const i=new Image();i.decoding='async';i.src='assets/'+n+'.jpg';TEX[n]=i}
+const TEX={};for(const n of['building','road','atlas','arms','facades','ground','nature','avatar','house-front','house-side','house-back','interior-walls']){const i=new Image();i.decoding='async';i.src='assets/'+n+'.jpg';TEX[n]=i}
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 // --- PHOTOREAL SNAPSHOT BILLBOARDS ---
 // Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
@@ -67,7 +67,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
 // walking right up to it or seeing it from the side reveals it is flat —
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
-const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks','nature2','ruins2','landmarks2','interior']){
+const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles']){
  const i=new Image();i.src='assets/snap-'+n+'.webp';SNAP_IMG[n]=i}
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
@@ -87,7 +87,8 @@ const SNAP_DEF={
  crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
-const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5};
+const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2};
+const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
 // 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
 // Library total: 27 original scenery + 75 new scenery = 102 scenery, +25 interior = 127.
 Object.assign(SNAP_DEF,{
@@ -251,12 +252,17 @@ function drawProps(list,t){
  for(const[d,p]of sorted){if(d>95)continue;const def=SNAP_DEF[p[0]];if(!def)continue;
   const sway=/tree|willow|birch|pine|bush|grass|reed|fern|flower|juniper/.test(p[0])
    ?Math.sin(t*.9+p[1])*Math.min(4,500/Math.max(15,d))*DPR*.3:0;
-  drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,1,sway)}}
+  if(p[0]==='burntPickup'){ // multi-angle photo: front/side/back/three-quarter by viewing angle
+    const rel=Math.atan2(P.x-p[1],P.y-p[2]);let ai=3,fl=false;
+    const sec=((rel%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+    if(sec<.7||sec>5.58)ai=0;else if(sec<2.35){ai=1;fl=true}else if(sec<3.93)ai=2;else ai=1;
+    drawBillboard('truck-angles',ai,p[1],p[2],2.3*(p[3]||1),fl,.94,.85,1,0)}
+   else drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,1,sway)}}
 function drawHouse(){
  // sides + back first, then hero front facade in vertical strips (perspective-correct)
  texWall(HOUSE.x0,HOUSE.y1,HOUSE.x0,HOUSE.y0,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
  texWall(HOUSE.x1,HOUSE.y0,HOUSE.x1,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
- texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1400,1337,.9);
+ texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-back'],0,0,1400,1337,.95); // multi-angle: front/side/back facades
  // roof slopes
  quad([project(-9.6,9.6,9.5),project(9.6,9.6,9.5),project(9.6,18,12),project(-9.6,18,12)],'#4a3428',1);
  quad([project(9.6,26.4,9.5),project(-9.6,26.4,9.5),project(-9.6,18,12),project(9.6,18,12)],'#3c2b21',1);
@@ -308,17 +314,46 @@ function drawYard(t){
  // AI soldiers in yard only
  drawBots(t);
 }
-function drawBots(t){
- for(const b of bots){const feet=project(b.x,b.y,0),head=project(b.x,b.y,1.78);
-  if(!feet||!head||feet.ry>90)continue;
-  if(SNAP_IMG.soldiers.complete&&SNAP_IMG.soldiers.naturalWidth){
-   const poses=b.team?[1,3,6,7]:[2,5,8,0];
-   const pose=poses[Math.floor(t*1.2+b.phase)%poses.length];
-   drawBillboard('soldiers',pose,b.x,b.y,(pose===1||pose===3)?1.38:1.8,Math.sin(b.yaw-P.yaw)>0,.95,.85,1,0);
-   ctx.fillStyle=b.team?'#ff5544':'#44aaff';ctx.font='800 '+Math.max(9,10*DPR)+'px monospace';
-   ctx.fillText('▼',feet.x-5*DPR,head.y-8*DPR);
-   const bw=(feet.y-head.y)*.5;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-bw/2,head.y-6*DPR,bw,3*DPR);
-   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-bw/2,head.y-6*DPR,bw*b.hp/100,3*DPR)}}}
+function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated arms/legs
+ for(const b of bots){const feet=project(b.x,b.y,0),head=project(b.x,b.y,1.78),hips=project(b.x,b.y,.92);
+  if(!feet||!head||!hips||feet.ry>90)continue;
+  const hgt=feet.y-head.y,w=hgt*.42,stride=Math.sin(t*4.2+b.phase)*Math.min(1,1.6/1.6);
+  // 3D legs: thigh + shin + boot, jointed stride, shaded pants
+  ctx.lineCap='round';
+  for(let side=-1;side<=1;side+=2){const ph=t*4.2+b.phase+(side>0?Math.PI:0);
+   const sx=Math.sin(ph)*w*.42,lift=Math.max(0,Math.cos(ph))*hgt*.07;
+   const hipX=hips.x+side*w*.20,kneeX=hips.x+side*w*.24+sx*.55,kneeY=hips.y+(feet.y-hips.y)*.52-lift*.4;
+   const footX=hips.x+sx,footY=feet.y-lift;
+   ctx.strokeStyle=b.team?'#4a3a30':'#2e3a44';ctx.lineWidth=Math.max(2,w*.20);
+   ctx.beginPath();ctx.moveTo(hipX,hips.y);ctx.lineTo(kneeX,kneeY);ctx.lineTo(footX,footY);ctx.stroke();
+   ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=Math.max(1,w*.07);
+   ctx.beginPath();ctx.moveTo(hipX,hips.y);ctx.lineTo(kneeX,kneeY);ctx.stroke();
+   ctx.fillStyle='#191713';ctx.beginPath();ctx.ellipse(footX+w*.08,footY,w*.17,hgt*.025,0,0,7);ctx.fill()}
+  // photoreal upper body, angle switches front/side/back/three-quarter
+  const toCam=Math.atan2(P.x-b.x,P.y-b.y);
+  let diff=Math.atan2(Math.sin(b.yaw-toCam),Math.cos(b.yaw-toCam));
+  let ai=3,fl=false;const ad=Math.abs(diff);
+  if(ad<.65)ai=2;else if(ad>2.45)ai=0;else if(ad>1.85)ai=3;else{ai=1;fl=diff>0}
+  const img=SNAP_IMG['soldier-angles'];
+  if(img.complete&&img.naturalWidth){const cell=img.naturalWidth/2;
+   const uw=w*1.55,uh=hips.y-head.y+hgt*.06;
+   ctx.save();if(fl){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
+   ctx.globalAlpha=Math.max(.35,Math.min(1,1.1-feet.ry/160));
+   ctx.filter='brightness('+(b.team?.92:1.02)+') saturate(.85)';
+   ctx.drawImage(img,(ai%2)*cell+cell*.04,Math.floor(ai/2)*cell+cell*.02,cell*.92,cell*.96,
+    feet.x-uw/2,head.y-hgt*.04,uw,uh);ctx.restore()}
+  // 3D arms to rifle + skin hands
+  const shY=head.y+hgt*.24,gunX=feet.x+w*.34,gunY=head.y+hgt*.40;
+  ctx.strokeStyle=b.team?'#54453a':'#36434e';ctx.lineWidth=Math.max(2,w*.15);
+  ctx.beginPath();ctx.moveTo(feet.x-w*.34,shY);ctx.lineTo(feet.x-w*.05,gunY+hgt*.07);ctx.lineTo(gunX-w*.18,gunY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(feet.x+w*.34,shY);ctx.lineTo(feet.x+w*.42,gunY+hgt*.08);ctx.lineTo(gunX,gunY);ctx.stroke();
+  ctx.strokeStyle='#14171a';ctx.lineWidth=Math.max(2,w*.11);
+  ctx.beginPath();ctx.moveTo(gunX-w*.3,gunY+hgt*.02);ctx.lineTo(gunX+w*.62,gunY-hgt*.03);ctx.stroke();
+  ctx.fillStyle='#8a5a3b';ctx.beginPath();ctx.arc(gunX-w*.16,gunY,w*.09,0,7);ctx.arc(gunX,gunY,w*.09,0,7);ctx.fill();
+  ctx.fillStyle=b.team?'#ff5544':'#44aaff';ctx.font='800 '+Math.max(9,10*DPR)+'px monospace';
+  ctx.fillText('▼',feet.x-5*DPR,head.y-10*DPR);
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w,3*DPR);
+  ctx.fillStyle='#5f5';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w*b.hp/100,3*DPR)}}
 function drawInterior(t){
  ctx.fillStyle='#171512';ctx.fillRect(0,0,W,H);
  // floor: worn boards / debris texture
@@ -402,7 +437,16 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    ctx.beginPath();ctx.ellipse(W*.018,0,W*.045,H*.022,0,0,7);ctx.fill(); // shoe
    ctx.fillStyle='#e8e8e8';ctx.fillRect(-W*.028,H*.012,W*.09,H*.008);ctx.restore()}
   ctx.restore()}
- // ARMS + rifle
+ // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
+ if(!weapon&&VIEWMODEL.complete&&VIEWMODEL.naturalWidth){
+  const pose=reloading>0?5:(flash>.25?4:(P.ads>.45?3:(P.sprint&&sp>2.5?2:(sp>.4?1:0))));
+  const cw=VIEWMODEL.naturalWidth/3,ch=VIEWMODEL.naturalHeight/2;
+  const vw=Math.min(W*.78,H*1.12)*(1+P.ads*.22),vh=vw*(ch/cw);
+  const vx=W/2-vw/2+bobX*.7,vy=H-vh*.86+bobY+(flash>.25?H*.012:0)-P.ads*H*.05;
+  ctx.save();ctx.translate(W/2,H);ctx.rotate((pose===2?-.06:0)+Math.sin(P.bob)*.006*run);ctx.translate(-W/2,-H);
+  ctx.drawImage(VIEWMODEL,(pose%3)*cw+ cw*.02,Math.floor(pose/3)*ch+ch*.02,cw*.96,ch*.96,vx,vy,vw,vh);
+  ctx.restore();return}
+ // ARMS + rifle (drawn fallback / pistol)
  const cx=W*(.55-P.ads*.05)+bobX,cy=H*(1.0-P.ads*.30)+bobY,s=H/900*(1+P.ads*.3);
  const shR={x:W*1.02,y:H*1.05},shL={x:-W*.02,y:H*1.08};
  const grip={x:cx-26*s,y:cy-78*s},fore={x:cx-8*s,y:cy-238*s};
