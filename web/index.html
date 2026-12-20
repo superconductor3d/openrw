@@ -138,7 +138,7 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade a
  ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x,y,w,h);
  if(fr>.02&&f1!==f0){ctx.globalAlpha=(alpha==null?1:alpha)*fr;
   // in-between pose drifts/scales slightly toward next frame (procedural interpolation)
-  const dx=(fr-.5)*w*.012,dy=Math.sin(fr*Math.PI)*h*.006,sc=1+Math.sin(fr*Math.PI)*.008;
+  const dx=(fr-.5)*w*.02,dy=Math.sin(fr*Math.PI)*h*.011,sc=1+Math.sin(fr*Math.PI)*.014; // photo-frame in-between movement
   ctx.drawImage(img,(f1%5)*cw,Math.floor(f1/5)*ch,cw,ch,x+dx-w*(sc-1)/2,y-dy-h*(sc-1)/2,w*sc,h*sc)}
  ctx.restore();return true}
 // 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
