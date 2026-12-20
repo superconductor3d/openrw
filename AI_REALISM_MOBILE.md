@@ -62,3 +62,66 @@ Tests: `tests/ai_realism/test_ai_realism.cpp`
 Build per upstream README (CMake + Conan), point `game.path` at your
 legitimate game copy. Upscale your textures first:
 `python3 tools/ai_realism/upscale_textures.py <your-textures> <out> --scale 4`
+
+## v2: real-life-video look + faces (tested model, shaders wired)
+
+Goal restated plainly: footage-like, not photoreal. Real video has
+real geometry, real skin, real light transport; a 2001 low-poly game
+with camera effects on top gets *closer to footage*, it does not
+become real life. Anyone claiming otherwise is overselling.
+
+**Camera/film pass** (`RealismV2.hpp` model + `DefaultPostProcess`
+shader, uniforms set in `GameRenderer::renderWorld/renderPostProcess`):
+- Motion blur approximation: directional taps along smoothed camera
+  screen velocity, 180-degree shutter model, capped subtle. No
+  per-object velocity buffer, so fast objects blur with the camera.
+- Depth of field approximation: screen-space (foreground/edges soften,
+  centre sharp) because no depth buffer reaches post yet.
+- Subtle lens barrel distortion + lateral chromatic aberration.
+- Auto exposure: slow, clamped, deadband + per-frame cap (no pumping);
+  driven by sky/ambient proxy, no GPU readback stall on mobile.
+- Colour grade presets (Natural/Cinema/GoldenHour/Overcast/NightCity)
+  picked by time of day/weather, cross-faded slowly; white balance,
+  film shadow lift, contrast, saturation+vibrance, ACES tonemap.
+- Film grain: luma-weighted, 24 fps cadence, off on weak phones.
+- Temporal stability: history-blend model (still = stable, fast = no
+  ghosting), smoothed grade/wetness/blur-length, no preset pops.
+
+**Sky/sun/fog/shadows/wet** (`Sky` + `WorldObject` shaders):
+curved sky gradient, horizon haze band, sun disc + warm halo (sun
+warms at low elevation), hemisphere ambient (sky above/ground bounce
+below), wrap-diffuse sun, contact darkening (cheap AO), exponential
+height fog, wet-reflection approximation (sky tint + sun glint on
+upward faces, wet darkening) driven by a rain wetness model that
+wets fast and dries slow.
+
+**Mobile budget kept:** `budgetForRenderScale` maps PerfScaler render
+scale to taps: weak phones lose DOF/grain/CA first, motion blur drops
+to 3 taps; grade/exposure (cheapest, biggest win) always on.
+`GameRenderer::setRealismRenderScale` is the hook for PerfScaler.
+
+**Faces** (`FaceRealism.hpp` + `GameShaders::Face` +
+`tools/ai_realism/enhance_faces.py`):
+- Enhancement pipeline for face textures from your own copy: x4,
+  luminance pore/wrinkle detail with chroma (skin tone/identity)
+  preserved, generated detail-normal + roughness maps, manifest.
+- Optional `--ai-cmd` GFPGAN/CodeFormer hook (your install, your
+  assets); AI output is chroma-blended back and rejected by an
+  identity guard if mean colour shifts > 0.06. No likeness of any
+  real person is generated or distributed.
+- Skin shading: SSS wrap + warm terminator bleed, oiliness sheen;
+  eyes: wet gloss + catchlight; teeth: ivory cap, enamel gloss.
+  Mask convention: mask.r skin, mask.g eyes, mask.b teeth.
+- Pore detail LODs out by distance (no shimmer, saves mobile fill).
+- Plain limit: head geometry/animation are still low-poly/original,
+  so close-ups still read game-like; texture+shading is what improves.
+  Face shader still needs ObjectRenderer material tagging to bind
+  head materials + mask/detail textures (next wiring step).
+
+Tests extended in `tests/ai_realism/test_ai_realism.cpp` (grade,
+exposure no-pump, atmosphere, wetness, budgets, face identity/LOD)
+-> ALL TESTS PASS. Face tool verified on a synthetic texture
+(64->256 px, mean colour shift 0.007, maps + manifest written).
+Shaders are desktop GLSL 330 like the rest; not visually verified
+in a running build (no game assets/build env here), GLES3 port is
+part of the Android step.

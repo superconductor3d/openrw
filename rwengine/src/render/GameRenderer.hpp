@@ -14,6 +14,7 @@
 #include <render/TextRenderer.hpp>
 #include <render/ViewCamera.hpp>
 #include <render/WaterRenderer.hpp>
+#include <render/RealismV2.hpp>
 
 class Logger;
 class GameData;
@@ -61,6 +62,18 @@ class GameRenderer {
 
     GeometryBuffer ssRectGeom;
     DrawBuffer ssRectDraw;
+
+    // Realism v2 state (temporal stability: everything eases, no pops)
+    realism::AutoExposure _autoExposure;
+    realism::Wetness _wetness;
+    realism::Grade _grade = realism::gradeFor(realism::GradePreset::Natural);
+    realism::CameraFilm _film;
+    glm::vec3 _prevCamPos{0.f};
+    glm::quat _prevCamRot{1.f, 0.f, 0.f, 0.f};
+    float _prevGameTime = -1.f;
+    float _camVelocityUv = 0.f;      // motion-blur length
+    glm::vec2 _camVelocityDir{1.f, 0.f};
+    float _realismRenderScale = 1.f; // from touch::PerfScaler on mobile
 
 public:
     GameRenderer(Logger* log, GameData* data);
@@ -115,6 +128,10 @@ public:
 
     void setupRender();
     void renderPostProcess();
+    // Mobile perf scaler feeds this (0.5..1.0); effect taps follow.
+    void setRealismRenderScale(float s) {
+        _realismRenderScale = realism::clampf(s, 0.5f, 1.0f);
+    }
 
     Renderer& getRenderer() {
         return *renderer;

@@ -24,6 +24,7 @@
 #include "render/ObjectRenderer.hpp"
 #include "render/GameShaders.hpp"
 #include "render/VisualFX.hpp"
+#include "render/RealismV2.hpp"
 
 constexpr size_t skydomeSegments = 8, skydomeRows = 10;
 
@@ -225,6 +226,63 @@ void GameRenderer::renderWorld(GameWorld* world, const ViewCamera& camera,
 
     renderer->setSceneParameters(sceneParams);
 
+    // --- Realism v2: atmosphere, grade, wetness, camera velocity ---
+    float gameTime = world->getGameTime();
+    float dt = (_prevGameTime < 0.f)
+                   ? 0.016f
+                   : realism::clampf(gameTime - _prevGameTime, 0.f, 0.1f);
+    _prevGameTime = gameTime;
+    float rain01 = (currentWeather == WeatherCondition::Rainy)
+                       ? weatherTransition : 0.f;
+    float overcast01 = (currentWeather == WeatherCondition::Cloudy ||
+                        currentWeather == WeatherCondition::Foggy)
+                           ? 0.8f * weatherTransition
+                           : (rain01 > 0.f ? 0.9f : 0.f);
+    _wetness.update(rain01, std::max(dt, 0.001f));
+    auto atmo = realism::atmosphereFor(tod, overcast01, _wetness.wet);
+    auto targetGrade = realism::gradeFor(
+        realism::presetForTime(tod, overcast01));
+    // Cross-fade grade slowly: preset changes never pop (temporal).
+    _grade = realism::blendGrade(_grade, targetGrade,
+                                 1.f - std::exp(-0.25f * std::max(dt, 0.001f)));
+    // Auto exposure from sky/ambient luminance proxy (no GPU readback
+    // stall on mobile); slow + deadband in the model prevents pumping.
+    float sceneLuma = 0.25f + 0.55f * atmo.sunIntensity *
+                                  (1.f - 0.6f * overcast01);
+    _autoExposure.update(sceneLuma, std::max(dt, 0.001f));
+    // Camera screen velocity for motion blur (angular + translation).
+    {
+        glm::quat dq = _camera.rotation * glm::inverse(_prevCamRot);
+        float ang = 2.f * std::acos(realism::clampf(std::fabs(dq.w), 0.f, 1.f));
+        float angSpeed = (dt > 0.0001f) ? ang / dt : 0.f;
+        float moveSpeed = (dt > 0.0001f)
+            ? glm::length(_camera.position - _prevCamPos) / dt : 0.f;
+        float target = _film.motionBlurUv(angSpeed, 60.f) +
+                       realism::clampf(moveSpeed * 0.00025f, 0.f, 0.012f);
+        // Smooth blur length too: no one-frame smear spikes.
+        _camVelocityUv = realism::smoothToward(_camVelocityUv, target, 10.f,
+                                               std::max(dt, 0.001f));
+        glm::vec3 fwd = _camera.rotation * glm::vec3(1.f, 0.f, 0.f);
+        glm::vec3 pfwd = _prevCamRot * glm::vec3(1.f, 0.f, 0.f);
+        glm::vec3 right = _camera.rotation * glm::vec3(0.f, -1.f, 0.f);
+        glm::vec3 up = _camera.rotation * glm::vec3(0.f, 0.f, 1.f);
+        glm::vec2 d{glm::dot(fwd - pfwd, right), glm::dot(fwd - pfwd, up)};
+        if (glm::length(d) > 0.0001f) _camVelocityDir = glm::normalize(d);
+        _prevCamPos = _camera.position;
+        _prevCamRot = _camera.rotation;
+    }
+    // Sun colour: weather sun core warmed at low elevation.
+    glm::vec3 sunTint = glm::mix(weather.sunCoreColor,
+                                 glm::vec3(1.0f, 0.45f, 0.18f),
+                                 atmo.sunWarmth * 0.65f);
+    glm::vec4 sunUniform{sunTint, atmo.sunIntensity};
+    renderer->useProgram(worldProg.get());
+    renderer->setUniform(worldProg.get(), "SunDirectionW", sunDirection);
+    renderer->setUniform(worldProg.get(), "SunColorW", sunUniform);
+    renderer->setUniform(worldProg.get(), "Wetness",
+                         _wetness.reflectionStrength());
+    renderer->setUniform(worldProg.get(), "ContactAO", atmo.ambientOcclusion);
+
     renderer->clear(glm::vec4(weather.skyBottomColor, 1.f));
 
     _camera.frustum.update(proj * view);
@@ -256,6 +314,9 @@ void GameRenderer::renderWorld(GameWorld* world, const ViewCamera& camera,
                          glm::vec4{weather.skyTopColor, 1.f});
     renderer->setUniform(skyProg.get(), "BottomColor",
                          glm::vec4{weather.skyBottomColor, 1.f});
+    renderer->setUniform(skyProg.get(), "SunDirection", sunDirection);
+    renderer->setUniform(skyProg.get(), "SunColor", sunUniform);
+    renderer->setUniform(skyProg.get(), "Haze", atmo.haze);
 
     renderer->draw(glm::mat4(1.0f), &skyDbuff, dp);
 
@@ -430,8 +491,30 @@ void GameRenderer::renderPostProcess() {
     renderer->setUniform(postProg.get(), "resolution",
                          glm::vec2{static_cast<float>(vp.x),
                                    static_cast<float>(vp.y)});
-    // AI-realism v1 grade strength; 0 restores the original image.
-    renderer->setUniform(postProg.get(), "realismIntensity", 1.0f);
+    // Realism v2 film pass; realismIntensity 0 restores original.
+    auto budget = realism::budgetForRenderScale(_realismRenderScale);
+    auto setF = [&](const char* n, float v) {
+        renderer->setUniform(postProg.get(), n, v);
+    };
+    setF("realismIntensity", 1.0f);
+    setF("timeSec", _prevGameTime < 0.f ? 0.f : _prevGameTime);
+    setF("exposure", _autoExposure.exposure * _grade.exposure);
+    setF("contrast", _grade.contrast);
+    setF("saturation", _grade.saturation);
+    setF("vibrance", _grade.vibrance);
+    setF("temperature", _grade.temperature);
+    setF("tint", _grade.tint);
+    setF("lift", _grade.lift);
+    setF("grainAmt", budget.grain ? _grade.grain : 0.f);
+    setF("vignetteAmt", _grade.vignette);
+    renderer->setUniform(postProg.get(), "cameraVelocity",
+                         _camVelocityDir * _camVelocityUv);
+    setF("motionBlurTaps", static_cast<float>(budget.motionBlurTaps));
+    setF("dofStrength", budget.dofTaps > 0 ? 0.8f : 0.f);
+    setF("dofTaps", static_cast<float>(budget.dofTaps));
+    setF("lensDistortion", _film.lensDistortion);
+    setF("chromaticAberration",
+         budget.chromaticAberration ? _film.chromaticAberration : 0.f);
 
     Renderer::DrawParameters wdp;
     wdp.start = 0;
