@@ -601,8 +601,16 @@ function drawYard(t){
  for(const[px,py]of[[-7,-16],[8,-24],[-14,-30],[15,-8],[3,-36]]){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
    ctx.beginPath();ctx.ellipse(p.x,p.y,260/p.ry*DPR,42/p.ry*DPR,0,0,7);ctx.fill()}}
+ // street + neighbouring houses beyond the fence (porch/doorbell reference)
+ drawProps([['cottage',-38,-44,1.15],['barn',-14,-50,1.1],['cottage',12,-46,1.2],['ruinHouse',36,-42,1.05],
+  ['streetlight',-18,-36,1],['streetlight',16,-36,1],['roadSigns',-6,-34,.9],['mailbox',5,-31,.8],
+  ['rustySedan',-24,-38,.95],['burntPickup',26,-38,.95],['deadTree',-32,-36,1],['tree',32,-34,1]],t);
  const far=YARD_PROPS.filter(p=>p[2]>=8),near=YARD_PROPS.filter(p=>p[2]<8);
  drawProps(far,t);drawHouse();drawDetail1000();drawProps(near.concat(genAround()),t); // + AI-generated scenery detail
+ // porch realism: swing, screen door, chairs, firewood, clothesline, doghouse
+ drawProps([['porchSwing',-6.5,9.2,.85],['screenDoor',0,9.8,.9],['lawnChair',5.5,7.5,.8],
+  ['firewood',8.2,8.6,.85],['wheelbarrow',-8.4,6.8,.8],['clothesline',-14,14,.9],
+  ['doghouse',13,4,.85],['mailbox',3.2,-27,.8]],t);
  // perimeter fence snapshots (front gate gap at path)
  const fence=[];
  for(let x=-25;x<=25;x+=5){if(Math.abs(x)>4)fence.push(['barbedFence',x,-29.5,.9]);fence.push(['barbedFence',x,29.5,.9])}
@@ -840,9 +848,20 @@ function draw(){const t=performance.now()/1000;
  const caB=ctx.createLinearGradient(0,H,0,H*.88);
  caB.addColorStop(0,'rgba(255,0,70,.13)');caB.addColorStop(1,'rgba(255,0,70,0)');
  ctx.fillStyle=caB;ctx.fillRect(0,H*.88,W,H*.12);
- const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.30,W/2,H/2,Math.max(W,H)*.74);
- vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.55,'rgba(0,0,0,.16)');vg.addColorStop(.82,'rgba(0,0,0,.52)');vg.addColorStop(1,'rgba(0,0,0,.86)');
+ // FISHEYE VIEW ALWAYS: circular barrel falloff + edge stretch, every zone
+ const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.64);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.48,'rgba(0,0,0,.24)');
+ vg.addColorStop(.78,'rgba(0,0,0,.64)');vg.addColorStop(1,'rgba(0,0,0,.96)');
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=Math.max(W,H)*.05;
+ ctx.beginPath();ctx.ellipse(W/2,H/2,W*.565,H*.60,0,0,7);ctx.stroke(); // fisheye barrel edge
+ // barrel-distortion edge smear: darkened stretched bands at frame edges
+ const fe=ctx.createLinearGradient(0,0,W*.10,0);
+ fe.addColorStop(0,'rgba(0,0,0,.45)');fe.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=fe;ctx.fillRect(0,0,W*.10,H);
+ const fe2=ctx.createLinearGradient(W,0,W*.90,0);
+ fe2.addColorStop(0,'rgba(0,0,0,.45)');fe2.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=fe2;ctx.fillRect(W*.90,0,W*.10,H);
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
@@ -858,16 +877,37 @@ function draw(){const t=performance.now()/1000;
  document.getElementById('ammo').textContent=ammo+' / '+reserve;
  const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((P.yaw*180/Math.PI)%360+360)%360;
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
+ // BIRD-EYE minimap: top-down roofs/street/trees/path, player view cone
  const mm=document.getElementById('minimap').getContext('2d');
- mm.fillStyle='rgba(18,22,20,.94)';mm.fillRect(0,0,132,132);
- if(inHouse()){mm.strokeStyle='#c9bfa8';mm.lineWidth=2;mm.strokeRect(26,16,80,100);
-  mm.beginPath();mm.moveTo(66,16);mm.lineTo(66,116);mm.moveTo(26,66);mm.lineTo(106,66);mm.stroke();
-  mm.fillStyle='#fff';mm.beginPath();mm.arc(26+(P.x-(zoneOX()-INT_HALF))/(2*INT_HALF)*80,116-(P.y+INT_HALF)/(2*INT_HALF)*100,4,0,7);mm.fill();
-  mm.font='bold 10px monospace';mm.fillText(zoneOf()==='base'?'BASEMENT':zoneOf()==='up'?'UPSTAIRS':'HOUSE',40,12)}
- else{mm.strokeStyle='#8a927f';mm.strokeRect(16,8,100,116);
-  mm.fillStyle='#d8d2c4';mm.fillRect(16+(HOUSE.x0+26)/52*100,8+(30-HOUSE.y1)/60*116,18/52*100,16/60*116);
-  mm.fillStyle='#fff';mm.beginPath();mm.arc(16+(P.x+26)/52*100,8+(30-P.y)/60*116,4,0,7);mm.fill();
-  mm.font='bold 10px monospace';mm.fillText('YARD',52,12)}
+ const mx=x=>8+(x+44)/88*116,my=y=>6+(34-y)/88*120;
+ mm.fillStyle='#3d4a34';mm.fillRect(0,0,132,132); // grass
+ for(let i=0;i<46;i++){mm.fillStyle=i%3?'#46563a':'#55663f';
+  mm.beginPath();mm.arc(hash(i,3)*132,hash(i,9)*132,3+hash(i,5)*6,0,7);mm.fill()} // tree canopy blobs
+ mm.fillStyle='#2c2e30';mm.fillRect(0,my(-33),132,16); // street
+ mm.strokeStyle='#d8c95a';mm.setLineDash([6,5]);mm.beginPath();mm.moveTo(0,my(-37));mm.lineTo(132,my(-37));mm.stroke();mm.setLineDash([]);
+ for(const[hx,hy,hw,hh]of[[-38,-44,16,12],[-14,-50,15,11],[12,-46,16,12],[36,-42,15,11]]){ // neighbour roofs
+  mm.fillStyle='#6b5548';mm.fillRect(mx(hx-hw/2),my(hy+hh/2),hw/88*116,hh/88*120);
+  mm.strokeStyle='#3a2e26';mm.strokeRect(mx(hx-hw/2),my(hy+hh/2),hw/88*116,hh/88*120);
+  mm.beginPath();mm.moveTo(mx(hx-hw/2),my(hy));mm.lineTo(mx(hx+hw/2),my(hy));mm.stroke()}
+ mm.strokeStyle='rgba(230,225,205,.8)';mm.lineWidth=1.5;mm.strokeRect(mx(-26),my(30),52/88*116,60/88*120); // fence
+ mm.fillStyle='#9a8d76';mm.fillRect(mx(-2.5),my(10),5/88*116,40/88*120); // gravel path to porch
+ mm.fillStyle='#7a5c48';mm.fillRect(mx(HOUSE.x0),my(HOUSE.y1),18/88*116,16/88*120); // main roof
+ mm.strokeStyle='#2e2118';mm.beginPath();mm.moveTo(mx(HOUSE.x0),my(18));mm.lineTo(mx(HOUSE.x1),my(18));mm.stroke();
+ mm.fillStyle='#c9bfa8';mm.fillRect(mx(-9),my(10),18/88*116,3/88*120); // porch
+ for(const b of bots){if(b.x>400)continue;mm.fillStyle=b.team?'#b6ff4d':'#6fd3ff';
+  mm.beginPath();mm.arc(mx(b.x),my(b.y),2.6,0,7);mm.fill()} // aliens
+ if(inHouse()){mm.fillStyle='rgba(12,10,8,.72)';mm.fillRect(14,14,104,104);
+  mm.strokeStyle='#e8dcc0';mm.lineWidth=2;mm.strokeRect(24,22,84,88);
+  mm.beginPath();mm.moveTo(66,22);mm.lineTo(66,110);mm.moveTo(24,66);mm.lineTo(108,66);mm.stroke();
+  mm.fillStyle='#ffe9a8';mm.font='bold 9px monospace';
+  mm.fillText(zoneOf()==='base'?'BASEMENT':zoneOf()==='up'?'UPSTAIRS':'HOUSE',46,18)}
+ const px2=inHouse()?24+(P.x-(zoneOX()-INT_HALF))/(2*INT_HALF)*84:mx(P.x);
+ const py2=inHouse()?110-(P.y+INT_HALF)/(2*INT_HALF)*88:my(P.y);
+ mm.fillStyle='rgba(255,240,180,.30)';mm.beginPath();mm.moveTo(px2,py2);
+ mm.arc(px2,py2,17,P.yaw-Math.PI/2-.55,P.yaw-Math.PI/2+.55);mm.closePath();mm.fill(); // view cone
+ mm.save();mm.translate(px2,py2);mm.rotate(P.yaw);mm.fillStyle='#fff';
+ mm.beginPath();mm.moveTo(0,-6);mm.lineTo(4,5);mm.lineTo(-4,5);mm.closePath();mm.fill();mm.restore();
+ mm.fillStyle='#fff';mm.font='bold 10px monospace';mm.fillText('N',62,12)
 }
 // --- partial avatar: arms/hands on rifle only (no legs) ---
 function limb(x1,y1,x2,y2,w,tex,sx,sy){ctx.save();ctx.lineCap='round';
