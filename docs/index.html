@@ -464,7 +464,7 @@ function drawDetail1000(){
   if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
   const dx=d[1]-P.x,dy=d[2]-P.y,q=dx*dx+dy*dy;if(q<900)cand.push([q,d])}
  cand.sort((a,b)=>a[0]-b[0]);
- for(const[q,d]of cand.slice(0,inI?36:64)){const dist=Math.sqrt(q); // lag fix: fewer detail patches
+ for(const[q,d]of cand.slice(0,Math.round((inI?36:64)*PERF.t.detail))){const dist=Math.sqrt(q); // scaler-capped detail patches
   const is2k=d[0]>=1000,idx=is2k?d[0]-1000:d[0];
   const img=is2k?DETAIL2000[Math.floor(idx/200)]:DETAIL1000[Math.floor(idx/100)];
   if(!img||!img.complete||!img.naturalWidth)continue;
@@ -493,7 +493,8 @@ function groundGrid(x0,x1,y0,y1,step,texFn){
   const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],256,256,t[3])}}
 function drawProps(list,t){
  const sorted=list.map(p=>[Math.hypot(p[1]-P.x,p[2]-P.y),p]).sort((a,b)=>b[0]-a[0]);
- for(const[d,p]of sorted){if(d>72)continue;const def=SNAP_DEF[p[0]];if(!def)continue;
+ for(const[d,p]of sorted){if(d>PERF.t.prop)continue; // scaler prop distance
+  const def=SNAP_DEF[p[0]];if(!def)continue;
   const sway=/tree|willow|birch|pine|bush|grass|reed|fern|flower|juniper/.test(p[0])
    ?Math.sin(t*.9+p[1])*Math.min(4,500/Math.max(15,d))*DPR*.3:0;
   if(p[0]==='burntPickup'){ // multi-angle photo: front/side/back/three-quarter by viewing angle
@@ -830,8 +831,8 @@ function draw(){const t=performance.now()/1000;
  if(flash>0){const mg=ctx.createRadialGradient(W*.56,H*.72,10,W*.56,H*.72,H*.75);
   mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H)}
- ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<36;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
- ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<28;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<36*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<28*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
  // chromatic aberration + fisheye vignette: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
@@ -980,11 +981,27 @@ function collides(px,py){const R=px>400?.30:.42;
  return false}
  let last=performance.now(),frameDt=.016,lookVX=0,lookVY=0;
 let frameEMA=16,frameCount=0;
+// Adaptive performance scaler (AI-style: predicts from frame-time EMA + spikes,
+// downgrades fast, upgrades slow with hysteresis so it never oscillates).
+// Tiers trade pixels/detail/particles for frame rate. Plain limit: this
+// minimises lag, it cannot guarantee zero lag on every phone.
+const PERF={level:0,ema:16,spike:16,cool:0,
+ tiers:[{dpr:2,detail:1,prop:72,fx:1},{dpr:1.6,detail:.7,prop:60,fx:.6},
+        {dpr:1.35,detail:.45,prop:48,fx:.3},{dpr:1.1,detail:.25,prop:38,fx:0}],
+ get t(){return this.tiers[this.level]},
+ update(dtMs){this.ema=this.ema*.92+dtMs*.08;
+  this.spike=Math.max(dtMs,this.spike*.94); // decaying worst-frame memory
+  if(this.cool>0)this.cool--;
+  const load=Math.max(this.ema,this.spike*.72);
+  if(load>24&&this.level<3&&this.cool===0){this.level++;this.cool=90;this.apply()}       // drop fast
+  else if(load<17.2&&this.level>0&&this.cool===0){this.level--;this.cool=300;this.apply()}}, // recover slow
+ apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
+  if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(innerWidth*DPR);
+   H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
+window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
- frameEMA=frameEMA*.95+dt*1000*.05;
- if(++frameCount%45===0){ // adaptive render scale (lag fix): cap DPR 2, step down fast when frame time slips
-  const want=Math.min(2,devicePixelRatio||1,frameEMA>26?1.1:frameEMA>21?1.35:frameEMA>18.5?1.6:2);
-  if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}
+ frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
+ PERF.update(Math.min(50,dt*1000)); // adaptive scaler: DPR/detail/props/fx tiers
  curFov=damp(curFov,142+Math.min(20,speed()*2.4)-P.ads*50-(scopeOn&&!weapon?P.ads*62:0),5,dt); // run FOV zoom, smoothed
  if(playing){
   // smooth look inertia
