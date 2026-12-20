@@ -226,6 +226,7 @@ const GUN_STRAIGHT=lazyImg('assets/gun-straight.webp',0);GUN_STRAIGHT._prio=-2; 
 const GUN_RUNNING=lazyImg('assets/gun-running.webp',1); // sprint only, streams after Play
 const GUN_RELOAD=lazyImg('assets/gun-reload.webp',1); // 25 generated straight-forward reload frames, streams after Play
 const GUN_FIRE=lazyImg('assets/gun-fire-straight.webp',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe.webp',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
@@ -394,7 +395,7 @@ function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  ctx.restore();return true}
 const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 const P={x:0,y:-9.5,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
-const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
+const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:0,pitchVel:0}; // weapon-motion spring: look lag, cant, recoil, idle inspect (GIF-reference motion, original code)
 let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=Infinity,reloading=0,reloadDur=1.8,autoReloadT=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
@@ -1139,6 +1140,11 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   let poseF,sheet=GUN_STRAIGHT; // straight-forward only standing/shooting; other angles running only
   if(reloading>0){const rp=Math.min(.999,1-reloading/reloadDur);if(GUN_RELOAD.complete&&GUN_RELOAD.naturalWidth){sheet=GUN_RELOAD;poseF=rp*24.999}else poseF=10+rp*4.999} // reload straight; fallback straight aim frames, never side
   else if(firing||flash>.05){if(GUN_FIRE.complete&&GUN_FIRE.naturalWidth){sheet=GUN_FIRE;poseF=(t*18)%24.999}else poseF=10+Math.min(.999,1-flash)*4.999} // shooting: new straight frames only, continuous cross-faded cycle
+  else if(Math.abs(TRACK.strafe)>.5&&Math.abs(TRACK.strafe)>Math.abs(TRACK.fwd)*.7&&P.ads<.35&&GUN_STRAFE.complete&&GUN_STRAFE.naturalWidth){
+   // SIDE-STEP: joystick left/right dominant -> strafe photo cycle, gun stays straight forward.
+   // Left = frames 0-9, right = frames 10-19; signed phase so switching direction reverses smoothly.
+   const scyc=((TRACK.strafeStride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
+   sheet=GUN_STRAFE;poseF=(TRACK.strafe<0?0:10)+scyc*9.999}
   else if(P.sprint&&sp>2.5&&runningReady){sheet=GUN_RUNNING;poseF=cyc*24.999} // RUNNING photos only while sprinting
   else if(straightReady){sheet=GUN_STRAIGHT;                          // mainly straight forward
    if(P.z>FLOAT_Z+.08)poseF=15.5+Math.min(.999,P.z*.6);               // airborne straight
@@ -1150,8 +1156,10 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
   const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
-  const vx=W/2-vw/2+WM.lagX*W*.030, // invisible centering spring: turn/strafe nudges gun, spring returns it to exact centre, never sideways
-        vy=H-vh*.94-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26+WM.lagY*H*.020; // pitch nudge springs back to centre; recoil/reload only
+  const strafeAmt=Math.max(-1,Math.min(1,TRACK.strafe/3))*(P.ads<.35&&!firing&&reloading<=0?1:0);
+  const stepPhase=TRACK.strafeStride;
+  const vx=W/2-vw/2+WM.lagX*W*.030+Math.sin(stepPhase)*strafeAmt*W*.014, // centering spring + side-step weight shift, returns to centre
+        vy=H-vh*.94-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26+WM.lagY*H*.020+Math.abs(Math.sin(stepPhase))*Math.abs(strafeAmt)*H*.012; // step dip per side-step
   // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
   // Squash/stretch, shoulder roll, crouch/prone/jump/land body flex, breathing
   // scale -- all interpolated per frame, gun axis stays straight ahead.
@@ -1281,6 +1289,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   {const fv=-P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)+P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
+   TRACK.strafeStride+=st*dt*2.6; // signed side-step cycle: left reverses, right advances
    TRACK.lean=damp(TRACK.lean,Math.max(-1,Math.min(1,st/3)),9,dt);
    WM.pitchVel=damp(WM.pitchVel,(P.pitch-WM.lastPitch)/Math.max(dt,.001),10,dt);WM.lastPitch=P.pitch;
    const adsLock=1-P.ads*.82; // weapon lags look, locks straight in ADS/scope
