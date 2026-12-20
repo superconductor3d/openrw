@@ -21,7 +21,9 @@
 .btn.on{background:rgba(255,255,255,.30);border-color:rgba(255,255,255,.75);transform:scale(.94)}
 #fire{right:16px;bottom:18px;width:74px;height:74px;background:rgba(193,39,45,.42);font-size:12px}
 #ads{right:102px;bottom:24px}#jump{right:24px;bottom:170px;width:46px;height:46px}
-#stick{position:absolute;left:20px;bottom:20px;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
+#stickZone{position:absolute;left:0;bottom:0;width:46%;height:64%;pointer-events:auto;touch-action:none;z-index:2}
+.btn{z-index:3}
+#stick{position:absolute;left:20px;bottom:20px;z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,7,10,.25);pointer-events:auto;padding:18px;z-index:5}
 .card{max-width:640px;width:100%;background:#0d141cd9;border:1px solid #ffffff2a;border-radius:16px;padding:24px}
@@ -38,16 +40,16 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 <div id="hud">
  <div id="rec"><b>● REC</b> BODYCAM 01</div><div id="stamp"></div>
  <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ALIENS · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div>
- <div id="stick"><div id="nub"></div></div>
+ <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
- <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;font-size:64px">↻</div>
+ <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><div id="rotate" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none;font-size:64px;text-shadow:0 2px 8px #000">↻</div>
  <div id="panel"><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H,DPR;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}addEventListener('resize',rs);rs();
+let W,H,DPR;function rs(){DPR=Math.min(1.6,devicePixelRatio||1);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}addEventListener('resize',rs);rs();
 // generated realistic texture images (original, in assets/)
 const TEX={};for(const n of['building','road','atlas','arms','facades','ground','nature','avatar','house-front','house-side','house-back','interior-walls']){const i=new Image();i.decoding='async';i.src='assets/'+n+'.jpg';TEX[n]=i}
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
@@ -83,11 +85,14 @@ const SNAP_DEF={
 
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
+const GROUND=new Image();GROUND.decoding='async';GROUND.src='assets/ground-atlas.jpg'; // 16 generated seamless ground photos (4x4)
+const GT=i=>[GROUND,(i%4)*512,Math.floor(i/4)*512,'#4f4638']; // ground tile picker
+const PANO=new Image();PANO.decoding='async';PANO.src='assets/panorama-sky.jpg'; // generated sci-fi sky/mountains panorama, seamless 360 wrap
 const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + legs 25 + alien walk cycles 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_ARMS=new Image();MOVE_ARMS.decoding='async';MOVE_ARMS.src='assets/move-arms.webp';
+const MOVE_ARMS=new Image();MOVE_ARMS.decoding='async';MOVE_ARMS.src='assets/move-arms-plasma.webp';
 const MOVE_ALIENS=new Image();MOVE_ALIENS.decoding='async';MOVE_ALIENS.src='assets/move-aliens.webp';
 const MOVE_DETAIL=new Image();MOVE_DETAIL.decoding='async';MOVE_DETAIL.src='assets/move-detail.webp';
 // --- Procedural AI animation blending (adapted from rwengine Animator:
@@ -295,7 +300,7 @@ function drawRidges(){ // distant mountain snapshot copies on the horizon
   const x=i*260+(hash(i,j*3)-.5)*80,y=j*260+(hash(i*3,j)-.5)*80;
   const d=Math.hypot(x-P.x,y-P.y);if(d<150||d>460)continue;
   drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
-const P={x:0,y:-30,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
+const P={x:0,y:-26.5,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
 let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
@@ -330,12 +335,12 @@ window.OpenRWGen=OpenRWGen;
 function genAround(){return inHouse()?[]:OpenRWGen.around(P.x,P.y)}
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
- const fov=130+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*47:0); // 130° bodycam, scope zoom to ~33°
+ const fov=142+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*62:0); // 142° dramatic bodycam, scope zoom to ~33°
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
  let sx=W/2+rx/ry*f,sy=H/2-(z-1.28-P.z+bobY)/ry*f+P.pitch*f; // chest-mounted camera
  const nx=(sx-W/2)/(W/2),ny=(sy-H/2)/(H/2),r2=nx*nx+ny*ny;
- const fish=1+.16*r2*(1-P.ads*.85); // fisheye edge stretch, eases off in ADS/scope
+ const fish=1+.30*r2*(1-P.ads*.88); // fisheye edge stretch, eases off in ADS/scope
  sx=W/2+(sx-W/2)*fish;sy=H/2+(sy-H/2)*fish;
  const roll=(TRACK.lean*.045+TRACK.turn*.012)*(1-P.ads*.8); // body roll into strafe/turns
  const ca=Math.cos(roll),sa=Math.sin(roll),dx2=sx-W/2,dy2=sy-H/2;
@@ -351,9 +356,42 @@ function texQuad(img,pts,sx,sy,sw,sh,alpha){if(!img.complete||!img.naturalWidth|
  ctx.globalAlpha=alpha==null?1:alpha;
  ctx.transform((p1.x-p0.x)/sw,(p1.y-p0.y)/sw,(p3.x-p0.x)/sh,(p3.y-p0.y)/sh,p0.x,p0.y);
  ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);ctx.restore();return true}
-function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){const pts=[project(x,y,0),project(x+w,y,0),project(x+w,y+d,0),project(x,y+d,0)];
- if(!pts.every(Boolean))return;const ry=pts[0].ry,a=Math.max(.15,1-ry/300);
- if(!texQuad(img,pts,sx,sy,sw,sh,a))quad(pts,color,a)}
+function texTri(img,p,u,alpha){ // affine photo triangle (clipped ground pieces)
+ const den=(u[1][0]-u[0][0])*(u[2][1]-u[0][1])-(u[2][0]-u[0][0])*(u[1][1]-u[0][1]);
+ if(!den||!img.complete||!img.naturalWidth)return;
+ const a=((p[1].x-p[0].x)*(u[2][1]-u[0][1])-(p[2].x-p[0].x)*(u[1][1]-u[0][1]))/den;
+ const b=((p[1].y-p[0].y)*(u[2][1]-u[0][1])-(p[2].y-p[0].y)*(u[1][1]-u[0][1]))/den;
+ const c=((u[1][0]-u[0][0])*(p[2].x-p[0].x)-(u[2][0]-u[0][0])*(p[1].x-p[0].x))/den;
+ const d=((u[1][0]-u[0][0])*(p[2].y-p[0].y)-(u[2][0]-u[0][0])*(p[1].y-p[0].y))/den;
+ ctx.save();ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.clip();
+ ctx.globalAlpha=alpha;ctx.transform(a,b,c,d,p[0].x-a*u[0][0]-c*u[0][1],p[0].y-b*u[0][0]-d*u[0][1]);
+ ctx.drawImage(img,0,0);ctx.restore()}
+function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){
+ // Clip the cell against the camera near plane in camera space, carrying UVs,
+ // so ground cells partly behind you still draw photo ground to the bottom
+ // of the screen instead of leaving a flat-colour gap.
+ const sn=Math.sin(-P.yaw),cs=Math.cos(-P.yaw);
+ let poly=[[x,y,sx,sy],[x+w,y,sx+sw,sy],[x+w,y+d,sx+sw,sy+sh],[x,y+d,sx,sy+sh]].map(([wx,wy,u,v])=>{
+  const dx=wx-P.x,dy=wy-P.y;return{rx:dx*cs-dy*sn,ry:dx*sn+dy*cs,u,v}});
+ const clipped=[];
+ for(let i=0;i<poly.length;i++){const cur=poly[i],nxt=poly[(i+1)%poly.length];
+  if(cur.ry>=.55)clipped.push(cur);
+  if((cur.ry>=.55)!==(nxt.ry>=.55)){const t=(.55-cur.ry)/(nxt.ry-cur.ry);
+   clipped.push({rx:cur.rx+(nxt.rx-cur.rx)*t,ry:.55,u:cur.u+(nxt.u-cur.u)*t,v:cur.v+(nxt.v-cur.v)*t})}}
+ if(clipped.length<3)return;
+ const pts=clipped.map(c=>{const fov=142+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*62:0);
+  const f=(W/2)/Math.tan(fov*Math.PI/360);
+  const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0);
+  let px=W/2+c.rx/c.ry*f,py=H/2-(-1.28-P.z+bobY)/c.ry*f+P.pitch*f;
+  const nx=(px-W/2)/(W/2),ny=(py-H/2)/(H/2),fish=1+.30*(nx*nx+ny*ny)*(1-P.ads*.88);
+  px=W/2+(px-W/2)*fish;py=H/2+(py-H/2)*fish;
+  const roll=(TRACK.lean*.045+TRACK.turn*.012)*(1-P.ads*.8),ca=Math.cos(roll),sa=Math.sin(roll);
+  return{x:W/2+(px-W/2)*ca-(py-H/2)*sa,y:H/2+(px-W/2)*sa+(py-H/2)*ca,ry:c.ry}});
+ const ry=Math.min(...clipped.map(c=>c.ry)),a=Math.max(.15,1-ry/300);
+ quad(pts,color,a); // colour fill under photo
+ for(let i=1;i<pts.length-1;i++)
+  texTri(img,[pts[0],pts[i],pts[i+1]],
+   [[clipped[0].u,clipped[0].v],[clipped[i].u,clipped[i].v],[clipped[i+1].u,clipped[i+1].v]],a)}
 function drawTree(x,y,s,ry){const b=project(x,y,0),t=project(x,y,5.2*s);if(!b||!t)return;
  const w=110*s*b.f/b.ry*.02*DPR+8*DPR,hh=b.y-t.y;
  ctx.strokeStyle='#4a3520';ctx.lineWidth=Math.max(1,3*s*DPR*8/b.ry);
@@ -435,7 +473,7 @@ function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha){
 function groundGrid(x0,x1,y0,y1,step,texFn){
  for(let x=x0;x<x1;x+=step)for(let y=y0;y<y1;y+=step){
   if(Math.hypot(x+step/2-P.x,y+step/2-P.y)>85)continue;
-  const t=texFn(x,y);groundQuad(x,y,step,step,t[0],t[1],t[2],512,512,t[3])}}
+  const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],512,512,t[3])}}
 function drawProps(list,t){
  const sorted=list.map(p=>[Math.hypot(p[1]-P.x,p[2]-P.y),p]).sort((a,b)=>b[0]-a[0]);
  for(const[d,p]of sorted){if(d>95)continue;const def=SNAP_DEF[p[0]];if(!def)continue;
@@ -458,7 +496,7 @@ function drawHouse(){
  quad([project(9.6,26.4,9.5),project(-9.6,26.4,9.5),project(-9.6,18,12),project(9.6,18,12)],'#3c2b21',1);
  if(P.y<HOUSE.y0+3)texWall(HOUSE.x0,HOUSE.y0,HOUSE.x1,HOUSE.y0,HOUSE.h,TEX['house-front'],0,0,1400,1337,1);
  // wraparound porch: floor, roof, posts, railing (center steps open)
- groundQuad(-9.4,6.6,18.8,3.6,TEX.ground,0,512,512,512,'#4c4238');
+ groundQuad(-9.4,6.6,18.8,3.6,GROUND,1024,1024,512,512,'#4c4238');
  quad([project(-9.6,6.4,3.5),project(9.6,6.4,3.5),project(9.6,10.2,4.3),project(-9.6,10.2,4.3)],'#3a2e26',.97);
  quad([project(-9.6,6.4,3.5),project(-9.6,10.2,4.3),project(-9.6,10.2,3.5)],'#2e251f',.95);
  quad([project(9.6,10.2,4.3),project(9.6,6.4,3.5),project(9.6,10.2,3.5)],'#2e251f',.95);
@@ -471,25 +509,50 @@ function drawHouse(){
    for(let i=0;i<=14;i++){const px=rx1+(rx2-rx1)*i/14,u=project(px,6.8,0),v=project(px,6.8,1.05);
     if(u&&v){ctx.lineWidth=Math.max(1,70/u.ry*DPR);ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(v.x,v.y);ctx.stroke()}}}}
  // porch steps center
- for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,TEX.ground,512,512,512,512,'#55483c');
+ for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,512,1024,512,512,'#55483c');
 }
 function drawYard(t){
+ // Panorama photo covers all far distance: sci-fi sky + mountains wrap the
+ // horizon seamlessly (image edges cross-faded tileable). Yaw scrolls it,
+ // pitch shifts the horizon, ADS/scope zooms into it. 3D is only near field.
+ const fov=142+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*62:0);
+ const f=(W/2)/Math.tan(fov*Math.PI/360);
+ const horizonY=H/2+P.pitch*f; // matches project(): far ground line
  const sky=ctx.createLinearGradient(0,0,0,H*.62);
  sky.addColorStop(0,'#565d63');sky.addColorStop(.6,'#8b8f8c');sky.addColorStop(1,'#b0a894');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // foggy tree line silhouette
- ctx.fillStyle='rgba(52,58,54,.55)';ctx.beginPath();ctx.moveTo(0,H*.58);
- for(let x=0;x<=W;x+=W/36)ctx.lineTo(x,H*.58-Math.abs(Math.sin(x*.006+P.yaw*4+2))*H*.07);
- ctx.lineTo(W,H*.62);ctx.lineTo(0,H*.62);ctx.fill();
- ctx.fillStyle='#55503f';ctx.fillRect(0,H*.585,W,H*.415);
- // gravel / mud yard ground, tighter + higher detail
+ if(PANO.complete&&PANO.naturalWidth){
+  const iw=PANO.naturalWidth,ih=PANO.naturalHeight;
+  const srcW=iw*Math.min(1,fov/360); // visible slice of the 360 panorama
+  let cx=((P.yaw/(Math.PI*2))%1+1)%1*iw; // yaw 0 = facing house (+y)
+  let sx=cx-srcW/2;
+  const destH=ih*W/srcW,destY=horizonY-destH*.88; // true aspect; mountain base on horizon, foothills behind ground
+  // draw in wrapping segments so the seam never shows
+  let drawn=0;
+  while(drawn<srcW){
+   const segX=((sx%iw)+iw)%iw,segW=Math.min(srcW-drawn,iw-segX);
+   ctx.drawImage(PANO,segX,0,segW,ih,drawn/srcW*W,destY,segW/srcW*W+1,destH);
+   sx+=segW;drawn+=segW}
+  // ash haze band where panorama meets the yard
+  const haze=ctx.createLinearGradient(0,horizonY-H*.10,0,horizonY+H*.08);
+  haze.addColorStop(0,'rgba(176,168,148,0)');haze.addColorStop(1,'rgba(176,168,148,.55)');
+  ctx.fillStyle=haze;ctx.fillRect(0,horizonY-H*.10,W,H*.18);
+ }
+ ctx.fillStyle='#55503f';ctx.fillRect(0,Math.max(horizonY,H*.40),W,H);
+ // ALL ground is photo: 16 generated seamless ground tiles, varied per cell.
+ // Far ring first (big cells to the horizon/fence), then detailed yard cells.
+ groundGrid(-84,84,-84,84,14,(x,y)=>(x>-32&&x<28&&y>-36&&y<32)?null:GT([4,3,5,15,2,7][Math.floor(hash(x*.7,y*.7)*6)]));
  groundGrid(-28,28,-32,32,3.5,(x,y)=>{
-  const path=Math.abs(x+2)<4&&y<8;
-  if(path)return[TEX.road,0,0,'#4a4a48'];                       // gravel drive/path
+  if(Math.abs(x+2)<4&&y<8)return GT(hash(x,y)<.6?1:14);         // gravel / tire-track path
   const h=hash(x,y);
-  if(h<.45)return[TEX.ground,0,0,'#4f4638'];                    // mud
-  if(h<.75)return[TEX.nature,0,0,'#5a623f'];                    // patchy grass
-  return[TEX.ground,512,0,'#57503f']});
+  if(h<.22)return GT(0);   // wet mud
+  if(h<.40)return GT(2);   // patchy dead grass
+  if(h<.55)return GT(3);   // dry grass
+  if(h<.68)return GT(4);   // ash dirt
+  if(h<.78)return GT(6);   // puddle mud
+  if(h<.88)return GT(7);   // fallen leaves
+  if(h<.95)return GT(8);   // rocks/pebbles
+  return GT(15)});         // mossy earth
  // puddles
  for(const[px,py]of[[-7,-16],[8,-24],[-14,-30],[15,-8],[3,-36]]){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
@@ -587,8 +650,8 @@ function drawInterior(t){const ox=zoneOX();
  ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
  // floor: worn boards / debris texture (basement: concrete/ash)
  groundGrid(ox-12,ox+12,-12,12,4,(x,y)=>zoneOf()==='base'
-  ?(hash(x,y)<.5?[TEX.ground,0,512,'#33302c']:[TEX.ground,512,0,'#3a3630'])
-  :(hash(x,y)<.6?[TEX.ground,512,512,'#4a3d30']:[TEX.atlas,384,0,'#55483a']));
+  ?GT(hash(x,y)<.65?12:4)          // basement concrete / ash photos
+  :GT(hash(x,y)<.78?11:13));       // floorboards / dirty rug photos
  // ceiling
  for(let x=ox-12;x<ox+12;x+=4)for(let y=-12;y<12;y+=4)
   quad([project(x,y,3.25),project(x+4,y,3.25),project(x+4,y+4,3.25),project(x,y+4,3.25)],'#29251f',.98);
@@ -641,7 +704,7 @@ function draw(){const t=performance.now()/1000;
  if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
   const swayAmp=breathHeld?.06:1,tt=performance.now()/1000;
   scopeSway.x=Math.sin(tt*.9)*14*DPR*swayAmp;scopeSway.y=Math.cos(tt*.73)*11*DPR*swayAmp;
-  const cx2=W/2+scopeSway.x,cy2=H/2+scopeSway.y,R=Math.min(W,H)*.46;
+  const cx2=W/2+scopeSway.x,cy2=H/2+scopeSway.y,R=Math.min(W,H)*.492;
   ctx.save();ctx.globalAlpha=a;
   ctx.fillStyle='rgba(0,0,0,.96)';ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx2,cy2,R,0,7,true);ctx.fill('evenodd');
   const lens=ctx.createRadialGradient(cx2-R*.35,cy2-R*.4,R*.1,cx2,cy2,R);
@@ -661,13 +724,14 @@ function draw(){const t=performance.now()/1000;
   ctx.restore()}
  // fog / grade: grey fog outside, dim inside
  if(inHouse()){ctx.fillStyle='rgba(18,16,12,.34)';ctx.fillRect(0,0,W,H)}
- else{const fog=ctx.createLinearGradient(0,H*.3,0,H*.8);
-  fog.addColorStop(0,'rgba(168,170,164,.34)');fog.addColorStop(.65,'rgba(168,170,164,.16)');fog.addColorStop(1,'rgba(168,170,164,0)');
-  ctx.fillStyle=fog;ctx.fillRect(0,H*.3,W,H*.5);
+ else{const fog=ctx.createLinearGradient(0,H*.08,0,H*.85);
+  fog.addColorStop(0,'rgba(168,170,164,0)');fog.addColorStop(.45,'rgba(168,170,164,.22)');fog.addColorStop(.75,'rgba(168,170,164,.12)');fog.addColorStop(1,'rgba(168,170,164,0)');
+  ctx.fillStyle=fog;ctx.fillRect(0,H*.08,W,H*.77);
   ctx.fillStyle='rgba(225,224,216,.55)';
   for(let i=0;i<90;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  ctx.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<60;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.4,1.4);
- const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.98);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#000b');
+ const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.30,W/2,H/2,Math.max(W,H)*.74);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.55,'rgba(0,0,0,.16)');vg.addColorStop(.82,'rgba(0,0,0,.52)');vg.addColorStop(1,'rgba(0,0,0,.86)');
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
@@ -675,7 +739,7 @@ function draw(){const t=performance.now()/1000;
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
  ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);
  ctx.fillText('SPD '+speed().toFixed(1)+' m/s  HDG '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
- document.getElementById('stamp').innerHTML=new Date().toLocaleString()+'<br>130° BODYCAM '+(inHouse()?'· '+roomName():'· YARD')+(gyroOn?' · GYRO':'')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
+ document.getElementById('stamp').innerHTML=new Date().toLocaleString()+'<br>142° BODYCAM '+(inHouse()?'· '+roomName():'· YARD')+(gyroOn?' · GYRO':'')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
  document.getElementById('ammo').textContent=ammo+' / '+reserve;
  const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((P.yaw*180/Math.PI)%360+360)%360;
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
@@ -702,21 +766,30 @@ function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4
  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5*DPR;
  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
 function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
- const bobY=Math.sin(P.bob*2)*5*run*DPR,bobX=Math.cos(P.bob)*3.5*run*DPR;
+ const bobY=Math.sin(P.bob*2)*17*run*DPR,bobX=Math.cos(P.bob)*12*run*DPR; // dramatic running sway
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
  if(!weapon&&MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
   let poseF; // continuous frame across 25 arms/gun photos, cross-faded
   if(reloading>0)poseF=20+Math.min(.999,1-reloading/1.5)*4.999;       // reload frames 20-24
-  else if(flash>.25)poseF=18+Math.min(.999,1-flash)*1.999;            // fire frames 18-19
+  else if(flash>.25)poseF=P.ads>.2?15.5+Math.min(.999,1-flash)*.999:18+Math.min(.999,1-flash)*1.999; // straight scoped shot / hip fire flash
   else if(P.ads>.35)poseF=15+P.ads*1.999;                             // aim frames 15-17
   else if(P.sprint&&sp>2.5)poseF=10+cyc*4.999;                        // sprint frames 10-14
   else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
   else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;                           // idle breathing frames 0-4
-  const vw=Math.min(W*.62,H*.92)*(1+P.ads*.28),vh=vw; // arms/gun low in wide bodycam frame
-  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.72+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)-P.ads*H*.10;
-  ctx.save();ctx.translate(W/2,H);ctx.rotate((P.sprint&&sp>2.5?-.04:0)+Math.sin(P.bob)*.006*run+TRACK.lean*.028-TRACK.turn*.01);ctx.translate(-W/2,-H);
-  drawMoveFrame(MOVE_ARMS,AIAnim.blend(poseF,frameDt,flash>.25?220:90),vx,vy,vw,vh,1); // AI-blended pose
+  const vw=Math.min(W*.74,H*1.08)*(1+P.ads*.10),vh=vw; // arms/gun low in wide bodycam frame
+  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.72+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)+P.ads*H*.34; // scoped: rifle sinks below lens
+  ctx.save();ctx.translate(W/2,H);ctx.rotate((P.sprint&&sp>2.5?-.05:0)+Math.sin(P.bob)*.038*run+TRACK.lean*.04-TRACK.turn*.014+(firing?.06:0));ctx.translate(-W/2,-H);
+  // shoulders: photo sleeve masses at both bottom corners, pumping opposite
+  // each other with stride (left up while right down), bigger when running
+  for(const side of[-1,1]){const shx=side<0?-W*.06:W*.82,shy=H*.86+Math.sin(P.bob+(side<0?0:Math.PI))*22*run*DPR;
+   ctx.save();ctx.globalAlpha=.92;ctx.beginPath();
+   ctx.ellipse(shx+W*.12,shy+H*.16,W*.17,H*.20,side*.35,0,7);ctx.clip();
+   if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
+    ctx.drawImage(TEX.avatar,side<0?0:512,256,512,512,shx-W*.05,shy-H*.06,W*.36,H*.44);
+   else{ctx.fillStyle='#2e3238';ctx.fillRect(shx-W*.05,shy-H*.06,W*.36,H*.44)}
+   ctx.restore()}
+  drawMoveFrame(MOVE_ARMS,AIAnim.blend(poseF,frameDt,flash>.25?260:120),vx,vy,vw,vh,1); // AI-blended pose
   // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
   if(sp>.35&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.16,vy+vh*.18,vw*.34,vw*.34,.55);
    drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.20,H-vh*.52,vw*.30,vw*.30,.5)}
@@ -840,7 +913,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
      tracers.push({x:W/2+(Math.random()-.5)*W*.3,y:H/2+(Math.random()-.5)*H*.3,t:performance.now()/1000,plasma:!!b.team,alien:b.alien});
      if(b.team&&hit){playerHP=Math.max(0,playerHP-7);Snd.hurt();
       document.getElementById('health').innerHTML='♥ '+playerHP+'&nbsp;&nbsp;'+'▰'.repeat(Math.ceil(playerHP/20));
-      if(playerHP<=0){enemyScore++;playerHP=100;msg('DOWN — RESPAWN');P.x=0;P.y=-30;P.yaw=0}}
+      if(playerHP<=0){enemyScore++;playerHP=100;msg('DOWN — RESPAWN');P.x=0;P.y=-26.5;P.yaw=0;P.vx=P.vy=0}}
      if(!b.team&&Math.random()<.3){const e=bots.find(o=>o.team);if(e){e.hp-=34;
       if(e.hp<=0){teamScore++;e.hp=100;e.x=(Math.random()-.5)*36;e.y=-24+Math.random()*26}}}}}
    const bs=.45,nx=b.x+Math.sin(b.yaw)*bs*dt,ny=b.y+Math.cos(b.yaw)*bs*dt;
@@ -976,13 +1049,21 @@ const pointers=new Map();
 function setStick(dx,dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
  move.x=dx;move.y=-dy; // raw analog: up=+forward, down=back, left/right strafe; magnitude kept
  const nr=stick.clientWidth/2-16;nub.style.left=(nr+dx*(nr-4))+'px';nub.style.top=(nr+dy*(nr-4))+'px'}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);
- pointers.set(e.pointerId,{kind:'stick'});moveStick(e)});
-function moveStick(e){const r=stick.getBoundingClientRect();
- setStick((e.clientX-r.left-r.width/2)/(r.width/2),(e.clientY-r.top-r.height/2)/(r.height/2))}
-stick.addEventListener('pointermove',e=>{if(pointers.get(e.pointerId)?.kind==='stick')moveStick(e)});
+const stickZone=document.getElementById('stickZone');let stickOrigin=null;
+function stickDown(e){e.preventDefault();e.stopPropagation();
+ try{e.currentTarget.setPointerCapture(e.pointerId)}catch(err){}
+ stickOrigin={x:e.clientX,y:e.clientY};pointers.set(e.pointerId,{kind:'stick'});
+ // floating stick: visual base jumps to wherever the thumb lands
+ stick.style.left=(e.clientX-52)+'px';stick.style.top=(e.clientY-52)+'px';stick.style.bottom='auto';
+ setStick(0,0)}
+function moveStick(e){if(!stickOrigin)return;
+ setStick((e.clientX-stickOrigin.x)/52,(e.clientY-stickOrigin.y)/52)}
+stickZone.addEventListener('pointerdown',stickDown);
+stick.addEventListener('pointerdown',stickDown);
+addEventListener('pointermove',e=>{if(pointers.get(e.pointerId)?.kind==='stick')moveStick(e)});
 function endPointer(e){const p=pointers.get(e.pointerId);if(!p)return;pointers.delete(e.pointerId);
- if(p.kind==='stick')setStick(0,0)}
+ if(p.kind==='stick'){setStick(0,0);stickOrigin=null;
+  stick.style.left='20px';stick.style.top='auto';stick.style.bottom='20px'}}
 addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;
  pointers.set(e.pointerId,{kind:'look',x:e.clientX,y:e.clientY,t:performance.now()})});
@@ -994,7 +1075,7 @@ cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);
  p.x=e.clientX;p.y=e.clientY;p.t=now});
 function bind(id,down,up){const el=document.getElementById(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
-  el.setPointerCapture(e.pointerId);el.classList.add('on');down()});
+  try{el.setPointerCapture(e.pointerId)}catch(err){}el.classList.add('on');down()});
  const end=e=>{el.classList.remove('on');up&&up()};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 bind('fire',()=>{Snd.ensure();firing=1},()=>firing=0);
@@ -1053,16 +1134,12 @@ async function goFullscreen(){try{const el=document.documentElement;
 function checkRotate(){const portrait=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches;
  document.getElementById('rotate').style.display=(portrait&&playing)?'flex':'none'}
 addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>setTimeout(checkRotate,250));
-document.getElementById('rotate').addEventListener('pointerdown',()=>goFullscreen());
 document.getElementById('play').onclick=async()=>{Snd.ensure();
  document.getElementById('panel').style.display='none';playing=true;msg('');
  goFullscreen();          // fullscreen always on
  setGyro(true);           // gyro always on (permission from this tap)
  checkRotate()};
-// If fullscreen drops (swipe/browser), re-enter on next tap; same for gyro permission retry.
-let fsRetryT=0;
-addEventListener('pointerdown',()=>{if(!playing)return;const now=Date.now();
- if(now-fsRetryT<1200)return;fsRetryT=now;
- if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFullscreen();
- if(!gyroOn)setGyro(true)},true);
+// Fullscreen + gyro are requested once, from the PLAY tap only. Re-requesting
+// them on gameplay taps (old behaviour) made iOS cancel the active joystick
+// touch, so walking died. If fullscreen is refused, the game plays windowed.
 </script></body></html>
