@@ -9,22 +9,22 @@
 #rec b{color:#ff3b30;animation:blink 1.2s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
 #stamp{position:absolute;top:14px;right:16px;font:13px monospace;text-align:right;text-shadow:0 1px 3px #000}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.9}
-#ammo{position:absolute;right:18px;bottom:150px;font:800 30px monospace;text-shadow:0 2px 4px #000}
+#ammo{position:absolute;right:16px;bottom:104px;font:800 30px monospace;text-shadow:0 2px 4px #000}
 #msg{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
-.btn{position:absolute;pointer-events:auto;border:2px solid rgba(255,255,255,.45);background:rgba(10,14,18,.42);color:#fff;border-radius:50%;width:64px;height:64px;font:800 20px system-ui;touch-action:none;user-select:none;backdrop-filter:blur(2px);text-shadow:0 1px 3px #000}
+.btn{position:absolute;pointer-events:auto;border:1.5px solid rgba(255,255,255,.34);background:rgba(10,14,18,.20);color:rgba(255,255,255,.92);border-radius:50%;width:50px;height:50px;font:800 16px system-ui;touch-action:none;user-select:none;backdrop-filter:blur(2px);text-shadow:0 1px 3px #000}
 .btn small{display:block;font:800 8px system-ui;letter-spacing:.5px}
-#crouch{right:196px;bottom:112px;width:56px;height:56px}#prone{right:268px;bottom:30px;width:56px;height:56px}
-#grenade{right:30px;bottom:292px;width:56px;height:56px}#scopeBtn{right:268px;bottom:112px;width:60px;height:60px}#breathBtn{right:340px;bottom:30px;width:56px;height:56px}
-@media (orientation:landscape){#ammo{bottom:118px}#health{bottom:132px}#fire{width:104px;height:104px;right:26px;bottom:20px}
-#ads{right:148px;bottom:26px}#reload{right:148px;bottom:112px}#jump{right:42px;bottom:140px}
-#crouch{right:224px;bottom:104px}#prone{right:300px;bottom:24px}#scopeBtn{right:300px;bottom:104px}#breathBtn{right:376px;bottom:24px}#weapon{right:224px;bottom:22px}#grenade{right:42px;bottom:214px}
-#stick{width:132px;height:132px;left:30px;bottom:24px}#sprint{left:178px;bottom:28px}}
-.btn.on{background:#ffffff55}
-#fire{right:18px;bottom:22px;width:92px;height:92px;background:#c1272d99;font-size:14px}
-#ads{right:124px;bottom:30px}#jump{right:30px;bottom:216px;width:56px;height:56px}
-#reload{right:124px;bottom:112px;width:56px;height:56px}#sprint{left:142px;bottom:30px;width:60px;height:60px}
-#stick{position:absolute;left:24px;bottom:26px;width:124px;height:124px;border:2px solid #ffffff44;border-radius:50%;background:#0006;pointer-events:auto;touch-action:none}
-#nub{position:absolute;left:42px;top:42px;width:40px;height:40px;border-radius:50%;background:#fff9;pointer-events:none}
+#crouch{right:158px;bottom:92px;width:46px;height:46px}#prone{right:216px;bottom:24px;width:46px;height:46px}
+#grenade{right:24px;bottom:228px;width:46px;height:46px}#scopeBtn{right:216px;bottom:92px;width:48px;height:48px}#breathBtn{right:274px;bottom:24px;width:46px;height:46px}
+@media (orientation:landscape){#ammo{bottom:100px}#health{bottom:112px}#fire{width:78px;height:78px;right:20px;bottom:16px}
+#ads{right:112px;bottom:20px}#reload{right:112px;bottom:88px}#jump{right:34px;bottom:108px}
+#crouch{right:176px;bottom:84px}#prone{right:236px;bottom:18px}#scopeBtn{right:236px;bottom:84px}#breathBtn{right:296px;bottom:18px}#weapon{right:176px;bottom:18px}#grenade{right:34px;bottom:168px}
+#stick{width:104px;height:104px;left:22px;bottom:18px}#sprint{left:140px;bottom:22px}}
+.btn.on{background:rgba(255,255,255,.30);border-color:rgba(255,255,255,.75);transform:scale(.94)}
+#fire{right:16px;bottom:18px;width:74px;height:74px;background:rgba(193,39,45,.42);font-size:12px}
+#ads{right:102px;bottom:24px}#jump{right:24px;bottom:170px;width:46px;height:46px}
+#reload{right:102px;bottom:90px;width:46px;height:46px}#sprint{left:124px;bottom:24px;width:48px;height:48px}
+#stick{position:absolute;left:20px;bottom:20px;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2a3a,#05070a 75%);pointer-events:auto;padding:18px;z-index:5}
 .card{max-width:640px;width:100%;background:#0d141cd9;border:1px solid #ffffff2a;border-radius:16px;padding:24px}
 h1{margin:0 0 6px;font-size:30px}.sub{color:#aebccb;line-height:1.45}
@@ -35,7 +35,8 @@ button.ghost{background:#22303f}
 #files{font:12px monospace;color:#9fd3a8;white-space:pre-wrap;max-height:110px;overflow:auto}
 .small{font-size:12px;color:#8fa0b3;line-height:1.5}
 label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical-align:middle}
-#soundBtn{position:absolute;top:150px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none}
+#soundBtn,#fsBtn,#gyroBtn{position:absolute;right:12px;pointer-events:auto;border:1.5px solid rgba(255,255,255,.34);background:rgba(0,0,0,.28);color:rgba(255,255,255,.92);border-radius:99px;padding:6px 10px;font:800 10px system-ui;touch-action:none;backdrop-filter:blur(2px)}
+#soundBtn{top:118px}#fsBtn{top:150px}#gyroBtn{top:182px}#gyroBtn.on{background:rgba(53,199,89,.38);border-color:rgba(255,255,255,.7)}
 </style></head><body><div id="wrap">
 <canvas id="game"></canvas>
 <div id="hud">
@@ -44,18 +45,18 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="stick"><div id="nub"></div></div>
  <button class="btn" id="sprint">≫<small>SPRINT</small></button>
  <button class="btn" id="fire">◎<small>FIRE</small></button><button class="btn" id="ads">⌖<small>ADS</small></button>
- <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:196px;bottom:30px;width:60px;height:60px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="scopeBtn">⊕<small id="scopeLabel">SCOPE</small></button><button class="btn" id="breathBtn">◌<small>BREATH</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn" style="position:absolute;top:196px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none">⛶ FULLSCREEN</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
+ <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:158px;bottom:24px;width:48px;height:48px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="scopeBtn">⊕<small id="scopeLabel">SCOPE</small></button><button class="btn" id="breathBtn">◌<small>BREATH</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn">⛶ FULLSCREEN</button><button id="gyroBtn" aria-pressed="false">🧭 GYRO OFF</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
-  <p class="sub">One house. One yard. Bodycam FPS — wide 115° POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris. 127 photoreal snapshots support the house, yard and interior. People are hybrid: photoreal upper body, 3D animated arms and legs. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands and rifle are photo poses — idle, walk, sprint, ADS, fire, reload.</p>
+  <p class="sub">One house. One yard. Bodycam FPS — even wider 130° bodycam POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris — a lot of rooms: ground floor, upstairs bedrooms/nursery/bath/study, and a dark basement with furnace, storage, workshop and cellar. Stairs by the hall go up; basement door is in the kitchen. 227 photoreal snapshots (100 new detail photos fill house, yard, interior seams and mistakes) support the house, yard and interior. People are hybrid: photoreal upper body, 3D animated arms and legs. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands, rifle and legs/feet are photo poses synced live to stride, speed and direction; every photo element parallaxes, sways, angle-switches and shadows live with your movement. 130° fisheye chest bodycam, arms/gun low.</p>
   <p class="sub"><b>Your game, your files:</b> pick your legitimate game folder. Files stay on your device — nothing uploaded or hosted. Without files, the built-in open scenery plays.</p>
   <input type="file" id="picker" webkitdirectory multiple hidden>
   <button class="cta" id="pick">📁 Pick my game folder</button>
   <button class="cta ghost" id="play">▶ Play the house</button>
   <label class="small">Look sensitivity <input type="range" id="sens" min="40" max="220" value="110"></label>
-  <label class="small"><input type="checkbox" id="scopeShoot"> Scope-shoot: tap SCOPE again while scoped to fire</label><label class="small">Button opacity <input type="range" id="btnOpacity" min="25" max="100" value="70"></label><label class="small">Button size <input type="range" id="btnSize" min="70" max="140" value="100"></label><label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
+  <label class="small"><input type="checkbox" id="scopeShoot"> Scope-shoot: tap SCOPE again while scoped to fire</label><label class="small">Button opacity <input type="range" id="btnOpacity" min="15" max="90" value="45"></label><label class="small">Button size <input type="range" id="btnSize" min="60" max="120" value="82"></label><label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
   <div id="bar"><div id="fill"></div></div><div id="files"></div>
-  <p class="small">Phone landscape, Call of Duty Mobile layout: left joystick, big FIRE right, ADS, jump, crouch, prone, sprint, reload, weapon switch, grenade — translucent icons, opacity and size adjustable above. Drag to look, hold FIRE while looking, multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Sound starts on first tap; 🔊 button mutes. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
+  <p class="small">Phone landscape, Call of Duty Mobile layout: left joystick, big FIRE right, ADS, jump, crouch, prone, sprint, reload, weapon switch, grenade — smaller, more transparent icons, opacity and size adjustable above. Tap 🧭 GYRO and allow motion access to look by rotating your phone (tap again to recalibrate/off). Drag to look, hold FIRE while looking, multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Sound starts on first tap; 🔊 button mutes. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
  </div></div>
 </div></div>
 <script>
@@ -74,7 +75,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
 // walking right up to it or seeing it from the side reveals it is flat —
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
-const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles']){
+const SNAP_IMG={};for(const n of['ruins','nature','soldiers','landmarks','nature2','ruins2','landmarks2','interior','soldier-angles','truck-angles','house2','interior2','scenery3','detail2']){
  const i=new Image();i.src='assets/snap-'+n+'.webp';SNAP_IMG[n]=i}
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
@@ -94,7 +95,8 @@ const SNAP_DEF={
  crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
-const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2};
+const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
+const LEGS=new Image();LEGS.decoding='async';LEGS.src='assets/legs.webp'; // 12 photo leg/foot poses
 const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
 // 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
 // Library total: 27 original scenery + 75 new scenery = 102 scenery, +25 interior = 127.
@@ -119,7 +121,109 @@ Object.assign(SNAP_DEF,{
  toilet:['interior',10,.85,.6],sink:['interior',11,1,.6],wardrobe:['interior',12,2,1],bookshelf:['interior',13,1.8,.9],floorLamp:['interior',14,1.3,.5],
  rolledRug:['interior',15,.5,1.2],cardboardBoxes:['interior',16,1.1,1],bottles:['interior',17,.6,.8],plasterDebris:['interior',18,.7,1.1],leaningDoor:['interior',19,2.1,.8],
  windowFrame:['interior',20,1.1,1],radiator:['interior',21,.95,.8],fireplace:['interior',22,1.35,1.2],staircase:['interior',23,2.4,1.4],crib:['interior',24,1.15,1.1]});
-const SNAP_LIBRARY_COUNT=Object.keys(SNAP_DEF).length; // 102 scenery + 25 interior = 127
+Object.assign(SNAP_DEF,{
+ porchRail2:['house2',0,1.1,0.75],
+ porchSteps2:['house2',1,0.8,0.75],
+ frontDoor2:['house2',2,2.3,0.75],
+ shatteredWindow:['house2',3,1.6,0.75],
+ porchSwing:['house2',4,1.8,0.75],
+ clapboardPatch:['house2',5,2.4,0],
+ roofShingles:['house2',6,1.6,0],
+ chimneyPatch:['house2',7,2.6,0.75],
+ screenDoor:['house2',8,2.3,0.75],
+ fenceGate2:['house2',9,1.7,0.75],
+ mudPuddlePatch:['house2',10,0.7,0],
+ gravelPatch:['house2',11,0.7,0],
+ grassClump2:['house2',12,1.1,0],
+ deadShrub:['house2',13,1.2,0.75],
+ branchPile:['house2',14,0.9,0.75],
+ wheelbarrow:['house2',15,1,0.75],
+ lawnChair:['house2',16,1.1,0.75],
+ waterPump:['house2',17,1.4,0.75],
+ toolBucket:['house2',18,1,0.75],
+ firewood:['house2',19,1.2,0.75],
+ mailbox:['house2',20,1.5,0.75],
+ clothesline:['house2',21,2.2,0.75],
+ doghouse:['house2',22,1.3,0.75],
+ birdbath:['house2',23,1.2,0.75],
+ trellis:['house2',24,2.2,0.75],
+ wallpaperPatch:['interior2',0,2.6,0],
+ graffitiPatch:['interior2',1,2.6,0],
+ ceilingPatch:['interior2',2,2.2,0],
+ floorboardsPatch:['interior2',3,1.2,0],
+ curtainWindow:['interior2',4,2.2,0],
+ bedFrame2:['interior2',5,1.25,0.75],
+ mattress2:['interior2',6,0.6,0.75],
+ dresser2:['interior2',7,1.15,0.75],
+ wardrobe2:['interior2',8,2,0.75],
+ rockingChair:['interior2',9,1.15,0.75],
+ sofa2:['interior2',10,1,0.75],
+ armchair2:['interior2',11,1.05,0.75],
+ crtTv2:['interior2',12,0.8,0.75],
+ floorLamp2:['interior2',13,1.4,0.75],
+ bookshelf2:['interior2',14,1.8,0.75],
+ stove2:['interior2',15,1.15,0.75],
+ fridge2:['interior2',16,1.8,0.75],
+ farmSink:['interior2',17,1.05,0.75],
+ diningSet:['interior2',18,1.1,0.75],
+ hangingPots:['interior2',19,1.2,0.75],
+ clawTub:['interior2',20,0.85,0.75],
+ toilet2:['interior2',21,0.85,0.75],
+ pedestalSink:['interior2',22,1,0.75],
+ mirrorCabinet:['interior2',23,1.3,0.75],
+ radiator2:['interior2',24,0.95,0.75],
+ deadOak2:['scenery3',0,8,0.8],
+ pine2:['scenery3',1,9,0.8],
+ willow2:['scenery3',2,8.5,0.8],
+ birches2:['scenery3',3,9,0.8],
+ thorn2:['scenery3',4,2.4,0.75],
+ mossBoulder2:['scenery3',5,2.4,0.75],
+ splitRock2:['scenery3',6,2.6,0.75],
+ stoneWall2:['scenery3',7,1.8,0.75],
+ hollowLog2:['scenery3',8,1.7,0.75],
+ stump2:['scenery3',9,1.5,0.75],
+ burntPickup2:['scenery3',10,2.2,2.3],
+ rustySedan2:['scenery3',11,1.8,2.3],
+ overturnedVan2:['scenery3',12,2.5,2.3],
+ tractor2:['scenery3',13,2.6,2.3],
+ motorcycle2:['scenery3',14,1.4,0.75],
+ crates2:['scenery3',15,1.8,0.75],
+ barrels2:['scenery3',16,1.5,0.75],
+ sandbags2:['scenery3',17,1.6,0.75],
+ concreteBarrier2:['scenery3',18,1.3,0.75],
+ chainGate2:['scenery3',19,2.3,0.75],
+ waterTower2:['scenery3',20,13,0.8],
+ windmill2:['scenery3',21,11,0.8],
+ utilityPole:['scenery3',22,9,0.8],
+ streetlight2:['scenery3',23,7,0.8],
+ roadSigns2:['scenery3',24,3.6,0.75],
+ ivyCorner:['detail2',0,2.8,0],
+ stoneFoundation:['detail2',1,1.4,0.75],
+ concreteSlab:['detail2',2,0.8,0],
+ debrisPile2:['detail2',3,1.2,0.75],
+ plasterRubble:['detail2',4,0.9,0],
+ cardboardBoxes2:['detail2',5,1.1,0.75],
+ bottles2:['detail2',6,0.7,0.75],
+ suitcase:['detail2',7,0.8,0.75],
+ rolledRug2:['detail2',8,0.6,0.75],
+ leaningDoor2:['detail2',9,2.1,0.75],
+ fireplace2:['detail2',10,1.5,0.75],
+ staircase2:['detail2',11,2.4,0.75],
+ crib2:['detail2',12,1.15,0.75],
+ highChair:['detail2',13,1.15,0.75],
+ grandfatherClock:['detail2',14,2.1,0.75],
+ tireStack2:['detail2',15,1.7,0.75],
+ scrapPile2:['detail2',16,1.8,0.75],
+ pallets2:['detail2',17,1.5,0.75],
+ ladder:['detail2',18,2.8,0.75],
+ gardenTools:['detail2',19,1.4,0.75],
+ campfire2:['detail2',20,1,0.75],
+ cairn2:['detail2',21,2.2,0.75],
+ dryFountain2:['detail2',22,2.4,0.75],
+ cemeteryGate2:['detail2',23,3.4,0.75],
+ swingSet2:['detail2',24,3,0.75]});
+const SNAP_V3_COUNT=100;
+const SNAP_LIBRARY_COUNT=Object.keys(SNAP_DEF).length; // 127 previous + 100 new = 227
 const SNAP_COMMON=['deadTree','deadTree','deadTree','tree','tree','pine','pine','bush','bush','bush','grassTuft','grassTuft','grassTuft','boulders','boulders','log','rubble','barriers','crates','sandbags'];
 const SNAP_BIG=['ruinWall','ruinHouse','shack','chimney','cliff','hillSnap','arch','tent','truck','car','ruinWall','shack','church','bus'];
 const SNAP_LAND=['tower','windmill','pylon'];
@@ -148,11 +252,13 @@ function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  // ground shadow / contact darkening, offset away from sun
  ctx.save();ctx.globalAlpha=.34*fogA*(alphaMul==null?1:alphaMul);
  ctx.fillStyle='#14100b';ctx.beginPath();
- ctx.ellipse(base.x+objW*.14,base.y,objW*.46,Math.max(1.5,objW*.055),0,0,7);ctx.fill();ctx.restore();
+ ctx.ellipse(base.x+objW*(.14+TRACK.strafe*.03),base.y,objW*.46,Math.max(1.5,objW*.055),0,0,7);ctx.fill();ctx.restore();
  ctx.save();ctx.globalAlpha=fogA*(alphaMul==null?1:alphaMul);
  const sep=Math.min(.42,Math.max(0,(d-70)/520)); // ash/fog colour wash with distance
- ctx.filter='brightness('+(bright||1).toFixed(2)+') saturate('+(sat||1).toFixed(2)+') sepia('+sep.toFixed(2)+')';
- ctx.translate(base.x+(sway||0),base.y);if(flip)ctx.scale(-1,1);
+ const liveBright=(bright||1)*(0.96+0.07*Math.sin(Math.atan2(x-P.x,y-P.y)-P.yaw));ctx.filter='brightness('+liveBright.toFixed(2)+') saturate('+(sat||1).toFixed(2)+') sepia('+sep.toFixed(2)+')';
+ const liveSway=(sway||0)+Math.sin(performance.now()/900+x*1.7+y*2.3)*Math.min(3,260/Math.max(18,d))*DPR*.22
+  +TRACK.strafe*Math.min(5,420/Math.max(18,d))*DPR*.18; // every photo sways/parallaxes live
+ ctx.translate(base.x+liveSway,base.y);if(flip)ctx.scale(-1,1);
  ctx.drawImage(img,(idx%cols)*cellPx+cellPx*.015,Math.floor(idx/cols)*cellPx+cellPx*.015,cellPx*.97,cellPx*.97,
   -cellW/2,-cellH*(box[3]),cellW,cellH);
  ctx.restore();return true}
@@ -177,11 +283,12 @@ function drawRidges(){ // distant mountain snapshot copies on the horizon
   const d=Math.hypot(x-P.x,y-P.y);if(d<150||d>460)continue;
   drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
 const P={x:0,y:-30,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
+const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
 let weapon=0,stance=0,grenades=3,grenadeFx=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let teamScore=0,enemyScore=0,playerHP=100;const bots=[];
- function spawnBots(){while(bots.length<6){bots.push({x:(Math.random()-.5)*46,y:-26+Math.random()*30,team:bots.length%2,hp:100,
+ function spawnBots(){while(bots.length<6){bots.push({x:(Math.random()-.5)*36,y:-24+Math.random()*26,team:bots.length%2,hp:100,
    yaw:Math.random()*6.28,t:Math.random()*3,phase:Math.random()*6})}}
  spawnBots();
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
@@ -189,10 +296,16 @@ const CELL=28,items=new Map();
 function genAround(){}
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
- const fov=115+Math.min(10,speed())-P.ads*38-(scopeOn&&!weapon?P.ads*44:0); // rifle scope zoom to ~33°
+ const fov=130+Math.min(8,speed())-P.ads*50-(scopeOn&&!weapon?P.ads*47:0); // 130° bodycam, scope zoom to ~33°
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/4)*.014-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
- return{x:W/2+rx/ry*f,y:H/2-(z-1.35-P.z+bobY)/ry*f+P.pitch*f,ry,f}}
+ let sx=W/2+rx/ry*f,sy=H/2-(z-1.28-P.z+bobY)/ry*f+P.pitch*f; // chest-mounted camera
+ const nx=(sx-W/2)/(W/2),ny=(sy-H/2)/(H/2),r2=nx*nx+ny*ny;
+ const fish=1+.16*r2*(1-P.ads*.85); // fisheye edge stretch, eases off in ADS/scope
+ sx=W/2+(sx-W/2)*fish;sy=H/2+(sy-H/2)*fish;
+ const roll=(TRACK.lean*.045+TRACK.turn*.012)*(1-P.ads*.8); // body roll into strafe/turns
+ const ca=Math.cos(roll),sa=Math.sin(roll),dx2=sx-W/2,dy2=sy-H/2;
+ return{x:W/2+dx2*ca-dy2*sa,y:H/2+dx2*sa+dy2*ca,ry,f}}
 function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
  ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=fill;ctx.fill();ctx.globalAlpha=1}
@@ -219,7 +332,7 @@ function drawTree(x,y,s,ry){const b=project(x,y,0),t=project(x,y,5.2*s);if(!b||!
   if(TEX.atlas.complete&&TEX.atlas.naturalWidth)ctx.drawImage(TEX.atlas,0,384,384,384,cx-r,cy-r,r*2,r*2);
   else{ctx.fillStyle='#2e5d2a';ctx.fillRect(cx-r,cy-r,r*2,r*2)}ctx.restore()}}
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
-const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-34,x1:34,y0:-38,y1:34};
+const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-26,x1:26,y0:-30,y1:30}; // wide 130° POV, smaller tighter area
 const IX=500; // interior world offset
 const inHouse=()=>P.x>400;
 // fixed yard snapshot placements [type,x,y,scale] — selected from 102 scenery library
@@ -238,11 +351,45 @@ const INT_PROPS=[ // [type,x,y,scale] interior rooms, IX offset applied
  ['bedFrame',494,8,1.15],['mattress',494,10.2,1],['dresser',490,5,1],['wardrobe',497,10.5,1],['crib',490,10,.95],['rolledRug',496,4,1],['windowFrame',498,6,.9],
  ['diningTable',506,-7,1.1],['fridge',510,-10.5,1],['stove',510,-5,1],['cardboardBoxes',502,-10.5,1],['armchair',503,-4,.9],['plasterDebris',507,-9,1],
  ['bathtub',508,9,1.1],['toilet',510,4.5,.95],['sink',506,11,.95],['mattress',503,7,.9],['bottles',504,10,.8],['staircase',502,2.5,.9]];
+
+// 100-photo fill: every new snapshot placed at least once [yard + interior + seams]
+YARD_PROPS.push(['porchRail2', -6, 6.2, 0.9],['porchSwing', 7.5, 7.6, 0.9],['screenDoor', -10.2, 9, 0.9],['fenceGate2', 0, -36.8, 1],['mudPuddlePatch', -6, -17, 1.5],['gravelPatch', 2, -12, 1.4],['grassClump2', -10, -9, 1.2],['deadShrub', 12, -11, 1],['branchPile', -15, -16, 1],['wheelbarrow', 14, -19, 0.95],['lawnChair', -12, -23, 0.9],['waterPump', 19, -10, 0.95],['toolBucket', 10.5, 5.8, 0.85],['firewood', -11, 13, 1],['mailbox', 4.5, -34.5, 0.9],['clothesline', -23, -5, 0.95],['doghouse', 22, -23, 0.95],['birdbath', -17, -28, 0.9],['trellis', 12.5, 13, 0.9],['clapboardPatch', -9.4, 16, 1],['clapboardPatch', 9.4, 19, 1],['roofShingles', -6, 10.5, 0.9],['chimneyPatch', 7, 24, 0.9],['shatteredWindow', -10.1, 19, 0.85],['frontDoor2', -3.2, 9.4, 0.8],['porchSteps2', 3.4, 5.7, 0.8],['deadOak2', -29, 8, 1],['pine2', 29, 9, 1],['willow2', -28, -22, 0.95],['birches2', 28, -25, 0.95],['thorn2', -20, 0, 0.95],['mossBoulder2', 20, -16, 0.9],['splitRock2', -21, -25, 0.9],['stoneWall2', 24, 16, 0.95],['hollowLog2', -16, -31, 0.9],['stump2', 15, -30, 0.9],['burntPickup2', -25, -12, 0.95],['rustySedan2', 25, -32, 0.9],['overturnedVan2', -28, 20, 0.9],['tractor2', 27, -4, 0.9],['motorcycle2', 8, -34, 0.85],['crates2', 13, 10, 0.85],['barrels2', -13, 10, 0.85],['sandbags2', -8, -34, 0.9],['concreteBarrier2', 9, -35, 0.9],['chainGate2', -31, -18, 0.9],['waterTower2', -42, 30, 1],['windmill2', 42, 28, 1],['utilityPole', -31, -34, 0.9],['streetlight2', 30, -35, 0.85],['roadSigns2', -5, -35.5, 0.8],['ivyCorner', -9.6, 11, 0.95],['stoneFoundation', -6, 9.2, 1.1],['stoneFoundation', 6, 9.2, 1.1],['concreteSlab', 5, -21, 1.2],['debrisPile2', -18, 6, 0.9],['plasterRubble', 11, 6.2, 0.85],['tireStack2', -12, -5, 0.85],['scrapPile2', 21, 6, 0.85],['pallets2', -11, 4, 0.85],['ladder', 10.2, 12, 0.9],['gardenTools', 12, 3, 0.85],['campfire2', -17, -11, 0.85],['cairn2', 22, -20, 0.8],['dryFountain2', -22, -29, 0.85],['cemeteryGate2', 30, 20, 0.8],['swingSet2', 25, -27, 0.85]);
+INT_PROPS.push(['wallpaperPatch', 489, -6, 0.95],['graffitiPatch', 511, 6, 0.95],['ceilingPatch', 494, 8, 0.8],['floorboardsPatch', 505, -6, 1.1],['curtainWindow', 489, 6, 0.9],['bedFrame2', 506, 8, 0.95],['mattress2', 506, 10, 0.9],['dresser2', 510, -2, 0.85],['wardrobe2', 489, 10.5, 0.9],['rockingChair', 498, -10, 0.85],['sofa2', 493, -10, 0.9],['armchair2', 497, -3, 0.85],['crtTv2', 491, -3, 0.8],['floorLamp2', 510, 10.5, 0.8],['bookshelf2', 489, -10, 0.9],['stove2', 510, -8, 0.85],['fridge2', 502, -11, 0.85],['farmSink', 506, -11, 0.85],['diningSet', 505, -7, 0.9],['hangingPots', 509, -6, 0.75],['clawTub', 508, 9, 0.95],['toilet2', 511, 4, 0.8],['pedestalSink', 503, 11, 0.8],['mirrorCabinet', 510, 11, 0.75],['radiator2', 489, 2, 0.8],['cardboardBoxes2', 498, 2, 0.8],['bottles2', 493, -2, 0.75],['suitcase', 496, 11, 0.75],['rolledRug2', 504, 2, 0.8],['leaningDoor2', 511, -2, 0.85],['fireplace2', 489, -8, 0.9],['staircase2', 502, 4, 0.8],['crib2', 491, 8, 0.85],['highChair', 503, -10, 0.8],['grandfatherClock', 498, 11, 0.85]);
 // interior walls [x1,y1,x2,y2,wallTextureQuadrant]
 const INT_WALLS=[
  [488,-12,499,-12,0],[501,-12,512,-12,0],[488,12,512,12,3],[488,-12,488,12,1],[512,-12,512,12,2],
  [500,-12,500,-7,0],[500,-5,500,5,1],[500,7,500,12,3],
  [488,0,493,0,2],[495,0,505,0,0],[507,0,512,0,1]];
+
+// --- many rooms: ground floor (500) + basement (800) + upstairs (1100) ---
+const zoneOf=()=>P.x>1000?'up':P.x>650?'base':'ground';
+const zoneOX=()=>zoneOf()==='up'?1100:zoneOf()==='base'?800:500;
+function roomWalls(ox){return[
+ [ox-12,-12,ox-1,-12,0],[ox+1,-12,ox+12,-12,0],[ox-12,12,ox+12,12,3],[ox-12,-12,ox-12,12,1],[ox+12,-12,ox+12,12,2],
+ [ox-4,-12,ox-4,-7,0],[ox-4,-5,ox-4,5,1],[ox-4,7,ox-4,12,3],
+ [ox+4,-12,ox+4,-7,2],[ox+4,-5,ox+4,5,0],[ox+4,7,ox+4,12,1],
+ [ox-12,0,ox-9,0,2],[ox-7,0,ox-1,0,0],[ox+1,0,ox+7,0,1],[ox+9,0,ox+12,0,3],
+ [ox-12,6,ox-9,6,1],[ox-7,6,ox+7,6,2],[ox+9,6,ox+12,6,0]]} // 9 rooms per added floor
+const BASE_WALLS=roomWalls(800),UP_WALLS=roomWalls(1100);
+const BASE_PROPS=[ // furnace / storage / laundry / cellar / workshop / coal / pantry / tunnel / boiler
+ ['fireplace2',792,-9,1.2],['barrels2',795,-10,.9],['scrapPile2',790,-4,.9],['cardboardBoxes2',796,-8,.9],['crates2',793,3,.9],
+ ['wardrobe2',790,9,.9],['suitcase',796,10,.8],['bottles2',793,8,.8],['dresser2',805,-9,.9],['farmSink',810,-10,.9],
+ ['radiator2',808,-4,.85],['hangingPots',804,-7,.75],['staircase2',800,-10.5,.9],['ladder',801,3,.85],['gardenTools',805,4,.85],
+ ['pallets2',810,3,.9],['tireStack2',808,9,.85],['debrisPile2',803,10,.9],['plasterRubble',790,4,.85],['leaningDoor2',811,8,.85],
+ ['bedFrame2',805,8,.9],['mattress2',793,-2,.85],['bookshelf2',810,-2,.85],['grandfatherClock',796,2,.8],['campfire2',800,9,.7]];
+const UP_PROPS=[ // bedrooms / bath / nursery / study / dressing / hall
+ ['bedFrame2',1092,-9,1],['mattress2',1092,-6,.9],['dresser2',1096,-10,.85],['wardrobe2',1090,-3,.9],['rockingChair',1097,-3,.85],
+ ['sofa2',1105,-9,.9],['armchair2',1110,-10,.85],['crtTv2',1108,-4,.8],['bookshelf2',1103,-11,.9],['floorLamp2',1111,-3,.8],
+ ['crib2',1092,3,.9],['highChair',1096,5,.8],['armchair2',1090,9,.85],['rolledRug2',1095,10,.8],['staircase2',1100,-10.5,.9],
+ ['clawTub',1108,9,.95],['toilet2',1111,3,.8],['pedestalSink',1105,11,.8],['mirrorCabinet',1110,11,.75],['radiator2',1103,3,.8],
+ ['diningSet',1100,8,.85],['fireplace2',1090,11,.85],['bottles2',1106,5,.7],['cardboardBoxes2',1097,9,.8],['grandfatherClock',1100,4,.8]];
+let zoneCooldown=0;
+function zoneWalls(){return zoneOf()==='up'?UP_WALLS:zoneOf()==='base'?BASE_WALLS:INT_WALLS}
+function zoneProps(){return zoneOf()==='up'?UP_PROPS:zoneOf()==='base'?BASE_PROPS:INT_PROPS}
+function roomName(){const ox=zoneOX(),lx=P.x-ox,ly=P.y;
+ if(zoneOf()==='base')return ly<-6?'BASEMENT — FURNACE / STORAGE':ly<3?'BASEMENT — WORKSHOP / LAUNDRY':'BASEMENT — CELLAR / BOILER';
+ if(zoneOf()==='up')return ly<-6?'UPSTAIRS — BEDROOMS':ly<3?'UPSTAIRS — NURSERY / STUDY':'UPSTAIRS — BATH / HALL';
+ return lx<0?(ly<0?'LIVING ROOM':'BEDROOM'):(ly<0?'KITCHEN':'BATHROOM')}
 function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha){
  const len=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(len/1.2));
  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
@@ -267,13 +414,14 @@ function drawProps(list,t){
    else drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,1,sway)}}
 function drawHouse(){
  // sides + back first, then hero front facade in vertical strips (perspective-correct)
- texWall(HOUSE.x0,HOUSE.y1,HOUSE.x0,HOUSE.y0,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
- texWall(HOUSE.x1,HOUSE.y0,HOUSE.x1,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
- texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-back'],0,0,1400,1337,.95); // multi-angle: front/side/back facades
+ // live angle switching: only facades facing the player are drawn (no see-through mistakes)
+ if(P.x<HOUSE.x0+2)texWall(HOUSE.x0,HOUSE.y1,HOUSE.x0,HOUSE.y0,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
+ if(P.x>HOUSE.x1-2)texWall(HOUSE.x1,HOUSE.y0,HOUSE.x1,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1400,1337,.96);
+ if(P.y>HOUSE.y1-4)texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-back'],0,0,1400,1337,.95);
  // roof slopes
  quad([project(-9.6,9.6,9.5),project(9.6,9.6,9.5),project(9.6,18,12),project(-9.6,18,12)],'#4a3428',1);
  quad([project(9.6,26.4,9.5),project(-9.6,26.4,9.5),project(-9.6,18,12),project(9.6,18,12)],'#3c2b21',1);
- texWall(HOUSE.x0,HOUSE.y0,HOUSE.x1,HOUSE.y0,HOUSE.h,TEX['house-front'],0,0,1400,1337,1);
+ if(P.y<HOUSE.y0+3)texWall(HOUSE.x0,HOUSE.y0,HOUSE.x1,HOUSE.y0,HOUSE.h,TEX['house-front'],0,0,1400,1337,1);
  // wraparound porch: floor, roof, posts, railing (center steps open)
  groundQuad(-9.4,6.6,18.8,3.6,TEX.ground,0,512,512,512,'#4c4238');
  quad([project(-9.6,6.4,3.5),project(9.6,6.4,3.5),project(9.6,10.2,4.3),project(-9.6,10.2,4.3)],'#3a2e26',.97);
@@ -300,7 +448,7 @@ function drawYard(t){
  ctx.lineTo(W,H*.62);ctx.lineTo(0,H*.62);ctx.fill();
  ctx.fillStyle='#55503f';ctx.fillRect(0,H*.585,W,H*.415);
  // gravel / mud yard ground, tighter + higher detail
- groundGrid(-36,36,-40,36,4,(x,y)=>{
+ groundGrid(-28,28,-32,32,3.5,(x,y)=>{
   const path=Math.abs(x+2)<4&&y<8;
   if(path)return[TEX.road,0,0,'#4a4a48'];                       // gravel drive/path
   const h=hash(x,y);
@@ -315,8 +463,8 @@ function drawYard(t){
  drawProps(far,t);drawHouse();drawProps(near,t);
  // perimeter fence snapshots (front gate gap at path)
  const fence=[];
- for(let x=-33;x<=33;x+=6){if(Math.abs(x)>4)fence.push(['barbedFence',x,-37.5,.95]);fence.push(['barbedFence',x,33.5,.95])}
- for(let y=-31;y<=31;y+=6){fence.push(['chainGate',-33.5,y,.95]);fence.push(['chainGate',33.5,y,.95])}
+ for(let x=-25;x<=25;x+=5){if(Math.abs(x)>4)fence.push(['barbedFence',x,-29.5,.9]);fence.push(['barbedFence',x,29.5,.9])}
+ for(let y=-24;y<=24;y+=5){fence.push(['chainGate',-25.5,y,.9]);fence.push(['chainGate',25.5,y,.9])}
  drawProps(fence,t);
  // AI soldiers in yard only
  drawBots(t);
@@ -324,10 +472,10 @@ function drawYard(t){
 function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated arms/legs
  for(const b of bots){const feet=project(b.x,b.y,0),head=project(b.x,b.y,1.78),hips=project(b.x,b.y,.92);
   if(!feet||!head||!hips||feet.ry>90)continue;
-  const hgt=feet.y-head.y,w=hgt*.42,stride=Math.sin(t*4.2+b.phase)*Math.min(1,1.6/1.6);
+  const hgt=feet.y-head.y,w=hgt*.42,stride=Math.sin(b.phase)*Math.min(1,(b.liveSpeed||1.5)/1.6);
   // 3D legs: thigh + shin + boot, jointed stride, shaded pants
   ctx.lineCap='round';
-  for(let side=-1;side<=1;side+=2){const ph=t*4.2+b.phase+(side>0?Math.PI:0);
+  for(let side=-1;side<=1;side+=2){const ph=b.phase+(side>0?Math.PI:0);
    const sx=Math.sin(ph)*w*.42,lift=Math.max(0,Math.cos(ph))*hgt*.07;
    const hipX=hips.x+side*w*.20,kneeX=hips.x+side*w*.24+sx*.55,kneeY=hips.y+(feet.y-hips.y)*.52-lift*.4;
    const footX=hips.x+sx,footY=feet.y-lift;
@@ -361,15 +509,17 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
   ctx.fillText('▼',feet.x-5*DPR,head.y-10*DPR);
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w,3*DPR);
   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w*b.hp/100,3*DPR)}}
-function drawInterior(t){
- ctx.fillStyle='#171512';ctx.fillRect(0,0,W,H);
- // floor: worn boards / debris texture
- groundGrid(488,512,-12,12,4,(x,y)=>hash(x,y)<.6?[TEX.ground,512,512,'#4a3d30']:[TEX.atlas,384,0,'#55483a']);
+function drawInterior(t){const ox=zoneOX();
+ ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
+ // floor: worn boards / debris texture (basement: concrete/ash)
+ groundGrid(ox-12,ox+12,-12,12,4,(x,y)=>zoneOf()==='base'
+  ?(hash(x,y)<.5?[TEX.ground,0,512,'#33302c']:[TEX.ground,512,0,'#3a3630'])
+  :(hash(x,y)<.6?[TEX.ground,512,512,'#4a3d30']:[TEX.atlas,384,0,'#55483a']));
  // ceiling
- for(let x=488;x<512;x+=4)for(let y=-12;y<12;y+=4)
+ for(let x=ox-12;x<ox+12;x+=4)for(let y=-12;y<12;y+=4)
   quad([project(x,y,3.25),project(x+4,y,3.25),project(x+4,y+4,3.25),project(x,y+4,3.25)],'#29251f',.98);
  // walls far-to-near, graffiti / peeling / broken-window textures
- const walls=[...INT_WALLS].sort((a,b)=>
+ const walls=[...zoneWalls()].sort((a,b)=>
   Math.hypot((b[0]+b[2])/2-P.x,(b[1]+b[3])/2-P.y)-Math.hypot((a[0]+a[2])/2-P.x,(a[1]+a[3])/2-P.y));
  for(const w of walls){const q=w[4];
   texWall(w[0],w[1],w[2],w[3],3.25,TEX['interior-walls'],(q%2)*800,Math.floor(q/2)*800,800,800,.98)}
@@ -378,10 +528,16 @@ function drawInterior(t){
  for(const[wx,wy]of[[489,-6],[511,6],[494,11],[506,-11]]){
   const a=project(wx,wy,2.6),b=project(wx,wy,.4);
   if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+W*.16,b.y);ctx.lineTo(b.x-W*.05,H);ctx.lineTo(a.x-W*.1,a.y);ctx.fill()}}
- drawProps(INT_PROPS,t);
+ drawProps(zoneProps(),t);
  // dust motes in daylight
  ctx.fillStyle='rgba(230,228,218,.5)';
  for(let i=0;i<70;i++){const dx=(hash(i,7)*W+t*12*DPR)%W,dy=(hash(i,11)*H+t*8*DPR)%H;ctx.fillRect(dx,dy,1.8*DPR,1.8*DPR)}
+ if(zoneOf()==='base'){ // dark basement: flashlight cone + furnace glow
+  const fl=ctx.createRadialGradient(W/2,H/2,H*.08,W/2,H/2,H*.85);
+  fl.addColorStop(0,'rgba(0,0,0,0)');fl.addColorStop(.55,'rgba(0,0,0,.38)');fl.addColorStop(1,'rgba(0,0,0,.88)');
+  ctx.fillStyle=fl;ctx.fillRect(0,0,W,H);
+  const fp=project(792,-9,1);if(fp&&fp.ry<40){const g=ctx.createRadialGradient(fp.x,fp.y,2,fp.x,fp.y,180*DPR/Math.max(4,fp.ry)*4);
+   g.addColorStop(0,'rgba(255,140,40,.55)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
 }
 function draw(){const t=performance.now()/1000;
  if(inHouse())drawInterior(t);else drawYard(t);
@@ -427,7 +583,13 @@ function draw(){const t=performance.now()/1000;
  ctx.fillStyle='rgba(255,255,255,.03)';for(let i=0;i<60;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.4,1.4);
  const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.98);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#000b');
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
- document.getElementById('stamp').innerHTML=new Date().toLocaleString()+'<br>115° BODYCAM '+(inHouse()?'· INSIDE':'· YARD')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
+ ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
+ for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
+  ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
+ ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);
+ ctx.fillText('SPD '+speed().toFixed(1)+' m/s  HDG '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
+ document.getElementById('stamp').innerHTML=new Date().toLocaleString()+'<br>130° BODYCAM '+(inHouse()?'· '+roomName():'· YARD')+(gyroOn?' · GYRO':'')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
  document.getElementById('ammo').textContent=ammo+' / '+reserve;
  const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((P.yaw*180/Math.PI)%360+360)%360;
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
@@ -435,11 +597,11 @@ function draw(){const t=performance.now()/1000;
  mm.fillStyle='rgba(18,22,20,.94)';mm.fillRect(0,0,132,132);
  if(inHouse()){mm.strokeStyle='#c9bfa8';mm.lineWidth=2;mm.strokeRect(26,16,80,100);
   mm.beginPath();mm.moveTo(66,16);mm.lineTo(66,116);mm.moveTo(26,66);mm.lineTo(106,66);mm.stroke();
-  mm.fillStyle='#fff';mm.beginPath();mm.arc(26+(P.x-488)/24*80,116-(P.y+12)/24*100,4,0,7);mm.fill();
-  mm.font='bold 10px monospace';mm.fillText('HOUSE',48,12)}
+  mm.fillStyle='#fff';mm.beginPath();mm.arc(26+(P.x-(zoneOX()-12))/24*80,116-(P.y+12)/24*100,4,0,7);mm.fill();
+  mm.font='bold 10px monospace';mm.fillText(zoneOf()==='base'?'BASEMENT':zoneOf()==='up'?'UPSTAIRS':'HOUSE',40,12)}
  else{mm.strokeStyle='#8a927f';mm.strokeRect(16,8,100,116);
-  mm.fillStyle='#d8d2c4';mm.fillRect(16+(HOUSE.x0+34)/68*100,8+(34-HOUSE.y1)/72*116,18/68*100,16/72*116);
-  mm.fillStyle='#fff';mm.beginPath();mm.arc(16+(P.x+34)/68*100,8+(34-P.y)/72*116,4,0,7);mm.fill();
+  mm.fillStyle='#d8d2c4';mm.fillRect(16+(HOUSE.x0+26)/52*100,8+(30-HOUSE.y1)/60*116,18/52*100,16/60*116);
+  mm.fillStyle='#fff';mm.beginPath();mm.arc(16+(P.x+26)/52*100,8+(30-P.y)/60*116,4,0,7);mm.fill();
   mm.font='bold 10px monospace';mm.fillText('YARD',52,12)}
 }
 // --- partial avatar: arms/hands on rifle + legs/feet, skin/clothing textures ---
@@ -457,8 +619,24 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  const bobY=Math.sin(P.bob*2)*5*run*DPR,bobX=Math.cos(P.bob)*3.5*run*DPR;
  const lookDown=Math.max(0,Math.min(1,(P.pitch-.08)*2.2)); // legs show looking down
  const legVis=Math.max(lookDown*.95,run*.45,P.slide>0?.9:0);
- // LEGS + feet (stride animated)
- if(legVis>.03){ctx.save();ctx.globalAlpha=legVis;
+ // PHOTO legs + feet: pose synced to live stride phase, speed, direction, stance
+ if(legVis>.03&&LEGS.complete&&LEGS.naturalWidth){
+  const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  let pose=0;
+  if(stance===2)pose=8;else if(stance===1)pose=7;else if(P.slide>0)pose=9;
+  else if(P.z>.25)pose=10;else if(P.land>.035)pose=11;
+  else if(sp>3.4)pose=[5,3,6,4][Math.floor(cyc/(Math.PI/2))%4];       // sprint cycle
+  else if(sp>.35)pose=[1,0,2,0][Math.floor(cyc/(Math.PI/2))%4];      // walk cycle
+  const cw=LEGS.naturalWidth/4,ch=LEGS.naturalHeight/3;
+  const lw=Math.min(W*.52,H*.78)*(0.72+legVis*.38),lh=lw*(ch/cw);
+  const lx=W/2-lw/2+bobX*1.4+TRACK.strafe*W*.018;
+  const ly=H-lh*(0.52+legVis*.48)+bobY*1.3+P.pitch*H*.10;
+  ctx.save();ctx.globalAlpha=Math.min(1,legVis*1.25);
+  ctx.translate(W/2,H);ctx.rotate(TRACK.lean*.035+TRACK.strafe*.02);ctx.translate(-W/2,-H);
+  if(TRACK.strafe<-.45){ctx.translate(W,0);ctx.scale(-1,1)} // direction flip strafing left
+  ctx.drawImage(LEGS,(pose%4)*cw+cw*.02,Math.floor(pose/4)*ch+ch*.02,cw*.96,ch*.96,lx,ly,lw,lh);
+  ctx.restore();
+ }else if(legVis>.03){ctx.save();ctx.globalAlpha=legVis;
   for(let side=-1;side<=1;side+=2){const ph=P.bob+(side>0?Math.PI:0);
    const stride=P.slide>0?(side>0?1:-.4):Math.sin(ph)*run;
    const lift=P.slide>0?0:Math.max(0,Math.cos(ph))*run;
@@ -475,9 +653,9 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  if(!weapon&&VIEWMODEL.complete&&VIEWMODEL.naturalWidth){
   const pose=reloading>0?5:(flash>.25?4:(P.ads>.45?3:(P.sprint&&sp>2.5?2:(sp>.4?1:0))));
   const cw=VIEWMODEL.naturalWidth/3,ch=VIEWMODEL.naturalHeight/2;
-  const vw=Math.min(W*.78,H*1.12)*(1+P.ads*.22),vh=vw*(ch/cw);
-  const vx=W/2-vw/2+bobX*.7,vy=H-vh*.86+bobY+(flash>.25?H*.012:0)-P.ads*H*.05;
-  ctx.save();ctx.translate(W/2,H);ctx.rotate((pose===2?-.06:0)+Math.sin(P.bob)*.006*run);ctx.translate(-W/2,-H);
+  const vw=Math.min(W*.68,H*.98)*(1+P.ads*.30),vh=vw*(ch/cw); // arms/gun low in wide bodycam frame
+  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.76+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)-P.ads*H*.10;
+  ctx.save();ctx.translate(W/2,H);ctx.rotate((pose===2?-.06:0)+Math.sin(P.bob)*.006*run+TRACK.lean*.028-TRACK.turn*.01);ctx.translate(-W/2,-H);
   ctx.drawImage(VIEWMODEL,(pose%3)*cw+ cw*.02,Math.floor(pose/3)*ch+ch*.02,cw*.96,ch*.96,vx,vy,vw,vh);
   ctx.restore();return}
  // ARMS + rifle (drawn fallback / pistol)
@@ -503,14 +681,15 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
 }
 function collides(px,py){const R=.42;
- if(px>400){ // interior: outer walls with south door gap, partitions with doorways
-  if(px<488+R||px>512-R||py>12-R)return true;
-  if(py<-12+R&&Math.abs(px-500)>1.0)return true;
-  for(const w of INT_WALLS){const dx=w[2]-w[0],dy=w[3]-w[1],L2=dx*dx+dy*dy;
+ if(px>400){ // interior zones: outer walls, partitions with doorways
+  const ox=px>1000?1100:px>650?800:500;
+  if(px<ox-12+R||px>ox+12-R||py>12-R)return true;
+  if(py<-12+R&&(ox!==500||Math.abs(px-500)>1.0))return true;
+  for(const w of (ox===1100?UP_WALLS:ox===800?BASE_WALLS:INT_WALLS)){const dx=w[2]-w[0],dy=w[3]-w[1],L2=dx*dx+dy*dy;
    let u=L2?((px-w[0])*dx+(py-w[1])*dy)/L2:0;u=Math.max(0,Math.min(1,u));
    const cx=w[0]+dx*u,cy=w[1]+dy*u;
    if((px-cx)**2+(py-cy)**2<(R+.12)**2)return true}
-  for(const pr of INT_PROPS){const rad=SNAP_DEF[pr[0]][3]*(pr[3]||1)*.75;
+  for(const pr of (px>1000?UP_PROPS:px>650?BASE_PROPS:INT_PROPS)){const rad=SNAP_DEF[pr[0]][3]*(pr[3]||1)*.75;
    if(rad&&(px-pr[1])**2+(py-pr[2])**2<(rad+R)**2)return true}
   return false}
  // yard bounds / fence
@@ -530,6 +709,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-.85,Math.min(.95,P.pitch+lookVY*dt));
   lookVX*=Math.pow(.002,dt);lookVY*=Math.pow(.002,dt); // heavier turn inertia
+  if(gyroOn&&gyroBase){const k=Math.min(1,dt*7); // smooth gyro, deadzone
+   const ny=gyroYaw+(gyroTargetYaw-gyroYaw)*k,np=gyroPitch+(gyroTargetPitch-gyroPitch)*k;
+   if(Math.abs(ny-gyroYaw)>.0004)P.yaw+=ny-gyroYaw;
+   if(Math.abs(np-gyroPitch)>.0004)P.pitch=Math.max(-.85,Math.min(.95,P.pitch+np-gyroPitch));
+   gyroYaw=ny;gyroPitch=np}
   P.ads+=(((keys.mouse2||adsHeld)?1:0)-P.ads)*Math.min(1,dt*4.5); // slow realistic ADS
   const wantSprint=keys.shift||sprintHeld||Math.hypot(move.x,move.y)>.92;
   P.sprint=wantSprint&&move.y>-.2?1:0;
@@ -545,9 +729,21 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
   if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
   if(!collides(P.x,ny))P.y=ny;else P.vy*=.25;
+  {const fv=P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)-P.vy*Math.sin(P.yaw);
+   TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
+   TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
+   TRACK.lean+=(Math.max(-1,Math.min(1,st/3))-TRACK.lean)*Math.min(1,dt*6)}
   P.bob+=speed()*dt*1.15; // subtle head bob
   if(!inHouse()&&Math.abs(P.x)<1.3&&P.y>8.7){P.x=500;P.y=-10.1;P.yaw=0;P.vx=P.vy=0;msg('INSIDE — graffiti rooms, broken windows');setTimeout(()=>msg(''),3200)}
-  else if(inHouse()&&Math.abs(P.x-500)<1.1&&P.y<-11.5){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
+  else if(inHouse()&&zoneOf()==='ground'&&Math.abs(P.x-500)<1.1&&P.y<-11.5){P.x=0;P.y=5.6;P.yaw=Math.PI;P.vx=P.vy=0;msg('BACK IN THE YARD');setTimeout(()=>msg(''),2500)}
+  if(zoneCooldown>0)zoneCooldown-=dt;
+  else if(inHouse()){
+   const near=(x,y,r)=>Math.hypot(P.x-x,P.y-y)<r;
+   if(zoneOf()==='ground'&&near(502,4,1.5)){P.x=1100;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('UPSTAIRS — bedrooms, nursery, bath, study');setTimeout(()=>msg(''),3200)}
+   else if(zoneOf()==='up'&&near(1100,-10.5,1.4)){P.x=502;P.y=1.8;P.yaw=Math.PI;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR');setTimeout(()=>msg(''),2200)}
+   else if(zoneOf()==='ground'&&near(510,-2,1.5)){P.x=800;P.y=-8.6;P.yaw=0;P.vx=P.vy=0;zoneCooldown=2;msg('BASEMENT — dark. Furnace, storage, workshop, cellar');setTimeout(()=>msg(''),3400)}
+   else if(zoneOf()==='base'&&near(800,-10.5,1.4)){P.x=508.6;P.y=-2;P.yaw=-Math.PI/2;P.vx=P.vy=0;zoneCooldown=2;msg('GROUND FLOOR — KITCHEN');setTimeout(()=>msg(''),2200)}
+  }
   if(P.slide>0)P.slide-=dt;
   if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=0){P.z=0;P.vz=0;P.land=.09;Snd.land(P.sprint?1.15:.85)}}
   P.land*=Math.pow(.001,dt);
@@ -563,10 +759,12 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
       document.getElementById('health').innerHTML='♥ '+playerHP+'&nbsp;&nbsp;'+'▰'.repeat(Math.ceil(playerHP/20));
       if(playerHP<=0){enemyScore++;playerHP=100;msg('DOWN — RESPAWN');P.x=0;P.y=-30;P.yaw=0}}
      if(!b.team&&Math.random()<.3){const e=bots.find(o=>o.team);if(e){e.hp-=34;
-      if(e.hp<=0){teamScore++;e.hp=100;e.x=(Math.random()-.5)*46;e.y=-26+Math.random()*30}}}}}
+      if(e.hp<=0){teamScore++;e.hp=100;e.x=(Math.random()-.5)*36;e.y=-24+Math.random()*26}}}}}
    const bs=b.team?1.7:1.5,nx=b.x+Math.sin(b.yaw)*bs*dt,ny=b.y+Math.cos(b.yaw)*bs*dt;
-   if(!collides(nx,b.y))b.x=nx;if(!collides(b.x,ny))b.y=ny;
-   if(Math.abs(b.x)>33||b.y<-37||b.y>6){b.x=(Math.random()-.5)*46;b.y=-26+Math.random()*30}}
+   const ox=b.x,oy=b.y;if(!collides(nx,b.y))b.x=nx;if(!collides(b.x,ny))b.y=ny;
+   b.phase+=Math.hypot(b.x-ox,b.y-oy)*3.4; // stride phase tracked from live displacement
+   b.liveSpeed=Math.hypot(b.x-ox,b.y-oy)/Math.max(dt,.001);
+   if(Math.abs(b.x)>25||b.y<-29||b.y>6){b.x=(Math.random()-.5)*36;b.y=-24+Math.random()*26}}
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
   document.getElementById('score').textContent='TEAM '+teamScore+' — '+enemyScore+' ENEMY · FIRST TO 25'}
 
@@ -668,7 +866,7 @@ function shoot(){if(ammo<=0){msg('RELOAD');Snd.dry();firing=0;return}ammo--;flas
   let ang=Math.atan2(dx,dy)-P.yaw;ang=Math.atan2(Math.sin(ang),Math.cos(ang));
   if(d<140&&Math.abs(ang)<.035+P.ads*.01+(scopeOn&&P.ads>.55?.012:0)){b.hp-=(scopeOn&&P.ads>.55)?85:(P.ads>.5?50:34);msg('HIT');Snd.hit(b.hp<=0);
    if(b.hp<=0){teamScore++;msg('ELIMINATED +1');b.hp=100;
-    b.x=(Math.random()-.5)*46;b.y=-26+Math.random()*30}break}}
+    b.x=(Math.random()-.5)*36;b.y=-24+Math.random()*26}break}}
  tracers.push({x:W/2+(Math.random()-.5)*W*spread*4,y:H/2+(Math.random()-.5)*H*spread*4,t:performance.now()/1000})}
 function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.5;msg('RELOADING…');Snd.reload()}}
 function msg(s){document.getElementById('msg').textContent=s}
@@ -689,7 +887,7 @@ const pointers=new Map();
 function setStick(dx,dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
  const dz=.12,mm=Math.hypot(dx,dy);
  if(mm<dz){move.x=move.y=0}else{const sc=(mm-dz)/(1-dz)/mm;move.x=dx*sc;move.y=-dy*sc}
- nub.style.left=(42+dx*40)+'px';nub.style.top=(42+dy*40)+'px'}
+ const nr=stick.clientWidth/2-16;nub.style.left=(nr+dx*(nr-4))+'px';nub.style.top=(nr+dy*(nr-4))+'px'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId,{kind:'stick'});moveStick(e)});
 function moveStick(e){const r=stick.getBoundingClientRect();
@@ -726,7 +924,7 @@ function throwGrenade(){if(grenades<=0){msg('NO GRENADES');return}grenades--;
  const gx=P.x+Math.sin(P.yaw)*11,gy=P.y+Math.cos(P.yaw)*11;
  msg('GRENADE OUT');setTimeout(()=>{Snd.explosion(0,28);grenadeFx.push({x:gx,y:gy,t:performance.now()/1000});
   for(const b of bots)if(b.team&&Math.hypot(b.x-gx,b.y-gy)<6){b.hp-=80;
-   if(b.hp<=0){teamScore++;b.hp=100;b.x=(Math.random()-.5)*46;b.y=-26+Math.random()*30;msg('GRENADE ELIMINATION +1')}}},850)}
+   if(b.hp<=0){teamScore++;b.hp=100;b.x=(Math.random()-.5)*36;b.y=-24+Math.random()*26;msg('GRENADE ELIMINATION +1')}}},850)}
 bind('grenade',throwGrenade);
 function scopeTap(){const scoped=scopeOn&&!weapon&&P.ads>.55;
  if(scoped&&document.getElementById('scopeShoot').checked){shoot();return} // scope-shoot mode
@@ -739,17 +937,58 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='v')scopeTap();
 addEventListener('keyup',e=>{if(e.key==='Shift')breathHeld=0});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g')throwGrenade();
  if(e.key.toLowerCase()==='c')setStance(1);if(e.key.toLowerCase()==='z')setStance(2)});
-function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity')||'70',
- sz=localStorage.getItem('openrw-btn-size')||'100';
+function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity-v3')||'45',
+ sz=localStorage.getItem('openrw-btn-size-v3')||'82';
  document.getElementById('btnOpacity').value=op;document.getElementById('btnSize').value=sz;
  document.querySelectorAll('.btn,#stick').forEach(el=>{el.style.opacity=op/100;
-  el.style.transform='scale('+(sz/100)+')'})}
-document.getElementById('btnOpacity').addEventListener('input',e=>{localStorage.setItem('openrw-btn-opacity',e.target.value);applyButtonPrefs()});
-document.getElementById('btnSize').addEventListener('input',e=>{localStorage.setItem('openrw-btn-size',e.target.value);applyButtonPrefs()});
+  el.style.transform='scale('+(sz/100)+')';el.style.transformOrigin='center'})}
+document.getElementById('btnOpacity').addEventListener('input',e=>{localStorage.setItem('openrw-btn-opacity-v3',e.target.value);applyButtonPrefs()});
+document.getElementById('btnSize').addEventListener('input',e=>{localStorage.setItem('openrw-btn-size-v3',e.target.value);applyButtonPrefs()});
 applyButtonPrefs();
 document.getElementById('soundBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.toggle()});
 document.getElementById('volume').addEventListener('input',e=>{Snd.ensure();Snd.setVolume(e.target.value/100)});
 Snd.setVolume(Snd.volume);
+
+// --- phone rotation (gyroscope / device orientation) look control ---
+let gyroOn=false,gyroBase=null,gyroYaw=0,gyroPitch=0,gyroTargetYaw=0,gyroTargetPitch=0;
+const gyroBtn=document.getElementById('gyroBtn');
+const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function gyroOrient(e){
+ if(!gyroOn||e.alpha==null)return;
+ const a=e.alpha*Math.PI/180,b=(e.beta||0)*Math.PI/180,g=(e.gamma||0)*Math.PI/180;
+ const screenA=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
+ if(!gyroBase){gyroBase={a,b,g,screenA};gyroYaw=gyroPitch=gyroTargetYaw=gyroTargetPitch=0;msg('GYRO CALIBRATED — rotate phone to look');setTimeout(()=>msg(''),2200);return}
+ // Landscape: alpha turns the view, gamma/beta tilt it. Relative to calibration pose.
+ let dyaw=-wrapAngle(a-gyroBase.a);
+ let dpitch;
+ if(Math.abs(Math.sin(screenA))>.5)dpitch=wrapAngle(g-gyroBase.g)*(Math.sin(screenA)>0?-1:1);
+ else dpitch=wrapAngle(b-gyroBase.b);
+ gyroTargetYaw=Math.max(-2.8,Math.min(2.8,dyaw*sens));
+ gyroTargetPitch=Math.max(-.8,Math.min(.85,dpitch*sens*.85));
+}
+async function setGyro(on){
+ if(on){
+  try{
+   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    const r=await DeviceOrientationEvent.requestPermission(); // iOS motion permission
+    if(r!=='granted'){msg('GYRO permission denied — enable Motion & Orientation in Safari settings');return}
+   }
+  }catch(err){msg('GYRO unavailable in this browser');return}
+  if(!window.DeviceOrientationEvent){msg('GYRO not supported on this device');return}
+  gyroOn=true;gyroBase=null;gyroYaw=gyroPitch=gyroTargetYaw=gyroTargetPitch=0;
+  addEventListener('deviceorientation',gyroOrient,true);
+  gyroBtn.textContent='🧭 GYRO ON';gyroBtn.classList.add('on');gyroBtn.setAttribute('aria-pressed','true');
+  msg('GYRO ON — hold phone steady to calibrate');
+ }else{
+  gyroOn=false;removeEventListener('deviceorientation',gyroOrient,true);
+  gyroBtn.textContent='🧭 GYRO OFF';gyroBtn.classList.remove('on');gyroBtn.setAttribute('aria-pressed','false');
+  msg('GYRO OFF — drag to look');setTimeout(()=>msg(''),1600);
+ }
+}
+gyroBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.ensure();setGyro(!gyroOn)});
+// double-tap gyro button recalibrates while on
+let gyroTapT=0;gyroBtn.addEventListener('click',()=>{const now=Date.now();
+ if(gyroOn&&now-gyroTapT<450){gyroBase=null;msg('GYRO recalibrating — hold steady')}gyroTapT=now});
 // --- asset picker: user's legitimate files, local only ---
 const picker=document.getElementById('picker');
 document.getElementById('pick').onclick=()=>{Snd.ensure();picker.click()};
