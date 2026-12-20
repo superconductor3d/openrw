@@ -64,12 +64,17 @@ function loadGate(i){if(i._tier===0)return true;if(!playing)return false;
 function pumpLoads(){LOADQ.sort((a,b)=>a._tier-b._tier);
  for(const i of LOADQ){if(loadActive>=3)break;if(i._started||!loadGate(i))continue;
   i._started=true;loadActive++;
-  const fin=ok=>{loadActive--;if(ok){loadDone++}else if(++i._tried<2){i._started=false;setTimeout(pumpLoads,2000)}
-   else loadDone++;updLoad();pumpLoads()};
+  const fin=ok=>{loadActive--;if(ok){loadDone++;i._done=true}else if(++i._tried<2){i._started=false;setTimeout(pumpLoads,2000)}
+   else{loadDone++;i._done=true}updLoad();pumpLoads()};
   i.onload=()=>fin(true);i.onerror=()=>fin(false);i.src=i._url}
  updLoad()}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
- const pct=loadTotal?Math.round(loadDone/loadTotal*100):100;
+ // % counts only what is supposed to load now: tier0 before Play, tier<3
+ // after. Tier3 detail atlases stream silently later. (Counting all 47
+ // left the Play screen stuck at LOADING 15% forever: 7 critical / 47.)
+ const rel=LOADQ.filter(i=>playing?i._tier<3:i._tier===0);
+ const done=rel.filter(i=>i._done).length;
+ const pct=rel.length?Math.round(done/rel.length*100):100;
  el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block'}
 setInterval(pumpLoads,1000);
 // generated realistic texture images (original, in assets/)
