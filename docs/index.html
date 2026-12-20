@@ -14,6 +14,13 @@
 <meta name="twitter:title" content="Syfy Shooter">
 <meta name="twitter:description" content="Bodycam sci-fi FPS. Run up. Shoot the giant.">
 <meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
+<meta name="theme-color" content="#05070a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Syfy Shooter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/syfy-icon-512.png">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/move-arms-plasma.webp" fetchpriority="high">
@@ -89,6 +96,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
  <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><div id="rotate" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none;font-size:64px;text-shadow:0 2px 8px #000">↻</div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>RUN UP · SHOOT THE GIANT</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">🔊 Sound starts on PLAY · iPhone: silent switch OFF if you hear nothing</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -1139,13 +1147,21 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  draw()}
 
 // --- OpenRW procedural audio: WebAudio synthesis only, no samples ---
-const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null;
+const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null,unlockEl=null;
  let volume=parseFloat(localStorage.getItem('openrw-volume')||'.85'),muted=localStorage.getItem('openrw-muted')==='1';
  let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
- function ensure(){if(ac){if(ac.state==='suspended')ac.resume();return true}
+ function sessionPlayback(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+ function silentLoop(){ // iOS home-screen/standalone: a looping silent <audio> element
+  // switches the audio session to media playback, so WebAudio is not killed
+  // by the ringer/silent switch the way a bare AudioContext is.
+  if(!unlockEl){unlockEl=new Audio('data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+   unlockEl.loop=true;unlockEl.volume=.01;unlockEl.setAttribute('playsinline','')}
+  if(unlockEl.paused){const p=unlockEl.play();if(p&&p.catch)p.catch(()=>{})}}
+ function ensure(){if(ac){if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}return true}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
-  ac=new AC();comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.connect(ac.destination);
+  sessionPlayback();ac=new AC();
+  ac.onstatechange=()=>{if(ac.state==='interrupted'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}};comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.connect(ac.destination);
   master=ac.createGain();master.gain.value=muted?0:volume;master.connect(comp);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);let last=0;
   for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.025*w)/1.025;d[i]=(w*.55+last*2.2)*.72}
@@ -1227,10 +1243,24 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(.14,{type:'bandpass',freq:3200,freq2:700,q:3,gain:.22*v,pan,echo:.2*v})}
  function shriek(){if(!ensure())return;tone(.55,{type:'sawtooth',freq:1500,freq2:420,gain:.10,echo:.35});
   tone(.5,{type:'triangle',freq:2250,freq2:640,gain:.07,echo:.3,when:.05})}
- return{ensure,gun,zap,shriek,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted}}})();
-addEventListener('pointerdown',()=>Snd.ensure(),{once:true}); // mobile autoplay unlock on first tap
-addEventListener('keydown',()=>Snd.ensure(),{once:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.ensure()});
+ function unlock(){ // call inside a user gesture (Play tap / any touch)
+  if(ac&&ac.state==='running'&&unlockEl&&!unlockEl.paused&&!muted)return Promise.resolve(true);
+  sessionPlayback();if(!ensure()||!ac)return Promise.resolve(false);
+  if(muted||volume<.05){muted=false;if(volume<.05)volume=.85; // no mute UI exists: a stale saved mute must not trap the player silent
+   localStorage.setItem('openrw-muted','0');localStorage.setItem('openrw-volume',String(volume));updateButton()}
+  if(master)master.gain.setTargetAtTime(volume,ac.currentTime,.03);
+  silentLoop();
+  try{const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource(); // classic iOS unlock buffer
+   src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}
+  let p;try{p=ac.resume()}catch(e){}
+  return Promise.resolve(p).then(()=>ac.state==='running').catch(()=>false)}
+ function start(){tone(.12,{type:'triangle',freq:660,freq2:990,gain:.12});tone(.16,{type:'triangle',freq:990,freq2:1320,gain:.10,when:.09})}
+ return{ensure,unlock,start,gun,zap,shriek,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
+// iOS standalone can leave the context suspended/interrupted after launch,
+ // a call, or backgrounding — retry the unlock on EVERY gesture, not once.
+['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>Snd.unlock(),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.unlock()});
+addEventListener('pageshow',()=>Snd.unlock());addEventListener('focus',()=>Snd.unlock());
 
 function shoot(){if(ammo<=0){Snd.dry();firing=0;reload();return}ammo--;flash=1;Snd.gun();
  lookVY+=.35;lookVX+=(Math.random()-.5)*.12; // recoil kicks view up, recovers via inertia
@@ -1306,7 +1336,7 @@ function bind(id,down,up){const el=document.getElementById(id);
   try{el.setPointerCapture(e.pointerId)}catch(err){}el.classList.add('on');down()});
  const end=e=>{el.classList.remove('on');up&&up()};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
-bind('fire',()=>{Snd.ensure();firing=1},()=>firing=0);
+bind('fire',()=>{Snd.unlock();firing=1},()=>firing=0);
 bind('ads',()=>adsHeld=adsHeld?0:1);
 bind('jump',()=>{if(P.z<=FLOAT_Z+.01){P.vz=7.2;Snd.jump()}});
 function setStance(n){stance=stance===n?0:n;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}
@@ -1320,7 +1350,7 @@ function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity-v3
 document.getElementById('btnOpacity').addEventListener('input',e=>{localStorage.setItem('openrw-btn-opacity-v3',e.target.value);applyButtonPrefs()});
 document.getElementById('btnSize').addEventListener('input',e=>{localStorage.setItem('openrw-btn-size-v3',e.target.value);applyButtonPrefs()});
 applyButtonPrefs();
-document.getElementById('volume').addEventListener('input',e=>{Snd.ensure();Snd.setVolume(e.target.value/100)});
+document.getElementById('volume').addEventListener('input',e=>{Snd.unlock();Snd.setVolume(e.target.value/100)});
 Snd.setVolume(Snd.volume);
 
 async function goFullscreen(){try{const el=document.documentElement;
@@ -1331,7 +1361,7 @@ async function goFullscreen(){try{const el=document.documentElement;
 function checkRotate(){const portrait=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches;
  document.getElementById('rotate').style.display=(portrait&&playing)?'flex':'none'}
 addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>setTimeout(checkRotate,250));
-document.getElementById('play').onclick=async()=>{if(!LOADQ.every(i=>i._tier!==0||i._done)){pumpLoads();return}Snd.ensure();playAt=Date.now();pumpLoads();
+document.getElementById('play').onclick=async()=>{if(!LOADQ.every(i=>i._tier!==0||i._done)){pumpLoads();return}const audioReady=Snd.unlock();audioReady.then(ok=>{if(ok)Snd.start()});playAt=Date.now();pumpLoads();
  document.getElementById('panel').style.display='none';playing=true;msg('');
  goFullscreen();          // fullscreen always on
  checkRotate()};
