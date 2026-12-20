@@ -335,6 +335,7 @@ function drawRidges(){ // distant mountain snapshot copies on the horizon
   drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
 const P={x:0,y:-26.5,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,lean:0,breath:0}; // live movement tracking for every photo element
+const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:.05,pitchVel:0}; // weapon-motion spring: look lag, cant, recoil, idle inspect (GIF-reference motion, original code)
 let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
@@ -855,6 +856,16 @@ function draw(){const t=performance.now()/1000;
    ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,f.r*(1-age)*90/p.ry*DPR),0,7);ctx.fill();ctx.shadowBlur=0}}
  if(Math.random()<.25)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
   vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.25,t,life:2.6,r:.035,col:'140,255,190'}); // ambient alien spores
+ // interior window light: original procedural sun shafts + dust (reference: bright window pools)
+ if(inHouse()&&zoneOf()!=='base'){ctx.save();ctx.globalCompositeOperation='screen';
+  const sunA=.10+.05*Math.sin(t*.23),drift=Math.sin(P.yaw)*W*.08;
+  for(let i=0;i<3;i++){const x0=W*(.58+i*.13)+drift,y0=H*.08,x1=x0-W*(.34-i*.05),y1=H*.96;
+   const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(255,238,190,'+(sunA*(1-i*.22))+')');g.addColorStop(1,'rgba(255,220,160,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+W*.075,y0+H*.04);ctx.lineTo(x1+W*.16,y1);ctx.lineTo(x1,y1);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='rgba(255,244,205,.5)';
+  for(let i=0;i<42;i++){const dx=(hash(i,31)*W+Math.sin(t*.35+i)*18*DPR+W)%W,dy=(hash(i,37)*H+((t*9+i*13)%H))%H;
+   ctx.globalAlpha=.10+.25*hash(i,41);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,43)*1.8)*DPR,0,7);ctx.fill()}
+  ctx.restore()}
  drawAvatar(t);
  // dark staircase / basement: pistol + flashlight cone (bodycam reference)
  if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
@@ -935,6 +946,9 @@ function draw(){const t=performance.now()/1000;
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
  ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);
  ctx.fillText('SPD '+speed().toFixed(1)+' m/s  HDG '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
+ ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
+ ctx.fillText('BODY CAM 01 · ACTIVE',24*DPR,44*DPR);
+ ctx.fillText('VOL 99 · VIS 87 · FTR 92',24*DPR,H-46*DPR);
  const now=new Date(),pad=n=>String(n).padStart(2,'0');
  const tz=-now.getTimezoneOffset(),tzs=(tz<0?'-':'+')+pad(Math.floor(Math.abs(tz)/60))+pad(Math.abs(tz)%60);
  document.getElementById('stamp').innerHTML=
@@ -988,7 +1002,7 @@ function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4
  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5*DPR;
  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
 function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
- const bobY=Math.sin(P.bob*2)*13*run*DPR,bobX=Math.cos(P.bob)*9*run*DPR; // dramatic running sway
+ const bobY=Math.sin(P.bob*2)*13*run*DPR,bobX=Math.sin(P.bob)*11*run*DPR; // figure-8 stride sway
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
  if(!weapon&&MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
@@ -1000,8 +1014,14 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
   else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;                           // idle breathing frames 0-4
   const vw=Math.min(W*1.04,H*1.5)*(1+P.ads*.10),vh=vw; // HUGE gun fills lower frame // arms/gun low in wide bodycam frame
-  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.80+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)+P.ads*H*.34; // scoped: rifle sinks below lens
-  ctx.save();ctx.translate(W/2,H);ctx.rotate((P.sprint&&sp>2.5?-.05:0)+Math.sin(P.bob)*.038*run+TRACK.lean*.04-TRACK.turn*.014+(firing?.06:0));ctx.translate(-W/2,-H);
+  const insp=WM.inspect,rel=reloading>0?1-reloading/1.5:0;
+  const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
+  const vx=W/2-vw/2+bobX*.7+WM.lagX*W*.035+insp*W*.045-relDip*W*.018,
+        vy=H-vh*.80+bobY+WM.lagY*H*.030+Math.sin(t*1.6)*2*DPR*(1-run*.6)-WM.kick*H*.018+relDip*H*.055+insp*H*.025+P.ads*H*.34; // scoped: rifle sinks below lens
+  ctx.save();ctx.translate(W/2,H);
+  const cant=(P.sprint&&sp>2.5?-.13*(1-P.ads):0)+WM.tilt+insp*-.22+relDip*.20-WM.kick*.05;
+  ctx.rotate(cant+Math.sin(P.bob)*.038*run+TRACK.lean*.045);
+  const ws=1+insp*.045+WM.kick*.012;ctx.scale(ws,ws);ctx.translate(-W/2,-H);
   // shoulders: photo sleeve masses at both bottom corners, pumping opposite
   // each other with stride (left up while right down), bigger when running
   for(const side of[-1,1]){const shx=side<0?-W*.06:W*.82,shy=H*.86+Math.sin(P.bob+(side<0?0:Math.PI))*22*run*DPR;
@@ -1111,7 +1131,17 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   {const fv=P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)-P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=fv*dt*2.35; // signed: stride reverses walking backward, rate follows speed
-   TRACK.lean=damp(TRACK.lean,Math.max(-1,Math.min(1,st/3)),9,dt)} // Bodycam roll smoothing dt*7 (rwengine FpsMode.hpp)
+   TRACK.lean=damp(TRACK.lean,Math.max(-1,Math.min(1,st/3)),9,dt);
+   WM.pitchVel=damp(WM.pitchVel,(P.pitch-WM.lastPitch)/Math.max(dt,.001),10,dt);WM.lastPitch=P.pitch;
+   const adsLock=1-P.ads*.82; // weapon lags look, locks straight in ADS/scope
+   WM.lagX=damp(WM.lagX,Math.max(-1,Math.min(1,-TRACK.turn*.16+st*.05))*adsLock,7,dt);
+   WM.lagY=damp(WM.lagY,Math.max(-1,Math.min(1,-WM.pitchVel*.14))*adsLock,7,dt);
+   WM.tilt=damp(WM.tilt,Math.max(-.16,Math.min(.16,-st*.028-TRACK.turn*.018))*adsLock,8,dt);
+   WM.kick=damp(WM.kick,flash>.25?1:0,flash>.25?34:9,dt); // fast muzzle rise, slow recovery
+   const idle=speed()<.35&&P.ads<.12&&!firing&&reloading<=0;
+   WM.idleT=idle?WM.idleT+dt:0;
+   const cycT=WM.idleT%11,inspectTgt=(idle&&cycT>5&&cycT<8.2)?Math.sin((cycT-5)/3.2*Math.PI):0;
+   WM.inspect=damp(WM.inspect,inspectTgt,5,dt)} // idle weapon inspect tilt
   // Adapted from rwengine FpsCamera::update + Bodycam::update (FpsMode.hpp):
   // bobPhase += dt*speed*1.6, bobAmount lerped dt*12 toward
   // sin(phase)*0.035*clamp(speed/6); breathPhase rate 2.6 sprint / 1.1 idle.
