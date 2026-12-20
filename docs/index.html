@@ -29,32 +29,44 @@
 <link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster.webp" fetchpriority="high">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
 #pano{position:absolute;inset:0;overflow:hidden;background:#55503f;pointer-events:none}
 #panoTrack{position:absolute;left:0;top:0;width:6400px;height:900px;will-change:transform;transform-origin:0 0}
 #panoTrack canvas{position:absolute;top:0;width:3200px;height:900px}
 #game{position:absolute;inset:0}
 #hud{position:absolute;inset:0;pointer-events:none}
-#rec{position:absolute;top:14px;left:16px;font:700 15px monospace;text-shadow:0 1px 3px #000}
+#rec{position:absolute;top:calc(14px + var(--sat));left:calc(16px + var(--sal));font:700 15px monospace;text-shadow:0 1px 3px #000}
 #rec b{color:#ff3b30;animation:blink 1.2s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
-#stamp{position:absolute;top:12px;right:14px;font:700 13px "Courier New",monospace;color:#ffe9a8;text-align:right;text-shadow:1px 1px 0 #000,-1px 0 0 rgba(255,0,60,.55),1px 0 0 rgba(0,220,255,.55);letter-spacing:.4px;line-height:1.35}
+#stamp{position:absolute;top:calc(12px + var(--sat));right:calc(14px + var(--sar));font:700 13px "Courier New",monospace;color:#ffe9a8;text-align:right;text-shadow:1px 1px 0 #000,-1px 0 0 rgba(255,0,60,.55),1px 0 0 rgba(0,220,255,.55);letter-spacing:.4px;line-height:1.35}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.9}
-#ammo{position:absolute;right:16px;bottom:104px;font:800 30px monospace;text-shadow:0 2px 4px #000}
-#msg{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
+#ammo{position:absolute;right:calc(16px + var(--sar));bottom:calc(104px + var(--sab));font:800 30px monospace;text-shadow:0 2px 4px #000}
+#msg{position:absolute;left:50%;bottom:calc(132px + var(--sab));transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
 .btn{position:absolute;pointer-events:auto;border:1.5px solid rgba(255,255,255,.34);background:rgba(10,14,18,.20);color:rgba(255,255,255,.92);border-radius:50%;width:50px;height:50px;font:800 16px system-ui;touch-action:none;user-select:none;text-shadow:0 1px 3px #000}
 .btn small{display:block;font:800 8px system-ui;letter-spacing:.5px}
-#crouch{right:110px;bottom:96px;width:52px;height:52px}
-@media (orientation:landscape){#ammo{bottom:100px}#health{bottom:112px}#fire{width:78px;height:78px;right:20px;bottom:16px}
-#ads{right:112px;bottom:20px}#jump{right:34px;bottom:108px}
-#crouch{right:118px;bottom:92px}
-#stick{width:104px;height:104px;left:22px;bottom:18px}}
+#crouch{right:calc(110px + var(--sar));bottom:calc(96px + var(--sab));width:52px;height:52px}
+@media (orientation:landscape){
+#rec{top:calc(10px + var(--sat));left:calc(14px + var(--sal));font-size:13px}
+#stamp{top:calc(8px + var(--sat));right:calc(12px + var(--sar));font-size:11px}
+#compass{top:calc(8px + var(--sat))!important;font-size:13px!important}
+#minimap{top:calc(34px + var(--sat))!important;left:calc(12px + var(--sal))!important;width:min(92px,24vh)!important;height:min(92px,24vh)!important}
+#ammo{right:calc(18px + var(--sar));bottom:calc(158px + var(--sab));font-size:24px}
+#health{left:calc(16px + var(--sal))!important;bottom:calc(132px + var(--sab))!important;font-size:14px!important}
+#msg{bottom:calc(118px + var(--sab));font-size:13px}
+#fire{width:78px;height:78px;right:calc(20px + var(--sar));bottom:calc(14px + var(--sab))}
+#ads{right:calc(112px + var(--sar));bottom:calc(18px + var(--sab))}
+#jump{right:calc(34px + var(--sar));bottom:calc(104px + var(--sab))}
+#crouch{right:calc(118px + var(--sar));bottom:calc(86px + var(--sab))}
+#stick{width:104px;height:104px;left:calc(20px + var(--sal));bottom:calc(16px + var(--sab))}
+#panel{gap:8px;padding:12px 18px calc(4vh + var(--sab))}
+#introTitle{font-size:min(60px,13vh)}#introTitle small{margin-top:4px}
+#play{font-size:22px!important;padding:14px 44px!important}}
 .btn.on{background:rgba(255,255,255,.30);border-color:rgba(255,255,255,.75);transform:scale(.94)}
-#fire{right:16px;bottom:18px;width:74px;height:74px;background:rgba(193,39,45,.42);font-size:12px}
-#ads{right:102px;bottom:24px}#jump{right:24px;bottom:170px;width:46px;height:46px}
+#fire{right:calc(16px + var(--sar));bottom:calc(18px + var(--sab));width:74px;height:74px;background:rgba(193,39,45,.42);font-size:12px}
+#ads{right:calc(102px + var(--sar));bottom:calc(24px + var(--sab))}#jump{right:calc(24px + var(--sar));bottom:calc(170px + var(--sab));width:46px;height:46px}
 #stickZone{position:absolute;left:0;bottom:0;width:46%;height:64%;pointer-events:auto;touch-action:none;z-index:2}
 .btn{z-index:3}
-#stick{position:absolute;left:20px;bottom:20px;z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
 #panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
@@ -78,13 +90,15 @@ button.ghost{background:#22303f}
 .small{font-size:12px;color:#8fa0b3;line-height:1.5}
 label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical-align:middle}
 @media (orientation:portrait){
-#rec{top:10px;left:10px;font-size:11px}
-#stamp{top:10px;right:10px;font-size:10px;max-width:48%}
-#compass{top:36px!important;font-size:12px!important}
-#minimap{top:62px!important;left:10px!important;width:72px!important;height:72px!important}
-#ammo{right:12px;bottom:232px;font-size:22px}
-#health{left:12px!important;bottom:150px!important;font-size:14px!important}
-#msg{bottom:150px;font-size:12px}
+#rec{top:calc(10px + var(--sat));left:calc(10px + var(--sal));font-size:11px}
+#stamp{top:calc(10px + var(--sat));right:calc(10px + var(--sar));font-size:10px;max-width:48%}
+#compass{top:calc(36px + var(--sat))!important;font-size:12px!important}
+#minimap{top:calc(62px + var(--sat))!important;left:calc(10px + var(--sal))!important;width:72px!important;height:72px!important}
+#ammo{right:calc(12px + var(--sar));bottom:calc(232px + var(--sab));font-size:22px}
+#health{left:calc(12px + var(--sal))!important;bottom:calc(150px + var(--sab))!important;font-size:14px!important}
+#msg{bottom:calc(268px + var(--sab));font-size:12px;max-width:92vw}
+#panel{padding:18px 18px calc(7vh + var(--sab))}
+#introTitle{font-size:clamp(34px,11vw,64px)}
 }
 </style></head><body><div id="wrap">
 <div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3200px"></canvas></div></div>
@@ -94,7 +108,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
- <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><div id="rotate" style="position:absolute;top:16%;left:50%;transform:translateX(-50%);display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none;font-size:64px;text-shadow:0 2px 8px #000">↻</div>
+ <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button>
  <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>RUN UP · SHOOT THE GIANT</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
   <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">🔊 Sound starts on PLAY · iPhone: silent switch OFF if you hear nothing</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
@@ -102,7 +116,27 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 </div></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
-let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(1.75,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}addEventListener('resize',rs);rs();
+let W,H,DPR,overlayCv=null,overlayDirty=true;
+// Both orientations playable. Resize is coalesced to one canvas realloc per
+// animation frame (iOS fires a burst while rotating; reallocating on every
+// event was the rotation hitch), and skipped entirely if size is unchanged.
+let viewW=innerWidth,viewH=innerHeight,viewAspect=viewW/viewH,fovScale=1,resizeQueued=false;
+function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
+ // 142deg horizontal is right in landscape but absurd in portrait (162deg
+ // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
+ const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.75,devicePixelRatio||1);
+ if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
+ viewW=w;viewH=h;DPR=d;updFovScale();
+ W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}
+function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
+ requestAnimationFrame(()=>{resizeQueued=false;rs()});
+ setTimeout(rs,280)} // iOS settles final size after the rotation animation
+addEventListener('resize',scheduleResize);
+addEventListener('orientationchange',scheduleResize);
+if(window.visualViewport)visualViewport.addEventListener('resize',scheduleResize);
+updFovScale();rs();
 // --- Tiered lazy loader (loading fix) ---
 // Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
 // so iPhone Safari choked before Play. Now: tier0 critical (~1-2MB) loads
@@ -381,7 +415,7 @@ const OpenRWGen={hooks:[],cache:new Map(),
   this.cache.set(key,out);if(this.cache.size>40)this.cache.delete(this.cache.keys().next().value);
   return out}};
 window.OpenRWGen=OpenRWGen;
-let curFov=142;function fovNow(){return curFov} // smoothed dynamic FOV
+let curFov=142;function fovNow(){return curFov*fovScale} // smoothed dynamic FOV, aspect-scaled for portrait
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
  const fov=fovNow(); // dynamic: widens/zooms with run speed, scope ~33°
@@ -641,12 +675,15 @@ function drawSky(fov,horizonY){
  const key=(PANO.complete&&PANO.naturalWidth?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
  if(key!==skyKey){skyKey=key;buildSkyStrip()}
  ctx.clearRect(0,0,W,H); // reveal the stable panorama layer behind
- const cssW=innerWidth,scale=(cssW*360/fov)/PANO_W;
- const destH=PANO_H*scale,destY=horizonY/DPR-destH*.88;
+ const scaleX=(viewW*360/fov)/PANO_W;
+ // Portrait is taller than the strip at angular scale: stretch Y only so
+ // the sky always covers the screen at any pitch (no top gap, no redraw).
+ const scaleY=Math.max(scaleX,(viewH*1.18)/PANO_H);
+ const destY=horizonY/DPR-PANO_H*.88*scaleY;
  const srcW=PANO_W*fov/360;
  let sx=PANO_W*(((P.yaw/(Math.PI*2))%1)+1)%1-srcW/2;
  sx=((sx%PANO_W)+PANO_W)%PANO_W; // wrap into first copy; second covers seam
- const tr='translate3d('+(-sx*scale).toFixed(2)+'px,'+destY.toFixed(2)+'px,0) scale('+scale.toFixed(5)+')';
+ const tr='translate3d('+(-sx*scaleX).toFixed(2)+'px,'+destY.toFixed(2)+'px,0) scale('+scaleX.toFixed(5)+','+scaleY.toFixed(5)+')';
  if(tr!==panoTransform){panoTransform=tr;panoTrack.style.transform=tr}} // offset only, no redraw
 function groundPatterns(){
  if(groundPats||!GROUND.complete||!GROUND.naturalWidth)return groundPats;
@@ -1073,8 +1110,8 @@ const PERF={level:0,ema:16,spike:16,cool:0,
    this.cool=18;this.apply()} // drop fast (was 90-frame cooldown: ~3s to bottom tier)
   else if(load<16.5&&this.level>0&&this.cool===0){this.level--;this.cool=240;this.apply()}}, // recover slow
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
-  if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(innerWidth*DPR);
-   H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
+  if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
+   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
 window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
@@ -1323,6 +1360,13 @@ function endPointer(e){const p=pointers.get(e.pointerId);if(!p)return;pointers.d
  if(p.kind==='stick'){setStick(0,0);stickOrigin=null;
   stick.style.left='20px';stick.style.top='auto';stick.style.bottom='20px'}}
 addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
+let lastPortrait=innerHeight>innerWidth;
+function resetControlsOnRotate(){const portrait=innerHeight>innerWidth;
+ if(portrait===lastPortrait)return;lastPortrait=portrait;
+ pointers.clear();stickOrigin=null;move.x=0;move.y=0;lookVX=0;lookVY=0;firing=0;
+ setStick(0,0);stick.style.left='';stick.style.top='auto';stick.style.bottom=''}
+addEventListener('orientationchange',()=>setTimeout(resetControlsOnRotate,60));
+addEventListener('resize',resetControlsOnRotate);
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;
  pointers.set(e.pointerId,{kind:'look',x:e.clientX,y:e.clientY,t:performance.now()})});
 cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);
@@ -1356,15 +1400,12 @@ Snd.setVolume(Snd.volume);
 async function goFullscreen(){try{const el=document.documentElement;
   if(el.requestFullscreen)await el.requestFullscreen();
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
-  if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});
- }catch(e){} checkRotate()}
-function checkRotate(){const portrait=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches;
- document.getElementById('rotate').style.display=(portrait&&playing)?'flex':'none'}
-addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>setTimeout(checkRotate,250));
+  // No orientation lock: landscape and portrait both play; turning the
+  // phone just reflows HUD/controls/panorama/ground (see scheduleResize).
+ }catch(e){}}
 document.getElementById('play').onclick=async()=>{if(!LOADQ.every(i=>i._tier!==0||i._done)){pumpLoads();return}const audioReady=Snd.unlock();audioReady.then(ok=>{if(ok)Snd.start()});playAt=Date.now();pumpLoads();
  document.getElementById('panel').style.display='none';playing=true;msg('');
- goFullscreen();          // fullscreen always on
- checkRotate()};
+ goFullscreen()};          // fullscreen always on, either orientation
 // Fullscreen is requested once, from the PLAY tap only. Re-requesting
 // them on gameplay taps (old behaviour) made iOS cancel the active joystick
 // touch, so walking died. If fullscreen is refused, the game plays windowed.
