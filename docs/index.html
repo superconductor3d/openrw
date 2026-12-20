@@ -5,7 +5,10 @@
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas2.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="assets/move-arms-plasma.webp?v=12" fetchpriority="high">
+<link rel="preload" as="image" href="assets/move-arms.webp?v=14" fetchpriority="high">
+<link rel="preload" as="image" href="assets/move-arms-plasma.webp?v=14" fetchpriority="high">
+<link rel="preload" as="image" href="assets/arms.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/avatar.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster.webp" fetchpriority="high">
 <style>
@@ -89,7 +92,7 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
 setInterval(pumpLoads,500);
 // generated realistic texture images (original, in assets/)
 const TEX={};// atlas.jpg dropped: nothing drew it (143KB dead load)
-for(const n of['arms','avatar']){TEX[n]=lazyImg('assets/'+n+'.jpg',1)}
+for(const n of['arms','avatar']){TEX[n]=lazyImg('assets/'+n+'.jpg',0)} // tier0: generated arms/avatar photo layers visible from spawn
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 // --- PHOTOREAL SNAPSHOT BILLBOARDS ---
 // Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
@@ -133,7 +136,8 @@ const MONSTER_IMG=lazyImg('assets/monster.webp',0); // original generated giant,
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_ARMS=lazyImg('assets/move-arms-plasma.webp?v=12',0) // tier0 critical: photo arms/gun, cache-busted;
+const MOVE_ARMS=lazyImg('assets/move-arms-plasma.webp?v=14',0); // tier0: plasma arms/gun sheet (ADS/fire/reload)
+const MOVE_ARMS_REAL=lazyImg('assets/move-arms.webp?v=14',0); // tier0: real rifle arms/gun sheet (idle/walk/sprint), restored
 const MOVE_DETAIL=lazyImg('assets/move-detail.webp',2);
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
@@ -938,7 +942,7 @@ function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4
 function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  const bobY=0,bobX=0; // no sway: gun/avatar locked straight ahead
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
- if(!weapon&&MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth){
+ if(!weapon&&((MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth)||(MOVE_ARMS_REAL.complete&&MOVE_ARMS_REAL.naturalWidth))){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
   let poseF; // continuous frame across 25 arms/gun photos, cross-faded
   if(reloading>0)poseF=20+Math.min(.999,1-reloading/1.5)*4.999;       // reload frames 20-24
@@ -971,10 +975,21 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    ctx.save();ctx.globalAlpha=.92;ctx.beginPath();
    ctx.ellipse(shx+W*.10,shy+H*.15,W*.135,H*.16,side*.35,0,7);ctx.clip();
    if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
-    ctx.drawImage(TEX.avatar,side<0?0:512,256,512,512,shx-W*.04,shy-H*.05,W*.28,H*.35);
+    ctx.drawImage(TEX.avatar,side<0?0:512,512,512,512,shx-W*.04,shy-H*.05,W*.28,H*.35); // avatar bottom quadrants: leather/metal
    else{ctx.fillStyle='#2e3238';ctx.fillRect(shx-W*.04,shy-H*.05,W*.28,H*.35)}
+   // arms.jpg generated photo: real sleeve crops layered over avatar shoulders
+   if(TEX.arms.complete&&TEX.arms.naturalWidth){ctx.globalAlpha=.94;
+    if(side<0)ctx.drawImage(TEX.arms,0,540,210,228,shx-W*.04,shy+H*.01,W*.28,H*.34);
+    else ctx.drawImage(TEX.arms,558,540,210,228,shx-W*.04,shy+H*.01,W*.28,H*.34)}
    ctx.restore()}
-  drawMoveFrame(MOVE_ARMS,AIAnim.blend(poseF,frameDt,flash>.25?240:85),vx,vy,vw,vh,1); // AI-blended pose
+  // Both generated sheets, same 25 poses: real rifle at hip/idle/walk/sprint,
+  // plasma rifle cross-fades in for ADS/fire/reload. No double-gun ghosting.
+  const pf=AIAnim.blend(poseF,frameDt,flash>.25?240:85);
+  let plasmaA=Math.max(P.ads,reloading>0?1:0,Math.min(1,flash));
+  if(!(MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth))plasmaA=0;
+  if(!(MOVE_ARMS_REAL.complete&&MOVE_ARMS_REAL.naturalWidth))plasmaA=1;
+  if(plasmaA<.98)drawMoveFrame(MOVE_ARMS_REAL,pf,vx,vy,vw,vh,1-plasmaA);
+  if(plasmaA>.02)drawMoveFrame(MOVE_ARMS,pf,vx,vy,vw,vh,plasmaA);
   // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
   if(sp>.35&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5);
    drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.17,H-vh*.50,vw*.24,vw*.24,.45)}
