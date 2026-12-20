@@ -907,6 +907,9 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   let poseF; // continuous frame across 25 arms/gun photos, cross-faded
   if(reloading>0)poseF=20+Math.min(.999,1-reloading/1.5)*4.999;       // reload frames 20-24
   else if(flash>.25)poseF=P.ads>.2?15.5+Math.min(.999,1-flash)*.999:18+Math.min(.999,1-flash)*1.999; // straight scoped shot / hip fire flash
+  else if(P.z>.08)poseF=15.5+Math.min(.999,P.z*.6);                   // airborne tuck pose
+  else if(stance===2)poseF=16.5;                                      // prone steady pose
+  else if(stance===1)poseF=15.2+cyc*.8;                               // crouch pose, breathing sway
   else if(P.ads>.35)poseF=15+P.ads*1.999;                             // aim frames 15-17
   else if(P.sprint&&sp>2.5)poseF=5+cyc*4.999;                         // sprint uses straight walk poses, faster cycle (no sideways canted frames)
   else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
@@ -916,12 +919,19 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
   const vx=W/2-vw/2+bobX*.25+WM.lagX*W*.008, // centered: only a whisper of sway, never sideways
         vy=H-vh*.80+bobY*.7+WM.lagY*H*.012+Math.sin(t*1.6)*2*DPR*(1-run*.6)-WM.kick*H*.014+relDip*H*.04+P.ads*H*.34; // scoped: rifle sinks below lens
-  ctx.save();ctx.translate(W/2,H);
+  // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
+  // Squash/stretch, shoulder roll, crouch/prone/jump/land body flex, breathing
+  // scale -- all interpolated per frame, gun axis stays straight ahead.
+  const flexY=1+Math.sin(P.bob*2)*.018*run-(stance===1?.05:stance===2?.10:0)
+    +(P.z>.08?.03:0)-P.land*.55+Math.sin(t*1.6)*.006*(1-run);
+  const flexX=1-Math.sin(P.bob*2)*.010*run+(stance===2?.04:0)+P.land*.30;
+  const dipY=(stance===1?H*.045:stance===2?H*.10:0)+(P.z>.08?-H*.02:0)+P.land*H*.35;
+  ctx.save();ctx.translate(W/2,H+dipY);
   ctx.rotate(Math.sin(P.bob)*.012*run); // gun points straight ahead: no cant/tilt/lean
-  const ws=1+WM.kick*.01;ctx.scale(ws,ws);ctx.translate(-W/2,-H);
+  const ws=1+WM.kick*.01;ctx.scale(ws*flexX,ws*flexY);ctx.translate(-W/2,-H);
   // shoulders: photo sleeve masses at both bottom corners, pumping opposite
   // each other with stride (left up while right down), bigger when running
-  for(const side of[-1,1]){const shx=side<0?-W*.04:W*.84,shy=H*.88+Math.sin(P.bob+(side<0?0:Math.PI))*16*run*DPR;
+  for(const side of[-1,1]){const shx=side<0?-W*.04:W*.84,shy=H*.88+Math.sin(P.bob+(side<0?0:Math.PI))*16*run*DPR+(stance===1?H*.03:stance===2?H*.07:0)+P.land*H*.2;
    ctx.save();ctx.globalAlpha=.92;ctx.beginPath();
    ctx.ellipse(shx+W*.10,shy+H*.15,W*.135,H*.16,side*.35,0,7);ctx.clip();
    if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
