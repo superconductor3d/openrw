@@ -959,11 +959,12 @@ function buildOverlay(){overlayDirty=false;overlayCv=document.createElement('can
  const fe=c.createLinearGradient(0,0,W*.10,0);fe.addColorStop(0,'rgba(0,0,0,.45)');fe.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=fe;c.fillRect(0,0,W*.10,H);
  const fe2=c.createLinearGradient(W,0,W*.90,0);fe2.addColorStop(0,'rgba(0,0,0,.45)');fe2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=fe2;c.fillRect(W*.90,0,W*.10,H)}
 
-// --- TARGET AIDS: always-centred crosshair, giant bracket/lock, edge arrow,
-// and a gentle aim-assist magnet. The gun itself is untouched: it already
-// draws centred (vx=W/2-vw/2, rotate 0); these aids mark that centre and
-// help keep it on the giant. Magnet only engages while aiming (ADS) or
-// firing, only when the giant is already near the crosshair, and it moves
+// --- INVISIBLE AIDS ONLY: no crosshair, bracket, lock text, or edge arrow
+// is drawn. The aid physically moves the gun/view: a centering spring
+// (WM.lagX/lagY, applied in drawAvatar) offsets the gun slightly with
+// turn/strafe/pitch, then springs it back to exact screen centre; and an
+// invisible target magnet gently pulls the view onto the giant while
+// aiming (ADS) or firing, only when it is already near centre, moving
 // the gyro target with it so the gyro never pulls the view back.
 const AIM={locked:false,inRange:false,assist:0};
 function wrapAngle(a){return ((a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI}
@@ -971,6 +972,9 @@ function aimAngles(){const dx=MON.x-P.x,dy=MON.y-P.y,d=Math.hypot(dx,dy);
  return{yaw:Math.atan2(-dx,dy), // camera basis forward=(-sin,cos), same as project()
   pitch:Math.max(-.75,Math.min(.75,(((MON.z||0)+13)-1.83)/Math.max(1,d))),dist:d}} // centre-mass height
 function updateAimAssist(dt){AIM.assist=0;
+ const r=MON.state==='alive'?MON.rect:null; // invisible lock state (spread only, never drawn)
+ AIM.inRange=MON.dist<=42;
+ AIM.locked=!!r&&Math.abs(W/2-r.x)<r.w*.34&&H/2>r.y+r.h*.04&&H/2<r.baseY-r.h*.01;
  if(!playing||MON.state!=='alive')return;
  const a=aimAngles(),dyaw=wrapAngle(a.yaw-P.yaw),dpitch=a.pitch-P.pitch;
  if(!(P.ads>.15||firing)||a.dist>60||Math.abs(dyaw)>.20||Math.abs(dpitch)>.22)return;
@@ -979,46 +983,6 @@ function updateAimAssist(dt){AIM.assist=0;
  P.pitch=Math.max(-.75,Math.min(.75,P.pitch+dpitch*pull));
  if(typeof GYRO!=='undefined'&&GYRO.on){GYRO.targetYaw=P.yaw;GYRO.targetPitch=P.pitch}
  AIM.assist=1}
-function drawTargetAids(t){
- const r=MON.state==='alive'?MON.rect:null;
- AIM.inRange=MON.dist<=42;
- AIM.locked=!!r&&Math.abs(W/2-r.x)<r.w*.34&&H/2>r.y+r.h*.04&&H/2<r.baseY-r.h*.01;
- const col=AIM.locked?'#39ff88':AIM.inRange?'rgba(0,229,255,.92)':'rgba(255,176,0,.92)';
- ctx.save();ctx.lineCap='round';
- if(r&&r.x>-r.w&&r.x<W+r.w){ // bracket corners around the giant
-  const pad=12*DPR,x0=r.x-r.w/2-pad,x1=r.x+r.w/2+pad,y0=r.y-pad,y1=r.baseY+pad*.4;
-  const L=Math.max(14*DPR,Math.min(30*DPR,r.w*.20));
-  ctx.strokeStyle=col;ctx.lineWidth=(AIM.locked?3:2.2)*DPR;
-  ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4*DPR;
-  ctx.beginPath();
-  for(const[cx,cy,sx,sy]of[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){
-   ctx.moveTo(cx+sx*L,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+sy*L)}
-  ctx.stroke();ctx.shadowBlur=0}
- else if(MON.state==='alive'){ // giant off-screen: edge arrow pointing to it
-  const diff=wrapAngle(aimAngles().yaw-P.yaw);
-  if(Math.abs(diff)>.10){const right=diff<0; // yaw decreases turning right (camera basis)
-   const ax=right?W-44*DPR:44*DPR,ay=H/2,s=right?1:-1;
-   ctx.fillStyle='rgba(255,176,0,.95)';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4*DPR;
-   ctx.beginPath();ctx.moveTo(ax+s*16*DPR,ay);ctx.lineTo(ax-s*10*DPR,ay-13*DPR);
-   ctx.lineTo(ax-s*10*DPR,ay+13*DPR);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
-   ctx.font='800 '+11*DPR+'px monospace';ctx.textAlign='center';
-   ctx.fillStyle='rgba(255,255,255,.92)';
-   ctx.fillText('GIANT '+Math.round(MON.dist)+'m',ax,ay+30*DPR)}}
- if(!(scopeOn&&!weapon&&P.ads>.55)){ // centre crosshair (scope has its own reticle)
-  const gap=(7+(1-P.ads)*7+speed()*.7+flash*5)*DPR,len=11*DPR,cx=W/2,cy=H/2;
-  for(const[w,style]of[[5*DPR,'rgba(0,0,0,.65)'],[2.4*DPR,AIM.locked?'#39ff88':'rgba(255,255,255,.95)']]){
-   ctx.strokeStyle=style;ctx.lineWidth=w;ctx.beginPath();
-   ctx.moveTo(cx-gap-len,cy);ctx.lineTo(cx-gap,cy);
-   ctx.moveTo(cx+gap,cy);ctx.lineTo(cx+gap+len,cy);
-   ctx.moveTo(cx,cy-gap-len);ctx.lineTo(cx,cy-gap);
-   ctx.moveTo(cx,cy+gap);ctx.lineTo(cx,cy+gap+len);ctx.stroke()}
-  ctx.fillStyle=AIM.locked?'#39ff88':'#ff2a20';
-  ctx.beginPath();ctx.arc(cx,cy,2.2*DPR,0,7);ctx.fill(); // exact centre marker, gun sight line
-  if(AIM.locked){ctx.font='800 '+11*DPR+'px monospace';ctx.textAlign='center';
-   ctx.fillStyle=AIM.inRange?'#39ff88':'#ffb000';
-   ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=4*DPR;
-   ctx.fillText(AIM.inRange?'LOCK':'LOCK · TOO FAR',cx,cy+gap+len+18*DPR);ctx.shadowBlur=0}}
- ctx.restore()}
 function draw(){const t=performance.now()/1000;
  drawYard(t); // open scenery: ground + sky, no house
  // grenade explosions
@@ -1062,15 +1026,7 @@ function draw(){const t=performance.now()/1000;
    ctx.globalAlpha=.10+.16*hash(i,61);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,67)*1.6)*DPR,0,7);ctx.fill()}
   ctx.globalAlpha=1}
  drawAvatar(t);
- {const hmAge=t-MON.hitmarkT; // hitmarker X at crosshair, red on headshot/kill
-  if(hmAge<.18){const r=(10+hmAge*40)*DPR,g=5*DPR;
-   ctx.save();ctx.globalAlpha=1-hmAge/.18;
-   ctx.strokeStyle=MON.headshot?'#ff3b30':'#ffffff';ctx.lineWidth=2.5*DPR;ctx.lineCap='round';
-   ctx.beginPath();
-   for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){
-    ctx.moveTo(W/2+sx*g,H/2+sy*g);ctx.lineTo(W/2+sx*(g+r*.6),H/2+sy*(g+r*.6))}
-   ctx.stroke();ctx.restore()}}
- drawTargetAids(t); // crosshair / bracket / lock / edge arrow, over the centred gun
+ // aids are invisible: no crosshair/bracket/arrow/hitmarker drawn
  // dark staircase / basement: pistol + flashlight cone (bodycam reference)
  if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
   const cone=ctx.createRadialGradient(W/2,H*.46,H*.05,W/2,H*.46,H*.78);
@@ -1194,8 +1150,8 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
   const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
-  const vx=W/2-vw/2, // centred, no sway/lag, never sideways
-        vy=H-vh*.94-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26; // recoil/reload only // up near horizon, off the ground // scoped: rifle sinks below lens
+  const vx=W/2-vw/2+WM.lagX*W*.030, // invisible centering spring: turn/strafe nudges gun, spring returns it to exact centre, never sideways
+        vy=H-vh*.94-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26+WM.lagY*H*.020; // pitch nudge springs back to centre; recoil/reload only
   // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
   // Squash/stretch, shoulder roll, crouch/prone/jump/land body flex, breathing
   // scale -- all interpolated per frame, gun axis stays straight ahead.
