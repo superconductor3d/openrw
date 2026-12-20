@@ -1,6 +1,6 @@
 // Asset cache: repeat visits load photos from device, not network.
 // HTML is network-first so game updates always arrive.
-const C='openrw-assets-v4';
+const C='openrw-assets-v5';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);

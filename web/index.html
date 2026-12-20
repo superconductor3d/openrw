@@ -3,7 +3,7 @@
 <title>OpenRW Web — Bodycam FPS</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
-#wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
+#wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}#gl{position:absolute;inset:0}#game{position:absolute;inset:0;background:transparent}
 #hud{position:absolute;inset:0;pointer-events:none}
 #rec{position:absolute;top:14px;left:16px;font:700 15px monospace;text-shadow:0 1px 3px #000}
 #rec b{color:#ff3b30;animation:blink 1.2s steps(1) infinite}@keyframes blink{50%{opacity:.15}}
@@ -36,7 +36,7 @@ button.ghost{background:#22303f}
 .small{font-size:12px;color:#8fa0b3;line-height:1.5}
 label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical-align:middle}
 </style></head><body><div id="wrap">
-<canvas id="game"></canvas>
+<canvas id="gl"></canvas><canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> AXON BODY 3</div><div id="stamp"></div>
  <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ALIENS · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
@@ -48,8 +48,8 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  </div>
 </div></div>
 <script>
-const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}addEventListener('resize',rs);rs();
+const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true});
+let W,H,DPR,overlayCv=null,overlayDirty=true;function rs(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);const g=document.getElementById('gl');g.width=W;g.height=H;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}addEventListener('resize',rs);rs();
 // --- Tiered lazy loader (loading fix) ---
 // Before: all 62 images (~28MB, ~588MB decoded) were assigned src at parse,
 // so iPhone Safari choked before Play. Now: tier0 critical (~1-2MB) loads
@@ -464,7 +464,7 @@ function drawDetail1000(){
   if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
   const dx=d[1]-P.x,dy=d[2]-P.y,q=dx*dx+dy*dy;if(q<900)cand.push([q,d])}
  cand.sort((a,b)=>a[0]-b[0]);
- for(const[q,d]of cand.slice(0,Math.round((inI?36:24)*PERF.t.detail))){const dist=Math.sqrt(q); // scaler-capped detail patches
+ for(const[q,d]of cand.slice(0,Math.round((inI?20:12)*PERF.t.detail))){const dist=Math.sqrt(q); // scaler-capped detail patches
   const is2k=d[0]>=1000,idx=is2k?d[0]-1000:d[0];
   const img=is2k?DETAIL2000[Math.floor(idx/200)]:DETAIL1000[Math.floor(idx/100)];
   if(!img||!img.complete||!img.naturalWidth)continue;
@@ -503,9 +503,229 @@ function drawProps(list,t){
     if(sec<.7||sec>5.58)ai=0;else if(sec<2.35){ai=1;fl=true}else if(sec<3.93)ai=2;else ai=1;
     drawBillboard('truck-angles',ai,p[1],p[2],2.3*(p[3]||1),fl,.94,.85,1,0)}
    else drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,1,sway)}}
+// --- WebGL 3D world renderer (lag fix) ---
+// The lag was Canvas2D: hundreds of clipped drawImage calls per frame for
+// ground cells, wall strips, sky segments and ceiling cells, each resampling
+// a big photo atlas. Now sky, ground, house and interior floor/ceiling/walls
+// are real 3D geometry with the SAME photos as textures, batched by texture
+// into ~15 GPU draw calls. Static scene geometry is built once and cached
+// (rebuilt only when a texture finishes loading); only matrices update per
+// frame. Canvas2D remains for photo billboard props, aliens, avatar/gun and
+// HUD on a transparent canvas above. Fallback: no WebGL -> old 2D path.
+const GL3D=(()=>{
+ const glCv=document.getElementById('gl');
+ let gl=null;try{gl=glCv.getContext('webgl',{alpha:false,antialias:false,depth:true,stencil:false,powerPreference:'high-performance'})}catch(e){}
+ if(!gl)return{ok:false,render(){}};
+ const VS=`attribute vec3 aPos;attribute vec2 aUv;attribute vec4 aCol;attribute float aFog;
+ uniform mat4 uMVP;uniform vec3 uOff;uniform float uFish;
+ varying vec2 vUv;varying vec4 vCol;varying float vDepth;varying float vFog;
+ void main(){vec4 p=uMVP*vec4(aPos+uOff,1.0);vDepth=p.w;
+  vec2 ndc=p.xy/max(p.w,0.0001);
+  p.xy*=1.0+uFish*dot(ndc,ndc);
+  gl_Position=p;vUv=aUv;vCol=aCol;vFog=aFog;}`;
+ const FS=`precision mediump float;
+ uniform sampler2D uTex;uniform vec3 uFogCol;uniform float uFogDen;
+ varying vec2 vUv;varying vec4 vCol;varying float vDepth;varying float vFog;
+ void main(){vec4 c=texture2D(uTex,vUv)*vCol;
+  float f=(1.0-exp(-vDepth*uFogDen))*vFog;
+  c.rgb=mix(c.rgb,uFogCol,clamp(f,0.0,1.0));
+  gl_FragColor=c;}`;
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));return null}return s}
+ const prog=gl.createProgram(),vs=shader(gl.VERTEX_SHADER,VS),fs=shader(gl.FRAGMENT_SHADER,FS);
+ if(!vs||!fs)return{ok:false,render(){}};
+ gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return{ok:false,render(){}};
+ gl.useProgram(prog);
+ const A={pos:gl.getAttribLocation(prog,'aPos'),uv:gl.getAttribLocation(prog,'aUv'),
+  col:gl.getAttribLocation(prog,'aCol'),fog:gl.getAttribLocation(prog,'aFog')};
+ const U={mvp:gl.getUniformLocation(prog,'uMVP'),off:gl.getUniformLocation(prog,'uOff'),
+  fish:gl.getUniformLocation(prog,'uFish'),tex:gl.getUniformLocation(prog,'uTex'),
+  fogCol:gl.getUniformLocation(prog,'uFogCol'),fogDen:gl.getUniformLocation(prog,'uFogDen')};
+ const buf=gl.createBuffer(),aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+ const white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,white);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
+ const texCache=new Map();
+ function makeTex(source){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+  const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
+  const pot=(w&(w-1))===0&&(h&(h-1))===0;
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  if(pot){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+   gl.generateMipmap(gl.TEXTURE_2D);
+   if(aniso)gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,
+    Math.min(4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}
+  else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  return t}
+ function texFor(img,region,potSize){
+  if(!img||!img.complete||!img.naturalWidth)return null;
+  const key=(img._url||img.src)+'|'+(region?region.join(','):'full')+'|'+(potSize||0);
+  if(texCache.has(key))return texCache.get(key);
+  let src=img;
+  if(region){const c=document.createElement('canvas');c.width=potSize||256;c.height=potSize||256;
+   c.getContext('2d').drawImage(img,region[0],region[1],region[2],region[3],0,0,c.width,c.height);src=c}
+  const t=makeTex(src);texCache.set(key,t);return t}
+ // geometry batches grouped by texture; vertex = x,y,z,u,v,r,g,b,a,fog (11)
+ function builder(){const batches=new Map();
+  function get(key,tex,transparent,off){
+   if(!batches.has(key))batches.set(key,{tex,transparent:!!transparent,off:off||null,v:[]});
+   return batches.get(key)}
+  // corners BL,BR,TR,TL; uvRect [u0,v0,u1,v1] (v up, flipY textures)
+  function quad(key,tex,c,col,opt){opt=opt||{};const b=get(key,tex,opt.transparent,opt.off);
+   const[r,g,bl,a]=col||[1,1,1,1],fog=opt.fog==null?1:opt.fog;
+   let[u0,v0,u1,v1]=opt.uv||[0,0,1,1];
+   if(opt.flip===1)[u0,u1]=[u1,u0];else if(opt.flip===2)[v0,v1]=[v1,v0];
+   else if(opt.flip===3){[u0,u1]=[u1,u0];[v0,v1]=[v1,v0]}
+   const uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+   for(const i of[0,1,2,0,2,3])b.v.push(c[i][0],c[i][1],c[i][2],uv[i][0],uv[i][1],r,g,bl,a,fog)}
+  function tri(key,tex,c,col,opt){opt=opt||{};const b=get(key,tex,opt.transparent,opt.off);
+   const[r,g,bl,a]=col||[1,1,1,1],uv=[[0,0],[1,0],[.5,1]];
+   for(let i=0;i<3;i++)b.v.push(c[i][0],c[i][1],c[i][2],uv[i][0],uv[i][1],r,g,bl,a,opt.fog==null?1:opt.fog)}
+  function solid(c,col,fog){quad('solid',white,c,col,{fog})}
+  function finish(){const out=[];
+   for(const b of batches.values())if(b.v.length){const data=new Float32Array(b.v);
+    const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); // uploaded once, cached
+    out.push({tex:b.tex,transparent:b.transparent,off:b.off,vbo,count:b.v.length/11})}
+   out.sort((a,b)=>(a.transparent?1:0)-(b.transparent?1:0));return out}
+  return{quad,tri,solid,finish}}
+ const groundTex=i=>texFor(GROUND,[(i%4)*256,Math.floor(i/4)*256,256,256],256);
+ function groundQuadGL(B,x,y,w,d,tile,shade){
+  const tex=groundTex(tile),flip=Math.floor(hash(x*1.3,y*1.7)*4);
+  const c=[[x,y,0],[x+w,y,0],[x+w,y+d,0],[x,y+d,0]];
+  if(tex)B.quad('g'+tile,tex,c,[shade,shade,shade,1],{flip});
+  else B.solid(c,[.32,.29,.23,1])}
+ function buildYard(){const B=builder();
+  // sky panorama cylinder + spire layer, centred on player via batch offset
+  const pano=texFor(PANO),spires=texFor(SPIRES),N=48;
+  for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,u0=i/N,u1=(i+1)/N;
+   const seg=(R,z0,z1)=>[[Math.sin(a0)*R,Math.cos(a0)*R,z0],[Math.sin(a1)*R,Math.cos(a1)*R,z0],
+    [Math.sin(a1)*R,Math.cos(a1)*R,z1],[Math.sin(a0)*R,Math.cos(a0)*R,z1]];
+   if(pano)B.quad('sky',pano,seg(190,-20,88),[1,1,1,1],{fog:0,off:'player',uv:[u0,0,u1,1]});
+   if(spires)B.quad('spires',spires,seg(150,-14,44),[1,1,1,.96],
+    {fog:0,off:'player',transparent:true,uv:[u0,0,u1,1]})}
+  // ground: one 7m photo-tile quad per cell, batched by tile (was ~390
+  // clipped Canvas2D draws). Same tile logic/look as the 2D groundGrid.
+  const groundCell=(x,y,sz)=>{
+   let tile;const h=hash(x,y);
+   if(Math.abs(x+2)<5&&y<8&&y>-42)tile=h<.6?1:14;
+   else if(x>-32&&x<28&&y>-36&&y<32)
+    tile=h<.22?0:h<.40?2:h<.55?3:h<.68?4:h<.78?6:h<.88?7:h<.95?8:15;
+   else tile=[4,3,5,15,2,7][Math.floor(hash(x*.7,y*.7)*6)];
+   groundQuadGL(B,x,y,sz,sz,tile,.96)};
+  for(let x=-84;x<84;x+=7)for(let y=-84;y<84;y+=7)
+   if(x<-35||x>=35||y<-35||y>=35)groundCell(x,y,7);
+  for(let x=-35;x<35;x+=3.5)for(let y=-35;y<35;y+=3.5)groundCell(x,y,3.5);
+  // house box: photo facades all sides (depth-tested, no angle switching)
+  const front=texFor(TEX['house-front']),side=texFor(TEX['house-side']),back=texFor(TEX['house-back']);
+  const{x0,x1,y0,y1,h}=HOUSE;
+  const wall=(key,tex,ax,ay,bx,by,shade)=>{const n=6;
+   for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;
+    const c=[[ax+(bx-ax)*t0,ay+(by-ay)*t0,0],[ax+(bx-ax)*t1,ay+(by-ay)*t1,0],
+     [ax+(bx-ax)*t1,ay+(by-ay)*t1,h],[ax+(bx-ax)*t0,ay+(by-ay)*t0,h]];
+    if(tex)B.quad(key,tex,c,[shade,shade,shade,1],{uv:[t0,0,t1,1]});
+    else B.solid(c,[.45,.42,.38,1])}};
+  wall('hfront',front,x0,y0,x1,y0,1);
+  wall('hback',back,x1,y1,x0,y1,.92);
+  wall('hside',side,x0,y1,x0,y0,.94);
+  wall('hside',side,x1,y0,x1,y1,.94);
+  // roof slopes + porch roof/floor/steps (solid shaded geometry)
+  B.solid([[-9.6,9.6,9.5],[9.6,9.6,9.5],[9.6,18,12],[-9.6,18,12]],[.29,.20,.16,1]);
+  B.solid([[9.6,26.4,9.5],[-9.6,26.4,9.5],[-9.6,18,12],[9.6,18,12]],[.24,.17,.13,1]);
+  const porchTex=groundTex(10);
+  if(porchTex)B.quad('g10',porchTex,[[-9.4,6.6,.06],[9.4,6.6,.06],[9.4,10.2,.06],[-9.4,10.2,.06]],[.9,.9,.9,1]);
+  B.solid([[-9.6,6.4,3.5],[9.6,6.4,3.5],[9.6,10.2,4.3],[-9.6,10.2,4.3]],[.23,.18,.15,1]);
+  B.tri('solid',white,[[-9.6,6.4,3.5],[-9.6,10.2,4.3],[-9.6,10.2,3.5]],[.18,.15,.12,1]);
+  B.tri('solid',white,[[9.6,10.2,4.3],[9.6,6.4,3.5],[9.6,10.2,3.5]],[.18,.15,.12,1]);
+  for(let i=0;i<3;i++){const sy=5.4+i*.45,sz=.06+i*.14;
+   B.solid([[-1.6,sy,sz],[1.6,sy,sz],[1.6,sy+.5,sz],[-1.6,sy+.5,sz]],[.34,.28,.23,1])}
+  return B.finish()}
+ function buildInterior(){const B=builder(),ox=zoneOX(),zone=zoneOf();
+  // floor photo tiles
+  for(let x=ox-INT_HALF;x<ox+INT_HALF;x+=7.6)for(let y=-INT_HALF;y<INT_HALF;y+=7.6){
+   const tile=zone==='base'?(hash(x,y)<.65?12:4):(hash(x,y)<.78?11:13);
+   const tex=groundTex(tile),c=[[x,y,0],[x+7.6,y,0],[x+7.6,y+7.6,0],[x,y+7.6,0]];
+   if(tex)B.quad('g'+tile,tex,c,[.92,.92,.92,1],{flip:Math.floor(hash(x,y*2)*4)});
+   else B.solid(c,[.25,.22,.18,1])}
+  // panorama ceiling, one quad
+  const pano=texFor(PANO);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+   const cx0=ox-INT_HALF+i*INT_HALF/2,cy0=-INT_HALF+j*INT_HALF/2,cs=INT_HALF/2;
+   const ceil=[[cx0,cy0,3.25],[cx0+cs,cy0,3.25],[cx0+cs,cy0+cs,3.25],[cx0,cy0+cs,3.25]];
+   if(pano)B.quad('sky',pano,ceil,[.82,.82,.82,1],{uv:[i/4,.25+j/8,(i+1)/4,.25+(j+1)/8]});
+   else B.solid(ceil,[.16,.14,.12,1])}
+  // walls: one quad per wall segment (was a strip every 1.2m) + pano band
+  const bandTex=texFor(PANO,[0,120,640,300],256);
+  for(const w of zoneWalls()){const q=w[4];
+   const tex=texFor(TEX['interior-walls'],[(q%2)*512,Math.floor(q/2)*512,512,512],256);
+   const len=Math.hypot(w[2]-w[0],w[3]-w[1]),n=Math.max(1,Math.ceil(len/4));
+   for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;
+    const ax=w[0]+(w[2]-w[0])*t0,ay=w[1]+(w[3]-w[1])*t0,bx=w[0]+(w[2]-w[0])*t1,by=w[1]+(w[3]-w[1])*t1;
+    const c=[[ax,ay,0],[bx,by,0],[bx,by,2.35],[ax,ay,2.35]];
+    if(tex)B.quad('wall'+q,tex,c,[.98,.98,.98,1],{uv:[t0,0,t1,1]});else B.solid(c,[.35,.33,.30,1]);
+    const bc=[[ax,ay,2.35],[bx,by,2.35],[bx,by,3.25],[ax,ay,3.25]];
+    if(bandTex)B.quad('band',bandTex,bc,[.95,.95,.95,1],{uv:[t0,0,t1,1]});else B.solid(bc,[.2,.2,.22,1])}}
+  return B.finish()}
+ // matrices (column-major)
+ function mul(a,b){const o=new Float32Array(16);
+  for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;
+   for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
+ function mvp(){const aspect=W/H,f=1/Math.tan(fovNow()*Math.PI/360),near=.1,far=420;
+  const proj=new Float32Array([f,0,0,0, 0,f*aspect,0,0,
+   0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0]);
+  const bobY=P.bobAmt-P.land-(stance===1?.45:stance===2?.85:0);
+  const eye=[P.x,P.y,1.28+P.z-bobY],el=Math.atan(P.pitch);
+  const fwd=[Math.sin(P.yaw)*Math.cos(el),Math.cos(P.yaw)*Math.cos(el),Math.sin(el)];
+  let right=[Math.cos(P.yaw),-Math.sin(P.yaw),0];
+  let up=[right[1]*fwd[2]-right[2]*fwd[1],right[2]*fwd[0]-right[0]*fwd[2],right[0]*fwd[1]-right[1]*fwd[0]];
+  const roll=(TRACK.lean*.045+TRACK.turn*.012)*(1-P.ads*.8),cr=Math.cos(roll),sr=Math.sin(roll);
+  const r2=right.map((v,i)=>v*cr+up[i]*sr),u2=up.map((v,i)=>v*cr-right[i]*sr);
+  right=r2;up=u2;
+  const view=new Float32Array([
+   right[0],up[0],-fwd[0],0, right[1],up[1],-fwd[1],0, right[2],up[2],-fwd[2],0,
+   -(right[0]*eye[0]+right[1]*eye[1]+right[2]*eye[2]),
+   -(up[0]*eye[0]+up[1]*eye[1]+up[2]*eye[2]),
+   fwd[0]*eye[0]+fwd[1]*eye[1]+fwd[2]*eye[2],1]);
+  return mul(proj,view)}
+ let cacheKey='',cacheBatches=null,drawCalls=0;
+ function readySig(){return[PANO,SPIRES,GROUND,TEX['house-front'],TEX['house-side'],
+   TEX['house-back'],TEX['interior-walls']].map(i=>i&&i.complete&&i.naturalWidth?1:0).join('')}
+ function render(){
+  if(glCv.width!==W||glCv.height!==H){glCv.width=W;glCv.height=H}
+  gl.viewport(0,0,W,H);
+  const inside=inHouse();
+  gl.clearColor(inside?.05:.36,.34,.30,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const key=(inside?zoneOf():'yard')+'|'+readySig();
+  if(key!==cacheKey){cacheKey=key;cacheBatches=inside?buildInterior():buildYard()}
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.disable(gl.CULL_FACE);
+  gl.uniformMatrix4fv(U.mvp,false,mvp());
+  gl.uniform1f(U.fish,.20*(1-P.ads*.88));
+  if(inside){gl.uniform3f(U.fogCol,.07,.06,.05);gl.uniform1f(U.fogDen,.006)}
+  else{gl.uniform3f(U.fogCol,.66,.65,.60);gl.uniform1f(U.fogDen,.0038)}
+  gl.uniform1i(U.tex,0);gl.activeTexture(gl.TEXTURE0);
+  const stride=11*4;drawCalls=0;
+  for(const b of cacheBatches){
+   gl.bindTexture(gl.TEXTURE_2D,b.tex);
+   gl.bindBuffer(gl.ARRAY_BUFFER,b.vbo);
+   gl.enableVertexAttribArray(A.pos);gl.vertexAttribPointer(A.pos,3,gl.FLOAT,false,stride,0);
+   gl.enableVertexAttribArray(A.uv);gl.vertexAttribPointer(A.uv,2,gl.FLOAT,false,stride,12);
+   gl.enableVertexAttribArray(A.col);gl.vertexAttribPointer(A.col,4,gl.FLOAT,false,stride,20);
+   gl.enableVertexAttribArray(A.fog);gl.vertexAttribPointer(A.fog,1,gl.FLOAT,false,stride,36);
+   if(b.off==='player')gl.uniform3f(U.off,P.x,P.y,0);else gl.uniform3f(U.off,0,0,0);
+   gl.drawArrays(gl.TRIANGLES,0,b.count);drawCalls++}
+ }
+ return{ok:true,render,get drawCalls(){return drawCalls}};
+})();
 function drawHouse(){
  // sides + back first, then hero front facade in vertical strips (perspective-correct)
  // live angle switching: only facades facing the player are drawn (no see-through mistakes)
+ if(!GL3D.ok){ // facades/roof/porch base are WebGL 3D geometry now
  if(P.x<HOUSE.x0+2)texWall(HOUSE.x0,HOUSE.y1,HOUSE.x0,HOUSE.y0,HOUSE.h,TEX['house-side'],0,0,1024,978,.96);
  if(P.x>HOUSE.x1-2)texWall(HOUSE.x1,HOUSE.y0,HOUSE.x1,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1024,978,.96);
  if(P.y>HOUSE.y1-4)texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-back'],0,0,1024,978,.95);
@@ -518,6 +738,7 @@ function drawHouse(){
  quad([project(-9.6,6.4,3.5),project(9.6,6.4,3.5),project(9.6,10.2,4.3),project(-9.6,10.2,4.3)],'#3a2e26',.97);
  quad([project(-9.6,6.4,3.5),project(-9.6,10.2,4.3),project(-9.6,10.2,3.5)],'#2e251f',.95);
  quad([project(9.6,10.2,4.3),project(9.6,6.4,3.5),project(9.6,10.2,3.5)],'#2e251f',.95);
+ }
  ctx.strokeStyle='#cfc8ba';ctx.lineCap='round';
  for(const px of[-8.8,-5.5,-2.2,2.2,5.5,8.8]){const a=project(px,6.8,0),b=project(px,6.8,3.5);
   if(a&&b){ctx.lineWidth=Math.max(2,260/a.ry*DPR);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
@@ -534,9 +755,10 @@ function drawHouse(){
   texQuad(TEX['house-front'],[hinge,edge,edgeT,hingeT],430,520,120,300,.98); // swung-open door panel (photo)
   quad([project(-1.15,10,.02),project(1.15,10,.02),project(1.7,6.8,.02),project(-1.7,6.8,.02)],'rgba(255,196,110,.20)',1)} // light spill on porch
  // porch steps center
- for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,256,512,256,256,'#55483c');
+ if(!GL3D.ok)for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,256,512,256,256,'#55483c');
 }
 function drawYard(t){
+ if(!GL3D.ok){ // sky panorama + ground are WebGL 3D geometry now
  // Panorama photo covers all far distance: sci-fi sky + mountains wrap the
  // horizon seamlessly (image edges cross-faded tileable). Yaw scrolls it,
  // pitch shifts the horizon, ADS/scope zooms into it. 3D is only near field.
@@ -593,6 +815,7 @@ function drawYard(t){
   if(h<.88)return GT(7);   // fallen leaves
   if(h<.95)return GT(8);   // rocks/pebbles
   return GT(15)});         // mossy earth
+ }
  // puddles
  for(const[px,py]of[[-7,-16],[8,-24],[-14,-30],[15,-8],[3,-36]]){
   const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
@@ -684,6 +907,7 @@ function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w,3*DPR);
   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w*b.hp/100,3*DPR)}}
 function drawInterior(t){const ox=zoneOX();
+ if(!GL3D.ok){ // floor/ceiling/walls are WebGL 3D geometry now
  ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
  // floor: worn boards / debris texture (basement: concrete/ash)
  groundGrid(ox-INT_HALF,ox+INT_HALF,-INT_HALF,INT_HALF,4,(x,y)=>zoneOf()==='base'
@@ -702,6 +926,7 @@ function drawInterior(t){const ox=zoneOX();
   texWall(w[0],w[1],w[2],w[3],2.35,TEX['interior-walls'],(q%2)*512,Math.floor(q/2)*512,512,512,.98);
   // panorama wall band: alien sky/mountains wrap the top of every wall
   texWall(w[0],w[1],w[2],w[3],.9,PANO,q*640,120,640,300,.95,2.35)}
+ }
  // doorway darkness + daylight shafts from broken windows
  ctx.fillStyle='rgba(215,225,230,.10)';
  for(const[wx,wy]of[[479,-11],[521,11],[489,21],[511,-21]]){
@@ -711,18 +936,14 @@ function drawInterior(t){const ox=zoneOX();
  // lived-in practical lighting: warm lamp/TV flicker, cool kitchen/laundry
  // fluorescent buzz, wood-floor sheen streaks toward windows
  const flick=.92+.08*Math.sin(t*23)+ (hash(Math.floor(t*7),3)>.92?-.25:0);
- const warm=ctx.createRadialGradient(W*.32,H*.42,10,W*.32,H*.42,H*.9);
- warm.addColorStop(0,'rgba(255,190,110,'+(.20*flick)+')');warm.addColorStop(1,'rgba(255,160,80,0)');
- ctx.fillStyle=warm;ctx.fillRect(0,0,W,H);
- const tv=ctx.createRadialGradient(W*.68,H*.48,8,W*.68,H*.48,H*.62);
+ ctx.fillStyle='rgba(255,190,110,'+(.07*flick)+')';ctx.fillRect(0,0,W,H); // lag fix: flat practical-light tint, was 2 fullscreen radial gradients/frame
  const tvf=.75+.25*Math.sin(t*9.3)*Math.sin(t*3.7);
- tv.addColorStop(0,'rgba(150,190,255,'+(.16*tvf)+')');tv.addColorStop(1,'rgba(120,170,255,0)');
- ctx.fillStyle=tv;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(150,190,255,'+(.05*tvf)+')';ctx.fillRect(W*.45,0,W*.55,H);
  if(P.x-zoneOX()>0||zoneOf()==='base'){const fl2=ctx.createLinearGradient(0,0,0,H*.5);
   fl2.addColorStop(0,'rgba(190,230,210,'+(.13*flick)+')');fl2.addColorStop(1,'rgba(190,230,210,0)');
   ctx.fillStyle=fl2;ctx.fillRect(0,0,W,H*.5)} // kitchen/laundry fluorescent
  ctx.save();ctx.globalCompositeOperation='lighter';
- for(let i=0;i<7;i++){const sx=W*(.12+i*.13)+Math.sin(t*.4+i)*6*DPR;
+ for(let i=0;i<3;i++){const sx=W*(.18+i*.28)+Math.sin(t*.4+i)*6*DPR;
   const sheen=ctx.createLinearGradient(sx,H*.62,sx+W*.05,H);
   sheen.addColorStop(0,'rgba(255,225,180,0)');sheen.addColorStop(.5,'rgba(255,225,180,.07)');sheen.addColorStop(1,'rgba(255,225,180,0)');
   ctx.fillStyle=sheen;ctx.beginPath();ctx.moveTo(sx,H*.62);ctx.lineTo(sx+W*.035,H*.62);ctx.lineTo(sx+W*.09,H);ctx.lineTo(sx-W*.02,H);ctx.fill()}
@@ -751,6 +972,8 @@ function buildOverlay(){overlayDirty=false;overlayCv=document.createElement('can
  const fe=c.createLinearGradient(0,0,W*.10,0);fe.addColorStop(0,'rgba(0,0,0,.45)');fe.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=fe;c.fillRect(0,0,W*.10,H);
  const fe2=c.createLinearGradient(W,0,W*.90,0);fe2.addColorStop(0,'rgba(0,0,0,.45)');fe2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=fe2;c.fillRect(W*.90,0,W*.10,H)}
 function draw(){const t=performance.now()/1000;
+ ctx.clearRect(0,0,W,H); // 2D layer is transparent over the WebGL world
+ if(GL3D.ok)GL3D.render();
  if(inHouse())drawInterior(t);else drawYard(t);
  // grenade explosions
  grenadeFx=grenadeFx.filter(g=>t-g.t<.7);
@@ -771,7 +994,7 @@ function draw(){const t=performance.now()/1000;
  for(const f of fx3d){const age=(t-f.t)/f.life,p=project(f.x+f.vx*(t-f.t),f.y+f.vy*(t-f.t),f.z+f.vz*(t-f.t)-1.2*(t-f.t)*(t-f.t));
   if(p){ctx.fillStyle='rgba('+f.col+','+(1-age)+')';
    ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,f.r*(1-age)*90/p.ry*DPR),0,7);ctx.fill()}}
- if(Math.random()<.25)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
+ if(Math.random()<.08)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
   vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.25,t,life:2.6,r:.035,col:'140,255,190'}); // ambient alien spores
  // interior window light: original procedural sun shafts + dust (reference: bright window pools)
  if(inHouse()&&zoneOf()!=='base'){ctx.save();ctx.globalCompositeOperation='screen';
@@ -785,14 +1008,14 @@ function draw(){const t=performance.now()/1000;
   ctx.restore()}
  // subtle 3D filler: grass blades + dust motes near camera, scaler-capped
  if(!inHouse()&&PERF.t.fx>0){ctx.lineCap='round';
-  const gn=Math.round(46*PERF.t.fx);
+  const gn=Math.round(26*PERF.t.fx);
   for(let i=0;i<gn;i++){const gx=P.x+((hash(i,Math.floor(P.x/3))-.5)*22),gy=P.y+((hash(i*3,Math.floor(P.y/3))-.5)*22);
    const b=project(gx,gy,0),tp=project(gx+Math.sin(t*1.7+i)*.06,gy,.34+hash(i,9)*.3);
    if(b&&tp&&b.ry<26){ctx.strokeStyle='rgba(96,110,62,'+Math.max(.12,.55-b.ry/50)+')';
     ctx.lineWidth=Math.max(1,26/b.ry*DPR*.4);ctx.beginPath();ctx.moveTo(b.x,b.y);
     ctx.quadraticCurveTo(b.x+(tp.x-b.x)*.4,b.y+(tp.y-b.y)*.6,tp.x,tp.y);ctx.stroke()}}
   ctx.fillStyle='rgba(232,226,205,.35)';
-  const dn=Math.round(26*PERF.t.fx);
+  const dn=Math.round(14*PERF.t.fx);
   for(let i=0;i<dn;i++){const dx=(hash(i,53)*W+t*(9+i%5)*DPR)%W,dy=(hash(i,59)*H*.72+t*6*DPR)%(H*.72);
    ctx.globalAlpha=.10+.16*hash(i,61);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,67)*1.6)*DPR,0,7);ctx.fill()}
   ctx.globalAlpha=1}
@@ -837,17 +1060,15 @@ function draw(){const t=performance.now()/1000;
   ctx.restore()}
  // fog / grade: grey fog outside, dim inside
  if(inHouse()){ctx.fillStyle='rgba(18,16,12,.34)';ctx.fillRect(0,0,W,H)}
- else{const fog=ctx.createLinearGradient(0,H*.08,0,H*.85);
-  fog.addColorStop(0,'rgba(168,170,164,0)');fog.addColorStop(.45,'rgba(168,170,164,.22)');fog.addColorStop(.75,'rgba(168,170,164,.12)');fog.addColorStop(1,'rgba(168,170,164,0)');
-  ctx.fillStyle=fog;ctx.fillRect(0,H*.08,W,H*.77);
+ else{ctx.fillStyle='rgba(168,170,164,.06)';ctx.fillRect(0,0,W,H); // GL distance fog replaces fullscreen gradient
   ctx.fillStyle='rgba(225,224,216,.55)';
   for(let i=0;i<24;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  // muzzle light spills onto room/yard + fine bodycam grain (quality pass)
  if(flash>0){const mg=ctx.createRadialGradient(W*.56,H*.72,10,W*.56,H*.72,H*.75);
   mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H)}
- ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<36*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
- ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<28*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<14*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<10*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
  // chromatic aberration + fisheye vignette: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
@@ -1022,7 +1243,7 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   else if(load<17.2&&this.level>0&&this.cool===0){this.level--;this.cool=300;this.apply()}}, // recover slow
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(innerWidth*DPR);
-   H=cv.height=Math.round(innerHeight*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
+   H=cv.height=Math.round(innerHeight*DPR);const g=document.getElementById('gl');g.width=W;g.height=H;ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
 window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
