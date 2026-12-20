@@ -515,6 +515,7 @@ void GameRenderer::renderPostProcess() {
     setF("lensDistortion", _film.lensDistortion);
     setF("chromaticAberration",
          budget.chromaticAberration ? _film.chromaticAberration : 0.f);
+    setF("fxaaAmt", 1.0f);  // quality fix: FXAA on (quality::High)
 
     Renderer::DrawParameters wdp;
     wdp.start = 0;

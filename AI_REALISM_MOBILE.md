@@ -125,3 +125,36 @@ exposure no-pump, atmosphere, wetness, budgets, face identity/LOD)
 Shaders are desktop GLSL 330 like the rest; not visually verified
 in a running build (no game assets/build env here), GLES3 port is
 part of the Android step.
+
+## FPS open-world + assault rifle + bodycam + fast movement + quality
+
+- `rwengine/src/core/FpsMode.hpp` — first-person camera (yaw/pitch clamp,
+  stance eye height, head bob, ADS/sprint FOV), original procedural
+  assault-rifle viewmodel (16 named boxes, no external assets), full-auto
+  750rpm, 30+90 ammo, reload/dry-fire, ADS blend, hip/ADS spread, recoil
+  pattern+recovery, muzzle flash, tracers, damage falloff/headshot,
+  ray-sphere/AABB hit tests, hip/ADS/sprint/reload viewmodel poses,
+  crosshair gap. Open world unchanged; FPS toggles off (vehicles).
+- **Bodycam POV (default in FPS):** 115° very wide FOV, chest height
+  1.35m, fisheye barrel distortion + edge chromatic aberration +
+  vignette (post-shader uniforms), sway/breathing, tilt into strafes and
+  turns, footstep/landing jolt, hands/rifle low in frame, optional
+  REC-blink + timestamp + battery HUD overlay (toggle).
+- **Fast movement (toggle, comfort cap):** sprint 9.5 m/s, slide 11,
+  dash 14 (0.28s, 1.6s cooldown), ADS 0.16s, responsive touch look
+  (1.6x hip / 0.85x ADS), FOV kick at speed, speed-matched motion blur.
+  Comfort mode caps FOV kick/blur.
+- `rwengine/src/render/Quality.hpp` — Low/Medium/High/Ultra presets:
+  render scale 0.6–1.25, anisotropy 2–16x, mip bias, FXAA, draw-distance
+  factor, LOD bias, vehicle distance, scatter density; auto-quality with
+  hysteresis (never auto-supersamples). Wired now: 8x anisotropy + mip
+  bias in `LoaderTXD.cpp` (was none — blurry roads), FXAA in post shader
+  + uniform in `GameRenderer.cpp` (was no AA — jagged edges).
+- Mobile: touch FIRE/ADS zones drive rifle; perf scaler + auto quality
+  protect frame rate; bodycam is uniforms only.
+
+Limits: viewmodel/HUD/tracer drawing + world raycast binding still need
+renderer/platform wiring (logic + geometry + poses tested); shaders
+desktop GLSL 330 (GLES3 port = Android step); not visually verified in a
+running build (no game assets/build env here); legitimate game copy
+required, no GTA assets included.

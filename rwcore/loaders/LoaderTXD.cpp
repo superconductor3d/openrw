@@ -137,6 +137,16 @@ static std::unique_ptr<TextureData> createTexture(
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
                     GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, texFilter);
+    // Quality fix: anisotropic filtering (was missing -- roads/walls
+    // blurred at grazing angles). 8x default (quality::Preset::High),
+    // clamped to GPU max; slight negative mip bias for sharpness.
+    {
+        GLfloat maxAniso = 1.0f;
+        glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAniso);
+        GLfloat aniso = std::min(8.0f, std::max(1.0f, maxAniso));
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -0.5f);
+    }
 
     GLenum texwrap = GL_REPEAT;
     switch (texNative.wrapU) {

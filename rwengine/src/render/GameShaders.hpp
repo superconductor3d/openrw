@@ -512,6 +512,7 @@ struct DefaultPostProcess {
             uniform float dofTaps;
             uniform float lensDistortion;
             uniform float chromaticAberration; // texels at edge
+            uniform float fxaaAmt;   // 0 off .. 1 full FXAA (quality fix)
 
             out vec4 outColour;
 
@@ -530,6 +531,36 @@ struct DefaultPostProcess {
                 return vec3(texture(colour, clamp(uv + off, 0.001, 0.999)).r,
                             texture(colour, uv).g,
                             texture(colour, clamp(uv - off, 0.001, 0.999)).b);
+            }
+
+            // FXAA (quality fix: was no AA at all, jagged edges).
+            // Luma edge detect, blend along edge direction.
+            vec3 fxaa(vec2 uv, vec2 texel) {
+                vec3 rgbNW = texture(colour, uv + vec2(-1.0,-1.0)*texel).rgb;
+                vec3 rgbNE = texture(colour, uv + vec2( 1.0,-1.0)*texel).rgb;
+                vec3 rgbSW = texture(colour, uv + vec2(-1.0, 1.0)*texel).rgb;
+                vec3 rgbSE = texture(colour, uv + vec2( 1.0, 1.0)*texel).rgb;
+                vec3 rgbM  = texture(colour, uv).rgb;
+                vec3 lumaW = vec3(0.299, 0.587, 0.114);
+                float lNW = dot(rgbNW, lumaW), lNE = dot(rgbNE, lumaW);
+                float lSW = dot(rgbSW, lumaW), lSE = dot(rgbSE, lumaW);
+                float lM  = dot(rgbM, lumaW);
+                float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+                float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+                if (lMax - lMin < max(0.0312, lMax * 0.125)) return rgbM;
+                vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)),
+                                 ((lNW + lSW) - (lNE + lSE)));
+                float dirReduce = max((lNW + lNE + lSW + lSE) * 0.03125,
+                                      0.0078125);
+                float rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+                dir = clamp(dir * rcp, vec2(-8.0), vec2(8.0)) * texel;
+                vec3 a = 0.5 * (texture(colour, uv + dir * (1.0/3.0 - 0.5)).rgb +
+                                texture(colour, uv + dir * (2.0/3.0 - 0.5)).rgb);
+                vec3 b = a * 0.5 + 0.25 *
+                    (texture(colour, uv + dir * -0.5).rgb +
+                     texture(colour, uv + dir *  0.5).rgb);
+                float lB = dot(b, lumaW);
+                return (lB < lMin || lB > lMax) ? a : b;
             }
 
             void main() {
@@ -578,6 +609,12 @@ struct DefaultPostProcess {
                         }
                         rgb = mix(rgb, blur / float(dfTaps), coc * 0.85);
                     }
+                }
+
+                // FXAA edge smoothing (samples raw colour; approx vs
+                // blurred rgb is fine and keeps edges clean).
+                if (fxaaAmt > 0.01) {
+                    rgb = mix(rgb, fxaa(uv, texel), clamp(fxaaAmt, 0.0, 1.0));
                 }
 
                 // Unsharp detail recovery (v1).
