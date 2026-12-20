@@ -556,7 +556,7 @@ function drawYard(t){
   let drawn=0;
   while(drawn<srcW){
    const segX=((sx%iw)+iw)%iw,segW=Math.min(srcW-drawn,iw-segX);
-   ctx.drawImage(PANO,segX,0,segW,ih,drawn/srcW*W,destY,segW/srcW*W+1,destH);
+   ctx.drawImage(PANO,segX,0,segW,ih,drawn/srcW*W-2,destY,segW/srcW*W+4,destH); // 2px overlap: no segment seam line
    sx+=segW;drawn+=segW}
   // ash haze band where panorama meets the yard
   const haze=ctx.createLinearGradient(0,horizonY-H*.10,0,horizonY+H*.08);
@@ -572,7 +572,7 @@ function drawYard(t){
   let sx=cx-srcW/2;const destH=ih*W/srcW*.62,destY=horizonY-destH*.92;
   ctx.save();ctx.globalAlpha=.92;let drawn=0;
   while(drawn<srcW){const segX=((sx%iw)+iw)%iw,segW=Math.min(srcW-drawn,iw-segX);
-   ctx.drawImage(SPIRES,segX,0,segW,ih,drawn/srcW*W,destY,segW/srcW*W+1,destH);
+   ctx.drawImage(SPIRES,segX,0,segW,ih,drawn/srcW*W-2,destY,segW/srcW*W+4,destH); // overlap: no seam
    sx+=segW;drawn+=segW}
   ctx.restore();
   const haze2=ctx.createLinearGradient(0,horizonY-H*.06,0,horizonY+H*.05);
