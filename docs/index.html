@@ -781,6 +781,19 @@ function draw(){const t=performance.now()/1000;
   for(let i=0;i<20;i++){const dx=(hash(i,31)*W+Math.sin(t*.35+i)*18*DPR+W)%W,dy=(hash(i,37)*H+((t*9+i*13)%H))%H;
    ctx.globalAlpha=.10+.25*hash(i,41);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,43)*1.8)*DPR,0,7);ctx.fill()}
   ctx.restore()}
+ // subtle 3D filler: grass blades + dust motes near camera, scaler-capped
+ if(!inHouse()&&PERF.t.fx>0){ctx.lineCap='round';
+  const gn=Math.round(46*PERF.t.fx);
+  for(let i=0;i<gn;i++){const gx=P.x+((hash(i,Math.floor(P.x/3))-.5)*22),gy=P.y+((hash(i*3,Math.floor(P.y/3))-.5)*22);
+   const b=project(gx,gy,0),tp=project(gx+Math.sin(t*1.7+i)*.06,gy,.34+hash(i,9)*.3);
+   if(b&&tp&&b.ry<26){ctx.strokeStyle='rgba(96,110,62,'+Math.max(.12,.55-b.ry/50)+')';
+    ctx.lineWidth=Math.max(1,26/b.ry*DPR*.4);ctx.beginPath();ctx.moveTo(b.x,b.y);
+    ctx.quadraticCurveTo(b.x+(tp.x-b.x)*.4,b.y+(tp.y-b.y)*.6,tp.x,tp.y);ctx.stroke()}}
+  ctx.fillStyle='rgba(232,226,205,.35)';
+  const dn=Math.round(26*PERF.t.fx);
+  for(let i=0;i<dn;i++){const dx=(hash(i,53)*W+t*(9+i%5)*DPR)%W,dy=(hash(i,59)*H*.72+t*6*DPR)%(H*.72);
+   ctx.globalAlpha=.10+.16*hash(i,61);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,67)*1.6)*DPR,0,7);ctx.fill()}
+  ctx.globalAlpha=1}
  drawAvatar(t);
  // dark staircase / basement: pistol + flashlight cone (bodycam reference)
  if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
