@@ -14,10 +14,10 @@
 .btn{position:absolute;pointer-events:auto;border:2px solid rgba(255,255,255,.45);background:rgba(10,14,18,.42);color:#fff;border-radius:50%;width:64px;height:64px;font:800 20px system-ui;touch-action:none;user-select:none;backdrop-filter:blur(2px);text-shadow:0 1px 3px #000}
 .btn small{display:block;font:800 8px system-ui;letter-spacing:.5px}
 #crouch{right:196px;bottom:112px;width:56px;height:56px}#prone{right:268px;bottom:30px;width:56px;height:56px}
-#grenade{right:30px;bottom:292px;width:56px;height:56px}
+#grenade{right:30px;bottom:292px;width:56px;height:56px}#scopeBtn{right:268px;bottom:112px;width:60px;height:60px}#breathBtn{right:340px;bottom:30px;width:56px;height:56px}
 @media (orientation:landscape){#ammo{bottom:118px}#health{bottom:132px}#fire{width:104px;height:104px;right:26px;bottom:20px}
 #ads{right:148px;bottom:26px}#reload{right:148px;bottom:112px}#jump{right:42px;bottom:140px}
-#crouch{right:224px;bottom:104px}#prone{right:300px;bottom:24px}#weapon{right:224px;bottom:22px}#grenade{right:42px;bottom:214px}
+#crouch{right:224px;bottom:104px}#prone{right:300px;bottom:24px}#scopeBtn{right:300px;bottom:104px}#breathBtn{right:376px;bottom:24px}#weapon{right:224px;bottom:22px}#grenade{right:42px;bottom:214px}
 #stick{width:132px;height:132px;left:30px;bottom:24px}#sprint{left:178px;bottom:28px}}
 .btn.on{background:#ffffff55}
 #fire{right:18px;bottom:22px;width:92px;height:92px;background:#c1272d99;font-size:14px}
@@ -44,7 +44,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="stick"><div id="nub"></div></div>
  <button class="btn" id="sprint">≫<small>SPRINT</small></button>
  <button class="btn" id="fire">◎<small>FIRE</small></button><button class="btn" id="ads">⌖<small>ADS</small></button>
- <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:196px;bottom:30px;width:60px;height:60px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn" style="position:absolute;top:196px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none">⛶ FULLSCREEN</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
+ <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:196px;bottom:30px;width:60px;height:60px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="scopeBtn">⊕<small id="scopeLabel">SCOPE</small></button><button class="btn" id="breathBtn">◌<small>BREATH</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn" style="position:absolute;top:196px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none">⛶ FULLSCREEN</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;text-align:center;padding:24px;font:700 18px system-ui">Rotate your phone sideways for landscape fullscreen<br><span style="font:400 14px system-ui;color:#aebccb">iPhone: tap ⛶, or Share → Add to Home Screen, then open it and turn sideways.</span></div>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
   <p class="sub">One house. One yard. Bodycam FPS — wide 115° POV, rifle or pistol, fast fluid movement, visible arms &amp; legs. A dilapidated two-story farmhouse with wraparound porch, gravel and mud yard, fog. Walk up the porch steps and go inside: graffiti rooms, peeling walls, broken windows, rusted bed frame and debris. 127 photoreal snapshots support the house, yard and interior. People are hybrid: photoreal upper body, 3D animated arms and legs. House, people and truck switch front/side/back/three-quarter photos by viewing angle. Your arms, hands and rifle are photo poses — idle, walk, sprint, ADS, fire, reload.</p>
@@ -53,7 +53,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
   <button class="cta" id="pick">📁 Pick my game folder</button>
   <button class="cta ghost" id="play">▶ Play the house</button>
   <label class="small">Look sensitivity <input type="range" id="sens" min="40" max="220" value="110"></label>
-  <label class="small">Button opacity <input type="range" id="btnOpacity" min="25" max="100" value="70"></label><label class="small">Button size <input type="range" id="btnSize" min="70" max="140" value="100"></label><label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
+  <label class="small"><input type="checkbox" id="scopeShoot"> Scope-shoot: tap SCOPE again while scoped to fire</label><label class="small">Button opacity <input type="range" id="btnOpacity" min="25" max="100" value="70"></label><label class="small">Button size <input type="range" id="btnSize" min="70" max="140" value="100"></label><label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
   <div id="bar"><div id="fill"></div></div><div id="files"></div>
   <p class="small">Phone landscape, Call of Duty Mobile layout: left joystick, big FIRE right, ADS, jump, crouch, prone, sprint, reload, weapon switch, grenade — translucent icons, opacity and size adjustable above. Drag to look, hold FIRE while looking, multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Sound starts on first tap; 🔊 button mutes. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
  </div></div>
@@ -177,7 +177,7 @@ function drawRidges(){ // distant mountain snapshot copies on the horizon
   const d=Math.hypot(x-P.x,y-P.y);if(d<150||d>460)continue;
   drawBillboard('landmarks',6,x,y,34+hash(i*7,j*7)*16,hash(i,j)<.5,.9,.8,.8,0)}}
 const P={x:0,y:-30,yaw:0,pitch:.05,vx:0,vy:0,z:0,vz:0,ads:0,sprint:0,slide:0,bob:0,land:0,roll:0};
-let weapon=0,stance=0,grenades=3,grenadeFx=[];let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
+let weapon=0,stance=0,grenades=3,grenadeFx=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=90,reloading=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let teamScore=0,enemyScore=0,playerHP=100;const bots=[];
@@ -189,7 +189,7 @@ const CELL=28,items=new Map();
 function genAround(){}
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
- const fov=115+Math.min(14,speed()*1.4)-P.ads*38;
+ const fov=115+Math.min(10,speed())-P.ads*38-(scopeOn&&!weapon?P.ads*44:0); // rifle scope zoom to ~33°
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const bobY=Math.sin(P.bob*2)*Math.min(1,speed()/4)*.014-P.land-(stance===1?.45:stance===2?.85:0); // crouch/prone eye height, subtle bob
  return{x:W/2+rx/ry*f,y:H/2-(z-1.35-P.z+bobY)/ry*f+P.pitch*f,ry,f}}
@@ -395,6 +395,28 @@ function draw(){const t=performance.now()/1000;
  tracers=tracers.filter(tr=>t-tr.t<.07);
  for(const tr of tracers){ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke()}
  drawAvatar(t);
+ // RIFLE SCOPE overlay: circular lens, reticle, reflection, sway / hold breath
+ if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
+  const swayAmp=breathHeld?.06:1,tt=performance.now()/1000;
+  scopeSway.x=Math.sin(tt*.9)*14*DPR*swayAmp;scopeSway.y=Math.cos(tt*.73)*11*DPR*swayAmp;
+  const cx2=W/2+scopeSway.x,cy2=H/2+scopeSway.y,R=Math.min(W,H)*.46;
+  ctx.save();ctx.globalAlpha=a;
+  ctx.fillStyle='rgba(0,0,0,.96)';ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx2,cy2,R,0,7,true);ctx.fill('evenodd');
+  const lens=ctx.createRadialGradient(cx2-R*.35,cy2-R*.4,R*.1,cx2,cy2,R);
+  lens.addColorStop(0,'rgba(190,220,235,.20)');lens.addColorStop(.45,'rgba(120,160,180,.05)');lens.addColorStop(.85,'rgba(0,0,0,.12)');lens.addColorStop(1,'rgba(0,0,0,.55)');
+  ctx.fillStyle=lens;ctx.beginPath();ctx.arc(cx2,cy2,R,0,7);ctx.fill();
+  ctx.strokeStyle='#0a0a0a';ctx.lineWidth=10*DPR;ctx.beginPath();ctx.arc(cx2,cy2,R,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2*DPR;
+  ctx.beginPath();ctx.arc(cx2,cy2,R*.96,Math.PI*1.05,Math.PI*1.55);ctx.stroke(); // lens reflection arc
+  ctx.strokeStyle='rgba(10,10,10,.92)';ctx.lineWidth=2*DPR;
+  ctx.beginPath();ctx.moveTo(cx2-R,cy2);ctx.lineTo(cx2+R,cy2);ctx.moveTo(cx2,cy2-R);ctx.lineTo(cx2,cy2+R);ctx.stroke();
+  ctx.fillStyle='#0a0a0a';
+  for(let i=-4;i<=4;i++){if(!i)continue;ctx.beginPath();ctx.arc(cx2+i*R*.16,cy2,3*DPR,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(cx2,cy2+i*R*.16,3*DPR,0,7);ctx.fill()} // mil dots
+  ctx.fillStyle='#ff2a20';ctx.beginPath();ctx.arc(cx2,cy2,3.5*DPR,0,7);ctx.fill();
+  ctx.font='800 '+13*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.fillText(breathHeld?'HOLDING BREATH':'4x  ·  HOLD BREATH TO STEADY',cx2-R*.42,cy2+R*.88);
+  ctx.restore()}
  // fog / grade: grey fog outside, dim inside
  if(inHouse()){ctx.fillStyle='rgba(18,16,12,.34)';ctx.fillRect(0,0,W,H)}
  else{const fog=ctx.createLinearGradient(0,H*.3,0,H*.8);
@@ -545,7 +567,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    const bs=b.team?1.7:1.5,nx=b.x+Math.sin(b.yaw)*bs*dt,ny=b.y+Math.cos(b.yaw)*bs*dt;
    if(!collides(nx,b.y))b.x=nx;if(!collides(b.x,ny))b.y=ny;
    if(Math.abs(b.x)>33||b.y<-37||b.y>6){b.x=(Math.random()-.5)*46;b.y=-26+Math.random()*30}}
-  Snd.update(dt);
+  if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
   document.getElementById('score').textContent='TEAM '+teamScore+' — '+enemyScore+' ENEMY · FIRST TO 25'}
 
  draw()}
@@ -644,7 +666,7 @@ function shoot(){if(ammo<=0){msg('RELOAD');Snd.dry();firing=0;return}ammo--;flas
  const spread=(1-P.ads)*.018;
  for(const b of bots){if(!b.team)continue;const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy);
   let ang=Math.atan2(dx,dy)-P.yaw;ang=Math.atan2(Math.sin(ang),Math.cos(ang));
-  if(d<90&&Math.abs(ang)<.035+P.ads*.01){b.hp-=P.ads>.5?50:34;msg('HIT');Snd.hit(b.hp<=0);
+  if(d<140&&Math.abs(ang)<.035+P.ads*.01+(scopeOn&&P.ads>.55?.012:0)){b.hp-=(scopeOn&&P.ads>.55)?85:(P.ads>.5?50:34);msg('HIT');Snd.hit(b.hp<=0);
    if(b.hp<=0){teamScore++;msg('ELIMINATED +1');b.hp=100;
     b.x=(Math.random()-.5)*46;b.y=-26+Math.random()*30}break}}
  tracers.push({x:W/2+(Math.random()-.5)*W*spread*4,y:H/2+(Math.random()-.5)*H*spread*4,t:performance.now()/1000})}
@@ -706,6 +728,15 @@ function throwGrenade(){if(grenades<=0){msg('NO GRENADES');return}grenades--;
   for(const b of bots)if(b.team&&Math.hypot(b.x-gx,b.y-gy)<6){b.hp-=80;
    if(b.hp<=0){teamScore++;b.hp=100;b.x=(Math.random()-.5)*46;b.y=-26+Math.random()*30;msg('GRENADE ELIMINATION +1')}}},850)}
 bind('grenade',throwGrenade);
+function scopeTap(){const scoped=scopeOn&&!weapon&&P.ads>.55;
+ if(scoped&&document.getElementById('scopeShoot').checked){shoot();return} // scope-shoot mode
+ scopeOn=scopeOn?0:1;document.getElementById('scopeLabel').textContent=scopeOn?'SCOPE ON':'SCOPE';
+ msg(scopeOn?'SCOPE ON — ADS to zoom':'SCOPE OFF');setTimeout(()=>msg(''),1400)}
+bind('scopeBtn',scopeTap);
+bind('breathBtn',()=>{breathHeld=1;breathT2=4},()=>breathHeld=0);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='v')scopeTap();
+ if(e.key==='Shift'&&P.ads>.55)breathHeld=1});
+addEventListener('keyup',e=>{if(e.key==='Shift')breathHeld=0});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g')throwGrenade();
  if(e.key.toLowerCase()==='c')setStance(1);if(e.key.toLowerCase()==='z')setStance(2)});
 function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity')||'70',
