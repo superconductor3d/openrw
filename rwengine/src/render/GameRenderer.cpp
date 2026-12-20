@@ -426,6 +426,12 @@ void GameRenderer::renderPostProcess() {
     glClear(GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
     renderer->useProgram(postProg.get());
+    const glm::ivec2& vp = getRenderer().getViewport();
+    renderer->setUniform(postProg.get(), "resolution",
+                         glm::vec2{static_cast<float>(vp.x),
+                                   static_cast<float>(vp.y)});
+    // AI-realism v1 grade strength; 0 restores the original image.
+    renderer->setUniform(postProg.get(), "realismIntensity", 1.0f);
 
     Renderer::DrawParameters wdp;
     wdp.start = 0;

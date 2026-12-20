@@ -341,12 +341,41 @@ struct DefaultPostProcess {
             in vec2 TexCoords;
             uniform sampler2D colour;
             uniform sampler2D data;
+            // AI-realism v1: set from GameRenderer::renderPostProcess.
+            uniform vec2 resolution;
+            uniform float realismIntensity; // 0 = original, 1 = full grade
 
             out vec4 outColour;
 
+            vec3 aces(vec3 x) {
+                return clamp((x * (2.51 * x + 0.03)) /
+                                 (x * (2.43 * x + 0.59) + 0.14),
+                             0.0, 1.0);
+            }
+
             void main() {
+                vec2 texel = 1.0 / max(resolution, vec2(1.0));
                 vec4 c = texture(colour, TexCoords);
-                outColour = c;
+                // Unsharp mask: recovers perceived detail from low-res
+                // textures without inventing geometry.
+                vec3 blur = texture(colour, TexCoords + vec2(texel.x, 0.0)).rgb
+                          + texture(colour, TexCoords - vec2(texel.x, 0.0)).rgb
+                          + texture(colour, TexCoords + vec2(0.0, texel.y)).rgb
+                          + texture(colour, TexCoords - vec2(0.0, texel.y)).rgb;
+                blur *= 0.25;
+                vec3 rgb = c.rgb + (c.rgb - blur) * 0.55;
+                // Gentle filmic curve + vibrance (protects skin/sky hues
+                // better than raw saturation).
+                rgb = aces(rgb * 1.12);
+                float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+                float vib = 1.0 + 0.28 * (1.0 - abs(luma - 0.5) * 2.0);
+                rgb = mix(vec3(luma), rgb, vib);
+                // Subtle vignette for depth; kept weak for gameplay clarity.
+                float d = distance(TexCoords, vec2(0.5));
+                rgb *= 1.0 - 0.18 * smoothstep(0.55, 0.95, d);
+                outColour = vec4(mix(c.rgb, clamp(rgb, 0.0, 1.0),
+                                     clamp(realismIntensity, 0.0, 1.0)),
+                                 c.a);
             })";
 };
 }  // namespace GameShaders
