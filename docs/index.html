@@ -13,16 +13,14 @@
 #msg{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);font:600 14px monospace;text-shadow:0 1px 3px #000;white-space:nowrap}
 .btn{position:absolute;pointer-events:auto;border:1.5px solid rgba(255,255,255,.34);background:rgba(10,14,18,.20);color:rgba(255,255,255,.92);border-radius:50%;width:50px;height:50px;font:800 16px system-ui;touch-action:none;user-select:none;backdrop-filter:blur(2px);text-shadow:0 1px 3px #000}
 .btn small{display:block;font:800 8px system-ui;letter-spacing:.5px}
-#crouch{right:158px;bottom:92px;width:46px;height:46px}#prone{right:216px;bottom:24px;width:46px;height:46px}
-#grenade{right:24px;bottom:228px;width:46px;height:46px}#scopeBtn{right:216px;bottom:92px;width:48px;height:48px}#breathBtn{right:274px;bottom:24px;width:46px;height:46px}
+#crouch{right:110px;bottom:96px;width:52px;height:52px}
 @media (orientation:landscape){#ammo{bottom:100px}#health{bottom:112px}#fire{width:78px;height:78px;right:20px;bottom:16px}
-#ads{right:112px;bottom:20px}#reload{right:112px;bottom:88px}#jump{right:34px;bottom:108px}
-#crouch{right:176px;bottom:84px}#prone{right:236px;bottom:18px}#scopeBtn{right:236px;bottom:84px}#breathBtn{right:296px;bottom:18px}#weapon{right:176px;bottom:18px}#grenade{right:34px;bottom:168px}
-#stick{width:104px;height:104px;left:22px;bottom:18px}#sprint{left:140px;bottom:22px}}
+#ads{right:112px;bottom:20px}#jump{right:34px;bottom:108px}
+#crouch{right:118px;bottom:92px}
+#stick{width:104px;height:104px;left:22px;bottom:18px}}
 .btn.on{background:rgba(255,255,255,.30);border-color:rgba(255,255,255,.75);transform:scale(.94)}
 #fire{right:16px;bottom:18px;width:74px;height:74px;background:rgba(193,39,45,.42);font-size:12px}
 #ads{right:102px;bottom:24px}#jump{right:24px;bottom:170px;width:46px;height:46px}
-#reload{right:102px;bottom:90px;width:46px;height:46px}#sprint{left:124px;bottom:24px;width:48px;height:48px}
 #stick{position:absolute;left:20px;bottom:20px;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,7,10,.25);pointer-events:auto;padding:18px;z-index:5}
@@ -35,17 +33,14 @@ button.ghost{background:#22303f}
 #files{font:12px monospace;color:#9fd3a8;white-space:pre-wrap;max-height:110px;overflow:auto}
 .small{font-size:12px;color:#8fa0b3;line-height:1.5}
 label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical-align:middle}
-#soundBtn,#fsBtn,#gyroBtn{position:absolute;right:12px;pointer-events:auto;border:1.5px solid rgba(255,255,255,.34);background:rgba(0,0,0,.28);color:rgba(255,255,255,.92);border-radius:99px;padding:6px 10px;font:800 10px system-ui;touch-action:none;backdrop-filter:blur(2px)}
-#soundBtn{top:118px}#fsBtn{top:150px}#gyroBtn{top:182px}#gyroBtn.on{background:rgba(53,199,89,.38);border-color:rgba(255,255,255,.7)}
 </style></head><body><div id="wrap">
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> BODYCAM 01</div><div id="stamp"></div>
  <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="score" style="position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">TEAM 0 — 0 ALIENS · FIRST TO 25</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / 90</div><div id="msg"></div>
  <div id="stick"><div id="nub"></div></div>
- <button class="btn" id="sprint">≫<small>SPRINT</small></button>
- <button class="btn" id="fire">◎<small>FIRE</small></button><button class="btn" id="ads">⌖<small>ADS</small></button>
- <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="weapon" style="right:158px;bottom:24px;width:48px;height:48px">⇄<small id="weaponLabel">PISTOL</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><button class="btn" id="prone">—<small>PRONE</small></button><button class="btn" id="scopeBtn">⊕<small id="scopeLabel">SCOPE</small></button><button class="btn" id="breathBtn">◌<small>BREATH</small></button><button class="btn" id="grenade">✸<small id="grenadeLabel">GRENADE 3</small></button><button class="btn" id="reload">↻<small>RELOAD</small></button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button><button id="fsBtn">⛶ FULLSCREEN</button><button id="gyroBtn" aria-pressed="false">🧭 GYRO OFF</button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;font-size:64px">↻</div>
+ <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
+ <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button><div id="rotate" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#05070add;z-index:9;pointer-events:auto;font-size:64px">↻</div>
  <div id="panel"><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
@@ -90,6 +85,22 @@ const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,land
 const ALIENS=new Image();ALIENS.decoding='async';ALIENS.src='assets/aliens.webp'; // 4 photoreal alien types x front/side/back/three-quarter
 const LEGS=new Image();LEGS.decoding='async';LEGS.src='assets/legs.webp'; // 12 photo leg/foot poses
 const VIEWMODEL=new Image();VIEWMODEL.decoding='async';VIEWMODEL.src='assets/viewmodel.webp'; // photo arms+hands+rifle poses
+// 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
+// arms/gun 25 + legs 25 + alien walk cycles 25 + movement detail 25. Frames are
+// cross-faded by live stride/pose phase so motion is smooth, not stepped.
+const MOVE_ARMS=new Image();MOVE_ARMS.decoding='async';MOVE_ARMS.src='assets/move-arms.webp';
+const MOVE_LEGS=new Image();MOVE_LEGS.decoding='async';MOVE_LEGS.src='assets/move-legs.webp';
+const MOVE_ALIENS=new Image();MOVE_ALIENS.decoding='async';MOVE_ALIENS.src='assets/move-aliens.webp';
+const MOVE_DETAIL=new Image();MOVE_DETAIL.decoding='async';MOVE_DETAIL.src='assets/move-detail.webp';
+function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade adjacent frames
+ if(!img.complete||!img.naturalWidth)return false;
+ const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
+ const f0=Math.max(0,Math.min(24,Math.floor(frameFloat))),f1=Math.min(24,f0+1),fr=Math.max(0,Math.min(1,frameFloat-f0));
+ ctx.save();ctx.globalAlpha=alpha==null?1:alpha;
+ ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x,y,w,h);
+ if(fr>.02&&f1!==f0){ctx.globalAlpha=(alpha==null?1:alpha)*fr;
+  ctx.drawImage(img,(f1%5)*cw,Math.floor(f1/5)*ch,cw,ch,x,y,w,h)}
+ ctx.restore();return true}
 // 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
 // Library total: 27 original scenery + 75 new scenery = 102 scenery, +25 interior = 127.
 Object.assign(SNAP_DEF,{
@@ -280,8 +291,8 @@ let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,bre
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let teamScore=0,enemyScore=0,playerHP=100;const bots=[];
- function spawnBots(){while(bots.length<6){bots.push({x:(Math.random()-.5)*36,y:-24+Math.random()*26,team:bots.length%2,hp:100,
-   yaw:Math.random()*6.28,t:Math.random()*3,phase:Math.random()*6,alien:bots.length%4,shield:0})}}
+ function spawnBots(){while(bots.length<2){bots.push({x:(bots.length?16:-16),y:-18+bots.length*8,team:1,hp:100,
+   yaw:Math.random()*6.28,t:3+Math.random()*3,phase:Math.random()*6,alien:bots.length%4,shield:0,aimT:0})}} // minimum aliens: 2
  spawnBots();
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
 const CELL=28,items=new Map();
@@ -465,7 +476,30 @@ function drawYard(t){
 function drawBots(t){ // HYBRID people: photoreal upper-body photo + 3D animated arms/legs
  for(const b of bots){const feet=project(b.x,b.y,0),head=project(b.x,b.y,1.78),hips=project(b.x,b.y,.92);
   if(!feet||!head||!hips||feet.ry>90)continue;
-  const hgt=feet.y-head.y,w=hgt*.42,stride=Math.sin(b.phase)*Math.min(1,(b.liveSpeed||1.5)/1.6);
+  const hgt=feet.y-head.y,w=hgt*.42,stride=Math.sin(b.phase)*Math.min(1,(b.liveSpeed||.45)/.5);
+  if(b.team&&MOVE_ALIENS.complete&&MOVE_ALIENS.naturalWidth){ // photoreal alien walk-cycle frames, cross-faded
+   const row=(b.alien%4)*5;
+   const cyc=((b.phase%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
+   const frame=(b.aimT>0)?row+4:row+cyc*3.999; // frames 0-3 walk, frame 4 aiming
+   const uw=hgt*.78;
+   ctx.save();ctx.globalAlpha=Math.max(.45,Math.min(1,1.12-feet.ry/160));
+   ctx.filter='brightness(1.03) saturate(1.02) contrast(1.05)';
+   ctx.shadowColor=b.alien%2?'rgba(180,255,60,.45)':'rgba(60,220,255,.45)';
+   ctx.shadowBlur=Math.max(0,14-feet.ry*.15)*DPR;
+   const flip=Math.sin(b.yaw-Math.atan2(P.x-b.x,P.y-b.y))<0;
+   if(flip){ctx.translate(feet.x,0);ctx.scale(-1,1);ctx.translate(-feet.x,0)}
+   drawMoveFrame(MOVE_ALIENS,frame,feet.x-uw/2,head.y-hgt*.06,uw,hgt*1.06,ctx.globalAlpha);
+   // alien foot / hand detail photos at close range (move-detail rows 4-5)
+   if(feet.ry<16){drawMoveFrame(MOVE_DETAIL,20+cyc*3.999,feet.x-uw*.22,feet.y-hgt*.20,uw*.44,hgt*.20,.9);
+    drawMoveFrame(MOVE_DETAIL,15+cyc*3.999,feet.x+uw*.08,head.y+hgt*.30,uw*.36,hgt*.24,.85)}
+   ctx.restore();
+   if(b.shield>0){ctx.strokeStyle='rgba(90,230,255,'+(.25+b.shield*.5)+')';ctx.lineWidth=2.5*DPR;
+    ctx.beginPath();ctx.ellipse(feet.x,(head.y+feet.y)/2,w*.85,hgt*.52,0,0,7);ctx.stroke()}
+   ctx.fillStyle='#b6ff4d';ctx.font='800 '+Math.max(9,10*DPR)+'px monospace';
+   ctx.fillText('▼',feet.x-5*DPR,head.y-10*DPR);
+   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w,3*DPR);
+   ctx.fillStyle='#5f5';ctx.fillRect(feet.x-w/2,head.y-8*DPR,w*b.hp/100,3*DPR);
+   continue}
   // 3D legs: thigh + shin + boot, jointed stride, shaded pants
   ctx.lineCap='round';
   for(let side=-1;side<=1;side+=2){const ph=b.phase+(side>0?Math.PI:0);
@@ -641,21 +675,22 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  const lookDown=Math.max(0,Math.min(1,(P.pitch-.08)*2.2)); // legs show looking down
  const legVis=Math.max(lookDown*.95,run*.45,P.slide>0?.9:0);
  // PHOTO legs + feet: pose synced to live stride phase, speed, direction, stance
- if(legVis>.03&&LEGS.complete&&LEGS.naturalWidth){
-  const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
-  let pose=0;
-  if(stance===2)pose=8;else if(stance===1)pose=7;else if(P.slide>0)pose=9;
-  else if(P.z>.25)pose=10;else if(P.land>.035)pose=11;
-  else if(sp>3.4)pose=[5,3,6,4][Math.floor(cyc/(Math.PI/2))%4];       // sprint cycle
-  else if(sp>.35)pose=[1,0,2,0][Math.floor(cyc/(Math.PI/2))%4];      // walk cycle
-  const cw=LEGS.naturalWidth/4,ch=LEGS.naturalHeight/3;
-  const lw=Math.min(W*.52,H*.78)*(0.72+legVis*.38),lh=lw*(ch/cw);
+ if(legVis>.03&&MOVE_LEGS.complete&&MOVE_LEGS.naturalWidth){
+  const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
+  let poseF=0; // continuous frame, cross-faded = smooth photo movement
+  if(stance===1)poseF=22;else if(P.z>.25)poseF=23;else if(P.land>.035)poseF=24;
+  else if(sp>3.2)poseF=20+cyc*1.999;                    // sprint frames
+  else if(Math.abs(TRACK.strafe)>Math.abs(TRACK.fwd)&&sp>.35)poseF=17+cyc*2.999; // strafe frames
+  else if(sp>.25)poseF=1+cyc*13.999;                    // walk cycle frames 1-14
+  const lw=Math.min(W*.50,H*.82)*(0.72+legVis*.38),lh=lw;
   const lx=W/2-lw/2+bobX*1.4+TRACK.strafe*W*.018;
-  const ly=H-lh*(0.52+legVis*.48)+bobY*1.3+P.pitch*H*.10;
-  ctx.save();ctx.globalAlpha=Math.min(1,legVis*1.25);
+  const ly=H-lh*(0.50+legVis*.50)+bobY*1.3+P.pitch*H*.10;
+  ctx.save();
   ctx.translate(W/2,H);ctx.rotate(TRACK.lean*.035+TRACK.strafe*.02);ctx.translate(-W/2,-H);
   if(TRACK.strafe<-.45){ctx.translate(W,0);ctx.scale(-1,1)} // direction flip strafing left
-  ctx.drawImage(LEGS,(pose%4)*cw+cw*.02,Math.floor(pose/4)*ch+ch*.02,cw*.96,ch*.96,lx,ly,lw,lh);
+  drawMoveFrame(MOVE_LEGS,poseF,lx,ly,lw,lh,Math.min(1,legVis*1.25));
+  // boot detail photos (move-detail row 2) while sprinting / looking down
+  if(sp>3.2||lookDown>.55)drawMoveFrame(MOVE_DETAIL,5+cyc*3.999,W/2-lw*.30,H-lh*.34,lw*.60,lw*.60,Math.min(.92,legVis));
   ctx.restore();
  }else if(legVis>.03){ctx.save();ctx.globalAlpha=legVis;
   for(let side=-1;side<=1;side+=2){const ph=P.bob+(side>0?Math.PI:0);
@@ -671,13 +706,22 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    ctx.fillStyle='#e8e8e8';ctx.fillRect(-W*.028,H*.012,W*.09,H*.008);ctx.restore()}
   ctx.restore()}
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
- if(!weapon&&VIEWMODEL.complete&&VIEWMODEL.naturalWidth){
-  const pose=reloading>0?5:(flash>.25?4:(P.ads>.45?3:(P.sprint&&sp>2.5?2:(sp>.4?1:0))));
-  const cw=VIEWMODEL.naturalWidth/3,ch=VIEWMODEL.naturalHeight/2;
-  const vw=Math.min(W*.68,H*.98)*(1+P.ads*.30),vh=vw*(ch/cw); // arms/gun low in wide bodycam frame
-  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.76+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)-P.ads*H*.10;
-  ctx.save();ctx.translate(W/2,H);ctx.rotate((pose===2?-.06:0)+Math.sin(P.bob)*.006*run+TRACK.lean*.028-TRACK.turn*.01);ctx.translate(-W/2,-H);
-  ctx.drawImage(VIEWMODEL,(pose%3)*cw+ cw*.02,Math.floor(pose/3)*ch+ch*.02,cw*.96,ch*.96,vx,vy,vw,vh);
+ if(!weapon&&MOVE_ARMS.complete&&MOVE_ARMS.naturalWidth){
+  const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
+  let poseF; // continuous frame across 25 arms/gun photos, cross-faded
+  if(reloading>0)poseF=20+Math.min(.999,1-reloading/1.5)*4.999;       // reload frames 20-24
+  else if(flash>.25)poseF=18+Math.min(.999,1-flash)*1.999;            // fire frames 18-19
+  else if(P.ads>.35)poseF=15+P.ads*1.999;                             // aim frames 15-17
+  else if(P.sprint&&sp>2.5)poseF=10+cyc*4.999;                        // sprint frames 10-14
+  else if(sp>.35)poseF=5+cyc*4.999;                                   // walk frames 5-9
+  else poseF=(Math.sin(t*1.6)*.5+.5)*4.999;                           // idle breathing frames 0-4
+  const vw=Math.min(W*.62,H*.92)*(1+P.ads*.28),vh=vw; // arms/gun low in wide bodycam frame
+  const vx=W/2-vw/2+bobX*.7-TRACK.turn*W*.012+TRACK.strafe*W*.014,vy=H-vh*.72+bobY+Math.sin(t*1.6)*2*DPR*(1-run*.6)+(flash>.25?H*.014:0)-P.ads*H*.10;
+  ctx.save();ctx.translate(W/2,H);ctx.rotate((P.sprint&&sp>2.5?-.04:0)+Math.sin(P.bob)*.006*run+TRACK.lean*.028-TRACK.turn*.01);ctx.translate(-W/2,-H);
+  drawMoveFrame(MOVE_ARMS,poseF,vx,vy,vw,vh,1);
+  // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
+  if(sp>.35&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.16,vy+vh*.18,vw*.34,vw*.34,.55);
+   drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.20,H-vh*.52,vw*.30,vw*.30,.5)}
   ctx.restore();return}
  // ARMS + rifle (drawn fallback / pistol)
  const cx=W*(.55-P.ads*.05)+bobX,cy=H*(1.0-P.ads*.30)+bobY,s=H/900*(1+P.ads*.3);
@@ -736,16 +780,26 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    if(Math.abs(np-gyroPitch)>.0004)P.pitch=Math.max(-.85,Math.min(.95,P.pitch+np-gyroPitch));
    gyroYaw=ny;gyroPitch=np}
   P.ads+=(((keys.mouse2||adsHeld)?1:0)-P.ads)*Math.min(1,dt*4.5); // slow realistic ADS
-  const wantSprint=keys.shift||sprintHeld||Math.hypot(move.x,move.y)>.92;
-  P.sprint=wantSprint&&move.y>-.2?1:0;
-  if((keys.c||keys.control)&&P.slide<=0&&speed()>3.4){P.slide=.4;Snd.footstep(true,true)} // reduced crouch-step, no arcade slide
-  const sp=(P.slide>0?3.2:(P.sprint&&stance===0?4.3:1.65)*(1-P.ads*.5))*(stance===1?.55:stance===2?.28:1); // realistic walk / run speeds
-  let mx=move.x+(keys.d?1:0)-(keys.a?1:0),my=move.y+(keys.w?1:0)-(keys.s?1:0);
-  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
-  if(m<.12){mx=0;my=0} // deadzone
+  // Analog joystick: drag direction = move direction (up forward, down back,
+  // left left, right right). Magnitude = speed: near center normal walk,
+  // pushed all the way up = sprint really fast.
+  let mx=move.x,my=move.y;
+  const stickMag=Math.hypot(mx,my);
+  if(stickMag<.02){mx=(keys.d?1:0)-(keys.a?1:0);my=(keys.w?1:0)-(keys.s?1:0);
+   const km=Math.hypot(mx,my);if(km>0){const target=keys.shift?1:.55;mx=mx/km*target;my=my/km*target}}
+  let m=Math.min(1,Math.hypot(mx,my));
+  let sp=0;
+  if(m>.08){const mag=(m-.08)/.92; // deadzone, then 0..1 push
+   mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
+   sp=mag<.55?.35+(mag/.55)*1.45:1.8+Math.pow((mag-.55)/.45,2)*5.4; // 1.8 normal -> 7.2 full-push sprint
+   if(my<-.25)sp=Math.min(sp,.4+mag*1.3);        // backward slower
+   else if(Math.abs(mx)>Math.abs(my))sp=Math.min(sp,.4+mag*2.2); // strafe slower
+   sp*=(1-P.ads*.55)*(stance===1?.5:1)}
+  else{mx=0;my=0}
+  P.sprint=(sp>3.2&&my>0)?1:0;
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
   const tx=(mx*c+my*s)*sp,ty=(my*c-mx*s)*sp;
-  const accel=P.z>0?1.4:(m>.12?3.2:4.5); // slow realistic accel / friction
+  const accel=P.z>0?1.6:(m>.08?(P.sprint?5.5:3.4):5); // responsive sprint, firm stop
   P.vx+=(tx-P.vx)*Math.min(1,dt*accel);P.vy+=(ty-P.vy)*Math.min(1,dt*accel);
   const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
   if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
@@ -771,9 +825,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
   if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
   flash=Math.max(0,flash-dt*14);
-  for(const b of bots){b.t-=dt;b.shield=Math.max(0,(b.shield||0)-dt*2.2);const dx=P.x-b.x,dy=P.y-b.y,dist=Math.hypot(dx,dy);
-   if(b.t<=0){b.t=1.5+Math.random()*2;b.yaw=Math.atan2(dx,dy)+(Math.random()-.5)*1.6;
-    if(dist<75&&Math.random()<.55){ // shoot
+  for(const b of bots){b.t-=dt;b.aimT=Math.max(0,(b.aimT||0)-dt);b.shield=Math.max(0,(b.shield||0)-dt*2.2);const dx=P.x-b.x,dy=P.y-b.y,dist=Math.hypot(dx,dy);
+   if(b.t<=0){b.t=3.5+Math.random()*3;b.yaw=Math.atan2(dx,dy)+(Math.random()-.5)*1.6;
+    if(dist<75&&Math.random()<.28){b.aimT=1.2; // shoot rarely
      const hit=Math.random()<(b.team?.22:.3);if(b.team)Snd.zap(dist,Math.max(-1,Math.min(1,Math.sin(Math.atan2(dx,dy)-P.yaw))));else Snd.gun(dist,Math.max(-1,Math.min(1,Math.sin(Math.atan2(dx,dy)-P.yaw))));
      tracers.push({x:W/2+(Math.random()-.5)*W*.3,y:H/2+(Math.random()-.5)*H*.3,t:performance.now()/1000,plasma:!!b.team,alien:b.alien});
      if(b.team&&hit){playerHP=Math.max(0,playerHP-7);Snd.hurt();
@@ -781,7 +835,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
       if(playerHP<=0){enemyScore++;playerHP=100;msg('DOWN — RESPAWN');P.x=0;P.y=-30;P.yaw=0}}
      if(!b.team&&Math.random()<.3){const e=bots.find(o=>o.team);if(e){e.hp-=34;
       if(e.hp<=0){teamScore++;e.hp=100;e.x=(Math.random()-.5)*36;e.y=-24+Math.random()*26}}}}}
-   const bs=b.team?1.7:1.5,nx=b.x+Math.sin(b.yaw)*bs*dt,ny=b.y+Math.cos(b.yaw)*bs*dt;
+   const bs=.45,nx=b.x+Math.sin(b.yaw)*bs*dt,ny=b.y+Math.cos(b.yaw)*bs*dt;
    const ox=b.x,oy=b.y;if(!collides(nx,b.y))b.x=nx;if(!collides(b.x,ny))b.y=ny;
    b.phase+=Math.hypot(b.x-ox,b.y-oy)*3.4; // stride phase tracked from live displacement
    b.liveSpeed=Math.hypot(b.x-ox,b.y-oy)/Math.max(dt,.001);
@@ -885,7 +939,7 @@ addEventListener('pointerdown',()=>Snd.ensure(),{once:true}); // mobile autoplay
 addEventListener('keydown',()=>Snd.ensure(),{once:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.ensure()});
 
-function shoot(){if(ammo<=0){msg('RELOAD');Snd.dry();firing=0;return}ammo--;flash=1;Snd.gun();
+function shoot(){if(ammo<=0){Snd.dry();firing=0;reload();return}ammo--;flash=1;Snd.gun();
  lookVY-=.35;lookVX+=(Math.random()-.5)*.12; // recoil kick, recovers via inertia
  const spread=(1-P.ads)*.018;
  for(const b of bots){if(!b.team)continue;const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy);
@@ -912,8 +966,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');
 const pointers=new Map();
 function setStick(dx,dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
- const dz=.12,mm=Math.hypot(dx,dy);
- if(mm<dz){move.x=move.y=0}else{const sc=(mm-dz)/(1-dz)/mm;move.x=dx*sc;move.y=-dy*sc}
+ move.x=dx;move.y=-dy; // raw analog: up=+forward, down=back, left/right strafe; magnitude kept
  const nr=stick.clientWidth/2-16;nub.style.left=(nr+dx*(nr-4))+'px';nub.style.top=(nr+dy*(nr-4))+'px'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();stick.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId,{kind:'stick'});moveStick(e)});
@@ -939,46 +992,22 @@ function bind(id,down,up){const el=document.getElementById(id);
 bind('fire',()=>{Snd.ensure();firing=1},()=>firing=0);
 bind('ads',()=>adsHeld=adsHeld?0:1);
 bind('jump',()=>{if(P.z===0){P.vz=7.2;Snd.jump()}});
-bind('reload',reload);
-bind('sprint',()=>sprintHeld=sprintHeld?0:1);
-function toggleWeapon(){weapon=weapon?0:1;document.getElementById('weaponLabel').textContent=weapon?'RIFLE':'PISTOL';msg(weapon?'PISTOL':'ASSAULT RIFLE')}
-bind('weapon',toggleWeapon);
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='q')toggleWeapon()});
 function setStance(n){stance=stance===n?0:n;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}
-bind('crouch',()=>setStance(1));bind('prone',()=>setStance(2));
-function throwGrenade(){if(grenades<=0){msg('NO GRENADES');return}grenades--;
- document.getElementById('grenadeLabel').textContent='GRENADE '+grenades;
- const gx=P.x+Math.sin(P.yaw)*11,gy=P.y+Math.cos(P.yaw)*11;
- msg('GRENADE OUT');setTimeout(()=>{Snd.explosion(0,28);grenadeFx.push({x:gx,y:gy,t:performance.now()/1000});
-  for(const b of bots)if(b.team&&Math.hypot(b.x-gx,b.y-gy)<6){b.hp-=80;
-   if(b.hp<=0){teamScore++;b.hp=100;b.x=(Math.random()-.5)*36;b.y=-24+Math.random()*26;msg('GRENADE ELIMINATION +1')}}},850)}
-bind('grenade',throwGrenade);
-function scopeTap(){const scoped=scopeOn&&!weapon&&P.ads>.55;
- if(scoped&&document.getElementById('scopeShoot').checked){shoot();return} // scope-shoot mode
- scopeOn=scopeOn?0:1;document.getElementById('scopeLabel').textContent=scopeOn?'SCOPE ON':'SCOPE';
- msg(scopeOn?'SCOPE ON':'SCOPE OFF');setTimeout(()=>msg(''),1400)}
-bind('scopeBtn',scopeTap);
-bind('breathBtn',()=>{breathHeld=1;breathT2=4},()=>breathHeld=0);
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='v')scopeTap();
- if(e.key==='Shift'&&P.ads>.55)breathHeld=1});
-addEventListener('keyup',e=>{if(e.key==='Shift')breathHeld=0});
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g')throwGrenade();
- if(e.key.toLowerCase()==='c')setStance(1);if(e.key.toLowerCase()==='z')setStance(2)});
+bind('crouch',()=>setStance(1));
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c')setStance(1)});
 function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity-v3')||'45',
  sz=localStorage.getItem('openrw-btn-size-v3')||'82';
  document.getElementById('btnOpacity').value=op;document.getElementById('btnSize').value=sz;
- document.querySelectorAll('.btn,#stick').forEach(el=>{el.style.opacity=op/100;
+ document.querySelectorAll('.btn').forEach(el=>{el.style.opacity=op/100;
   el.style.transform='scale('+(sz/100)+')';el.style.transformOrigin='center'})}
 document.getElementById('btnOpacity').addEventListener('input',e=>{localStorage.setItem('openrw-btn-opacity-v3',e.target.value);applyButtonPrefs()});
 document.getElementById('btnSize').addEventListener('input',e=>{localStorage.setItem('openrw-btn-size-v3',e.target.value);applyButtonPrefs()});
 applyButtonPrefs();
-document.getElementById('soundBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.toggle()});
 document.getElementById('volume').addEventListener('input',e=>{Snd.ensure();Snd.setVolume(e.target.value/100)});
 Snd.setVolume(Snd.volume);
 
 // --- phone rotation (gyroscope / device orientation) look control ---
 let gyroOn=false,gyroBase=null,gyroYaw=0,gyroPitch=0,gyroTargetYaw=0,gyroTargetPitch=0;
-const gyroBtn=document.getElementById('gyroBtn');
 const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function gyroOrient(e){
  if(!gyroOn||e.alpha==null)return;
@@ -1004,18 +1033,10 @@ async function setGyro(on){
   if(!window.DeviceOrientationEvent){msg('GYRO UNAVAILABLE');return}
   gyroOn=true;gyroBase=null;gyroYaw=gyroPitch=gyroTargetYaw=gyroTargetPitch=0;
   addEventListener('deviceorientation',gyroOrient,true);
-  gyroBtn.textContent='🧭 GYRO ON';gyroBtn.classList.add('on');gyroBtn.setAttribute('aria-pressed','true');
-  msg('GYRO ON');
  }else{
   gyroOn=false;removeEventListener('deviceorientation',gyroOrient,true);
-  gyroBtn.textContent='🧭 GYRO OFF';gyroBtn.classList.remove('on');gyroBtn.setAttribute('aria-pressed','false');
-  msg('GYRO OFF');setTimeout(()=>msg(''),1600);
  }
 }
-gyroBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.ensure();setGyro(!gyroOn)});
-// double-tap gyro button recalibrates while on
-let gyroTapT=0;gyroBtn.addEventListener('click',()=>{const now=Date.now();
- if(gyroOn&&now-gyroTapT<450){gyroBase=null;msg('GYRO')}gyroTapT=now});
 async function goFullscreen(){try{const el=document.documentElement;
   if(el.requestFullscreen)await el.requestFullscreen();
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
@@ -1024,8 +1045,16 @@ async function goFullscreen(){try{const el=document.documentElement;
 function checkRotate(){const portrait=innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches;
  document.getElementById('rotate').style.display=(portrait&&playing)?'flex':'none'}
 addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>setTimeout(checkRotate,250));
-document.getElementById('fsBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goFullscreen()});
 document.getElementById('rotate').addEventListener('pointerdown',()=>goFullscreen());
-document.getElementById('play').onclick=()=>{Snd.ensure();document.getElementById('panel').style.display='none';playing=true;checkRotate();
- msg('')};
+document.getElementById('play').onclick=async()=>{Snd.ensure();
+ document.getElementById('panel').style.display='none';playing=true;msg('');
+ goFullscreen();          // fullscreen always on
+ setGyro(true);           // gyro always on (permission from this tap)
+ checkRotate()};
+// If fullscreen drops (swipe/browser), re-enter on next tap; same for gyro permission retry.
+let fsRetryT=0;
+addEventListener('pointerdown',()=>{if(!playing)return;const now=Date.now();
+ if(now-fsRetryT<1200)return;fsRetryT=now;
+ if(!document.fullscreenElement&&!document.webkitFullscreenElement)goFullscreen();
+ if(!gyroOn)setGyro(true)},true);
 </script></body></html>
