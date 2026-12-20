@@ -28,6 +28,7 @@ button.ghost{background:#22303f}
 #files{font:12px monospace;color:#9fd3a8;white-space:pre-wrap;max-height:110px;overflow:auto}
 .small{font-size:12px;color:#8fa0b3;line-height:1.5}
 label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical-align:middle}
+#soundBtn{position:absolute;top:150px;right:16px;pointer-events:auto;border:2px solid #ffffff55;background:#0009;color:#fff;border-radius:99px;padding:9px 13px;font:800 12px system-ui;touch-action:none}
 </style></head><body><div id="wrap">
 <canvas id="game"></canvas>
 <div id="hud">
@@ -36,7 +37,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="stick"><div id="nub"></div></div>
  <button class="btn" id="sprint">SPRINT</button>
  <button class="btn" id="fire">FIRE</button><button class="btn" id="ads">ADS</button>
- <button class="btn" id="jump">JUMP</button><button class="btn" id="reload">RELOAD</button>
+ <button class="btn" id="jump">JUMP</button><button class="btn" id="reload">RELOAD</button><button id="soundBtn" aria-label="Toggle sound">🔊 SOUND</button>
  <div id="panel"><div class="card">
   <h1>OpenRW Web</h1>
   <p class="sub">Open-world bodycam FPS — wide 115° POV, assault rifle, fast fluid movement, visible arms &amp; legs, end-of-world scenery: ruined sparse buildings, cracked roads, overgrowth, dead trees, ash, fog, debris, hills and water.</p>
@@ -45,8 +46,9 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
   <button class="cta" id="pick">📁 Pick my game folder</button>
   <button class="cta ghost" id="play">▶ Play end of world</button>
   <label class="small">Look sensitivity <input type="range" id="sens" min="40" max="220" value="110"></label>
+  <label class="small">Sound volume <input type="range" id="volume" min="0" max="100" value="85"> <span id="volLabel">85%</span></label>
   <div id="bar"><div id="fill"></div></div><div id="files"></div>
-  <p class="small">Phone: left stick move (push far to sprint), drag anywhere else to look, hold FIRE while looking — multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
+  <p class="small">Phone: left stick move (push far to sprint), drag anywhere else to look, hold FIRE while looking — multi-touch works. Desktop: WASD + mouse, Shift sprint, Ctrl/C slide, R reload, right-click ADS. Sound starts on first tap; 🔊 button mutes. Scenery layout is an original map-like street/field grid — no Google Maps or Street View imagery copied. Full GTA engine WASM is not bundled yet; this is the playable player + asset loader.</p>
  </div></div>
 </div></div>
 <script>
@@ -306,7 +308,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   P.ads+=(((keys.mouse2||adsHeld)?1:0)-P.ads)*Math.min(1,dt*11);
   const wantSprint=keys.shift||sprintHeld||Math.hypot(move.x,move.y)>.92;
   P.sprint=wantSprint&&move.y>-.2?1:0;
-  if((keys.c||keys.control)&&P.slide<=0&&speed()>5){P.slide=.65}
+  if((keys.c||keys.control)&&P.slide<=0&&speed()>5){P.slide=.65;Snd.footstep(true,true)}
   const sp=P.slide>0?11.5:(P.sprint?9.5:5.4)*(1-P.ads*.45);
   let mx=move.x+(keys.d?1:0)-(keys.a?1:0),my=move.y+(keys.w?1:0)-(keys.s?1:0);
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
@@ -320,17 +322,17 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(!collides(P.x,ny))P.y=ny;else P.vy*=.25;
   P.bob+=speed()*dt*1.55;
   if(P.slide>0)P.slide-=dt;
-  if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=0){P.z=0;P.vz=0;P.land=.09}}
+  if(P.z>0||P.vz>0){P.z+=P.vz*dt;P.vz-=22*dt;if(P.z<=0){P.z=0;P.vz=0;P.land=.09;Snd.land(P.sprint?1.15:.85)}}
   P.land*=Math.pow(.001,dt);
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
-  if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>60/750){fireAcc-=60/750;shoot()}}
+  if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>60/750){fireAcc-=60/750;shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
   flash=Math.max(0,flash-dt*14);
   for(const b of bots){b.t-=dt;const dx=P.x-b.x,dy=P.y-b.y,dist=Math.hypot(dx,dy);
    if(b.t<=0){b.t=1.5+Math.random()*2;b.yaw=Math.atan2(dx,dy)+(Math.random()-.5)*1.6;
     if(dist<75&&Math.random()<.55){ // shoot
-     const hit=Math.random()<(b.team?.22:.3);
+     const hit=Math.random()<(b.team?.22:.3);Snd.gun(dist,Math.max(-1,Math.min(1,Math.sin(Math.atan2(dx,dy)-P.yaw))));
      tracers.push({x:W/2+(Math.random()-.5)*W*.3,y:H/2+(Math.random()-.5)*H*.3,t:performance.now()/1000});
-     if(b.team&&hit){playerHP=Math.max(0,playerHP-7);
+     if(b.team&&hit){playerHP=Math.max(0,playerHP-7);Snd.hurt();
       document.getElementById('health').innerHTML='♥ '+playerHP+'&nbsp;&nbsp;'+'▰'.repeat(Math.ceil(playerHP/20));
       if(playerHP<=0){enemyScore++;playerHP=100;msg('DOWN — RESPAWN');P.x+=30;P.y+=30}}
      if(!b.team&&Math.random()<.3){const e=bots.find(o=>o.team);if(e){e.hp-=34;
@@ -338,25 +340,116 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    const bs=b.team?3.4:3.0,nx=b.x+Math.sin(b.yaw)*bs*dt,ny=b.y+Math.cos(b.yaw)*bs*dt;
    if(!collides(nx,b.y))b.x=nx;if(!collides(b.x,ny))b.y=ny;
    if(dist>150){b.x=P.x+(Math.random()-.5)*130;b.y=P.y+(Math.random()-.5)*130}}
+  Snd.update(dt);
   document.getElementById('score').textContent='TEAM '+teamScore+' — '+enemyScore+' ENEMY · FIRST TO 25'}
 
  draw()}
-function shoot(){if(ammo<=0){msg('RELOAD');firing=0;return}ammo--;flash=1;
+
+// --- OpenRW procedural audio: WebAudio synthesis only, no samples ---
+const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null;
+ let volume=parseFloat(localStorage.getItem('openrw-volume')||'.85'),muted=localStorage.getItem('openrw-muted')==='1';
+ let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
+ function ensure(){if(ac){if(ac.state==='suspended')ac.resume();return true}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  ac=new AC();comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.connect(ac.destination);
+  master=ac.createGain();master.gain.value=muted?0:volume;master.connect(comp);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);let last=0;
+  for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.025*w)/1.025;d[i]=(w*.55+last*2.2)*.72}
+  // cheap outdoor echo: filtered feedback delay, used mainly by gunfire/explosions
+  verb=ac.createDelay(1);verb.delayTime.value=.19;const fb=ac.createGain();fb.gain.value=.28;
+  const vf=ac.createBiquadFilter();vf.type='lowpass';vf.frequency.value=1800;verbGain=ac.createGain();verbGain.gain.value=.5;
+  verb.connect(vf);vf.connect(fb);fb.connect(verb);verb.connect(verbGain);verbGain.connect(master);
+  startWind();updateButton();return true}
+ function out(pan=0,echo=0){const g=ac.createGain();let dest=master;
+  if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(master);dest=p}
+  else g.connect(master);
+  if(echo>0){const send=ac.createGain();send.gain.value=echo;g.connect(send);send.connect(verb)}return g}
+ function noise(dur,{type='lowpass',freq=1000,freq2=null,q=.7,gain=.3,pan=0,echo=0,rate=1,attack=.004,when=0}={}){
+  if(!ensure())return;const t=ac.currentTime+when,src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;src.playbackRate.value=rate;
+  const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(freq,t);
+  if(freq2)f.frequency.exponentialRampToValueAtTime(Math.max(30,freq2),t+dur);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(f);f.connect(g);g.connect(out(pan,echo));src.start(t);src.stop(t+dur+.03)}
+ function tone(dur,{type='sine',freq=100,freq2=null,gain=.2,pan=0,echo=0,when=0,attack=.005}={}){
+  if(!ensure())return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;
+  o.frequency.setValueAtTime(freq,t);if(freq2)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq2),t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out(pan,echo));o.start(t);o.stop(t+dur+.03)}
+ function startWind(){const src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;src.playbackRate.value=.42;
+  windFilter=ac.createBiquadFilter();windFilter.type='bandpass';windFilter.frequency.value=420;windFilter.Q.value=.45;
+  windGain=ac.createGain();windGain.gain.value=.035;src.connect(windFilter);windFilter.connect(windGain);windGain.connect(master);src.start();
+  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.07;lg.gain.value=170;lfo.connect(lg);lg.connect(windFilter.frequency);lfo.start()}
+ function gun(dist=0,pan=0){if(!ensure())return;const now=performance.now();if(dist===0&&now-lastGun<45)return;lastGun=now;
+  const v=dist?clamp(18/(dist+8),.04,.5):1,far=clamp(dist/90,0,1),pitch=rnd(.94,1.06);
+  noise(.075,{type:'highpass',freq:2600*(1-far*.55),gain:.75*v,pan,echo:.22*v,rate:pitch});       // crack
+  noise(.22,{type:'lowpass',freq:3400*(1-far*.7),freq2:180,gain:.95*v,pan,echo:.34*v,rate:pitch}); // blast body
+  tone(.16,{freq:165*pitch,freq2:42,gain:.72*v,pan,echo:.18*v});                                    // chest thump
+  noise(.035,{type:'bandpass',freq:2100,q:5,gain:.18*v,pan,when:.045});                              // action cycle
+  if(dist===0)noise(.05,{type:'bandpass',freq:5200,q:7,gain:.07,pan:rnd(-.12,.12),when:.075})}      // brass tick
+ function dry(){noise(.045,{type:'bandpass',freq:1900,q:6,gain:.22});tone(.04,{type:'square',freq:720,freq2:310,gain:.05})}
+ function reload(){if(!ensure())return;const click=(when,f,g)=>noise(.055,{type:'bandpass',freq:f,q:6,gain:g,when});
+  click(0,850,.28);click(.16,480,.34);noise(.18,{type:'lowpass',freq:900,gain:.12,when:.28}); // mag out / handling
+  click(.72,620,.38);click(.86,1250,.30);noise(.12,{type:'bandpass',freq:1700,q:4,gain:.20,when:1.18});click(1.34,2300,.42)} // mag in / bolt
+ function breath(intensity){if(!ensure()||intensity<.08)return;const inh=breathIn;breathIn=!breathIn;
+  const dur=inh?rnd(.42,.58):rnd(.55,.78),base=inh?rnd(620,820):rnd(430,590);
+  // two formant bands over breath noise = throat/mouth character, not plain hiss
+  noise(dur,{type:'bandpass',freq:base,freq2:base*(inh?1.35:.72),q:1.15,gain:.34*intensity,attack:dur*.32,rate:rnd(.9,1.08)});
+  noise(dur*.92,{type:'bandpass',freq:base*2.15,freq2:base*(inh?2.7:1.55),q:2.2,gain:.13*intensity,attack:dur*.36});
+  if(intensity>.72)tone(dur*.7,{type:'triangle',freq:inh?118:92,freq2:inh?132:76,gain:.025*intensity,attack:dur*.3})}
+ function footstep(run,slide=false){stepSide*=-1;const pan=stepSide*.16;
+  if(slide){noise(.62,{type:'bandpass',freq:760,freq2:260,q:.8,gain:.30,pan,attack:.05});noise(.5,{type:'lowpass',freq:420,gain:.20,pan});return}
+  noise(.11,{type:'lowpass',freq:run?620:430,freq2:110,gain:run?.30:.18,pan,rate:rnd(.85,1.12)}); // boot thud
+  noise(.075,{type:'bandpass',freq:rnd(1500,2600),q:1.1,gain:run?.12:.07,pan,when:.018})}          // grit / ash crunch
+ function jump(){noise(.24,{type:'bandpass',freq:520,freq2:1050,q:1,gain:.13,attack:.05});footstep(false)}
+ function land(hard=1){noise(.18,{type:'lowpass',freq:360,freq2:70,gain:.38*hard});tone(.16,{freq:92,freq2:45,gain:.28*hard});
+  noise(.14,{type:'bandpass',freq:1300,q:1,gain:.10*hard,when:.025})}
+ function hit(kill=false){tone(.07,{type:'square',freq:kill?1320:1850,freq2:kill?880:1500,gain:.10});
+  if(kill){tone(.11,{type:'square',freq:880,freq2:660,gain:.11,when:.075});noise(.16,{type:'lowpass',freq:700,gain:.12,when:.04})}}
+ function hurt(){tone(.18,{freq:130,freq2:58,gain:.34});noise(.2,{type:'bandpass',freq:480,freq2:240,q:1.2,gain:.20})}
+ function explosion(pan=rnd(-.8,.8),dist=rnd(120,260)){const v=clamp(90/dist,.18,.55);
+  noise(1.8,{type:'lowpass',freq:520,freq2:55,gain:.85*v,pan,echo:.45,attack:.035,rate:.55});
+  tone(1.5,{freq:74,freq2:29,gain:.75*v,pan,echo:.3,attack:.03});
+  noise(.5,{type:'bandpass',freq:950,freq2:220,q:.7,gain:.18*v,pan,echo:.25,when:.12})}
+ function update(dt){if(!ac||muted)return;const sp=speed(),sprinting=P.sprint&&sp>6.5,running=sp>3.2&&P.z===0;
+  stamina=clamp(stamina+(sprinting?-dt/9:dt/6),0,1);
+  const exertion=clamp((sp-2.8)/7,0,1)*.72+(1-stamina)*.48+(playerHP<35?.22:0);
+  breathT-=dt;if(running||exertion>.28){if(breathT<=0){breath(clamp(.22+exertion,0,1));
+   breathT=clamp(1.45-exertion*.88,.52,1.45)*(breathIn?.82:1.08)}}else breathT=Math.min(breathT,.25);
+  if(P.z===0&&P.slide<=0&&sp>1.2){stepAcc+=sp*dt;const stride=sp>7?3.15:sp>4.5?2.35:1.65;
+   if(stepAcc>=stride){stepAcc=0;footstep(sp>5.8)}}else stepAcc=0;
+  if(windGain){const gust=.028+Math.abs(Math.sin(performance.now()/5200))*.035+sp*.0018;
+   windGain.gain.setTargetAtTime(gust,ac.currentTime,.35);windFilter.frequency.setTargetAtTime(360+sp*28,ac.currentTime,.4)}
+  ashT-=dt;if(ashT<=0){ashT=rnd(.08,.5);noise(.025,{type:'highpass',freq:rnd(3200,6500),gain:rnd(.008,.028),pan:rnd(-1,1)})} // ash patter
+  explodeT-=dt;if(explodeT<=0){explodeT=rnd(9,26);explosion()}}
+ function setVolume(v){volume=clamp(v,0,1);localStorage.setItem('openrw-volume',String(volume));
+  if(master&&!muted)master.gain.setTargetAtTime(volume,ac.currentTime,.03);
+  const el=document.getElementById('volume'),lab=document.getElementById('volLabel');
+  if(el)el.value=Math.round(volume*100);if(lab)lab.textContent=Math.round(volume*100)+'%'}
+ function updateButton(){const b=document.getElementById('soundBtn');if(b)b.textContent=muted?'🔇 MUTED':'🔊 SOUND'}
+ function toggle(){ensure();muted=!muted;localStorage.setItem('openrw-muted',muted?'1':'0');
+  if(master)master.gain.setTargetAtTime(muted?0:volume,ac.currentTime,.03);updateButton();if(!muted)hit(false)}
+ return{ensure,gun,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted}}})();
+addEventListener('pointerdown',()=>Snd.ensure(),{once:true}); // mobile autoplay unlock on first tap
+addEventListener('keydown',()=>Snd.ensure(),{once:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.ensure()});
+
+function shoot(){if(ammo<=0){msg('RELOAD');Snd.dry();firing=0;return}ammo--;flash=1;Snd.gun();
  lookVY-=.35;lookVX+=(Math.random()-.5)*.12; // recoil kick, recovers via inertia
  const spread=(1-P.ads)*.018;
  for(const b of bots){if(!b.team)continue;const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy);
   let ang=Math.atan2(dx,dy)-P.yaw;ang=Math.atan2(Math.sin(ang),Math.cos(ang));
-  if(d<90&&Math.abs(ang)<.035+P.ads*.01){b.hp-=P.ads>.5?50:34;msg('HIT');
+  if(d<90&&Math.abs(ang)<.035+P.ads*.01){b.hp-=P.ads>.5?50:34;msg('HIT');Snd.hit(b.hp<=0);
    if(b.hp<=0){teamScore++;msg('ELIMINATED +1');b.hp=100;
     b.x=P.x+(Math.random()-.5)*130;b.y=P.y+(Math.random()-.5)*130}break}}
  tracers.push({x:W/2+(Math.random()-.5)*W*spread*4,y:H/2+(Math.random()-.5)*H*spread*4,t:performance.now()/1000})}
-function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.5;msg('RELOADING…')}}
+function reload(){if(ammo<30&&reserve>0&&reloading<=0){reloading=1.5;msg('RELOADING…');Snd.reload()}}
 function msg(s){document.getElementById('msg').textContent=s}
 requestAnimationFrame(loop);
 // --- input: unified pointer events, true multi-touch ---
 let adsHeld=0,sprintHeld=0;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Shift')keys.shift=1;
- if(e.key.toLowerCase()==='r')reload();if(e.key===' '&&P.z===0)P.vz=7.2;e.preventDefault()});
+ if(e.key.toLowerCase()==='r')reload();if(e.key===' '&&P.z===0){P.vz=7.2;Snd.jump()}e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key==='Shift')keys.shift=0});
 cv.addEventListener('click',()=>{if(playing&&matchMedia('(pointer:fine)').matches)cv.requestPointerLock()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===cv){
@@ -391,14 +484,17 @@ function bind(id,down,up){const el=document.getElementById(id);
   el.setPointerCapture(e.pointerId);el.classList.add('on');down()});
  const end=e=>{el.classList.remove('on');up&&up()};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
-bind('fire',()=>firing=1,()=>firing=0);
+bind('fire',()=>{Snd.ensure();firing=1},()=>firing=0);
 bind('ads',()=>adsHeld=adsHeld?0:1);
-bind('jump',()=>{if(P.z===0)P.vz=7.2});
+bind('jump',()=>{if(P.z===0){P.vz=7.2;Snd.jump()}});
 bind('reload',reload);
 bind('sprint',()=>sprintHeld=sprintHeld?0:1);
+document.getElementById('soundBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.toggle()});
+document.getElementById('volume').addEventListener('input',e=>{Snd.ensure();Snd.setVolume(e.target.value/100)});
+Snd.setVolume(Snd.volume);
 // --- asset picker: user's legitimate files, local only ---
 const picker=document.getElementById('picker');
-document.getElementById('pick').onclick=()=>picker.click();
+document.getElementById('pick').onclick=()=>{Snd.ensure();picker.click()};
 picker.onchange=async()=>{const files=[...picker.files];if(!files.length)return;
  const bar=document.getElementById('bar'),fill=document.getElementById('fill'),out=document.getElementById('files');
  bar.style.display='block';
@@ -412,6 +508,6 @@ picker.onchange=async()=>{const files=[...picker.files];if(!files.length)return;
   (found.size?'Game data recognised: '+[...found].join(', ')+'\nReady for engine WASM mount (see WEB_BUILD.md). Press Play.':
    'No recognised game data files in that folder — open scenery will play.');
  document.getElementById('play').textContent='▶ Play'};
-document.getElementById('play').onclick=()=>{document.getElementById('panel').style.display='none';playing=true;
+document.getElementById('play').onclick=()=>{Snd.ensure();document.getElementById('panel').style.display='none';playing=true;
  msg('BODYCAM LIVE — scenery generates as you move');setTimeout(()=>msg(''),3500)};
 </script></body></html>
