@@ -4,7 +4,7 @@
 // "still there" stale build). Last good HTML stored for offline opens.
 // Bump C whenever any asset file's contents change under the same name,
 // or returning phones keep serving the old cached photo indefinitely.
-const C='openrw-assets-v99';
+const C='openrw-assets-v100';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
