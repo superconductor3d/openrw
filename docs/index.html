@@ -7,29 +7,29 @@
 <meta property="og:title" content="Syfy Shooter">
 <meta property="og:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
-<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=46">
+<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=47">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant monster on an alien horizon">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syfy Shooter">
 <meta name="twitter:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
-<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=46">
+<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=47">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Syfy Shooter">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=46">
+<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=47">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
-<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=46" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=46" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=46" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=46" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-v4.webp?v=46" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=46">
-<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=46">
+<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=47" fetchpriority="high">
+<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=47" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=47" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=47" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-v4.webp?v=47" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=47">
+<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=47">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -71,7 +71,7 @@
 #stick{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
-#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=46') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
+#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=47') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
 #panel::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 40%,rgba(5,7,10,.72) 88%);pointer-events:none}
 @keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #introScan{position:absolute;left:0;right:0;top:-12%;height:12%;background:linear-gradient(180deg,transparent,rgba(110,230,255,.16),transparent);animation:introScan 3.2s linear infinite;pointer-events:none;z-index:1}
@@ -217,44 +217,44 @@ const SNAP_DEF={
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
-const GROUND=lazyImg('assets/ground-atlas3.webp?v=46',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
+const GROUND=lazyImg('assets/ground-atlas3.webp?v=47',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
-const PANO=lazyImg('assets/panorama-sky3.webp?v=46',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
-const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=46',1); // foreground rock-spire parallax layer
+const PANO=lazyImg('assets/panorama-sky3.webp?v=47',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
+const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=47',1); // foreground rock-spire parallax layer
 // Background changes EVERY 3 LEVELS, cycling: original alien plain ->
 // neon city -> domed city -> dark capital -> orbital ring station -> repeat.
 // Generated from Jawanza's 10 sci-fi city/station references (no text/logos/
 // watermarks), overlap-blended so the 360 wrap is seamless. Tier1: stream
 // after Play, ready long before Level 4.
 const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true},
- {img:lazyImg('assets/bg-city-neon-v1.webp?v=46',1),name:'NEON CITY'},
- {img:lazyImg('assets/bg-city-domed-v1.webp?v=46',1),name:'DOMED CITY'},
- {img:lazyImg('assets/bg-city-dark-v1.webp?v=46',1),name:'DARK CAPITAL'},
- {img:lazyImg('assets/bg-station-ring-v1.webp?v=46',1),name:'RING STATION'}];
+ {img:lazyImg('assets/bg-city-neon-v1.webp?v=47',1),name:'NEON CITY'},
+ {img:lazyImg('assets/bg-city-domed-v1.webp?v=47',1),name:'DOMED CITY'},
+ {img:lazyImg('assets/bg-city-dark-v1.webp?v=47',1),name:'DARK CAPITAL'},
+ {img:lazyImg('assets/bg-station-ring-v1.webp?v=47',1),name:'RING STATION'}];
 function cycleOf(lv){return Math.floor((lv-1)/3)} // 0: L1-3, 1: L4-6, 2: L7-9...
 function bgOf(lv){return BGS[cycleOf(lv)%BGS.length]}
 window.__bgOf=lv=>bgOf(lv).name;
-const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=46',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=46',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
-const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=46',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
-const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=46',1); // +25 generated walk frames (5x5)
-const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=46',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
-const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=46',1); // 25 generated death frames: roar/stagger/fall/settle
-const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=46',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
-const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=46',1); // 25 generated space-trooper falling/dying frames
-const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=46',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
-const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=46',1); // +25 running-only frames
+const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=47',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=47',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=47',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
+const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=47',1); // +25 generated walk frames (5x5)
+const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=47',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
+const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=47',1); // 25 generated death frames: roar/stagger/fall/settle
+const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=47',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
+const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=47',1); // 25 generated space-trooper falling/dying frames
+const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=47',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
+const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=47',1); // +25 running-only frames
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
-const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=46',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
-const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=46',1); // sprint only, streams after Play
-const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=46',1); // 25 generated straight-forward reload frames, streams after Play
-const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=46',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
-const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=46',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
+const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=47',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
+const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=47',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=47',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=47',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=47',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
@@ -1636,19 +1636,24 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function ensure(){if(ac){if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}return true}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   sessionPlayback();ac=new AC();
-  ac.onstatechange=()=>{if(ac.state==='interrupted'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}};comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.connect(ac.destination);
+  ac.onstatechange=()=>{if(ac.state==='interrupted'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}};comp=ac.createDynamicsCompressor();comp.threshold.value=-19;comp.knee.value=18;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.26;const shelf=ac.createBiquadFilter();shelf.type='lowshelf';shelf.frequency.value=130;shelf.gain.value=5;const dark=ac.createBiquadFilter();dark.type='highshelf';dark.frequency.value=5200;dark.gain.value=-4;comp.connect(shelf);shelf.connect(dark);dark.connect(ac.destination);
   master=ac.createGain();master.gain.value=muted?0:volume;master.connect(comp);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);let last=0;
   for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.025*w)/1.025;d[i]=(w*.55+last*2.2)*.72}
-  // cheap outdoor echo: filtered feedback delay, used mainly by gunfire/explosions
-  verb=ac.createDelay(1);verb.delayTime.value=.19;const fb=ac.createGain();fb.gain.value=.28;
-  const vf=ac.createBiquadFilter();vf.type='lowpass';vf.frequency.value=1800;verbGain=ac.createGain();verbGain.gain.value=.5;
-  verb.connect(vf);vf.connect(fb);fb.connect(verb);verb.connect(verbGain);verbGain.connect(master);
+  // dark outdoor reverb: generated stereo impulse, lowpassed brown-noise decay
+  // (long canyon/ ruin tail, no metallic feedback-delay ping)
+  verb=ac.createConvolver();const irLen=Math.floor(ac.sampleRate*2.9),ir=ac.createBuffer(2,irLen,ac.sampleRate);
+  for(let ch=0;ch<2;ch++){const dd=ir.getChannelData(ch);let lp=0;for(let i=0;i<irLen;i++){const t=i/irLen,w=Math.random()*2-1;
+   lp+=(w-lp)*.16;dd[i]=lp*Math.pow(1-t,2.4)*1.7*(i<ac.sampleRate*.012?i/(ac.sampleRate*.012):1)}}
+  verb.buffer=ir;const pre=ac.createDelay(.2);pre.delayTime.value=.065;
+  const vf=ac.createBiquadFilter();vf.type='lowpass';vf.frequency.value=1150;
+  verbGain=ac.createGain();verbGain.gain.value=.62;
+  pre.connect(verb);verb.connect(vf);vf.connect(verbGain);verbGain.connect(master);verb._in=pre;
   startWind();updateButton();return true}
  function out(pan=0,echo=0){const g=ac.createGain();let dest=master;
   if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(master);dest=p}
   else g.connect(master);
-  if(echo>0){const send=ac.createGain();send.gain.value=echo;g.connect(send);send.connect(verb)}return g}
+  if(echo>0){const send=ac.createGain();send.gain.value=echo;g.connect(send);send.connect(verb._in||verb)}return g}
  function noise(dur,{type='lowpass',freq=1000,freq2=null,q=.7,gain=.3,pan=0,echo=0,rate=1,attack=.004,when=0}={}){
   if(!ensure())return;const t=ac.currentTime+when,src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;src.playbackRate.value=rate;
   const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(freq,t);
@@ -1660,22 +1665,30 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   o.frequency.setValueAtTime(freq,t);if(freq2)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq2),t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t+attack);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out(pan,echo));o.start(t);o.stop(t+dur+.03)}
- function startWind(){const src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;src.playbackRate.value=.42;
-  windFilter=ac.createBiquadFilter();windFilter.type='bandpass';windFilter.frequency.value=420;windFilter.Q.value=.45;
-  windGain=ac.createGain();windGain.gain.value=.035;src.connect(windFilter);windFilter.connect(windGain);windGain.connect(master);src.start();
-  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.07;lg.gain.value=170;lfo.connect(lg);lg.connect(windFilter.frequency);lfo.start()}
+ function startWind(){const src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;src.playbackRate.value=.34;
+  windFilter=ac.createBiquadFilter();windFilter.type='bandpass';windFilter.frequency.value=255;windFilter.Q.value=.55;
+  windGain=ac.createGain();windGain.gain.value=.030;src.connect(windFilter);windFilter.connect(windGain);windGain.connect(master);src.start();
+  const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.045;lg.gain.value=95;lfo.connect(lg);lg.connect(windFilter.frequency);lfo.start();
+  // sub rumble bed under everything: ground/air pressure, felt more than heard
+  const rsrc=ac.createBufferSource();rsrc.buffer=noiseBuf;rsrc.loop=true;rsrc.playbackRate.value=.16;
+  const rf=ac.createBiquadFilter();rf.type='lowpass';rf.frequency.value=105;
+  const rg=ac.createGain();rg.gain.value=.055;rsrc.connect(rf);rf.connect(rg);rg.connect(master);rsrc.start();
+  const rlfo=ac.createOscillator(),rlg=ac.createGain();rlfo.frequency.value=.03;rlg.gain.value=.022;
+  rlfo.connect(rlg);rlg.connect(rg.gain);rlfo.start()}
  function gun(dist=0,pan=0){if(!ensure())return;const now=performance.now();if(dist===0&&now-lastGun<45)return;lastGun=now;
-  const v=dist?clamp(18/(dist+8),.04,.5):1,far=clamp(dist/90,0,1),pitch=rnd(.94,1.06);
-  noise(.075,{type:'highpass',freq:2600*(1-far*.55),gain:.75*v,pan,echo:.22*v,rate:pitch});       // crack
-  noise(.22,{type:'lowpass',freq:3400*(1-far*.7),freq2:180,gain:.95*v,pan,echo:.34*v,rate:pitch}); // blast body
-  tone(.16,{freq:165*pitch,freq2:42,gain:.72*v,pan,echo:.18*v});                                    // chest thump
-  noise(.035,{type:'bandpass',freq:2100,q:5,gain:.18*v,pan,when:.045});                              // action cycle
-  tone(.14,{type:'sawtooth',freq:2350*pitch,freq2:210,gain:.13*v,pan,echo:.28*v});       // plasma discharge whine
-  tone(.20,{type:'sine',freq:920*pitch,freq2:118,gain:.20*v,pan,echo:.22*v,when:.012}); // energy pulse body
-  noise(.10,{type:'bandpass',freq:3800,freq2:900,q:2.4,gain:.20*v,pan,echo:.3*v});       // sci-fi crackle
-  if(Math.random()<.3)noise(.16,{type:'bandpass',freq:rnd(2400,4200),freq2:rnd(5000,7600),q:9,gain:.05*v,pan:rnd(-.8,.8),when:rnd(.08,.2)}); // ricochet zing
-  if(dist===0)noise(.05,{type:'bandpass',freq:5200,q:7,gain:.07,pan:rnd(-.12,.12),when:.075})}      // brass tick
- function dry(){noise(.045,{type:'bandpass',freq:1900,q:6,gain:.22});tone(.04,{type:'square',freq:720,freq2:310,gain:.05})}
+  // dark realistic heavy rifle: supersonic crack, deep muzzle blast, sub thump,
+  // mechanical action, long canyon tail. No plasma whine / arcade crackle.
+  const v=dist?clamp(20/(dist+9),.035,.5):1,far=clamp(dist/110,0,1),pitch=rnd(.93,1.04),when=dist?Math.min(dist/343,.38):0;
+  noise(.028,{type:'highpass',freq:3400*(1-far*.6),gain:.85*v*(1-far*.75),pan,echo:.10*v,rate:pitch,attack:.001,when}); // crack
+  noise(.16,{type:'bandpass',freq:1500*(1-far*.65),freq2:320,q:.8,gain:.62*v,pan,echo:.30*v,rate:pitch,attack:.002,when}); // blast snap
+  noise(.52,{type:'lowpass',freq:1050*(1-far*.72),freq2:62,gain:1.05*v,pan,echo:.55*v,rate:pitch*.82,attack:.003,when}); // muzzle body + tail
+  tone(.30,{freq:96*pitch,freq2:31,gain:.85*v,pan,echo:.30*v,attack:.002,when}); // sub chest thump
+  noise(.20,{type:'bandpass',freq:235,freq2:120,q:2.2,gain:.30*v,pan,echo:.22*v,when:when+.012}); // receiver resonance
+  tone(.22,{freq:172*pitch,freq2:54,gain:.16*v,pan,echo:.18*v,when:when+.008}); // faint dark energy undercurrent, felt not whined
+  noise(.030,{type:'bandpass',freq:1250,q:5,gain:.20*v,pan,when:when+.055}); // bolt cycle
+  noise(.024,{type:'bandpass',freq:760,q:6,gain:.14*v,pan,when:when+.105}); // action close
+  if(dist===0)noise(.04,{type:'bandpass',freq:2900,q:8,gain:.045,pan:rnd(-.14,.14),when:.16})} // spent case, quiet
+ function dry(){noise(.05,{type:'bandpass',freq:1050,q:6,gain:.24});noise(.035,{type:'bandpass',freq:520,q:7,gain:.16,when:.03})}
  function reload(){if(!ensure())return;const click=(when,f,g)=>noise(.055,{type:'bandpass',freq:f,q:6,gain:g,when});
   click(0,850,.28);click(.16,480,.34);noise(.18,{type:'lowpass',freq:900,gain:.12,when:.28}); // mag out / handling
   click(.72,620,.38);click(.86,1250,.30);noise(.12,{type:'bandpass',freq:1700,q:4,gain:.20,when:1.18});click(1.34,2300,.42);noise(.07,{type:'bandpass',freq:3400,q:7,gain:.10,when:1.52});click(1.66,980,.26)} // mag in / bolt / chamber check
@@ -1688,17 +1701,18 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function footstep(run,slide=false){stepSide*=-1;const pan=stepSide*.16;
   if(slide){noise(.62,{type:'bandpass',freq:760,freq2:260,q:.8,gain:.30,pan,attack:.05});noise(.5,{type:'lowpass',freq:420,gain:.20,pan});return}
   noise(.11,{type:'lowpass',freq:run?620:430,freq2:110,gain:run?.30:.18,pan,rate:rnd(.85,1.12)}); // boot thud
-  noise(.075,{type:'bandpass',freq:rnd(1500,2600),q:1.1,gain:run?.12:.07,pan,when:.018})}          // grit / ash crunch
+  noise(.075,{type:'bandpass',freq:rnd(850,1500),q:1.1,gain:run?.10:.06,pan,when:.018})}          // grit / ash crunch
  function jump(){noise(.24,{type:'bandpass',freq:520,freq2:1050,q:1,gain:.13,attack:.05});footstep(false)}
  function land(hard=1){noise(.18,{type:'lowpass',freq:360,freq2:70,gain:.38*hard});tone(.16,{freq:92,freq2:45,gain:.28*hard});
   noise(.14,{type:'bandpass',freq:1300,q:1,gain:.10*hard,when:.025})}
- function hit(kill=false){tone(.07,{type:'square',freq:kill?1320:1850,freq2:kill?880:1500,gain:.10});
-  if(kill){tone(.11,{type:'square',freq:880,freq2:660,gain:.11,when:.075});noise(.16,{type:'lowpass',freq:700,gain:.12,when:.04})}}
+ function hit(kill=false){noise(.06,{type:'bandpass',freq:kill?420:640,freq2:210,q:2.4,gain:.20,echo:.15});
+  tone(.09,{freq:kill?118:158,freq2:64,gain:.16,echo:.12});
+  if(kill){tone(.34,{freq:74,freq2:34,gain:.30,echo:.4,when:.05});noise(.4,{type:'lowpass',freq:480,freq2:80,gain:.20,echo:.35,when:.04,rate:.6})}}
  function hurt(){tone(.18,{freq:130,freq2:58,gain:.34});noise(.2,{type:'bandpass',freq:480,freq2:240,q:1.2,gain:.20})}
  function explosion(pan=rnd(-.8,.8),dist=rnd(120,260)){const v=clamp(90/dist,.18,.55);
-  noise(1.8,{type:'lowpass',freq:520,freq2:55,gain:.85*v,pan,echo:.45,attack:.035,rate:.55});
-  tone(1.5,{freq:74,freq2:29,gain:.75*v,pan,echo:.3,attack:.03});
-  noise(.5,{type:'bandpass',freq:950,freq2:220,q:.7,gain:.18*v,pan,echo:.25,when:.12})}
+  noise(2.6,{type:'lowpass',freq:430,freq2:38,gain:.95*v,pan,echo:.6,attack:.04,rate:.45});
+  tone(2.2,{freq:62,freq2:23,gain:.85*v,pan,echo:.4,attack:.035});
+  noise(.7,{type:'bandpass',freq:640,freq2:150,q:.7,gain:.16*v,pan,echo:.35,when:.14,rate:.6})}
  function update(dt){if(!ac||muted)return;const sp=speed(),sprinting=P.sprint&&sp>6.5,running=sp>3.2&&P.z<=FLOAT_Z+.01;
   stamina=clamp(stamina+(sprinting?-dt/9:dt/6),0,1);
   const exertion=clamp((sp-2.8)/7,0,1)*.72+(1-stamina)*.48+(playerHP<35?.22:0);
@@ -1706,15 +1720,15 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
    breathT=clamp(1.45-exertion*.88,.52,1.45)*(breathIn?.82:1.08)}}else breathT=Math.min(breathT,.25);
   if(P.z<=FLOAT_Z+.01&&P.slide<=0&&sp>1.2){stepAcc+=sp*dt;const stride=sp>7?3.15:sp>4.5?2.35:1.65;
    if(stepAcc>=stride){stepAcc=0;footstep(sp>5.8)}}else stepAcc=0;
-  if(windGain){const gust=.028+Math.abs(Math.sin(performance.now()/5200))*.035+sp*.0018;
-   windGain.gain.setTargetAtTime(gust,ac.currentTime,.35);windFilter.frequency.setTargetAtTime(360+sp*28,ac.currentTime,.4)}
-  ashT-=dt;if(ashT<=0){ashT=rnd(.08,.5);noise(.025,{type:'highpass',freq:rnd(3200,6500),gain:rnd(.008,.028),pan:rnd(-1,1)})} // ash patter
+  if(windGain){const gust=.020+Math.abs(Math.sin(performance.now()/7400))*.030+sp*.0015;
+   windGain.gain.setTargetAtTime(gust,ac.currentTime,.35);windFilter.frequency.setTargetAtTime(225+sp*20,ac.currentTime,.5)}
+  ashT-=dt;if(ashT<=0){ashT=rnd(.08,.5);noise(.03,{type:'bandpass',freq:rnd(900,1900),q:1.4,gain:rnd(.005,.016),pan:rnd(-1,1)})} // ash patter
   explodeT-=dt;if(explodeT<=0){explodeT=rnd(7,18);explosion()}
-  battleT-=dt;if(battleT<=0){battleT=rnd(2.2,6.5); // distant battle: gun bursts + plasma fire
+  battleT-=dt;if(battleT<=0){battleT=rnd(3.5,9); // distant battle: gun bursts + plasma fire
    const bp=rnd(-.9,.9),bd=rnd(70,190),shots=2+(Math.random()*5|0);
-   for(let i=0;i<shots;i++){const w=i*rnd(.09,.16);
-    setTimeout(()=>{gun(bd,bp);if(Math.random()<.6)zap(bd,bp)},w*1000)}
-   if(Math.random()<.4)setTimeout(()=>shriek(),rnd(200,900))}
+   for(let i=0;i<shots;i++){const w=i*rnd(.11,.19);
+    setTimeout(()=>gun(bd,bp),w*1000)}
+   if(Math.random()<.22)setTimeout(()=>shriek(),rnd(300,1100))}
   ambT-=dt;if(ambT<=0){ambT=rnd(4,11);ambientTick()} // ambient bed: rumble/gusts/alien tone
   growlT-=dt;if(growlT<=0){growlT=rnd(5,10);if(typeof MONS!=='undefined'){const nm=MONS.filter(m=>m.state==='alive').sort((a,b)=>a.dist-b.dist)[0];if(nm&&nm.dist<46)roar(clamp(1.15-nm.dist/46,.25,.8))}}} // giant growls as it closes in
  function setVolume(v){volume=clamp(v,0,1);localStorage.setItem('openrw-volume',String(volume));
@@ -1725,10 +1739,12 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function toggle(){ensure();muted=!muted;localStorage.setItem('openrw-muted',muted?'1':'0');
   if(master)master.gain.setTargetAtTime(muted?0:volume,ac.currentTime,.03);updateButton();if(!muted)hit(false)}
  function zap(dist=0,pan=0){if(!ensure())return;const v=dist?clamp(16/(dist+8),.05,.5):.6;
-  tone(.18,{type:'sawtooth',freq:1900,freq2:240,gain:.16*v,pan,echo:.25*v});
-  noise(.14,{type:'bandpass',freq:3200,freq2:700,q:3,gain:.22*v,pan,echo:.2*v})}
- function shriek(){if(!ensure())return;tone(.55,{type:'sawtooth',freq:1500,freq2:420,gain:.10,echo:.35});
-  tone(.5,{type:'triangle',freq:2250,freq2:640,gain:.07,echo:.3,when:.05})}
+  tone(.24,{type:'sawtooth',freq:820,freq2:130,gain:.14*v,pan,echo:.35*v});
+  noise(.20,{type:'bandpass',freq:1500,freq2:380,q:2.2,gain:.18*v,pan,echo:.3*v});
+  tone(.26,{freq:120,freq2:44,gain:.22*v,pan,echo:.3*v})}
+ function shriek(){if(!ensure())return;tone(.8,{type:'sawtooth',freq:640,freq2:170,gain:.09,echo:.55,attack:.06});
+  tone(.7,{type:'triangle',freq:960,freq2:260,gain:.05,echo:.5,when:.06,attack:.05});
+  noise(.7,{type:'bandpass',freq:700,freq2:240,q:1,gain:.07,echo:.5,attack:.08,rate:.6})}
  function roar(big=1){if(!ensure())return;const v=big; // deep giant roar: layered detuned saws + breath noise, echo
   tone(1.15,{type:'sawtooth',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
   tone(1.05,{type:'sawtooth',freq:124,freq2:63,gain:.20*v,echo:.45,attack:.07,when:.03});
@@ -1746,13 +1762,11 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function deathSting(){tone(1.4,{type:'sawtooth',freq:220,freq2:36,gain:.30,echo:.55,attack:.02});
   tone(1.2,{type:'triangle',freq:110,freq2:28,gain:.34,echo:.5,when:.05});
   noise(1.0,{type:'lowpass',freq:900,freq2:90,gain:.28,echo:.45,attack:.03});roar(1)} // you died
- function respawnChime(){tone(.22,{type:'triangle',freq:523,freq2:523,gain:.14,echo:.3});
-  tone(.26,{type:'triangle',freq:784,freq2:784,gain:.14,echo:.3,when:.14});
-  tone(.4,{type:'triangle',freq:1046,freq2:1046,gain:.13,echo:.35,when:.28});
-  noise(.5,{type:'bandpass',freq:900,freq2:2400,q:1,gain:.08,attack:.12})} // respawn rise
- function scopeSnd(on){noise(.09,{type:'bandpass',freq:on?2400:1500,q:6,gain:.20}); // scope click
-  noise(.28,{type:'bandpass',freq:on?500:1600,freq2:on?1600:500,q:1.2,gain:.10,attack:.05,when:.03}); // zoom whoosh
-  tone(.12,{type:'triangle',freq:on?880:587,freq2:on?1174:440,gain:.05,when:.02})}
+ function respawnChime(){tone(.9,{type:'sine',freq:82,freq2:164,gain:.26,echo:.55,attack:.18});
+  tone(.8,{type:'triangle',freq:123,freq2:196,gain:.12,echo:.5,when:.12,attack:.16});
+  noise(.9,{type:'lowpass',freq:420,freq2:900,gain:.10,echo:.45,attack:.25,rate:.5})} // respawn: low swell, no chime
+ function scopeSnd(on){noise(.09,{type:'bandpass',freq:on?1400:950,q:6,gain:.20}); // scope click
+  noise(.24,{type:'bandpass',freq:on?420:900,freq2:on?900:420,q:1.2,gain:.07,attack:.05,when:.03})} // zoom whoosh, no tone
  function monsterDeathRoar(big=1.2){if(!ensure())return;const v=big; // LOUD dying roar
   tone(2.1,{type:'sawtooth',freq:96,freq2:34,gain:.5*v,echo:.65,attack:.06});
   tone(1.9,{type:'sawtooth',freq:143,freq2:48,gain:.34*v,echo:.6,attack:.05,when:.04});
@@ -1760,24 +1774,28 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   tone(1.3,{type:'triangle',freq:238,freq2:71,gain:.20*v,echo:.5,attack:.08,when:.1});
   noise(2.0,{type:'bandpass',freq:640,freq2:130,q:.7,gain:.42*v,echo:.6,attack:.09,rate:.55});
   noise(1.2,{type:'lowpass',freq:320,freq2:55,gain:.4*v,echo:.5,attack:.15,when:.25,rate:.5})}
- function projectileCharge(){tone(.68,{type:'sawtooth',freq:180,freq2:1750,gain:.10,echo:.35,attack:.12});
-  noise(.65,{type:'bandpass',freq:700,freq2:3400,q:3,gain:.10,echo:.3,attack:.15})} // plasma charging
- function projectileLaunch(){tone(.5,{type:'sawtooth',freq:1900,freq2:260,gain:.18,echo:.4});
-  noise(.45,{type:'bandpass',freq:2600,freq2:500,q:1.6,gain:.22,echo:.35})} // plasma bolt away
+ function projectileCharge(){tone(.68,{type:'sawtooth',freq:110,freq2:720,gain:.10,echo:.4,attack:.12});
+  noise(.65,{type:'bandpass',freq:420,freq2:1500,q:2.4,gain:.09,echo:.35,attack:.15})} // plasma charging
+ function projectileLaunch(){tone(.55,{type:'sawtooth',freq:760,freq2:120,gain:.16,echo:.5});
+  noise(.5,{type:'bandpass',freq:1300,freq2:300,q:1.6,gain:.20,echo:.45});
+  tone(.4,{freq:96,freq2:40,gain:.24,echo:.4})} // plasma bolt away, heavy
  function projectileImpact(dist=10){const v=clamp(22/(dist+7),.12,.8);
   noise(.55,{type:'lowpass',freq:900,freq2:70,gain:.55*v,echo:.45,rate:.6});
   tone(.5,{type:'sine',freq:420,freq2:52,gain:.4*v,echo:.4});
   noise(.3,{type:'bandpass',freq:3200,freq2:800,q:2,gain:.16*v,echo:.35})} // plasma splash
- function levelUp(){[392,523,659,784].forEach((f,i)=>tone(.3,{type:'triangle',freq:f,freq2:f,gain:.16,echo:.4,when:i*.13}));
-  noise(.8,{type:'bandpass',freq:600,freq2:2600,q:1.2,gain:.10,echo:.4,attack:.1})} // next level sting
+ function levelUp(){tone(1.1,{freq:65,freq2:33,gain:.5,echo:.6,attack:.01}); // war drum
+  tone(.9,{type:'sawtooth',freq:98,freq2:92,gain:.14,echo:.55,when:.06,attack:.08});
+  tone(.9,{type:'sawtooth',freq:147,freq2:139,gain:.09,echo:.55,when:.06,attack:.08});
+  noise(1.0,{type:'lowpass',freq:520,freq2:90,gain:.22,echo:.55,attack:.04,rate:.5})} // next level: dark drum + low strings
  function trooperDown(){noise(.7,{type:'lowpass',freq:700,freq2:90,gain:.4,echo:.4,attack:.03,rate:.7}); // armor crash
   tone(1.5,{type:'sawtooth',freq:1240,freq2:90,gain:.10,echo:.5,when:.25}); // visor power-down
   tone(.9,{type:'sine',freq:620,freq2:70,gain:.12,echo:.45,when:.3});
   noise(.25,{type:'bandpass',freq:2100,q:5,gain:.14,when:.55})} // dropped rifle clatter
  function ambientTick(){const r=Math.random(); // sparse ambient life over the wind bed
-  if(r<.4)tone(rnd(1.2,2.2),{type:'sine',freq:rnd(58,84),freq2:rnd(40,58),gain:.045,pan:rnd(-.8,.8),echo:.5,attack:.5}); // distant rumble
-  else if(r<.7)noise(rnd(.8,1.6),{type:'bandpass',freq:rnd(300,520),freq2:rnd(180,300),q:.7,gain:.035,pan:rnd(-1,1),attack:.4,rate:.5}); // far debris/wind gust
-  else tone(rnd(.5,.9),{type:'sine',freq:rnd(1400,2100),freq2:rnd(900,1300),gain:.012,pan:rnd(-1,1),echo:.6,attack:.08})} // faint alien tone
+  if(r<.45)tone(rnd(1.8,3.2),{type:'sine',freq:rnd(44,66),freq2:rnd(30,44),gain:.06,pan:rnd(-.8,.8),echo:.6,attack:.7}); // distant rumble / thunder
+  else if(r<.8)noise(rnd(1.0,2.0),{type:'bandpass',freq:rnd(210,380),freq2:rnd(120,220),q:.7,gain:.04,pan:rnd(-1,1),attack:.5,rate:.42}); // far debris/wind gust
+  else{noise(rnd(.3,.7),{type:'lowpass',freq:rnd(260,480),freq2:90,gain:.05,pan:rnd(-1,1),echo:.55,attack:.05,rate:.5}); // distant collapse thud
+   tone(rnd(.8,1.4),{type:'sine',freq:rnd(52,72),freq2:32,gain:.05,pan:rnd(-.7,.7),echo:.55,attack:.1})}}
  function unlock(){ // call inside a user gesture (Play tap / any touch)
   if(ac&&ac.state==='running'&&unlockEl&&!unlockEl.paused&&!muted)return Promise.resolve(true);
   sessionPlayback();if(!ensure()||!ac)return Promise.resolve(false);
@@ -1789,7 +1807,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
    src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}
   let p;try{p=ac.resume()}catch(e){}
   return Promise.resolve(p).then(()=>ac.state==='running').catch(()=>false)}
- function start(){tone(.12,{type:'triangle',freq:660,freq2:990,gain:.12});tone(.16,{type:'triangle',freq:990,freq2:1320,gain:.10,when:.09})}
+ function start(){tone(.55,{freq:72,freq2:38,gain:.34,echo:.5});noise(.5,{type:'lowpass',freq:600,freq2:120,gain:.16,echo:.45,rate:.55})}
  return{ensure,unlock,start,gun,zap,shriek,roar,monsterDeathRoar,projectileCharge,projectileLaunch,projectileImpact,levelUp,trooperDown,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
 // iOS standalone can leave the context suspended/interrupted after launch,
  // a call, or backgrounding — retry the unlock on EVERY gesture, not once.
