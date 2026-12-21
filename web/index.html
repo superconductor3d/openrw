@@ -7,29 +7,29 @@
 <meta property="og:title" content="Syfy Shooter">
 <meta property="og:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
-<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=56">
+<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=57">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant monster on an alien horizon">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syfy Shooter">
 <meta name="twitter:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
-<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=56">
+<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=57">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Syfy Shooter">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=56">
+<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=57">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
-<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=56" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=56" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=56" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=56" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-v4.webp?v=56" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=56">
-<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=56">
+<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=57" fetchpriority="high">
+<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=57" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=57" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=57" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-v4.webp?v=57" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=57">
+<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=57">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -71,7 +71,7 @@
 #stick{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
-#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=56') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
+#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=57') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
 #panel::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 40%,rgba(5,7,10,.72) 88%);pointer-events:none}
 @keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #introScan{position:absolute;left:0;right:0;top:-12%;height:12%;background:linear-gradient(180deg,transparent,rgba(110,230,255,.16),transparent);animation:introScan 3.2s linear infinite;pointer-events:none;z-index:1}
@@ -217,10 +217,10 @@ const SNAP_DEF={
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
-const GROUND=lazyImg('assets/ground-atlas3.webp?v=56',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
+const GROUND=lazyImg('assets/ground-atlas3.webp?v=57',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
-const PANO=lazyImg('assets/panorama-sky3.webp?v=56',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
-const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=56',1); // foreground rock-spire parallax layer
+const PANO=lazyImg('assets/panorama-sky3.webp?v=57',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
+const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=57',1); // foreground rock-spire parallax layer
 // Background changes EVERY 3 LEVELS, cycling: original alien plain ->
 // neon city -> domed city -> dark capital -> orbital ring station -> repeat.
 // Generated from Jawanza's 10 sci-fi city/station references (no text/logos/
@@ -230,60 +230,86 @@ const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=56',1); // foreground roc
 // plain -> L2 city -> L3 outer space -> L4 domed city -> L5 dark capital
 // -> L6 ring station -> repeat. Ground colour matches each background.
 const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(168,108,52,.42)',haze:'176,168,148',accent:'rgba(255,190,110,.5)',pal:['#6e5136','#86643f','#a37c4c','#ffd9a0','#ffb35c']},
- {img:lazyImg('assets/bg-city-neon-v1.webp?v=56',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
- {img:lazyImg('assets/bg-space-v1.webp?v=56',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
- {img:lazyImg('assets/bg-city-domed-v1.webp?v=56',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
- {img:lazyImg('assets/bg-city-dark-v1.webp?v=56',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
- {img:lazyImg('assets/bg-goldcity-v1.webp?v=56',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
- {img:lazyImg('assets/bg-sunsetspire-v1.webp?v=56',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
- {img:lazyImg('assets/bg-canyoncity-v1.webp?v=56',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
- {img:lazyImg('assets/bg-station-ring-v1.webp?v=56',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
- {img:lazyImg('assets/bg-discstation-v1.webp?v=56',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']}]; // 10 levels, 1 background per level, then cycle repeats; ground drastically recoloured + 3D elements per world (v55) // 10 levels, 1 background per level, then cycle repeats
+ {img:lazyImg('assets/bg-city-neon-v1.webp?v=57',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
+ {img:lazyImg('assets/bg-space-v1.webp?v=57',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
+ {img:lazyImg('assets/bg-city-domed-v1.webp?v=57',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
+ {img:lazyImg('assets/bg-city-dark-v1.webp?v=57',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
+ {img:lazyImg('assets/bg-goldcity-v1.webp?v=57',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
+ {img:lazyImg('assets/bg-sunsetspire-v1.webp?v=57',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
+ {img:lazyImg('assets/bg-canyoncity-v1.webp?v=57',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
+ {img:lazyImg('assets/bg-station-ring-v1.webp?v=57',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
+ {img:lazyImg('assets/bg-discstation-v1.webp?v=57',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']}]; // 10 levels, 1 background per level, then cycle repeats; ground drastically recoloured + 3D elements per world (v55) // 10 levels, 1 background per level, then cycle repeats
 function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: restart doubling every 3 levels
-function bgOf(lv){return BGS[(lv-1)%BGS.length]} // background changes every level: plain/city/space/...
-window.__bgOf=lv=>bgOf(lv).name;
+// INFINITE LEVELS (v57): the 10 photo worlds repeat forever, but every
+// 10-level epoch is procedurally re-lit/re-graded/re-seeded -- new sun
+// angle + colour temperature, fog density, colour grade, building layout
+// seed + heights, monster variant -- so Level 11, 101 and 1001 are all
+// distinct, deterministic worlds. No level cap anywhere.
+const WORLD_PREFIX=['','ECLIPSE ','CRIMSON ','VOID ','AURORA ','OBSIDIAN ','SOLAR ','PHANTOM ','EMBER ','GLACIER ','NEBULA ','IRON '];
+const _worldCache=new Map();
+function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
+ if(_worldCache.has(lv))return _worldCache.get(lv);
+ const base=BGS[(lv-1)%BGS.length],epoch=Math.floor((lv-1)/BGS.length);
+ const r1=hash(lv*1.71,epoch*3.13+7),r2=hash(epoch*5.7+2,lv*.93),r3=hash(lv*2.39,epoch+19),r4=hash(epoch*8.1,lv*1.37);
+ const hz=base.haze.split(',').map(Number);
+ const shift=epoch?Math.round((r3-.5)*70):0;
+ const w=Object.assign({},base,{
+  epoch,seed:lv*17.31+epoch*101.7,
+  name:(epoch?WORLD_PREFIX[epoch%WORLD_PREFIX.length]:'')+base.name+(epoch?' '+(epoch+1):''),
+  sunAngle:-.95+r1*1.9, // sun azimuth (rad, world space): shadows/lighting follow it
+  sunElev:.34+r2*.5, // sun elevation: low = long dramatic shadows
+  sunWarm:.35+r3*.65, // colour temperature: cool blue <-> warm gold
+  fog:.72+r4*.75, // atmospheric depth density
+  grade:[Math.round(20+r1*90),Math.round(30+r2*80),Math.round(50+r3*110),epoch?.10+r4*.10:.055],
+  haze:hz.map((c,i)=>Math.max(0,Math.min(255,c+(i===0?shift:i===2?-shift:Math.round(shift*.4))))).join(','),
+  heightMul:.88+r2*.42, // skyline grows/shrinks per epoch
+  anim:r1*Math.PI*2}); // per-world animation phase (lights/drones/clouds)
+ if(_worldCache.size>64)_worldCache.clear();
+ _worldCache.set(lv,w);return w}
+window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog}};
 // Generated photo facade textures wrapped on the 3D buildings (v56):
 // neon glass / dark capital / pale hull-domed / canyon rock, tier1 stream.
-const BLD_TEX={neon:lazyImg('assets/tex-bld-neon-v1.webp?v=56',1),
- dark:lazyImg('assets/tex-bld-dark-v1.webp?v=56',1),
- pale:lazyImg('assets/tex-bld-pale-v1.webp?v=56',1),
- canyon:lazyImg('assets/tex-bld-canyon-v1.webp?v=56',1)};
+const BLD_TEX={neon:lazyImg('assets/tex-bld-neon-v1.webp?v=57',1),
+ dark:lazyImg('assets/tex-bld-dark-v1.webp?v=57',1),
+ pale:lazyImg('assets/tex-bld-pale-v1.webp?v=57',1),
+ canyon:lazyImg('assets/tex-bld-canyon-v1.webp?v=57',1)};
 function bldTex(bg){const n=bg.name;
  if(n==='NEON CITY')return BLD_TEX.neon;
  if(n==='DOMED CITY'||n==='DISC STATION'||n==='RING STATION'||n==='OUTER SPACE')return BLD_TEX.pale;
  if(n==='CANYON CITY'||n==='ALIEN PLAIN')return BLD_TEX.canyon;
  return BLD_TEX.dark} // dark capital / gold / sunset spires
-const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=56',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=56',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
-const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=56',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
-const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=56',1); // +25 generated walk frames (5x5)
-const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=56',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
-const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=56',1); // 25 generated death frames: roar/stagger/fall/settle
-const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=56',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
-const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1.webp?v=56',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
-const MONSTER_FACING=lazyImg('assets/monster-facing25-v1.webp?v=56',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
-const MONSTER_UNDER=lazyImg('assets/monster-under25-v1.webp?v=56',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
-const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=56',1); // 25 generated space-trooper falling/dying frames
-const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=56',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
-const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=56',1); // +25 running-only frames
+const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=57',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=57',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=57',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
+const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=57',1); // +25 generated walk frames (5x5)
+const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=57',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
+const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=57',1); // 25 generated death frames: roar/stagger/fall/settle
+const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=57',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
+const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1.webp?v=57',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
+const MONSTER_FACING=lazyImg('assets/monster-facing25-v1.webp?v=57',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
+const MONSTER_UNDER=lazyImg('assets/monster-under25-v1.webp?v=57',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
+const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=57',1); // 25 generated space-trooper falling/dying frames
+const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=57',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
+const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=57',1); // +25 running-only frames
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
-const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=56',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
-const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=56',1); // sprint only, streams after Play
-const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=56',1); // 25 generated straight-forward reload frames, streams after Play
-const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=56',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
-const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=56',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
-const GUN_STRAFE2=lazyImg('assets/gun-strafe2-v1.webp?v=56',1); // +25 dramatic side-step frames: left 0-9, right 10-19, low recovery 20-24
-const GUN_USER2=lazyImg('assets/gun-user2-v1.webp?v=56',1); // +25 user frames: jump / crouch-walk / prone crawl / hurt flinch / sprint-to-stop
+const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=57',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
+const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=57',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=57',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=57',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=57',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
+const GUN_STRAFE2=lazyImg('assets/gun-strafe2-v1.webp?v=57',1); // +25 dramatic side-step frames: left 0-9, right 10-19, low recovery 20-24
+const GUN_USER2=lazyImg('assets/gun-user2-v1.webp?v=57',1); // +25 user frames: jump / crouch-walk / prone crawl / hurt flinch / sprint-to-stop
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
 // instead of snapping between photo poses.
 const damp=(a,b,l,dt)=>a+(b-a)*(1-Math.exp(-l*dt)); // frame-rate-independent smoothing
+const smooth01=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10)}; // smootherstep animation easing
 const AIAnim={pose:0,vel:0,blend(target,dt,stiff){stiff=stiff||90;
   const acc=(target-this.pose)*stiff-this.vel*2*Math.sqrt(stiff); // spring-damper
   this.vel+=acc*dt;this.pose+=this.vel*dt;
@@ -311,16 +337,20 @@ function tintMask(img,sx,sy,sw,sh,color){ // cached solid silhouette: tint can n
  const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
  g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,192,192);
  _tintCache.set(key,c);return c}
-function litMask(img,sx,sy,sw,sh){ // cached silhouette with baked sun gradient (normal-light approx)
- const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy);
+function litMask(img,sx,sy,sw,sh){ // cached silhouette, sun gradient follows this level's sun (normal-light approx)
+ const _w=bgOf(window.__level||1),_sb=Math.round((_w.sunAngle+1)*4)+'|'+Math.round(_w.sunWarm*4);
+ const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+_sb;
  if(_litCache.has(key))return _litCache.get(key);
  if(_litCache.size>90)_litCache.clear();
  const c=document.createElement('canvas');c.width=192;c.height=192;
  const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
  g.globalCompositeOperation='source-in';
- const gr=g.createLinearGradient(0,0,192,192); // sun upper-left, shade lower-right
- gr.addColorStop(0,'rgba(255,214,160,.85)');gr.addColorStop(.45,'rgba(255,255,255,0)');
- gr.addColorStop(1,'rgba(10,16,34,.9)');g.fillStyle=gr;g.fillRect(0,0,192,192);
+ const _sa=_w.sunAngle,_sx=96+Math.sin(_sa)*120,_sy=96-Math.cos(_sa)*70;
+ const gr=g.createLinearGradient(_sx,_sy,192-_sx,192-_sy); // lit side faces the level sun
+ const _warm=_w.sunWarm;
+ gr.addColorStop(0,'rgba('+Math.round(210+45*_warm)+','+Math.round(190+30*_warm)+','+Math.round(235-85*_warm)+',.9)');
+ gr.addColorStop(.42,'rgba(255,255,255,0)');gr.addColorStop(.78,'rgba(20,26,44,.35)');
+ gr.addColorStop(1,'rgba(6,10,24,.95)');g.fillStyle=gr;g.fillRect(0,0,192,192);
  _litCache.set(key,c);return c}
 // Strip-warped sprite: each horizontal slice scaled/shifted by its height
 // (nearer slices larger, top recedes), parallax from look velocity, then
@@ -330,14 +360,25 @@ function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth){
   if(SPRITE_TINT){const a0=ctx.globalAlpha;ctx.globalCompositeOperation='overlay';
    ctx.globalAlpha=a0*SPRITE_TINT.alpha;ctx.drawImage(tintMask(img,sx,sy,sw,sh,SPRITE_TINT.color),x,y,w,h);
    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a0}return}
- const strips=(typeof PERF!=='undefined'&&PERF.level>=2)?10:18;
- const par=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)) :0)*w*.012*depth;
+ const strips=(typeof PERF!=='undefined')?[26,18,12,8][PERF.level]:18; // perf guard tiers
+ const par=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)) :0)*w*.016*depth;
+ const parY=(typeof lookVY!=='undefined'?Math.max(-1,Math.min(1,lookVY)) :0)*h*.006*depth;
+ const _t=performance.now()/1000,_live=(typeof PERF==='undefined'||PERF.level<3)?1:0;
  for(let i=0;i<strips;i++){const v=i/strips; // 0 top .. 1 bottom
-  const persp=1+(v-.55)*.10*depth; // perspective: base nearer/bigger
-  const dw=w*persp,dx=x+(w-dw)/2+par*(v-.4)+Math.sin(v*3.1)*w*.004*depth;
-  ctx.drawImage(img,sx,sy+sh*v,sw,sh/strips+1,dx,y+h*v,dw,h/strips+1)}
+  const persp=1+(v-.55)*.14*depth; // perspective: base nearer/bigger, top recedes
+  // living secondary motion: breathing/sway wave travels up the body,
+  // feet stay planted (amplitude -> 0 at v=1), phase from sprite position
+  const sway=_live?Math.sin(_t*2.1+v*4.2+x*.01)*(1-v)*(1-v)*w*.006*depth:0;
+  const flex=_live?Math.sin(_t*3.3+v*6.0+y*.008)*w*.0035*depth*Math.sin(v*Math.PI):0;
+  const dw=w*persp+flex,dx=x+(w-dw)/2+par*(v-.4)+Math.sin(v*3.1)*w*.005*depth+sway;
+  ctx.drawImage(img,sx,sy+sh*v,sw,sh/strips+1,dx,y+h*v+parY*(v-.5),dw,h/strips+1)}
  const a=ctx.globalAlpha;ctx.globalCompositeOperation='overlay';
- ctx.globalAlpha=a*.38;ctx.drawImage(litMask(img,sx,sy,sw,sh),x,y,w,h);
+ ctx.globalAlpha=a*.46;ctx.drawImage(litMask(img,sx,sy,sw,sh),x,y,w,h);
+ // rim light: same lit silhouette nudged toward the sun, screen-blended
+ if(typeof PERF==='undefined'||PERF.level<2){const _w2=bgOf(window.__level||1);
+  ctx.globalCompositeOperation='screen';ctx.globalAlpha=a*.16;
+  ctx.drawImage(litMask(img,sx,sy,sw,sh),x+Math.sin(_w2.sunAngle)*w*.012,y-h*.008,w,h);
+  ctx.globalCompositeOperation='overlay'}
  if(SPRITE_TINT){ctx.globalAlpha=a*SPRITE_TINT.alpha;
   ctx.drawImage(tintMask(img,sx,sy,sw,sh,SPRITE_TINT.color),x,y,w,h)} // masked to this frame's alpha
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a}
@@ -346,7 +387,7 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade a
  if(!img.complete||!img.naturalWidth)return false;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
  const f0=Math.max(0,Math.min(24,Math.floor(frameFloat))),f1=Math.min(24,f0+1);
- let fr=Math.max(0,Math.min(1,frameFloat-f0));fr=fr*fr*(3-2*fr); // smoothstep: generated in-between pose
+ let fr=Math.max(0,Math.min(1,frameFloat-f0));fr=fr*fr*fr*(fr*(fr*6-15)+10); // smootherstep: generated in-between pose, zero velocity at both frames
  const A=alpha==null?1:alpha;ctx.save();
  // True crossfade (flicker fix): next frame UNDER at full alpha, current
  // frame fades OUT on top -- old way double-exposed both at full+partial
@@ -491,9 +532,11 @@ function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  const cellW=objW/bw,cellH=objH/bh;
  const d=base.ry,fogA=Math.max(.58,Math.min(1,1.18-d/430)); // less fog: clearer view
  // ground shadow / contact darkening, offset away from sun
- ctx.save();ctx.globalAlpha=.34*fogA*(alphaMul==null?1:alphaMul)*Math.max(0,1-P.ads*2.5);
- ctx.fillStyle='#14100b';ctx.beginPath();
- ctx.ellipse(base.x+objW*(.14+TRACK.strafe*.03),base.y,objW*.46,Math.max(1.5,objW*.055),0,0,7);ctx.fill();ctx.restore();
+ {const _w=bgOf(window.__level||1),_shx=-Math.sin(_w.sunAngle)*objW*.30*(1.25-_w.sunElev);
+  for(const[_r,_a]of[[.62,.15],[.46,.26]]){ctx.save();
+   ctx.globalAlpha=_a*fogA*(alphaMul==null?1:alphaMul)*Math.max(0,1-P.ads*2.5);
+   ctx.fillStyle='#0d0a07';ctx.beginPath();
+   ctx.ellipse(base.x+_shx,base.y,objW*_r,Math.max(1.5,objW*.055*_r/.46),_w.sunAngle*.15,0,7);ctx.fill();ctx.restore()}}
  ctx.save();ctx.globalAlpha=fogA*(alphaMul==null?1:alphaMul);
  // no per-sprite filter (lag fix): fog alpha carries distance instead
  ctx.translate(base.x,base.y);if(flip) // no sway: props stay planted
@@ -781,11 +824,21 @@ function buildSkyStrip(){
   const sky=c.createLinearGradient(0,0,0,PANO_H*.87);
   sky.addColorStop(0,'#565d63');sky.addColorStop(.6,'#8b8f8c');sky.addColorStop(1,'#b0a894');
   c.fillStyle=sky;c.fillRect(0,0,PANO_W,PANO_H);
-  const bg=bgOf(window.__level||1).img; // current 3-level background
+  const _bw=bgOf(window.__level||1),bg=_bw.img; // current infinite-level world
   if(bg.complete&&bg.naturalWidth)c.drawImage(bg,0,0,PANO_W,PANO_H);
   else if(PANO.complete&&PANO.naturalWidth)c.drawImage(PANO,0,0,PANO_W,PANO_H); // fallback while streaming
+  // per-epoch colour grade + sun glow (wrapped copies: seamless 360)
+  c.globalCompositeOperation='overlay';
+  c.fillStyle='rgba('+_bw.grade[0]+','+_bw.grade[1]+','+_bw.grade[2]+','+_bw.grade[3]+')';
+  c.fillRect(0,0,PANO_W,PANO_H);c.globalCompositeOperation='screen';
+  const _sunX=PANO_W*(.5+_bw.sunAngle/2.4),_sunY=PANO_H*(.62-_bw.sunElev*.42);
+  for(const _ox of[-PANO_W,0,PANO_W]){const _sg=c.createRadialGradient(_sunX+_ox,_sunY,10,_sunX+_ox,_sunY,PANO_W*.30);
+   _sg.addColorStop(0,'rgba(255,'+Math.round(205+40*_bw.sunWarm)+','+Math.round(150+60*(1-_bw.sunWarm))+',.34)');
+   _sg.addColorStop(.35,'rgba(255,220,180,.12)');_sg.addColorStop(1,'rgba(255,220,180,0)');
+   c.fillStyle=_sg;c.fillRect(0,0,PANO_W,PANO_H)}
+  c.globalCompositeOperation='source-over';
   let hz1=c.createLinearGradient(0,hz-PANO_H*.14,0,hz+PANO_H*.11);
-  const _hz=bgOf(window.__level||1).haze||'176,168,148';hz1.addColorStop(0,'rgba('+_hz+',0)');hz1.addColorStop(1,'rgba('+_hz+',.20)');
+  const _hz=bgOf(window.__level||1).haze||'176,168,148';hz1.addColorStop(0,'rgba('+_hz+',0)');hz1.addColorStop(1,'rgba('+_hz+','+(.20*bgOf(window.__level||1).fog).toFixed(3)+')');
   c.fillStyle=hz1;c.fillRect(0,hz-PANO_H*.14,PANO_W,PANO_H*.25);
   if(bgOf(window.__level||1).spires&&SPIRES.complete&&SPIRES.naturalWidth){const spH=PANO_H*(SPIRES.naturalHeight/720)*.62;
    c.globalAlpha=.92;c.drawImage(SPIRES,0,hz-spH*.92,PANO_W,spH);c.globalAlpha=1;
@@ -794,7 +847,7 @@ function buildSkyStrip(){
    c.fillStyle=hz2;c.fillRect(0,hz-PANO_H*.085,PANO_W,PANO_H*.155)}}}
 function drawSky(fov,horizonY){
  // Rebuild only when a source photo arrives — never for yaw/pitch/resize.
- const _bg=bgOf(window.__level||1),key=_bg.name+'|'+(_bg.img.complete&&_bg.img.naturalWidth?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
+ const _bg=bgOf(window.__level||1),key=_bg.name+'|'+_bg.seed+'|'+(_bg.img.complete&&_bg.img.naturalWidth?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
  if(key!==skyKey){skyKey=key;buildSkyStrip()}
  ctx.clearRect(0,0,W,H); // reveal the stable panorama layer behind
  const scaleX=(viewW*360/fov)/PANO_W;
@@ -865,10 +918,11 @@ function drawGroundBands(fov){
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
    ctx.closePath();ctx.fill();
    const _g=bgOf(window.__level||1).ground;if(_g){ctx.fillStyle=_g;ctx.fill()} // ground colour matches this level's background
-   if(TEST3D){ // normal-light approx: sun-facing warm near, cool haze far + centre specular path
-    const dk=Math.min(1,ry0/46),warm=.10*(1-dk);
-    ctx.fillStyle='rgba(255,196,130,'+warm.toFixed(3)+')';ctx.fill();
-    ctx.fillStyle='rgba(70,84,104,'+(dk*.20).toFixed(3)+')';ctx.fill()}
+   if(TEST3D){ // sun/fog distance lighting: warm near sun, haze far
+    const _gw=bgOf(window.__level||1),dk=Math.min(1,ry0/46),warm=(.06+.10*_gw.sunWarm)*(1-dk);
+    ctx.fillStyle='rgba(255,'+Math.round(180+40*_gw.sunWarm)+','+Math.round(150-40*_gw.sunWarm)+','+warm.toFixed(3)+')';ctx.fill();
+    ctx.fillStyle='rgba('+_gw.haze+','+(dk*.24*_gw.fog).toFixed(3)+')';ctx.fill();
+    if(bi<3){ctx.fillStyle='rgba(0,0,0,'+(.10*(1-bi/3)).toFixed(3)+')';ctx.fill()}} // near-field AO grounding
    ctx.restore()}}}
 // --- LEVELS: level changes ONLY when every monster is killed (never on
 // player death/respawn/time). Count DOUBLES each level within the 3-level
@@ -903,19 +957,32 @@ const CYCLE_VARIANTS=[ // character animation cycle per background
 let LEVEL=1,levelNextAt=0,PROJECTILES=[];
 function levelCount(lv){return Math.pow(2,(lv-1)%3)} // double each level, restart each 3-level world: 1,2,4, 1,2,4...
 function levelSizeMul(lv){return Math.max(.52,Math.pow(.88,lv-1))} // smaller every level: L1 1.00, L2 .88, L3 .77, L4 .68... floor .52
-function levelSpeedMul(lv){return 1+(lv-1)*.14} // faster every level
-function levelHpMul(lv){return 1+(lv-1)*.08} // gentler HP growth; speed/damage carry later difficulty
-function levelDmgMul(lv){return 1+(lv-1)*.12}
-function makeMonster(i,type,lv,t){const T=MON_TYPES[type],n=levelCount(lv),variant=CYCLE_VARIANTS[cycleOf(lv)%CYCLE_VARIANTS.length];
+// Asymptotic scaling: harder forever, never impossible/unplayable at L1000.
+function levelSpeedMul(lv){return 1+2.15*(1-Math.exp(-(lv-1)/16))} // -> ~3.15x cap
+function levelHpMul(lv){return 1+.95*(1-Math.exp(-(lv-1)/14))}
+function levelDmgMul(lv){return 1+1.9*(1-Math.exp(-(lv-1)/18))} // -> ~2.9x cap
+const VARIANT_PREFIX=['','ECLIPSE ','CRIMSON ','VOID ','AURORA ','OBSIDIAN ','SOLAR ','PHANTOM ','EMBER ','GLACIER ','NEBULA '];
+function variantOf(lv){const base=CYCLE_VARIANTS[cycleOf(lv)%CYCLE_VARIANTS.length],epoch=Math.floor((lv-1)/10);
+ if(!epoch)return base;
+ return{hue:base.hue+Math.round((hash(lv,epoch)-.5)*220),sx:base.sx*(.9+hash(epoch,lv)*.2),
+  sy:base.sy*(.92+hash(lv*3,epoch)*.16),stride:base.stride*(.9+hash(epoch*7,lv)*.35),
+  name:VARIANT_PREFIX[epoch%VARIANT_PREFIX.length]+base.name}}
+function mixOf(lv){if(lv<=15)return CYCLE_MIX[cycleOf(lv)%CYCLE_MIX.length][(lv-1)%3];
+ const types=Object.keys(MON_TYPES),n=levelCount(lv),out=[]; // seeded endless mixes
+ for(let i=0;i<n;i++){let ty=types[Math.floor(hash(lv*3.7+i*11.3,epochSeed(lv))*types.length)];
+  if(out.includes(ty)&&n>1)ty=types[(types.indexOf(ty)+1+Math.floor(hash(i,lv)*3))%types.length];
+  out.push(ty)}return out}
+function epochSeed(lv){return Math.floor((lv-1)/10)*7.31+3}
+function makeMonster(i,type,lv,t){const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=48+(i%3)*5;
- const hp=Math.min(330,Math.round(T.hp*levelHpMul(lv))),sizeMul=levelSizeMul(lv); // always below PLAYER_MAX_HP=350
+ const hp=Math.min(330,Math.round(T.hp*levelHpMul(lv))),sizeMul=levelSizeMul(lv); // always below PLAYER_MAX_HP=350, forever
  return{type,T,x:Math.sin(ang)*dist,y:-9.5+Math.cos(ang)*dist,h:T.h*sizeMul,sizeMul,range:T.range*(.72+.28*sizeMul),hp,max:hp,state:'alive',
   hitAnimT:-9,hitAnimDur:.72,hitSide:1,hitImpactDone:true,hitDmg:0,
   hitT:-9,hitmarkT:-9,headshot:false,deadT:0,bornT:t||0,roared:false,rect:null,dist:999,farMsgT:-9,
   atkT:(t||0)+2+i*.7,hurtT:-9,lastHurtT:-9,moving:0,walkPhase:Math.random(),stepSide:1,turnAmt:0,turnDir:1,
   killT:-9,leap:'',leapT:0,leapNext:(t||0)+4+i*1.7,fx:0,fy:46,tx:0,ty:46,z:0,landT:-9,shakeT:-9,dust:[],
   seed:i*2.39+lv,variant,moveMode:-1,faceAng:-Math.PI/2,faceTarget:-Math.PI/2,shootT:(t||0)+3.5+i*1.3,shootWindup:0,dashT:(t||0)+4+i,dashUntil:0,roarT:(t||0)+6+i*1.9,roarWindup:0,deathImpact:false}}
-function spawnLevel(lv,t){const mix=CYCLE_MIX[cycleOf(lv)%CYCLE_MIX.length][(lv-1)%3];
+function spawnLevel(lv,t){const mix=mixOf(lv);
  MONS=Array.from({length:levelCount(lv)},(_,i)=>makeMonster(i,mix[i%mix.length],lv,t));
  MON=MONS[0];PROJECTILES=[];levelNextAt=0;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=levelSizeMul(lv)}
 let MONS=[],MON=null;spawnLevel(1,0);
@@ -945,9 +1012,10 @@ function drawMonster(t,m){m=m||MON;
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW,h:objH,baseY:feet?feet.y:base.y};
  // ground shadow at the horizon line
  const shScale=Math.max(.35,1-m.z/26); // shadow shrinks as it rises
- ctx.save();ctx.globalAlpha=.38*shScale*Math.max(0,1-P.ads*2.5);ctx.fillStyle='#14100b';ctx.beginPath(); // shadow fades in ADS: no black stripe across scope
-
- ctx.ellipse(base.x,base.y,objW*.52*shScale,Math.max(1.5,objW*.05*shScale),0,0,7);ctx.fill();ctx.restore();
+ {const _sw=bgOf(LEVEL),_shx=-Math.sin(_sw.sunAngle)*objW*.34*(1.25-_sw.sunElev),_adsFade=Math.max(0,1-P.ads*2.5);
+  for(const[_r,_a]of[[.78,.16],[.58,.24],[.40,.34]]){ // layered soft shadow, cast away from sun
+   ctx.save();ctx.globalAlpha=_a*shScale*_adsFade;ctx.fillStyle='#0d0a07';ctx.beginPath();
+   ctx.ellipse(base.x+_shx,base.y,objW*_r*shScale,Math.max(1.5,objW*.055*_r*shScale),_sw.sunAngle*.18,0,7);ctx.fill();ctx.restore()}}
  // landing dust ring (world particles, capped, cheap ellipses)
  for(const d of m.dust){const age=t-d.t;if(age>d.life)continue;
   const pp=project(d.x+d.vx*age,d.y+d.vy*age,Math.max(.1,d.z+d.vz*age-2.2*age*age));
@@ -990,12 +1058,12 @@ function drawMonster(t,m){m=m||MON;
  else if(m.state==='alive'&&MONSTER_UNDER.complete&&MONSTER_UNDER.naturalWidth&&((m.leap==='air'&&m.dist<20)||(m.dist<17&&Math.abs(P.pitch)>.22))){ // underneath / pitch views
   const row=m.leap==='air'?3:P.pitch<-.45?4:P.pitch>.45?0:Math.abs(Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x))))>.9?2:1;
   const cw=MONSTER_UNDER.naturalWidth/5,ch=MONSTER_UNDER.naturalHeight/5;
-  const ph=m.leap==='air'?Math.min(.999,(t-m.leapT)/.95)*4.999:(((m.walkPhase%1)+1)%1)*5,fi=row*5+Math.floor(ph)%5,fr=ph-Math.floor(ph),fi2=row*5+(Math.floor(ph)+1)%5;
+  const ph=m.leap==='air'?Math.min(.999,(t-m.leapT)/.95)*4.999:(((m.walkPhase%1)+1)%1)*5,fi=row*5+Math.floor(ph)%5,fr=smooth01(ph-Math.floor(ph)),fi2=row*5+(Math.floor(ph)+1)%5;
   const dF=(i,a)=>{ctx.globalAlpha=alpha*a;drawSprite3D(MONSTER_UNDER,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)};
   if(fr>.02&&m.leap!=='air'){dF(fi2,1);dF(fi,1-fr)}else if(fr>.02&&fi<row*5+4){dF(fi+1,1);dF(fi,1-fr)}else dF(fi,1);ctx.globalAlpha=alpha}
  else if(m.shootWindup>0&&ltReady){ // SPITTER shooting animation: rears + roars while plasma charges
   const cw=MONSTER_LEAPTURN.naturalWidth/5,ch=MONSTER_LEAPTURN.naturalHeight/5;
-  const wp=Math.min(.999,1-m.shootWindup/.7)*4.999,fi=10+Math.floor(wp),fr=wp-Math.floor(wp);
+  const wp=Math.min(.999,1-m.shootWindup/.7)*4.999,fi=10+Math.floor(wp),fr=smooth01(wp-Math.floor(wp));
   const dF=(i,a2)=>{ctx.globalAlpha=alpha*a2;drawSprite3D(MONSTER_LEAPTURN,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)};
   if(fr>.02&&fi<14){dF(fi+1,1);dF(fi,1-fr)}else dF(fi,1);ctx.globalAlpha=alpha;
   const cg=1-m.shootWindup/.7,gr=objW*(.05+cg*.10); // charging plasma orb at its mouth
@@ -1017,18 +1085,18 @@ function drawMonster(t,m){m=m||MON;
   const vd=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x))),av=Math.abs(vd);
   const row=av>2.7?0:av>1.95?(vd<0?3:4):(vd<0?1:2); // back / back-quarter / side profile
   const cw=MONSTER_FACING.naturalWidth/5,ch=MONSTER_FACING.naturalHeight/5;
-  const ph=(((m.moving?m.walkPhase:t*.12)%1)+1)%1*5,fi=row*5+Math.floor(ph)%5,fr=ph-Math.floor(ph),fi2=row*5+(Math.floor(ph)+1)%5;
+  const ph=(((m.moving?m.walkPhase:t*.12)%1)+1)%1*5,fi=row*5+Math.floor(ph)%5,fr=smooth01(ph-Math.floor(ph)),fi2=row*5+(Math.floor(ph)+1)%5;
   const dF=(i,a)=>{ctx.globalAlpha=alpha*a;drawSprite3D(MONSTER_FACING,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)};
   if(fr>.02){dF(fi2,1);dF(fi,1-fr)}else dF(fi,1);ctx.globalAlpha=alpha}
  else if(walkOn&&m.moveMode>=0&&MONSTER_MOVE2.complete&&MONSTER_MOVE2.naturalWidth){ // +25 movement: prowl/side L/side R/charge/retreat rows
   const cw=MONSTER_MOVE2.naturalWidth/5,ch=MONSTER_MOVE2.naturalHeight/5;
   const rate=m.moveMode===3?1.7:m.moveMode===0?.85:1.15;
-  const ph=((m.walkPhase*rate)%1+1)%1*5,fi=m.moveMode*5+Math.floor(ph)%5,fr=ph-Math.floor(ph),fi2=m.moveMode*5+(Math.floor(ph)+1)%5;
+  const ph=((m.walkPhase*rate)%1+1)%1*5,fi=m.moveMode*5+Math.floor(ph)%5,fr=smooth01(ph-Math.floor(ph)),fi2=m.moveMode*5+(Math.floor(ph)+1)%5;
   const dF=(i,a)=>{ctx.globalAlpha=alpha*a;drawSprite3D(MONSTER_MOVE2,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)};
   if(fr>.02){dF(fi2,1);dF(fi,1-fr)}else dF(fi,1);ctx.globalAlpha=alpha}
  else if(walkOn){const sheet=walk25?MONSTER_WALK25:MONSTER_WALK,cols=walk25?5:4,rows=walk25?5:2,nF=walk25?25:8;
   const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/rows;
-  const ph=((m.walkPhase%1)+1)%1*nF,fi=Math.floor(ph)%nF,fr=ph-Math.floor(ph);
+  const ph=((m.walkPhase%1)+1)%1*nF,fi=Math.floor(ph)%nF,fr=smooth01(ph-Math.floor(ph));
   const drawF=(i,a)=>{ctx.globalAlpha=alpha*a;drawSprite3D(sheet,(i%cols)*cw,Math.floor(i/cols)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)};
   if(fr>.02){drawF((fi+1)%nF,1);drawF(fi,1-fr)}else drawF(fi,1);ctx.globalAlpha=alpha; // true crossfade
   if(ltReady&&m.turnAmt>.16){const ta=Math.min(.85,(m.turnAmt-.16)/.22*.85);
@@ -1050,7 +1118,7 @@ function drawMonster(t,m){m=m||MON;
  if(m.state==='alive'&&m===TARGET_MON){const bw=Math.min(W*(H>W?.62:.4),460*DPR),bh=11*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
   ctx.save();ctx.font='800 '+13*DPR+'px monospace';ctx.textAlign='center';
   ctx.fillStyle='rgba(255,255,255,.92)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
-  ctx.fillText('LEVEL '+LEVEL+' · '+(m.leap?'⚠ '+m.T.name+' JUMPING — RUN!':m.T.name)+' · '+Math.ceil(m.hp)+' HP · '+Math.round(m.dist)+'m · '+aliveMonsters().length+' LEFT',W/2,by-6*DPR);
+  ctx.fillText('∞ LEVEL '+LEVEL+' · '+(m.leap?'⚠ '+m.T.name+' JUMPING — RUN!':m.T.name)+' · '+Math.ceil(m.hp)+' HP · '+Math.round(m.dist)+'m · '+aliveMonsters().length+' LEFT',W/2,by-6*DPR);
   ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
   ctx.fillStyle='#3a0d0d';ctx.fillRect(bx,by,bw,bh);
   ctx.fillStyle=m.hp/m.max>.35?m.T.color:'#ff7a1a';
@@ -1161,6 +1229,10 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;
   for(const o of MONS){if(o!==m&&o.state==='alive'){const ox=m.x-o.x,oy=m.y-o.y,od=Math.hypot(ox,oy);
    if(od>0&&od<9){vx+=ox/od*.55;vy+=oy/od*.55}}}
   const vl2=Math.hypot(vx,vy);vx/=vl2;vy/=vl2;
+  // animation smoothing: velocity eases into turns (no direction snaps),
+  // stride phase below is driven by the actual smoothed step distance
+  m.svx=damp(m.svx==null?vx:m.svx,vx,7,dt);m.svy=damp(m.svy==null?vy:m.svy,vy,7,dt);
+  const _svl=Math.hypot(m.svx,m.svy)||1;vx=m.svx/_svl;vy=m.svy/_svl;
   m.faceTarget=dir<0?Math.atan2(dy,dx):Math.atan2(vy,vx); // retreat keeps facing you; otherwise face travel direction
   const step=Math.min(sp*dt,dir>0?Math.max(0,d-RANGE):sp*dt);m.x+=vx*step;m.y+=vy*step;resolveMonsterCollision(m);m.moving=1; // monsters cannot walk through buildings/walls
   const prev=m.walkPhase;m.walkPhase+=step/4.8*((m.variant&&m.variant.stride)||1); // animation cycle stride
@@ -1190,7 +1262,7 @@ function updateMonsters(t,dt){MON=nearestMonster();window.__monster=MON;
  if(!DEATH.active&&MONS.length&&!aliveMonsters().length){
   if(!levelNextAt){PROJECTILES=[];levelNextAt=t+2.6;msg('LEVEL '+LEVEL+' CLEARED!');Snd.levelUp()} // ONLY killing every monster advances the level; wait runs WITH death fall/roar
   else if(t>=levelNextAt){LEVEL++;spawnLevel(LEVEL,t);Snd.monsterDeathRoar(.9);Snd.levelUp();
-   msg('NEW WORLD: '+bgOf(LEVEL).name+' · LEVEL '+LEVEL+' · '+MONS.length+' MONSTER'+(MONS.length>1?'S':'')+' · SMALLER · FASTER!')}}}
+   msg('NEW WORLD: '+bgOf(LEVEL).name+' · ∞ LEVEL '+LEVEL+' · '+MONS.length+' MONSTER'+(MONS.length>1?'S':'')+' · SMALLER · FASTER!')}}}
 // --- 3D WORLD ELEMENTS per level (v55): extruded buildings/props with
 // shaded faces + lit windows, projected with the same camera as the
 // ground/monster so they parallax for real when you move/turn. City
@@ -1203,9 +1275,10 @@ function updateMonsters(t,dt){MON=nearestMonster();window.__monster=MON;
 // enter from the horizon, so it is not solid).
 const _boxCache={};
 function worldBoxes(kind){
- if(_boxCache[kind])return _boxCache[kind];
+ const _w=bgOf(LEVEL),_ck=kind+'|'+_w.seed;
+ if(_boxCache[_ck])return _boxCache[_ck];
  const B=[],city=kind==='city'||kind==='spire'||kind==='canyon';
- const H=(a,b)=>hash(a*3.7+kind.length*13.1,b*5.3);
+ const H=(a,b)=>hash(a*3.7+kind.length*13.1+_w.seed,b*5.3+_w.seed*.37);
  if(city){ // skyline ring: north / south / east / west rows of towers
   for(let i=-5;i<=5;i++){const h=(kind==='spire'?22:13)+H(i,1)*(kind==='spire'?26:kind==='canyon'?9:24);
    B.push({x:i*11.5+(H(i,2)-.5)*3,y:36+H(i,3)*12,w:7+H(i,4)*4,d:7,h,taper:kind==='spire'?.5:kind==='canyon'?.78:.92,seed:i+20});
@@ -1232,7 +1305,9 @@ function worldBoxes(kind){
  for(const sx of[-1,1]){B.push({x:sx*7.6,y:-6.5,w:.9,d:7,h:2.3,taper:1,seed:sx*3+1,solid:1,wall:1});
   B.push({x:sx*7.6,y:6.5,w:.9,d:7,h:2.3,taper:1,seed:sx*5+2,solid:1,wall:1})}
  B.push({x:0,y:12.2,w:7,d:.9,h:2.3,taper:1,seed:9,solid:1,wall:1}); // north wall, gaps at both ends
- _boxCache[kind]=B;return B}
+ for(const b of B)if(!b.solid)b.h*=_w.heightMul; // epoch skyline height
+ if(Object.keys(_boxCache).length>24)for(const k in _boxCache)delete _boxCache[k];
+ _boxCache[_ck]=B;return B}
 function solidBoxes(){return worldBoxes(bgOf(LEVEL).kind).filter(b=>b.solid)}
 function circleHitsBox(x,y,r,b){const cx=Math.max(b.x-b.w/2,Math.min(b.x+b.w/2,x)),
  cy=Math.max(b.y-b.d/2,Math.min(b.y+b.d/2,y));return (x-cx)*(x-cx)+(y-cy)*(y-cy)<r*r}
@@ -1247,7 +1322,14 @@ function drawBox3D(b,pal,t,tex){
  const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),ry=-dx*sy+dy*cy,rx=dx*cy+dy*sy;
  if(ry<-10||Math.abs(rx)>ry*2.4+26)return; // behind / off-axis cull
  const hw=b.w/2,hd=b.d/2,tp=b.taper==null?.92:b.taper;
- const bob=b.float?Math.sin(t*.7+b.seed)*.8:0;
+ const bob=b.float?Math.sin(t*.7+b.seed)*.8+Math.sin(t*1.7+b.seed*3)*.18:0;
+ // cast shadow + ambient-occlusion base (sun-directional, perf-guarded)
+ if(!b.float&&dist<78&&PERF.level<3){const _w=bgOf(LEVEL),_sl=b.h*(1.35-_w.sunElev)*.55;
+  const _ox=-Math.sin(_w.sunAngle)*_sl,_oy=Math.cos(_w.sunAngle)*_sl*.55;
+  const _sp=[project(b.x-hw,b.y-hd,0),project(b.x+hw,b.y-hd,0),project(b.x+hw+_ox,b.y+hd+_oy,0),project(b.x-hw+_ox,b.y+hd+_oy,0)];
+  if(_sp.every(Boolean))quad(_sp,'#06070c',Math.max(0,.34-dist/260)*(PERF.level===2?.6:1));
+  const _ao=[project(b.x-hw*1.14,b.y-hd*1.14,0),project(b.x+hw*1.14,b.y-hd*1.14,0),project(b.x+hw*1.14,b.y+hd*1.14,0),project(b.x-hw*1.14,b.y+hd*1.14,0)];
+  if(_ao.every(Boolean))quad(_ao,'#05060a',.28)}
  const B=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([ox,oy])=>project(b.x+ox,b.y+oy,bob));
  const T=[[-hw*tp,-hd*tp],[hw*tp,-hd*tp],[hw*tp,hd*tp],[-hw*tp,hd*tp]].map(([ox,oy])=>project(b.x+ox,b.y+oy,b.h+bob));
  // faces: [bottomA,bottomB,topB,topA, paletteIdx, visible]
@@ -1255,11 +1337,27 @@ function drawBox3D(b,pal,t,tex){
  for(const[a,bb,col,vis]of faces){if(!vis)continue;
   const pts=[B[a],B[bb],T[bb],T[a]];if(!pts.every(Boolean))continue;
   const useTex=tex&&tex.complete&&tex.naturalWidth&&dist<72;
-  if(useTex){ // photo texture wrapped on the face, seed-varied crop, side faces shaded for depth
+  if(useTex){ // photo texture wrapped on the face, seed-varied crop
    const sh=Math.min(512,Math.max(160,b.h*17)),sx=hash(b.seed*3+a*7,5)*256;
-   texQuad(tex,pts,sx,512-sh,256,sh,.98);
-   quad(pts,col,a%2?.34:.16)} // palette shade overlay: sun side lighter, side darker
+   texQuad(tex,pts,sx,512-sh,256,sh,.98)}
   else quad(pts,col,.97);
+  {const _w=bgOf(LEVEL),_n=[[0,-1],[1,0],[0,1],[-1,0]][a];
+   const _dot=_n[0]*Math.sin(_w.sunAngle)-_n[1]*Math.cos(_w.sunAngle); // face normal . sun
+   if(_dot>0)quad(pts,'rgba(255,'+Math.round(215+30*_w.sunWarm)+','+Math.round(190-60*_w.sunWarm)+',1)',_dot*.20); // sunlit face
+   else quad(pts,'#04060e',-_dot*.34); // shaded face
+   quad(pts,col,useTex?.12:.05);
+   const _hzA=Math.min(.42,dist/240*_w.fog);if(_hzA>.02)quad(pts,'rgb('+_w.haze+')',_hzA)} // depth haze
+  // animated lit windows over photo facades (sparse, perf-guarded)
+  if(useTex&&!b.rock&&dist<46&&PERF.level<2&&b.h>4){
+   for(let wi=0;wi<7;wi++){const _u=hash(b.seed*13+wi*7,a),_v=hash(wi*17+b.seed,a*3);
+    const _flick=.55+.45*Math.sin(t*(1.3+hash(wi,b.seed)*2)+wi*9+b.seed);
+    if(hash(wi*29,b.seed+a)>.62)continue;
+    const _px=pts[0].x+(pts[1].x-pts[0].x)*_u,_py=pts[0].y+(pts[1].y-pts[0].y)*_u;
+    const _qx=pts[3].x+(pts[2].x-pts[3].x)*_u,_qy=pts[3].y+(pts[2].y-pts[3].y)*_u;
+    ctx.globalAlpha=.35*_flick;ctx.fillStyle=pal[3];
+    const _ws=Math.max(1.4,90/Math.max(9,dist)*DPR);
+    ctx.fillRect(_px+(_qx-_px)*_v-_ws/2,_py+(_qy-_py)*_v-_ws/2,_ws,_ws*1.5)}
+   ctx.globalAlpha=1}
   // lit windows: bilinear grid inside the face, deterministic per building
   if(!useTex&&!b.rock&&dist<58&&PERF.level<2&&b.h>3&&Math.abs(pts[1].x-pts[0].x)>34*DPR){
    const cols=Math.max(2,Math.min(5,Math.round(b.w/1.9))),rows=Math.max(2,Math.min(8,Math.round(b.h/3.6)));
@@ -1276,7 +1374,7 @@ function drawBox3D(b,pal,t,tex){
   if(b.wall){ // glowing top strip on arena walls
    ctx.strokeStyle=pal[4];ctx.globalAlpha=.8;ctx.lineWidth=Math.max(1.5,90/Math.max(6,dist)*DPR);
    ctx.beginPath();ctx.moveTo(pts[3].x,pts[3].y);ctx.lineTo(pts[2].x,pts[2].y);ctx.stroke();ctx.globalAlpha=1}}
- if(T.every(Boolean))quad(T,pal[2],.97); // roof / top cap
+ if(T.every(Boolean)){quad(T,pal[2],.97);quad(T,'rgba(255,240,210,1)',.10+.12*bgOf(LEVEL).sunElev)} // sunlit roof
  if(b.pylon){const tip=project(b.x,b.y,b.h+1.2+bob); // beacon light
   if(tip){ctx.globalAlpha=.55+.45*Math.sin(t*3+b.seed*7);ctx.fillStyle=pal[4];
    ctx.beginPath();ctx.arc(tip.x,tip.y,Math.max(1.6,60/Math.max(8,dist)*DPR),0,7);ctx.fill();ctx.globalAlpha=1}}
@@ -1322,6 +1420,60 @@ function drawWorld3D(t){
   drawBox3D({x:sx*12.6,y:y+3.4,w:.32,d:.32,h:6,taper:.8,seed:i+21,pylon:1},propPal,t)} // light pole + beacon
 }
 let YARD_ESS=null; // computed once, not filtered from 100+ props every frame
+function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
+ if(!TEST3D)return;const w=bgOf(LEVEL);
+ // moving cloud shadows drifting over the ground
+ if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='multiply';
+  for(let i=0;i<3;i++){const cx=((hash(i,w.seed)*1.6+t*.008*(i+1))%1.6-.3)*W,cy=H*(.58+i*.13)+Math.sin(t*.11+i*2)*H*.02;
+   const g=ctx.createRadialGradient(cx,cy,10,cx,cy,W*.34);
+   g.addColorStop(0,'rgba(120,128,145,.55)');g.addColorStop(1,'rgba(255,255,255,0)');
+   ctx.fillStyle=g;ctx.fillRect(0,H*.4,W,H*.6)}
+  ctx.restore()}
+ // sun glare when facing the sun + horizon depth haze
+ const rel=Math.atan2(Math.sin(w.sunAngle+P.yaw),Math.cos(w.sunAngle+P.yaw));
+ if(Math.abs(rel)<1.15&&PERF.level<3){const gx=W/2-Math.tan(rel)*W*.42,gy=H*(.42-w.sunElev*.30)+P.pitch*H*.5;
+  const g=ctx.createRadialGradient(gx,gy,4,gx,gy,H*.85);
+  g.addColorStop(0,'rgba(255,'+Math.round(215+30*w.sunWarm)+',190,'+(.20*(1-Math.abs(rel)/1.15)).toFixed(3)+')');
+  g.addColorStop(1,'rgba(255,220,180,0)');ctx.save();ctx.globalCompositeOperation='screen';
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+ const hz=ctx.createLinearGradient(0,H*.30,0,H*.72);
+ hz.addColorStop(0,'rgba('+w.haze+',0)');hz.addColorStop(.62,'rgba('+w.haze+','+(.10*w.fog).toFixed(3)+')');
+ hz.addColorStop(1,'rgba('+w.haze+',0)');ctx.fillStyle=hz;ctx.fillRect(0,H*.30,W,H*.42);
+ // epoch colour grade over the world
+ ctx.save();ctx.globalCompositeOperation='overlay';
+ ctx.fillStyle='rgba('+w.grade[0]+','+w.grade[1]+','+w.grade[2]+','+(w.grade[3]*.8).toFixed(3)+')';
+ ctx.fillRect(0,0,W,H);ctx.restore()}
+function drawWorldAnim(t){ // drones / searchlights / hologram rings, perf-guarded
+ if(PERF.level>=3)return;const w=bgOf(LEVEL),kind=w.kind;
+ const n=PERF.level===0?7:PERF.level===1?5:3;
+ for(let i=0;i<n;i++){ // patrol drones with blinking lights + trails
+  const a=t*(.05+hash(i,w.seed)*.05)+i*2.4+w.anim,r=30+hash(i*3,w.seed)*16;
+  const p=project(Math.cos(a)*r,4+Math.sin(a)*r,13+Math.sin(t*.6+i*2)*2.4+hash(i,w.seed)*7);
+  if(!p||p.ry>95)continue;const s=Math.max(2,150/p.ry*DPR);
+  ctx.save();ctx.globalAlpha=.75;ctx.fillStyle='#0c1018';
+  ctx.beginPath();ctx.ellipse(p.x,p.y,s*1.7,s*.55,Math.sin(a)*.3,0,7);ctx.fill();
+  ctx.globalAlpha=.35+.65*Math.max(0,Math.sin(t*4+i*2.7));ctx.fillStyle=w.pal[4];
+  ctx.beginPath();ctx.arc(p.x,p.y+s*.3,Math.max(1,s*.32),0,7);ctx.fill();
+  ctx.globalAlpha=.16;ctx.strokeStyle=w.pal[4];ctx.lineWidth=Math.max(1,s*.22);
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-Math.cos(a)*s*7,p.y+Math.sin(a)*s*2.2);ctx.stroke();ctx.restore()}
+ if((kind==='city'||kind==='spire')&&PERF.level<2){ // sweeping searchlights
+  ctx.save();ctx.globalCompositeOperation='screen';
+  for(let i=0;i<3;i++){const bx=[-24,0,25][i],by=34+i*4;
+   const base=project(bx,by,15),tip=project(bx+Math.sin(t*.35+i*2.1)*22,by+10,30+Math.cos(t*.27+i)*5);
+   if(!base||!tip)continue;const g=ctx.createLinearGradient(base.x,base.y,tip.x,tip.y);
+   g.addColorStop(0,'rgba(200,235,255,.20)');g.addColorStop(1,'rgba(200,235,255,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(base.x,base.y);
+   ctx.lineTo(tip.x-26*DPR,tip.y);ctx.lineTo(tip.x+26*DPR,tip.y);ctx.closePath();ctx.fill()}
+  ctx.restore()}
+ if(kind==='station'||kind==='space'){ // rotating hologram rings over arena
+  ctx.save();ctx.globalCompositeOperation='screen';
+  for(let i=0;i<2;i++){ctx.strokeStyle=w.accent;ctx.globalAlpha=.30-i*.12;
+   ctx.lineWidth=Math.max(1.5,2.4*DPR);ctx.beginPath();let started=false;
+   for(let j=0;j<=44;j++){const a=j/44*Math.PI*2+t*(.12+i*.07)*(i?-1:1);
+    const p=project(Math.cos(a)*(13+i*4),Math.sin(a)*(13+i*4),9+i*3.4+Math.sin(a*3+t)*.5);
+    if(!p){started=false;continue}if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y)}
+   ctx.stroke()}
+  ctx.restore()}}
 function drawYard(t){
  const fov=fovNow();
  const f=(W/2)/Math.tan(fov*Math.PI/360);
@@ -1336,6 +1488,7 @@ function drawYard(t){
    destX+=take*(W/srcW2);rem-=take;sx2=0}ctx.restore()}
  drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
  drawWorld3D(t); // 3D buildings/props/streets per world, parallax, solid arena structures
+ drawWorldAnim(t); // drones/searchlights/hologram rings
  MON=nearestMonster();TARGET_MON=targetMonster();
  const hurtA=Math.max(0,1-(t-Math.max(...MONS.map(m=>m.hurtT),-9))/.45);
  if(hurtA>0){ctx.fillStyle='rgba(200,20,10,'+(hurtA*.30)+')';ctx.fillRect(0,0,W,H)}
@@ -1455,6 +1608,7 @@ function updateAimAssist(dt){AIM.assist=0;
  if(typeof GYRO!=='undefined'&&GYRO.on)gyroRecenter();AIM.assist=1}
 function draw(){const t=performance.now()/1000;
  drawYard(t); // open scenery: ground + sky, no house
+ drawRealismGrade(t); // sun glare/cloud shadows/haze/grade over world only
  // grenade explosions
  grenadeFx=grenadeFx.filter(g=>t-g.t<.7);
  for(const g of grenadeFx){const p=project(g.x,g.y,.6);if(p){const r=(t-g.t)*900/p.ry*DPR;
@@ -1727,8 +1881,8 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:1.75,detail:1,prop:72,fx:1},{dpr:1.5,detail:.7,prop:60,fx:.6},
-        {dpr:1.25,detail:.45,prop:48,fx:.3},{dpr:1,detail:.25,prop:38,fx:0}],
+ tiers:[{dpr:1.75,detail:1,prop:72,fx:1,real:1},{dpr:1.5,detail:.7,prop:60,fx:.6,real:.75},
+        {dpr:1.25,detail:.45,prop:48,fx:.3,real:.45},{dpr:1,detail:.25,prop:38,fx:0,real:.2}], // realism scales down before frame rate does
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
@@ -1739,7 +1893,7 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   else if(load<16.5&&this.level>0&&this.cool===0){this.level--;this.cool=240;this.apply()}}, // recover slow
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
-   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
+   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality=this.level===0?'high':this.level===3?'low':'medium';overlayDirty=true}}};
 window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
