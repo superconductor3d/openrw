@@ -23,12 +23,12 @@
 <link rel="apple-touch-icon" href="assets/syfy-icon-512.png">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
-<link rel="preload" as="image" href="assets/gun-straight-v3.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/gun-straight-v4.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-v3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v3.webp">
+<link rel="preload" as="image" href="assets/monster-v4.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v4.webp">
 <link rel="preload" as="image" href="assets/monster-walk-v1.webp">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
@@ -109,7 +109,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #introTitle{font-size:clamp(34px,11vw,64px)}
 }
 </style></head><body><div id="wrap">
-<div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3200px"></canvas></div></div>
+<div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3198px"></canvas></div></div>
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
@@ -195,7 +195,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
 const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
 for(const n of['nature','nature2','ruins2','landmarks','truck-angles']){
- SNAP_IMG[n]=lazyImg('assets/snap-'+n+'-v3.webp',n==='nature'?0:1)} // v3: alpha-hardened, no green rectangle
+ SNAP_IMG[n]=lazyImg('assets/snap-'+n+'-v4.webp',n==='nature'?0:1)} // v4: alpha re-hardened (halo killed), no green rectangle / edge shimmer
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
 ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
@@ -220,9 +220,9 @@ const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,land
 const GROUND=lazyImg('assets/ground-atlas3.webp',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
 const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 252KB->204KB, PSNR 43dB vs the JPG // generated planet panorama: ringed planet, moons, spires, seamless wrap
-const SPIRES=lazyImg('assets/panorama-spires-v3.webp',1); // foreground rock-spire parallax layer
-const MONSTER_IMG=lazyImg('assets/monster-v3.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v3.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const SPIRES=lazyImg('assets/panorama-spires-v4.webp',1); // foreground rock-spire parallax layer
+const MONSTER_IMG=lazyImg('assets/monster-v4.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
 const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
 const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp',1); // +25 generated walk frames (5x5)
 const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
@@ -231,15 +231,15 @@ const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp',1); // +25 running-only
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_DETAIL=lazyImg('assets/move-detail-v3.webp',2);
+const MOVE_DETAIL=lazyImg('assets/move-detail-v4.webp',2);
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
-const GUN_STRAIGHT=lazyImg('assets/gun-straight-v3.webp',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
-const GUN_RUNNING=lazyImg('assets/gun-running-v3.webp',1); // sprint only, streams after Play
-const GUN_RELOAD=lazyImg('assets/gun-reload-v3.webp',1); // 25 generated straight-forward reload frames, streams after Play
-const GUN_FIRE=lazyImg('assets/gun-fire-straight-v3.webp',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
-const GUN_STRAFE=lazyImg('assets/gun-strafe-v3.webp',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
+const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
+const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
@@ -255,12 +255,15 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade a
  const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
  const f0=Math.max(0,Math.min(24,Math.floor(frameFloat))),f1=Math.min(24,f0+1);
  let fr=Math.max(0,Math.min(1,frameFloat-f0));fr=fr*fr*(3-2*fr); // smoothstep: generated in-between pose
- ctx.save();ctx.globalAlpha=alpha==null?1:alpha; // no ctx.filter / underlay copy: lag fix (Safari filter = offscreen pass per sprite)
+ const A=alpha==null?1:alpha;ctx.save();
+ // True crossfade (flicker fix): next frame UNDER at full alpha, current
+ // frame fades OUT on top -- old way double-exposed both at full+partial
+ // alpha, so brightness/ghosting pulsed every frame change. No drift/scale.
+ if(fr>.02&&f1!==f0){ctx.globalAlpha=A;
+  ctx.drawImage(img,(f1%5)*cw,Math.floor(f1/5)*ch,cw,ch,x,y,w,h);
+  ctx.globalAlpha=A*(1-fr)}
+ else ctx.globalAlpha=A;
  ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x,y,w,h);
- if(fr>.02&&f1!==f0){ctx.globalAlpha=(alpha==null?1:alpha)*fr;
-  // in-between pose drifts/scales slightly toward next frame (procedural interpolation)
-  const dx=(fr-.5)*w*.02,dy=Math.sin(fr*Math.PI)*h*.011,sc=1+Math.sin(fr*Math.PI)*.014; // photo-frame in-between movement
-  ctx.drawImage(img,(f1%5)*cw,Math.floor(f1/5)*ch,cw,ch,x+dx-w*(sc-1)/2,y-dy-h*(sc-1)/2,w*sc,h*sc)}
  ctx.restore();return true}
 // 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
 // Library total: 27 original scenery + 75 new scenery = 102 scenery, +25 interior = 127.
@@ -631,8 +634,8 @@ function drawProps(list,t){
     const rel=Math.atan2(P.x-p[1],P.y-p[2]);let ai=3,fl=false;
     const sec=((rel%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
     if(sec<.7||sec>5.58)ai=0;else if(sec<2.35){ai=1;fl=true}else if(sec<3.93)ai=2;else ai=1;
-    drawBillboard('truck-angles',ai,p[1],p[2],2.3*(p[3]||1),fl,.94,.85,1,0)}
-   else drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,1,sway)}}
+    drawBillboard('truck-angles',ai,p[1],p[2],2.3*(p[3]||1),fl,.94,.85,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),0)}
+   else drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),sway)}} // fade in at draw distance, no pop
 function drawHouse(){
  // sides + back first, then hero front facade in vertical strips (perspective-correct)
  // live angle switching: only facades facing the player are drawn (no see-through mistakes)
@@ -725,9 +728,9 @@ const GROUND_BANDS=[.55,.85,1.25,1.8,2.6,3.7,5.2,7.3,10,14,19,26,36,50,70];
 function drawGroundBands(fov){
  const pats=groundPatterns();if(!pats)return;
  const tanH=Math.tan(fov*Math.PI/360),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
- const segs=[[-1,-.38],[-.38,.38],[.38,1]];
- for(let bi=0;bi<GROUND_BANDS.length-1;bi++){
-  const ry0=GROUND_BANDS[bi],ry1=GROUND_BANDS[bi+1];
+ const segs=[[-1,-.365],[-.395,.395],[.365,1]]; // lateral overlap: no vertical seam lines
+ for(let bi=GROUND_BANDS.length-2;bi>=0;bi--){ // far-to-near so nearer band covers the overlap seam
+  const ry0=GROUND_BANDS[bi],ry1=GROUND_BANDS[bi+1]*1.04; // 4% overlap: no hairline seam / flicker between bands
   const pat=pats[ry1<=7.3?0:ry1<=19?1:2];
   for(const[fa,fb]of segs){
    // world corners: camera (rx,ry) -> world P + right*rx + fwd*ry
@@ -824,7 +827,7 @@ function drawMonster(t){
    :10+Math.min(.999,(t-MON.landT)/1.15)*4.999;
   const fi=Math.floor(lp),fr=lp-fi;
   const dF=(i,a)=>{ctx.globalAlpha=alpha*a;ctx.drawImage(MONSTER_LEAPTURN,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)};
-  dF(fi,1);if(fr>.6&&fi<14)dF(fi+1,(fr-.6)/.4);ctx.globalAlpha=alpha}
+  if(fr>.02&&fi<14){dF(fi+1,1);dF(fi,1-fr)}else dF(fi,1);ctx.globalAlpha=alpha} // true crossfade, no double-exposure pulse
  else if(leapFrame>=0&&MONSTER_LEAP.complete&&MONSTER_LEAP.naturalWidth){
   const cw=MONSTER_LEAP.naturalWidth/3,ch=MONSTER_LEAP.naturalHeight/2;
   ctx.drawImage(MONSTER_LEAP,(leapFrame%3)*cw,Math.floor(leapFrame/3)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)}
@@ -832,12 +835,14 @@ function drawMonster(t){
   const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/rows;
   const ph=((MON.walkPhase%1)+1)%1*nF,fi=Math.floor(ph)%nF,fr=ph-Math.floor(ph);
   const drawF=(i,a)=>{ctx.globalAlpha=alpha*a;ctx.drawImage(sheet,(i%cols)*cw,Math.floor(i/cols)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)};
-  drawF(fi,1);if(fr>.6)drawF((fi+1)%nF,(fr-.6)/.4);ctx.globalAlpha=alpha;
+  if(fr>.02){drawF((fi+1)%nF,1);drawF(fi,1-fr)}else drawF(fi,1);ctx.globalAlpha=alpha; // true crossfade
   if(ltReady&&MON.turnAmt>.16){const ta=Math.min(.85,(MON.turnAmt-.16)/.22*.85);
    const tcw=MONSTER_LEAPTURN.naturalWidth/5,tch=MONSTER_LEAPTURN.naturalHeight/5;
-   const ti=(MON.turnDir<0?15:20)+Math.floor(((MON.walkPhase%1)+1)%1*5)%5;
-   ctx.globalAlpha=alpha*ta;ctx.drawImage(MONSTER_LEAPTURN,(ti%5)*tcw,Math.floor(ti/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH);
-   ctx.globalAlpha=alpha}} // smooth crossfade into next stride
+   const tp=((MON.walkPhase%1)+1)%1*5,ti=(MON.turnDir<0?15:20)+Math.floor(tp)%5,tfr=tp-Math.floor(tp);
+   const ti2=(MON.turnDir<0?15:20)+(Math.floor(tp)+1)%5;
+   ctx.globalAlpha=alpha*ta;ctx.drawImage(MONSTER_LEAPTURN,(ti2%5)*tcw,Math.floor(ti2/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH);
+   ctx.globalAlpha=alpha*ta*(1-tfr);ctx.drawImage(MONSTER_LEAPTURN,(ti%5)*tcw,Math.floor(ti/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH);
+   ctx.globalAlpha=alpha}} // turn frames crossfade, no frame pop
  else ctx.drawImage(MONSTER_IMG,-objW/2,-objH+dy,objW,objH);
  const flashA=Math.max(0,1-(t-MON.hitT)/.16);
  if(leapFrame<0&&flashA>0&&monsterTint()){ctx.globalAlpha=alpha*flashA*.55;
@@ -860,12 +865,12 @@ function drawMonster(t){
   ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
   ctx.restore()}}
 function killPlayer(t){if(DEATH.active)return;DEATH.active=true;DEATH.t0=t;playerHP=0;
- MON.killT=t;MON.moving=0;firing=false;msg('THE GIANT KILLED YOU');Snd.shriek();Snd.hurt()}
+ MON.killT=t;MON.moving=0;firing=false;msg('THE GIANT KILLED YOU');Snd.swipe();Snd.deathSting()}
 function updateDeath(t){if(!DEATH.active)return;
  if(t-DEATH.t0>=3.1){DEATH.active=false;DEATH.respawnFade=t;playerHP=100;
   P.x=0;P.y=-9.5;P.vx=0;P.vy=0;P.yaw=0;P.pitch=0;gyroRecenter();
   MON.x=0;MON.y=46;MON.leap='';MON.z=0;MON.dust=[];MON.atkT=t+3;MON.leapNext=t+7;MON.bornT=t;
-  msg('RESPAWNED - RUN AND SHOOT');setTimeout(()=>{if(document.getElementById('msg').textContent.startsWith('RESPAWNED'))msg('')},2200)}}
+  Snd.respawnChime();msg('RESPAWNED - RUN AND SHOOT');setTimeout(()=>{if(document.getElementById('msg').textContent.startsWith('RESPAWNED'))msg('')},2200)}}
 function updateMonster(t,dt){
  dt=dt||0;
  MON.dust=MON.dust.filter(d=>t-d.t<d.life);
@@ -874,7 +879,7 @@ function updateMonster(t,dt){
   const RANGE=11.5; // stops here and swipes; sprite still fits the screen
   if(!MON.leapNext)MON.leapNext=t+5; // first leap a few seconds in
   if(MON.leap==='warn'){MON.moving=0; // crouch + warning: RUN AWAY, then shoot
-   if(t-MON.leapT>=.85){MON.leap='air';MON.leapT=t;MON.fx=MON.x;MON.fy=MON.y;Snd.shriek()}}
+   if(t-MON.leapT>=.85){MON.leap='air';MON.leapT=t;MON.fx=MON.x;MON.fy=MON.y;Snd.leapWhoosh();Snd.roar(.9)}}
   else if(MON.leap==='air'){MON.moving=0; // JUMP FAST: ~0.95s across, high arc
    const k=Math.min(1,(t-MON.leapT)/.95),e=k*k*(3-2*k);
    MON.x=MON.fx+(MON.tx-MON.fx)*e;MON.y=MON.fy+(MON.ty-MON.fy)*e;
@@ -883,7 +888,7 @@ function updateMonster(t,dt){
     for(let i=0;i<42;i++){const a=Math.random()*6.283,sp=2+Math.random()*7;
      MON.dust.push({x:MON.x,y:MON.y,z:.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
       vz:1+Math.random()*3.2,t,life:.9+Math.random()*.9,r:.5+Math.random()})} // landing dust ring
-    Snd.explosion(0,32); // ground-slam boom
+    Snd.landSlam(); // ground-slam boom + roar
     const ld=Math.hypot(P.x-MON.x,P.y-MON.y);MON.dist=ld;
     if(ld<14){const dmg=Math.round(6+22*(1-ld/14)); // shockwave: closer = harder
      playerHP=Math.max(0,playerHP-dmg);MON.hurtT=t;MON.lastHurtT=t;Snd.hurt();
@@ -898,7 +903,7 @@ function updateMonster(t,dt){
   else if(t>=MON.leapNext&&d>=13&&d<=40){ // leap trigger: lands right in front of you
    MON.leap='warn';MON.leapT=t;MON.moving=0;
    MON.tx=P.x-dx/d*9.5;MON.ty=P.y-dy/d*9.5; // locked target in front of player: run to escape it
-   msg('⚠ GIANT JUMPING — RUN!');Snd.shriek();
+   msg('⚠ GIANT JUMPING — RUN!');Snd.roar(1);
    setTimeout(()=>{if(document.getElementById('msg').textContent==='⚠ GIANT JUMPING — RUN!')msg('')},1600)}
   else if(d>RANGE){const sp=MON.hp/MON.max<=.35?1.25:.95; // WALK SLOW (jump is the fast part)
    // walks AROUND as it comes: gentle curving path (tangential drift that
@@ -907,13 +912,13 @@ function updateMonster(t,dt){
    let vx=dx/d-dy/d*tang,vy=dy/d+dx/d*tang;const vl=Math.hypot(vx,vy);vx/=vl;vy/=vl;
    const step=Math.min(sp*dt,d-RANGE);MON.x+=vx*step;MON.y+=vy*step;MON.moving=1;
    const prev=MON.walkPhase;MON.walkPhase+=step/4.8; // one full 8-frame cycle per 4.8m: giant stride, feet planted
-   if(Math.floor(prev*2)!==Math.floor(MON.walkPhase*2)){MON.stepSide*=-1; // footfall: dust puff at the planted foot
+   if(Math.floor(prev*2)!==Math.floor(MON.walkPhase*2)){MON.stepSide*=-1;Snd.monsterStep(d); // footfall thud + dust puff at the planted foot
     for(let i=0;i<5;i++)MON.dust.push({x:MON.x+MON.stepSide*2.2+(Math.random()-.5)*2,y:MON.y+(Math.random()-.5)*2,z:.25,
      vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,vz:.6+Math.random()*1.1,t,life:.7+Math.random()*.6,r:.7+Math.random()*.8})}}
   else{MON.moving=0;
    if(t>=MON.atkT){MON.atkT=t+1.7;MON.hurtT=t;MON.lastHurtT=t; // swipe cooldown
     const dmg=Math.round(10+Math.max(0,RANGE-d)*1.2); // closer = harder hit
-    playerHP=Math.max(0,playerHP-dmg);Snd.hurt();
+    playerHP=Math.max(0,playerHP-dmg);Snd.swipe();Snd.hurt();
     if(playerHP<=0)killPlayer(t)
     else{msg('GIANT HIT YOU — RUN');
      setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT HIT YOU — RUN')msg('')},1400)}}}
@@ -921,7 +926,7 @@ function updateMonster(t,dt){
  else MON.moving=0;
  if(MON.state==='dying'&&t-MON.deadT>2.6){MON.state='dead';MON.respawnAt=t+12;MON.rect=null;MON.leap='';MON.z=0}
  else if(MON.state==='dead'&&t>=MON.respawnAt){MON.state='alive';MON.hp=MON.max;
-  MON.x=0;MON.y=46;MON.leap='';MON.z=0;MON.dust=[];MON.atkT=t+2;MON.leapNext=t+6;MON.bornT=t;MON.roared=false;msg('THE GIANT RETURNS');setTimeout(()=>{if(document.getElementById('msg').textContent==='THE GIANT RETURNS')msg('')},2200)}}
+  MON.x=0;MON.y=46;MON.leap='';MON.z=0;MON.dust=[];MON.atkT=t+2;MON.leapNext=t+6;MON.bornT=t;MON.roared=false;Snd.roar(.9);msg('THE GIANT RETURNS');setTimeout(()=>{if(document.getElementById('msg').textContent==='THE GIANT RETURNS')msg('')},2200)}}
 let YARD_ESS=null; // computed once, not filtered from 100+ props every frame
 function drawYard(t){
  const fov=fovNow();
@@ -1049,7 +1054,7 @@ function draw(){const t=performance.now()/1000;
  // 3D-only effects layer: world-space dust particles over photo scenery
  fx3d=fx3d.filter(f=>t-f.t<f.life);
  for(const f of fx3d){const age=(t-f.t)/f.life,p=project(f.x+f.vx*(t-f.t),f.y+f.vy*(t-f.t),f.z+f.vz*(t-f.t)-1.2*(t-f.t)*(t-f.t));
-  if(p){ctx.fillStyle='rgba('+f.col+','+(1-age)+')';
+  if(p){ctx.fillStyle='rgba('+f.col+','+((1-age)*Math.min(1,age*6))+')'; // dust fades in, no pop
    ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,f.r*(1-age)*90/p.ry*DPR),0,7);ctx.fill()}}
  if(Math.random()<.25)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
   vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.25,t,life:2.6,r:.035,col:'220,214,190'}); // ambient dust
@@ -1132,8 +1137,9 @@ function draw(){const t=performance.now()/1000;
  if(flash>0){const mx=(scopeOn&&!weapon&&P.ads>.55)?W/2:W*.56,my=(scopeOn&&!weapon&&P.ads>.55)?H/2:H*.72;const mg=ctx.createRadialGradient(mx,my,10,mx,my,H*.75);
   mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H)}
- ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<18*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
- ctx.fillStyle='rgba(0,0,0,.035)';for(let i=0;i<14*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
+ const gseed=(frameCount/3)|0; // grain updates at 20Hz seeded, not random every frame (flicker)
+ ctx.fillStyle='rgba(255,255,255,.016)';for(let i=0;i<14*PERF.t.fx;i++)ctx.fillRect(hash(i,gseed)*W,hash(gseed,i+40)*H,1.2,1.2);
+ ctx.fillStyle='rgba(0,0,0,.020)';for(let i=0;i<10*PERF.t.fx;i++)ctx.fillRect(hash(i+80,gseed)*W,hash(gseed+9,i)*H,1.2,1.2);
  // chromatic aberration + fisheye vignette: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
@@ -1258,15 +1264,15 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    AIAnim.sheet=sheet;AIAnim.pose=poseF;AIAnim.vel=0}
   const drawPose=AIAnim.blend(poseF,frameDt,(firing||flash>.05)?260:110);
   if(AIAnim.trans!=null&&AIAnim.trans<1&&AIAnim.prevSheet){
-   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.14);
+   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.22);
    const e=AIAnim.trans*AIAnim.trans*(3-2*AIAnim.trans);
    drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,(1-e)*scopeAlpha);
    drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha);
    if(AIAnim.trans>=1)AIAnim.prevSheet=null;
   }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha);
   // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
-  if(P.sprint&&sp>2.5&&!firing&&flash<=.05&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5);
-   drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.17,H-vh*.50,vw*.24,vw*.24,.45)}
+  if(sp>2.5&&!firing&&flash<=.05&&P.ads<.35){const mdA=Math.max(0,Math.min(1,(sp-2.5)/2.5));drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5*mdA);
+   drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.17,H-vh*.50,vw*.24,vw*.24,.45*mdA)} // fades in with speed, no pop
   ctx.restore();ctx.restore();return}
  if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
  // pistol (drawn)
@@ -1396,7 +1402,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 // --- OpenRW procedural audio: WebAudio synthesis only, no samples ---
 const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null,unlockEl=null;
  let volume=parseFloat(localStorage.getItem('openrw-volume')||'.85'),muted=localStorage.getItem('openrw-muted')==='1';
- let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0;
+ let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0,ambT=4,growlT=6;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
  function sessionPlayback(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
  function silentLoop(){ // iOS home-screen/standalone: a looping silent <audio> element
@@ -1446,7 +1452,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function dry(){noise(.045,{type:'bandpass',freq:1900,q:6,gain:.22});tone(.04,{type:'square',freq:720,freq2:310,gain:.05})}
  function reload(){if(!ensure())return;const click=(when,f,g)=>noise(.055,{type:'bandpass',freq:f,q:6,gain:g,when});
   click(0,850,.28);click(.16,480,.34);noise(.18,{type:'lowpass',freq:900,gain:.12,when:.28}); // mag out / handling
-  click(.72,620,.38);click(.86,1250,.30);noise(.12,{type:'bandpass',freq:1700,q:4,gain:.20,when:1.18});click(1.34,2300,.42)} // mag in / bolt
+  click(.72,620,.38);click(.86,1250,.30);noise(.12,{type:'bandpass',freq:1700,q:4,gain:.20,when:1.18});click(1.34,2300,.42);noise(.07,{type:'bandpass',freq:3400,q:7,gain:.10,when:1.52});click(1.66,980,.26)} // mag in / bolt / chamber check
  function breath(intensity){if(!ensure()||intensity<.08)return;const inh=breathIn;breathIn=!breathIn;
   const dur=inh?rnd(.42,.58):rnd(.55,.78),base=inh?rnd(620,820):rnd(430,590);
   // two formant bands over breath noise = throat/mouth character, not plain hiss
@@ -1477,7 +1483,9 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   if(windGain){const gust=.028+Math.abs(Math.sin(performance.now()/5200))*.035+sp*.0018;
    windGain.gain.setTargetAtTime(gust,ac.currentTime,.35);windFilter.frequency.setTargetAtTime(360+sp*28,ac.currentTime,.4)}
   ashT-=dt;if(ashT<=0){ashT=rnd(.08,.5);noise(.025,{type:'highpass',freq:rnd(3200,6500),gain:rnd(.008,.028),pan:rnd(-1,1)})} // ash patter
-  explodeT-=dt;if(explodeT<=0){explodeT=rnd(9,26);explosion()}}
+  explodeT-=dt;if(explodeT<=0){explodeT=rnd(9,26);explosion()}
+  ambT-=dt;if(ambT<=0){ambT=rnd(4,11);ambientTick()} // ambient bed: rumble/gusts/alien tone
+  growlT-=dt;if(growlT<=0){growlT=rnd(5,10);if(typeof MON!=='undefined'&&MON.state==='alive'&&MON.dist<46)roar(clamp(1.15-MON.dist/46,.25,.8))}} // giant growls as it closes in
  function setVolume(v){volume=clamp(v,0,1);localStorage.setItem('openrw-volume',String(volume));
   if(master&&!muted)master.gain.setTargetAtTime(volume,ac.currentTime,.03);
   const el=document.getElementById('volume'),lab=document.getElementById('volLabel');
@@ -1490,6 +1498,34 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(.14,{type:'bandpass',freq:3200,freq2:700,q:3,gain:.22*v,pan,echo:.2*v})}
  function shriek(){if(!ensure())return;tone(.55,{type:'sawtooth',freq:1500,freq2:420,gain:.10,echo:.35});
   tone(.5,{type:'triangle',freq:2250,freq2:640,gain:.07,echo:.3,when:.05})}
+ function roar(big=1){if(!ensure())return;const v=big; // deep giant roar: layered detuned saws + breath noise, echo
+  tone(1.15,{type:'sawtooth',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
+  tone(1.05,{type:'sawtooth',freq:124,freq2:63,gain:.20*v,echo:.45,attack:.07,when:.03});
+  tone(.9,{type:'triangle',freq:196,freq2:88,gain:.14*v,echo:.4,attack:.06,when:.05});
+  noise(1.1,{type:'bandpass',freq:520,freq2:180,q:.8,gain:.30*v,echo:.45,attack:.10,rate:.6})}
+ function monsterStep(dist=30){if(!ensure())return;const v=clamp(26/(dist+10),.06,.55); // distant giant footfall thud
+  tone(.34,{freq:64,freq2:30,gain:.65*v,echo:.35,attack:.012});
+  noise(.26,{type:'lowpass',freq:300,freq2:70,gain:.5*v,echo:.3,rate:.55})}
+ function leapWhoosh(){noise(.85,{type:'bandpass',freq:300,freq2:1400,q:1.1,gain:.30,echo:.3,attack:.18,rate:.8});
+  tone(.8,{type:'sine',freq:90,freq2:210,gain:.12,echo:.25,attack:.15})} // giant launches: rising whoosh
+ function landSlam(){explosion(0,26);roar(.8); // ground slam + roar on landing
+  noise(.5,{type:'lowpass',freq:240,freq2:50,gain:.5,echo:.4,rate:.5})}
+ function swipe(){noise(.34,{type:'bandpass',freq:1800,freq2:320,q:1.4,gain:.42,echo:.2,attack:.03,rate:1.15});
+  tone(.22,{type:'sine',freq:340,freq2:90,gain:.16,attack:.02})} // claw swipe whoosh
+ function deathSting(){tone(1.4,{type:'sawtooth',freq:220,freq2:36,gain:.30,echo:.55,attack:.02});
+  tone(1.2,{type:'triangle',freq:110,freq2:28,gain:.34,echo:.5,when:.05});
+  noise(1.0,{type:'lowpass',freq:900,freq2:90,gain:.28,echo:.45,attack:.03});roar(1)} // you died
+ function respawnChime(){tone(.22,{type:'triangle',freq:523,freq2:523,gain:.14,echo:.3});
+  tone(.26,{type:'triangle',freq:784,freq2:784,gain:.14,echo:.3,when:.14});
+  tone(.4,{type:'triangle',freq:1046,freq2:1046,gain:.13,echo:.35,when:.28});
+  noise(.5,{type:'bandpass',freq:900,freq2:2400,q:1,gain:.08,attack:.12})} // respawn rise
+ function scopeSnd(on){noise(.09,{type:'bandpass',freq:on?2400:1500,q:6,gain:.20}); // scope click
+  noise(.28,{type:'bandpass',freq:on?500:1600,freq2:on?1600:500,q:1.2,gain:.10,attack:.05,when:.03}); // zoom whoosh
+  tone(.12,{type:'triangle',freq:on?880:587,freq2:on?1174:440,gain:.05,when:.02})}
+ function ambientTick(){const r=Math.random(); // sparse ambient life over the wind bed
+  if(r<.4)tone(rnd(1.2,2.2),{type:'sine',freq:rnd(58,84),freq2:rnd(40,58),gain:.045,pan:rnd(-.8,.8),echo:.5,attack:.5}); // distant rumble
+  else if(r<.7)noise(rnd(.8,1.6),{type:'bandpass',freq:rnd(300,520),freq2:rnd(180,300),q:.7,gain:.035,pan:rnd(-1,1),attack:.4,rate:.5}); // far debris/wind gust
+  else tone(rnd(.5,.9),{type:'sine',freq:rnd(1400,2100),freq2:rnd(900,1300),gain:.012,pan:rnd(-1,1),echo:.6,attack:.08})} // faint alien tone
  function unlock(){ // call inside a user gesture (Play tap / any touch)
   if(ac&&ac.state==='running'&&unlockEl&&!unlockEl.paused&&!muted)return Promise.resolve(true);
   sessionPlayback();if(!ensure()||!ac)return Promise.resolve(false);
@@ -1502,7 +1538,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   let p;try{p=ac.resume()}catch(e){}
   return Promise.resolve(p).then(()=>ac.state==='running').catch(()=>false)}
  function start(){tone(.12,{type:'triangle',freq:660,freq2:990,gain:.12});tone(.16,{type:'triangle',freq:990,freq2:1320,gain:.10,when:.09})}
- return{ensure,unlock,start,gun,zap,shriek,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
+ return{ensure,unlock,start,gun,zap,shriek,roar,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
 // iOS standalone can leave the context suspended/interrupted after launch,
  // a call, or backgrounding — retry the unlock on EVERY gesture, not once.
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>Snd.unlock(),{passive:true}));
@@ -1528,11 +1564,11 @@ function monsterShot(tx,ty){ // crosshair ray vs monster screen rect (last frame
  let dmg=Math.max(7,Math.min(13,20-MON.dist*.22)); // closer = harder hits
  if(MON.headshot)dmg*=1.8;
  MON.hp-=dmg;MON.hitT=now;MON.hitmarkT=now;
- if(!MON.roared){MON.roared=true;Snd.shriek()} // first hit: it notices you
+ if(!MON.roared){MON.roared=true;Snd.roar(1)} // first hit: it notices you
  for(let i=0;i<3;i++)fx3d.push({x:MON.x+(Math.random()-.5)*7,y:MON.y,z:8+Math.random()*16,
   vx:(Math.random()-.5)*2.5,vy:-1-Math.random()*2,vz:1.5,t:now,life:.8,r:.16,col:'214,120,70'}); // impact dust/rock chips
  if(MON.hp<=0){MON.hp=0;MON.state='dying';MON.deadT=now;MON.leap='';MON.z=0;MON.headshot=true;
-  Snd.hit(true);Snd.shriek();Snd.explosion(0,60);
+  Snd.hit(true);Snd.roar(1);Snd.explosion(0,60);
   msg('GIANT DOWN');setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT DOWN')msg('')},2600)}
  else Snd.hit(false)}
 function reload(auto){if(ammo<30&&reserve>0&&reloading<=0){reloading=reloadDur;msg(auto?'AUTO RELOADING…':'RELOADING…');Snd.reload()}}
@@ -1628,7 +1664,7 @@ function bind(id,down,up){const el=document.getElementById(id);
  const end=e=>{el.classList.remove('on');up&&up()};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 bind('fire',()=>{Snd.unlock();firing=1},()=>firing=0);
-bind('ads',()=>adsHeld=adsHeld?0:1);
+bind('ads',()=>{adsHeld=adsHeld?0:1;Snd.scopeSnd(adsHeld)}); // scope in/out click + zoom whoosh
 bind('jump',()=>{if(P.z<=FLOAT_Z+.01){P.vz=7.2;Snd.jump()}});
 function setStance(n){stance=stance===n?0:n;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}
 bind('crouch',()=>setStance(1));
