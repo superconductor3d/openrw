@@ -7,29 +7,29 @@
 <meta property="og:title" content="Syfy Shooter">
 <meta property="og:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
-<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
+<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=40">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant monster on an alien horizon">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syfy Shooter">
 <meta name="twitter:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
-<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
+<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=40">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Syfy Shooter">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/syfy-icon-512.png">
+<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=40">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
-<link rel="preload" as="image" href="assets/gun-straight-v4.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panorama-sky3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ground-atlas3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v4.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-v4.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v4.webp">
-<link rel="preload" as="image" href="assets/monster-walk-v1.webp">
+<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=40" fetchpriority="high">
+<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=40" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=40" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=40" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-v4.webp?v=40" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=40">
+<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=40">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -71,7 +71,7 @@
 #stick{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
-#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
+#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=40') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
 #panel::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 40%,rgba(5,7,10,.72) 88%);pointer-events:none}
 @keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #introScan{position:absolute;left:0;right:0;top:-12%;height:12%;background:linear-gradient(180deg,transparent,rgba(110,230,255,.16),transparent);animation:introScan 3.2s linear infinite;pointer-events:none;z-index:1}
@@ -113,7 +113,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
- <div id="cross">+</div><canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / ∞</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
+ <canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 100&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / ∞</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
  <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button>
@@ -217,28 +217,28 @@ const SNAP_DEF={
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
-const GROUND=lazyImg('assets/ground-atlas3.webp',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
+const GROUND=lazyImg('assets/ground-atlas3.webp?v=40',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
-const PANO=lazyImg('assets/panorama-sky3.webp',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
-const SPIRES=lazyImg('assets/panorama-spires-v4.webp',1); // foreground rock-spire parallax layer
-const MONSTER_IMG=lazyImg('assets/monster-v4.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
-const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
-const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp',1); // +25 generated walk frames (5x5)
-const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
-const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
-const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp',1); // +25 running-only frames
+const PANO=lazyImg('assets/panorama-sky3.webp?v=40',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
+const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=40',1); // foreground rock-spire parallax layer
+const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=40',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=40',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=40',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
+const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=40',1); // +25 generated walk frames (5x5)
+const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=40',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
+const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=40',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
+const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=40',1); // +25 running-only frames
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
-const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
-const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp',1); // sprint only, streams after Play
-const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp',1); // 25 generated straight-forward reload frames, streams after Play
-const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
-const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
+const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=40',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
+const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=40',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=40',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=40',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=40',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
 // changes (idle/walk/sprint/aim/fire/reload) generate smooth in-betweens
@@ -398,7 +398,7 @@ function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  const cellW=objW/bw,cellH=objH/bh;
  const d=base.ry,fogA=Math.max(.58,Math.min(1,1.18-d/430)); // less fog: clearer view
  // ground shadow / contact darkening, offset away from sun
- ctx.save();ctx.globalAlpha=.34*fogA*(alphaMul==null?1:alphaMul);
+ ctx.save();ctx.globalAlpha=.34*fogA*(alphaMul==null?1:alphaMul)*Math.max(0,1-P.ads*2.5);
  ctx.fillStyle='#14100b';ctx.beginPath();
  ctx.ellipse(base.x+objW*(.14+TRACK.strafe*.03),base.y,objW*.46,Math.max(1.5,objW*.055),0,0,7);ctx.fill();ctx.restore();
  ctx.save();ctx.globalAlpha=fogA*(alphaMul==null?1:alphaMul);
@@ -795,7 +795,7 @@ function drawMonster(t){
  MON.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW,h:objH,baseY:feet?feet.y:base.y};
  // ground shadow at the horizon line
  const shScale=Math.max(.35,1-MON.z/26); // shadow shrinks as it rises
- ctx.save();ctx.globalAlpha=.38*shScale*(1-P.ads);ctx.fillStyle='#14100b';ctx.beginPath(); // shadow fades in ADS: no black stripe across scope
+ ctx.save();ctx.globalAlpha=.38*shScale*Math.max(0,1-P.ads*2.5);ctx.fillStyle='#14100b';ctx.beginPath(); // shadow fades in ADS: no black stripe across scope
 
  ctx.ellipse(base.x,base.y,objW*.52*shScale,Math.max(1.5,objW*.05*shScale),0,0,7);ctx.fill();ctx.restore();
  // landing dust ring (world particles, capped, cheap ellipses)
@@ -937,7 +937,7 @@ function drawYard(t){
  drawMonster(t); // giant on the horizon, behind nearer yard props
  // puddles
  for(const[px,py]of[[-6,-8],[7,-10],[-8,5],[9,-3],[3,10]]){
-  const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,.5)';
+  const p=project(px,py,.02);if(p&&p.ry<55){ctx.fillStyle='rgba(170,180,185,'+(.5*Math.max(0,1-P.ads*2.5))+')';
    ctx.beginPath();ctx.ellipse(p.x,p.y,260/p.ry*DPR,42/p.ry*DPR,0,0,7);ctx.fill()}}
  if(!YARD_ESS){const ESS=new Set(['deadOak','willow','pine','tree','burntPickup','juniper','mossBoulder','stump','barrels','pallets','crates','sandbags']);
   YARD_ESS=YARD_PROPS.filter(p=>ESS.has(p[0])&&p[1]>YARD.x0&&p[1]<YARD.x1&&p[2]>YARD.y0&&p[2]<YARD.y1)}
@@ -1143,7 +1143,7 @@ function draw(){const t=performance.now()/1000;
  // chromatic aberration + fisheye vignette: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
- if(!(scopeOn&&!weapon&&P.ads>.55))ctx.drawImage(overlayCv,0,0); // no vignette band over scope lens
+ if(!(scopeOn&&!weapon&&P.ads>.35))ctx.drawImage(overlayCv,0,0); // no vignette band over scope lens
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
@@ -1200,7 +1200,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  // the scope lens fades in (ads .55) -- scoped view is reticle + zoom only,
  // no photo blocking the bottom of the lens or the black diagonal arm.
  // Scope itself stays toggled on until AIM is tapped again (adsHeld).
- const scopeFade=(scopeOn&&!weapon)?Math.max(0,Math.min(1,(.50-P.ads)/.15)):1; // gone by ads .50, lens starts .55: no diagonal arm/stripe in scope
+ const scopeFade=(scopeOn&&!weapon)?Math.max(0,Math.min(1,(.35-P.ads)/.15)):1; // gone by ads .35, lens starts .55: no diagonal arm/stripe in scope
  if(scopeFade<=0)return; // fully scoped: draw no gun photo at all
  const scopeAlpha=scopeFade*scopeFade*(3-2*scopeFade); // smoothstep fade
  ctx.save();ctx.globalAlpha*=scopeAlpha;
@@ -1686,5 +1686,6 @@ document.getElementById('play').onclick=async()=>{enableGyro();if(!LOADQ.every(i
 // them on gameplay taps (old behaviour) made iOS cancel the active joystick
 // touch, so walking died. If fullscreen is refused, the game plays windowed.
 pumpLoads(); // tier0 critical only, before Play
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{}); // register now, not on window load
+if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded||playing)return;swReloaded=true;location.reload()}); // new build takes over: reload once so phone never plays stale cached game (not mid-game)
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})} // register now, not on window load; updateViaCache none: sw.js never from HTTP cache
 </script></body></html>
