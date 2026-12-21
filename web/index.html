@@ -712,6 +712,16 @@ function drawSky(fov,horizonY){
  const phase=((P.yaw/(Math.PI*2))%1+1)%1; // 0..1 around the full 360
  let sx=-PANO_W*phase-srcW/2; // yaw+ = look LEFT: ground+monster slide RIGHT, background turns WITH the ground (old % precedence pinned sx near 0: sky barely moved)
  sx=((sx%PANO_W)+PANO_W)%PANO_W; // wrap into first copy; second covers seam
+ if(scaleX>1.1){ // ADS zoom: DOM sky layer would be 6400*scaleX px wide (>20000px at 4x) -- iOS compositor tiles/clips it into diagonal bands. Draw the same baked strip as 1-2 canvas slices instead, hide the layer.
+  if(panoTrack.style.visibility!=='hidden')panoTrack.style.visibility='hidden';
+  const destH=PANO_H*scaleY*DPR,destYpx=destY*DPR,pxPerSrc=W/srcW;
+  let remaining=srcW,srcX=sx,destX=0,second=false;
+  while(remaining>.01){const take=Math.min(remaining,PANO_W-srcX);
+   const img=document.getElementById(second?'panoB':'panoA');
+   ctx.drawImage(img,srcX,0,take,PANO_H,destX,destYpx,take*pxPerSrc+1,destH);
+   destX+=take*pxPerSrc;remaining-=take;srcX=0;second=true}
+  return}
+ if(panoTrack.style.visibility==='hidden')panoTrack.style.visibility='';
  const tr='translate3d('+(-sx*scaleX).toFixed(2)+'px,'+destY.toFixed(2)+'px,0) scale('+scaleX.toFixed(5)+','+scaleY.toFixed(5)+')';
  if(tr!==panoTransform){panoTransform=tr;panoTrack.style.transform=tr}} // offset only, no redraw
 function groundPatterns(){
@@ -819,6 +829,7 @@ function drawMonster(t){
  const killK=DEATH.active?Math.min(1,(t-DEATH.t0)/.9):0; // monster lunges in for the kill
  const killScale=1+killK*killK*.55;dy+=killK*objH*.06;dx+=Math.sin(killK*Math.PI)*objW*.10; // swipe across
  ctx.save();ctx.globalAlpha=alpha;
+ ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip(); // ADS+close giant dest rect can be ~95000px: clip so iOS never rasterises a giant scaled sprite (diagonal band artifact)
  ctx.translate(base.x+dx,(feet?feet.y:base.y)+sink);ctx.rotate(tilt);ctx.scale(killScale,breathe*killScale);
  if(leapFrame>=0&&ltReady){ // 15 new leap frames: crouch 0-4, air 5-9, land/roar 10-14
   const cw=MONSTER_LEAPTURN.naturalWidth/5,ch=MONSTER_LEAPTURN.naturalHeight/5;
@@ -1113,7 +1124,7 @@ function draw(){const t=performance.now()/1000;
   scopeSway.x=0;scopeSway.y=0; // scope locked centre, no sway
   const cx2=W/2,cy2=H/2,R=Math.min(W,H)*.492;
   ctx.save();ctx.globalAlpha=a;
-  ctx.fillStyle='rgba(0,0,0,.96)';ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx2,cy2,R,0,7,true);ctx.fill('evenodd');
+  ctx.fillStyle='rgba(0,0,0,.96)';ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx2,cy2,R,0,Math.PI*2);ctx.fill('evenodd'); // full-circle arc: anticlockwise 0->7 is NOT a full circle (41deg sector gap) and iOS evenodd left a black diagonal wedge across the lens
   const lens=ctx.createRadialGradient(cx2-R*.35,cy2-R*.4,R*.1,cx2,cy2,R);
   lens.addColorStop(0,'rgba(190,220,235,.20)');lens.addColorStop(.45,'rgba(120,160,180,.05)');lens.addColorStop(.85,'rgba(0,0,0,.12)');lens.addColorStop(1,'rgba(0,0,0,.55)');
   ctx.fillStyle=lens;ctx.beginPath();ctx.arc(cx2,cy2,R,0,7);ctx.fill();
