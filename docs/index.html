@@ -1,35 +1,35 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Syfy Shooter — Bodycam FPS</title>
-<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. The giant chases you. Shoot it before it reaches you.">
+<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. One giant bot trooper hunts you through infinite levels. Shoot it before it reaches you.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Syfy Shooter">
 <meta property="og:title" content="Syfy Shooter">
-<meta property="og:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
+<meta property="og:description" content="Bodycam sci-fi FPS. One giant bot trooper. Infinite levels. Shoot it.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
-<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=78">
+<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=79">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant monster on an alien horizon">
+<meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant bot trooper on an alien horizon">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syfy Shooter">
 <meta name="twitter:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
-<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=78">
+<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=79">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Syfy Shooter">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=78">
+<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=79">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
-<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=78" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=78" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=78" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=78" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-v4.webp?v=78" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=78">
-<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=78">
+<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=79" fetchpriority="high">
+<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=79" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=79" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=79" fetchpriority="high">
+<link rel="preload" as="image" href="assets/trooper360-v1.webp?v=79" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=79">
+<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=79">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -71,7 +71,7 @@
 #stick{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
-#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=78') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
+#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=79') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
 #panel::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 40%,rgba(5,7,10,.72) 88%);pointer-events:none}
 @keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #introScan{position:absolute;left:0;right:0;top:-12%;height:12%;background:linear-gradient(180deg,transparent,rgba(110,230,255,.16),transparent);animation:introScan 3.2s linear infinite;pointer-events:none;z-index:1}
@@ -108,18 +108,53 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #panel{padding:18px 18px calc(7vh + var(--sab))}
 #introTitle{font-size:clamp(34px,11vw,64px)}
 }
+
+/* v79 COD-CLEAN HUD: translucent dark glass, thin white line icons,
+   angular panels, no clutter. Invisible aids rule kept (no crosshair). */
+#rec{opacity:.75;font-size:11px;letter-spacing:.18em}
+#stamp{opacity:.5}
+#compass{background:rgba(8,12,16,.55);border:1px solid rgba(255,255,255,.22);border-top:0;padding:3px 14px 4px;letter-spacing:.22em;font:700 12px system-ui!important;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+#minimap{border:1px solid rgba(255,255,255,.55)!important;border-radius:3px!important;background:rgba(8,12,16,.72)!important;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+#mapLabel{position:absolute;left:calc(14px + var(--sal));top:calc(158px + var(--sat));font:700 10px system-ui;letter-spacing:.16em;color:rgba(255,255,255,.88);background:rgba(8,12,16,.55);border-left:3px solid #e8b13c;padding:3px 8px;text-shadow:0 1px 2px #000}
+#healthWrap{position:absolute;left:calc(16px + var(--sal));bottom:calc(140px + var(--sab));width:168px;pointer-events:none}
+#healthTop{display:flex;align-items:baseline;gap:7px;font:700 10px system-ui;letter-spacing:.2em;color:rgba(255,255,255,.85);text-shadow:0 1px 3px #000}
+#healthNum{font:800 22px system-ui;letter-spacing:.02em;color:#fff;line-height:1}
+#healthRegen{color:#7dff8a;font-size:9px}
+#healthTrack{margin-top:4px;height:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);transform:skewX(-18deg);overflow:hidden}
+#healthFill{height:100%;width:100%;background:linear-gradient(90deg,#f5f7fa,#cfd8e2);transition:width .18s}
+#ammo{background:rgba(8,12,16,.5);border-right:3px solid #e8b13c;padding:2px 10px 3px 12px;font:800 30px system-ui;letter-spacing:.02em}
+#ammo small{font-size:14px;color:rgba(255,255,255,.65);margin-left:5px}
+#msg{font:700 12px system-ui;letter-spacing:.14em;background:rgba(8,12,16,.45);padding:3px 12px}
+.btn{border:1px solid rgba(255,255,255,.5);background:rgba(10,15,20,.38);color:#fff;border-radius:50%;width:54px;height:54px;font:700 9px system-ui;letter-spacing:.14em;backdrop-filter:blur(2px);box-shadow:inset 0 0 0 5px rgba(255,255,255,.05)}
+.btn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 1px}
+.btn svg .fill{fill:#fff;stroke:none}
+.btn small{font:700 7.5px system-ui;letter-spacing:.18em;opacity:.9}
+.btn.on{background:rgba(255,255,255,.32);border-color:#fff}
+#fire{background:rgba(20,26,32,.42);border-color:rgba(255,255,255,.75)}
+#stick{border:1px solid rgba(255,255,255,.4);background:rgba(10,15,20,.28);box-shadow:inset 0 0 0 12px rgba(255,255,255,.04)}
+#nub{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7)}
+@media (orientation:landscape){
+#mapLabel{left:calc(12px + var(--sal));top:calc(132px + var(--sat))}
+#healthWrap{bottom:calc(128px + var(--sab));width:150px}
+#ammo{bottom:calc(150px + var(--sab))}
+#fire{width:82px;height:82px}#fire svg{width:34px;height:34px}
+#ads{right:calc(116px + var(--sar));bottom:calc(20px + var(--sab))}
+#jump{right:calc(36px + var(--sar));bottom:calc(108px + var(--sab))}
+#crouch{right:calc(122px + var(--sar));bottom:calc(88px + var(--sab))}
+#reloadBtn{right:calc(196px + var(--sar));bottom:calc(26px + var(--sab));width:48px;height:48px}}
+@media (orientation:portrait){#mapLabel{display:none}#healthWrap{bottom:calc(150px + var(--sab))}#reloadBtn{right:calc(178px + var(--sar));bottom:calc(24px + var(--sab))}}
 </style></head><body><div id="wrap">
 <div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3198px"></canvas></div></div>
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
- <canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="health" style="position:absolute;left:18px;bottom:166px;font:800 16px monospace;text-shadow:0 1px 3px #000">♥ 350&nbsp;&nbsp;▰▰▰▰▰</div><div id="ammo">30 / ∞</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
+ <canvas id="minimap" width="132" height="132" style="position:absolute;top:44px;left:14px;width:110px;height:110px;border:2px solid #ffffff66;border-radius:10px;background:#000a"></canvas><div id="compass" style="position:absolute;top:12px;left:50%;transform:translateX(-50%);font:800 15px monospace;text-shadow:0 1px 3px #000">N</div><div id="mapLabel">∞ LV 1 · URBAN YARD</div><div id="healthWrap"><div id="healthTop"><span>HP</span><b id="healthNum">650</b><span id="healthRegen"></span></div><div id="healthTrack"><div id="healthFill"></div></div></div><div id="ammo">30 / ∞</div><div id="msg"></div><div id="loadpct" style="position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px monospace;color:#cfe3ff;text-shadow:0 1px 3px #000;opacity:.85;z-index:6">LOADING…</div>
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
- <button class="btn" id="fire">◎<small>SHOOT</small></button><button class="btn" id="ads">⌖<small>AIM</small></button>
- <button class="btn" id="jump">⬆<small>JUMP</small></button><button class="btn" id="crouch">⬇<small>CROUCH</small></button>
+ <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><small>FIRE</small></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg><small>AIM</small></button>
+ <button class="btn" id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg><small>JUMP</small></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg><small>CROUCH</small></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg><small>RELOAD</small></button>
  <div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Syfy Shooter plays in landscape only</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>ONE GAME · GIANT + STRIKE BOTS · EASY BOTS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">🔊 Sound starts on PLAY · Blue bots fight with you · Red bots easy · iPhone silent switch OFF</div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>ONE GAME · GIANT BOT TROOPER · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">🔊 Sound starts on PLAY · One giant bot trooper · Infinite levels · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="45" hidden><input type="range" id="btnSize" min="60" max="120" value="82" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -217,10 +252,10 @@ const SNAP_DEF={
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
-const GROUND=lazyImg('assets/ground-atlas3.webp?v=78',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
+const GROUND=lazyImg('assets/ground-atlas3.webp?v=79',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
-const PANO=lazyImg('assets/panorama-sky3.webp?v=78',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
-const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=78',1); // foreground rock-spire parallax layer
+const PANO=lazyImg('assets/panorama-sky3.webp?v=79',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
+const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=79',1); // foreground rock-spire parallax layer
 // Background changes EVERY 3 LEVELS, cycling: original alien plain ->
 // neon city -> domed city -> dark capital -> orbital ring station -> repeat.
 // Generated from Jawanza's 10 sci-fi city/station references (no text/logos/
@@ -230,15 +265,15 @@ const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=78',1); // foreground roc
 // plain -> L2 city -> L3 outer space -> L4 domed city -> L5 dark capital
 // -> L6 ring station -> repeat. Ground colour matches each background.
 const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(168,108,52,.42)',haze:'176,168,148',accent:'rgba(255,190,110,.5)',pal:['#6e5136','#86643f','#a37c4c','#ffd9a0','#ffb35c']},
- {img:lazyImg('assets/bg-city-neon-v1.webp?v=78',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
- {img:lazyImg('assets/bg-space-v1.webp?v=78',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
- {img:lazyImg('assets/bg-city-domed-v1.webp?v=78',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
- {img:lazyImg('assets/bg-city-dark-v1.webp?v=78',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
- {img:lazyImg('assets/bg-goldcity-v1.webp?v=78',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
- {img:lazyImg('assets/bg-sunsetspire-v1.webp?v=78',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
- {img:lazyImg('assets/bg-canyoncity-v1.webp?v=78',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
- {img:lazyImg('assets/bg-station-ring-v1.webp?v=78',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
- {img:lazyImg('assets/bg-discstation-v1.webp?v=78',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']}]; // 10 levels, 1 background per level, then cycle repeats; ground drastically recoloured + 3D elements per world (v55) // 10 levels, 1 background per level, then cycle repeats
+ {img:lazyImg('assets/bg-city-neon-v1.webp?v=79',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
+ {img:lazyImg('assets/bg-space-v1.webp?v=79',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
+ {img:lazyImg('assets/bg-city-domed-v1.webp?v=79',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
+ {img:lazyImg('assets/bg-city-dark-v1.webp?v=79',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
+ {img:lazyImg('assets/bg-goldcity-v1.webp?v=79',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
+ {img:lazyImg('assets/bg-sunsetspire-v1.webp?v=79',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
+ {img:lazyImg('assets/bg-canyoncity-v1.webp?v=79',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
+ {img:lazyImg('assets/bg-station-ring-v1.webp?v=79',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
+ {img:lazyImg('assets/bg-discstation-v1.webp?v=79',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']}]; // 10 levels, 1 background per level, then cycle repeats; ground drastically recoloured + 3D elements per world (v55) // 10 levels, 1 background per level, then cycle repeats
 function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: restart doubling every 3 levels
 // INFINITE LEVELS (v57): the 10 photo worlds repeat forever, but every
 // 10-level epoch is procedurally re-lit/re-graded/re-seeded -- new sun
@@ -271,16 +306,16 @@ window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{na
 // facade texture per world, generated from that world's own background photo
 // (architecture/materials/colours/lighting/windows), replacing the old 4
 // shared textures. Epochs keep the same base texture/shape as their photo.
-const BLD_TEX={'ALIEN PLAIN':lazyImg('assets/tex-bg-plain-v2.webp?v=78',1),
- 'NEON CITY':lazyImg('assets/tex-bg-neon-v2.webp?v=78',1),
- 'OUTER SPACE':lazyImg('assets/tex-bg-space-v2.webp?v=78',1),
- 'DOMED CITY':lazyImg('assets/tex-bg-domed-v2.webp?v=78',1),
- 'DARK CAPITAL':lazyImg('assets/tex-bg-dark-v2.webp?v=78',1),
- 'GOLD CITY':lazyImg('assets/tex-bg-gold-v2.webp?v=78',1),
- 'SUNSET SPIRES':lazyImg('assets/tex-bg-sunset-v2.webp?v=78',1),
- 'CANYON CITY':lazyImg('assets/tex-bg-canyon-v2.webp?v=78',1),
- 'RING STATION':lazyImg('assets/tex-bg-ring-v2.webp?v=78',1),
- 'DISC STATION':lazyImg('assets/tex-bg-disc-v2.webp?v=78',1)};
+const BLD_TEX={'ALIEN PLAIN':lazyImg('assets/tex-bg-plain-v2.webp?v=79',1),
+ 'NEON CITY':lazyImg('assets/tex-bg-neon-v2.webp?v=79',1),
+ 'OUTER SPACE':lazyImg('assets/tex-bg-space-v2.webp?v=79',1),
+ 'DOMED CITY':lazyImg('assets/tex-bg-domed-v2.webp?v=79',1),
+ 'DARK CAPITAL':lazyImg('assets/tex-bg-dark-v2.webp?v=79',1),
+ 'GOLD CITY':lazyImg('assets/tex-bg-gold-v2.webp?v=79',1),
+ 'SUNSET SPIRES':lazyImg('assets/tex-bg-sunset-v2.webp?v=79',1),
+ 'CANYON CITY':lazyImg('assets/tex-bg-canyon-v2.webp?v=79',1),
+ 'RING STATION':lazyImg('assets/tex-bg-ring-v2.webp?v=79',1),
+ 'DISC STATION':lazyImg('assets/tex-bg-disc-v2.webp?v=79',1)};
 function bldTex(bg){return BLD_TEX[bg.base||bg.name]||BLD_TEX['NEON CITY']}
 // Per-world building SHAPE profile taken from each background photo, still at
 // REAL measurements: 3.3m floors, metre footprints/heights/crowns, 38-42m
@@ -298,57 +333,57 @@ const BLD_PROFILE={
  'RING STATION':{taper:.80,wMin:4.2,wMax:4.2,crowns:['arch','ring'],crownH:[4,8]},
  'DISC STATION':{taper:.85,wMin:4.2,wMax:4.2,crowns:['disc','spire'],crownH:[3,7]}};
 function bldProfile(bg){return BLD_PROFILE[bg.base||bg.name]||BLD_PROFILE['NEON CITY']}
-const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=78',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=78',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
-const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=78',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
-const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=78',1); // +25 generated walk frames (5x5)
-const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=78',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
-const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=78',1); // 25 generated death frames: roar/stagger/fall/settle
-const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=78',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
-const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1.webp?v=78',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
-const MONSTER_FACING=lazyImg('assets/monster-facing25-v1.webp?v=78',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
-const MONSTER_UNDER=lazyImg('assets/monster-under25-v1.webp?v=78',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
-const ALIEN25=lazyImg('assets/alien25-v1.webp?v=78',1); // generated alien 25: walk/shoot/facing-under/leap/death-knees
-const ROBOT25=lazyImg('assets/robot25-v1.webp?v=78',1); // generated robot shooter 25: walk/shoot/facing-under/leap/death-knees
-const INFECTED25=lazyImg('assets/infected25-v1.webp?v=78',1); // generated non-gory infected trooper 25: shamble/shoot/facing-under/leap-roar/death-knees-flat
-const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=78',1);
+const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=79',1); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=79',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=79',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
+const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=79',1); // +25 generated walk frames (5x5)
+const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=79',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
+const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=79',1); // 25 generated death frames: roar/stagger/fall/settle
+const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=79',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
+const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1.webp?v=79',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
+const MONSTER_FACING=lazyImg('assets/monster-facing25-v1.webp?v=79',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
+const MONSTER_UNDER=lazyImg('assets/monster-under25-v1.webp?v=79',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
+const ALIEN25=lazyImg('assets/alien25-v1.webp?v=79',1); // generated alien 25: walk/shoot/facing-under/leap/death-knees
+const ROBOT25=lazyImg('assets/robot25-v1.webp?v=79',1); // generated robot shooter 25: walk/shoot/facing-under/leap/death-knees
+const INFECTED25=lazyImg('assets/infected25-v1.webp?v=79',1); // generated non-gory infected trooper 25: shamble/shoot/facing-under/leap-roar/death-knees-flat
+const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=79',1);
 // v66 GENERATED 3D 360 ANIMATION SHEETS (5x5 each, chroma-keyed/despilled,
 // corners alpha 0): rows front/front-quarter/side/back-quarter/back, cols
 // walk cycle -- true generated 360 views for every character + drone + FX.
-const ALIEN360=lazyImg('assets/alien360-v1.webp?v=78',1);
-const ROBOT360=lazyImg('assets/robot360-v1.webp?v=78',1);
-const INFECTED360=lazyImg('assets/infected360-v1.webp?v=78',1);
-const GIANT360=lazyImg('assets/giant360-v1.webp?v=78',1);
-const TROOPER360=lazyImg('assets/trooper360-v1.webp?v=78',1);
-const DRONE360=lazyImg('assets/drone360-v1.webp?v=78',1);
-const FX360=lazyImg('assets/fx360-v1.webp?v=78',1); // rows plasma/portal/explosion/shockwave/flare
+const ALIEN360=lazyImg('assets/alien360-v1.webp?v=79',1);
+const ROBOT360=lazyImg('assets/robot360-v1.webp?v=79',1);
+const INFECTED360=lazyImg('assets/infected360-v1.webp?v=79',1);
+const GIANT360=lazyImg('assets/giant360-v1.webp?v=79',1);
+const TROOPER360=lazyImg('assets/trooper360-v1.webp?v=79',0); // v79 the giant IS this bot trooper: loads first, visible from spawn
+const DRONE360=lazyImg('assets/drone360-v1.webp?v=79',1);
+const FX360=lazyImg('assets/fx360-v1.webp?v=79',1); // rows plasma/portal/explosion/shockwave/flare
 // v67 +100 generated enemy action frames (25 each): sprint / strafe-dodge /
 // close grab-lunge / hurt stagger / taunt-charge-reload, photoreal, keyed.
-const ALIEN_ACT=lazyImg('assets/alien-actions25-v1.webp?v=78',1);
-const ROBOT_ACT=lazyImg('assets/robot-actions25-v1.webp?v=78',1);
-const INFECTED_ACT=lazyImg('assets/infected-actions25-v1.webp?v=78',1);
-const GIANT_ACT=lazyImg('assets/giant-actions25-v1.webp?v=78',1);
+const ALIEN_ACT=lazyImg('assets/alien-actions25-v1.webp?v=79',1);
+const ROBOT_ACT=lazyImg('assets/robot-actions25-v1.webp?v=79',1);
+const INFECTED_ACT=lazyImg('assets/infected-actions25-v1.webp?v=79',1);
+const GIANT_ACT=lazyImg('assets/giant-actions25-v1.webp?v=79',1);
 // v68 more generated photoreal detail textures (seamless, edge-blended)
-const TEX_DETAIL_FACADE=lazyImg('assets/tex-detail-facade-v1.webp?v=78',1);
-const TEX_DETAIL_GROUND=lazyImg('assets/tex-detail-ground-v1.webp?v=78',1);
-const TEX_DETAIL_MATERIAL=lazyImg('assets/tex-detail-material-v1.webp?v=78',1);
-const TEX_DETAIL_CREATURE=lazyImg('assets/tex-detail-creature-v1.webp?v=78',1); // 25 generated space-trooper falling/dying frames
-const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=78',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
-const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=78',1); // +25 running-only frames
+const TEX_DETAIL_FACADE=lazyImg('assets/tex-detail-facade-v1.webp?v=79',1);
+const TEX_DETAIL_GROUND=lazyImg('assets/tex-detail-ground-v1.webp?v=79',1);
+const TEX_DETAIL_MATERIAL=lazyImg('assets/tex-detail-material-v1.webp?v=79',1);
+const TEX_DETAIL_CREATURE=lazyImg('assets/tex-detail-creature-v1.webp?v=79',1); // 25 generated space-trooper falling/dying frames
+const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=79',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
+const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=79',1); // +25 running-only frames
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
-const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=78',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
-const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=78',1); // sprint only, streams after Play
-const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=78',1); // 25 generated straight-forward reload frames, streams after Play
-const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=78',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
-const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=78',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
-const GUN_STRAFE2=lazyImg('assets/gun-strafe2-v1.webp?v=78',1); // +25 dramatic side-step frames: left 0-9, right 10-19, low recovery 20-24
-const GUN_USER2=lazyImg('assets/gun-user2-v1.webp?v=78',1); // +25 user frames: jump / crouch-walk / prone crawl / hurt flinch / sprint-to-stop
-const GUN_USER3=lazyImg('assets/gun-user3-v1.webp?v=78',1); // +25 MORE user frames: slide / rifle-butt melee / grenade throw / lean peek / ready-inspect
+const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=79',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
+const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=79',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=79',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=79',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=79',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
+const GUN_STRAFE2=lazyImg('assets/gun-strafe2-v1.webp?v=79',1); // +25 dramatic side-step frames: left 0-9, right 10-19, low recovery 20-24
+const GUN_USER2=lazyImg('assets/gun-user2-v1.webp?v=79',1); // +25 user frames: jump / crouch-walk / prone crawl / hurt flinch / sprint-to-stop
+const GUN_USER3=lazyImg('assets/gun-user3-v1.webp?v=79',1); // +25 MORE user frames: slide / rifle-butt melee / grenade throw / lean peek / ready-inspect
 let _idleSince=0; // idle timer for the inspect animation
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
@@ -642,7 +677,7 @@ const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:0,pitchVel:0};
 let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=Infinity,reloading=0,reloadDur=1.8,autoReloadT=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
-const PLAYER_MAX_HP=350; // user life is longer than every enemy (enemy HP caps below this)
+const PLAYER_MAX_HP=650; // v79 longer user lifespan: nearly double, always far above enemy cap 330
 let playerHP=PLAYER_MAX_HP,lastDamageT=-99,regenOn=false; // health regenerates while alive after avoiding damage
 const DEATH={active:false,t0:0,respawnFade:0,killer:null,kneeFx:false,bodyFx:false}; // death scene: full-person trooper animation only, then respawn
 function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/3.3)):0}
@@ -1073,11 +1108,11 @@ function mixOf(lv){if(lv<=15)return CYCLE_MIX[cycleOf(lv)%CYCLE_MIX.length][(lv-
   out.push(ty)}return out}
 function epochSeed(lv){return Math.floor((lv-1)/10)*7.31+3}
 function makeMonster(i,type,lv,t){
- // v72: ALL enemies are GIANTS at every level (one per level). Species
- // still rotates -- giant / giant alien / giant robot shooter / giant
- // infected trooper -- but every one stands at full giant height.
- const species=lv<=1?'giant':(lv>=3&&lv%3===0&&i%2===0)?'infected':(type==='spitter'||type==='charger')?'robot':'alien';
- if(species==='infected'&&i===0)type='spitter'; // lead infected trooper shoots plasma; other infected keep their melee/leap behaviour
+ // v79: the giant IS a bot trooper -- ONE enemy every level, full giant
+ // height, trooper armour/rifle, bot behaviour (burst fire, strafe at
+ // firing range, dodge, leap/dash/shockwave by class). NO other bots.
+ // Infinite levels: class rotates, speed/HP/damage scale forever (capped).
+ const species='trooper';
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=60+(i%3)*6; // large arena: the giant enters from far north
  const hp=Math.min(330,Math.round(T.hp*1.15*levelHpMul(lv))); // solo enemy is tougher, still below player 350
@@ -1085,28 +1120,23 @@ function makeMonster(i,type,lv,t){
  // charger 29m, leaper/spitter 28m, stalker 26m -- all giants, always.
  const h=T.h;
  const sizeMul=1; // impact/collision scaling at full giant size
- const range=type==='spitter'?23:6.5; // giant reach; spitter keeps plasma range
- return{type,T,species,speciesName:species==='alien'?'GIANT ALIEN':species==='robot'?'GIANT ROBOT SHOOTER':species==='infected'?'GIANT INFECTED TROOPER':'GIANT',x:Math.sin(ang)*dist,y:-9.5+Math.cos(ang)*dist,h,sizeMul,range,giant:true,leapH:14,hp,max:hp,state:'alive',
+ const range=type==='spitter'?26:type==='brute'?19:type==='roarer'?20:type==='leaper'?18:type==='stalker'?17:16; // bot firing range; melee strike only inside 7.5m
+ return{type,T,species,speciesName:'GIANT BOT TROOPER',x:Math.sin(ang)*dist,y:-9.5+Math.cos(ang)*dist,h,sizeMul,range,giant:true,leapH:14,hp,max:hp,state:'alive',
   hitAnimT:-9,hitAnimDur:.72,hitSide:1,hitImpactDone:true,hitDmg:0,
   hitT:-9,hitmarkT:-9,headshot:false,deadT:0,bornT:t||0,roared:false,rect:null,dist:999,farMsgT:-9,
   atkT:(t||0)+2+i*.7,hurtT:-9,lastHurtT:-9,moving:0,walkPhase:Math.random(),stepSide:1,turnAmt:0,turnDir:1,
   killT:-9,leap:'',leapT:0,leapNext:(t||0)+4+i*1.7,fx:0,fy:46,tx:0,ty:46,z:0,landT:-9,shakeT:-9,dust:[],
-  seed:i*2.39+lv,variant,moveMode:-1,faceAng:-Math.PI/2,faceTarget:-Math.PI/2,shootT:(t||0)+3.5+i*1.3,shootWindup:0,dashT:(t||0)+4+i,dashUntil:0,roarT:(t||0)+6+i*1.9,roarWindup:0,deathImpact:false,kneeImpact:false,act:'',actT:-9,actDur:0,actSide:1,nextTaunt:(t||0)+5+i*2.3,nextDodge:(t||0)+3+i*1.1,lastStagger:-9,strafeAmt:0,enraged:false,dashing:false}}
+  seed:i*2.39+lv,variant,moveMode:-1,botCool:(t||0)+2.4,botBurst:0,botShotT:0,botStrafe:i%2?1:-1,botStrafeT:0,faceAng:-Math.PI/2,faceTarget:-Math.PI/2,shootT:(t||0)+3.5+i*1.3,shootWindup:0,dashT:(t||0)+4+i,dashUntil:0,roarT:(t||0)+6+i*1.9,roarWindup:0,deathImpact:false,kneeImpact:false,act:'',actT:-9,actDur:0,actSide:1,nextTaunt:(t||0)+5+i*2.3,nextDodge:(t||0)+3+i*1.1,lastStagger:-9,strafeAmt:0,enraged:false,dashing:false}}
 
-// ===== v78 ONE GAME: Strike Force bots + maps INSIDE giant mode =====
-// No separate mode/page. All 9 named Strike bots are in the giant arena:
-// 4 blue troopers fight ALONGSIDE you against the giant (and red bots);
-// 5 red bots fight AGAINST you/blue, and two of them also hunt the giant.
-// EASY bots: red accuracy/damage/reaction are deliberately low.
-// All 3 Strike maps (Urban Yard / Desert Base / Neon Station) rotate by
-// level as solid cover layouts inside the 68x84m giant arena, with BFS
-// pathfinding through their corridors. Bots respawn; score + killfeed HUD.
+// ===== v79 ONE GAME: giant bot trooper + Strike maps, NO other bots =====
+// The 9 Strike bots are gone. The giant itself is the bot: a giant trooper
+// with rifle burst fire and bot strafing. All 3 Strike maps (Urban Yard /
+// Desert Base / Neon Station) still rotate by level as solid cover layouts
+// inside the 68x84m arena. Infinite levels, one enemy per level.
 const STRIKE_MAPS=[
 {name:'URBAN YARD',h:3.4,grid:['111111111111111111111111','100000000011000000000001','100110000011000011001001','100110000000000011001001','100000011111001111000001','100000010000000001000001','111100010011110001001111','100000000010000000000001','100011100010011100111001','100010000000000000010001','100010011111111100010001','100000010000000010000001','100000010011110010000001','100010010010010010010001','100010000010010000010001','100011100010011100111001','100000000000000000000001','111100010011110001001111','100000010000000001000001','100000011111001111000001','100110000000000000011001','100110000011000011011001','100000000011000000000001','111111111111111111111111']},
 {name:'DESERT BASE',h:2.9,grid:['111111111111111111111111','100000000000000000000001','101110011100001110011101','101000010000000010000101','101011010111110101101101','100010000100001000010001','100010110100001011010001','100000010000000010000001','111011010011111001011011','100010000010001000010001','100010111010001110100001','100000001000000010000001','100000001011111010000001','100010111010001110100001','100010000010001000010001','111011010011111001011011','100000010000000010000001','100010110100001011010001','100010000100001000010001','101011010111110101101101','101000010000000010000101','101110011100001110011101','100000000000000000000001','111111111111111111111111']},
 {name:'NEON STATION',h:3.8,grid:['111111111111111111111111','100000100000000000100001','100000100111111100100001','100110000100000100011001','100110000100110100011001','100000000000110000000001','111100111000000111001111','100000001011111010000001','100011001010001001100001','100010000010001000010001','100010111010001110100001','100000000000000000000001','100000000000000000000001','100010111010001110100001','100010000010001000010001','100011001010001001100001','100000001011111010000001','111100111000000111001111','100000000000110000000001','100110000100110100011001','100110000100000100011001','100000100111111100100001','100000100000000000100001','111111111111111111111111']}];
-const STRIKE_NAMES=['VIPER','GHOST','HAVOC','RAZOR','ECHO','BLAZE','ONYX','FURY','JOLT'];
-let BOTS=[],BOT_TRACERS=[],BOT_FEED=[],BOT_SCORE={blue:0,red:0};
 const sClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function strikeMapOf(lv){return STRIKE_MAPS[((Math.max(1,lv)-1)%STRIKE_MAPS.length)]}
 function strikeCellCenter(gx,gy){return{x:-30+(gx+.5)*2.5,y:36-(gy+.5)*3}}
@@ -1128,187 +1158,25 @@ function strikeBoxes(lv){const map=strikeMapOf(lv),key=map.name;
   out.push({x:c.x,y:c.y,w:w*2.5,d:h*3,h:map.h+hash(gx*3+gy,map.name.length)*1.1,
    taper:1,seed:gx*17+gy*31+map.name.length,solid:1,wall:1,strike:1})}
  _strikeBoxCache[key]=out;return out}
-function botFeed(txt,color,t){BOT_FEED.unshift({txt,color,t:t||performance.now()/1000});
- if(BOT_FEED.length>5)BOT_FEED.length=5}
-function botSpawnPoint(b,lv){const map=strikeMapOf(lv);
- const cells=b.team===0?[[3,20],[6,21],[17,21],[20,20]]:[[3,3],[8,2],[12,3],[16,2],[20,3]];
- const c=cells[b.idx%cells.length],o=strikeOpenNear(map,c[0],c[1]);
- return strikeCellCenter(o.gx,o.gy)}
-function spawnStrikeBots(lv,t){BOTS=[];BOT_TRACERS=[];BOT_FEED=[];BOT_SCORE={blue:0,red:0};
- for(let i=0;i<9;i++){const team=i<4?0:1;
-  const b={isBot:true,idx:i,name:STRIKE_NAMES[i],T:{name:STRIKE_NAMES[i]},team,
-   x:0,y:0,h:1.85,hp:100,max:100,alive:true,respawnAt:0,faceAng:team?-Math.PI/2:Math.PI/2,
-   walk:Math.random()*6,moving:0,path:[],think:Math.random()*.8,cool:1.2+i*.35,burst:0,shotT:0,
-   strafe:i%2?1:-1,unstickUntil:0,hitT:-9,rect:null,dist:999,kills:0,deaths:0,target:null,
-   skin:team===0?'blue':(i%3===0?'robot':'red'),
-   speed:team===0?3.15+hash(i,lv)*.55:2.45+hash(i,lv)*.45, // EASY: red bots move/react slower
-   range:team===0?21+hash(i,7)*8:14+hash(i,7)*6};
-  const sp=botSpawnPoint(b,lv);b.x=sp.x;b.y=sp.y;BOTS.push(b)}
- window.__bots=BOTS;window.__strikeMap=strikeMapOf(lv).name;window.__botScore=BOT_SCORE}
-function botLOS(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.ceil(d*1.6));
+// v79 NO other bots: the giant bot trooper is the only bot. Its rifle
+// tracers + tall-cover line-of-sight live here; Strike maps stay as cover.
+let GIANT_TRACERS=[];
+function losClearTall(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.ceil(d*1.2));
  for(let i=1;i<n;i++){const k=i/n,x=x1+(x2-x1)*k,y=y1+(y2-y1)*k;
-  for(const b of solidBoxes())if(b.h>1.8&&Math.abs(x-b.x)<b.w/2&&Math.abs(y-b.y)<b.d/2)return false}
- return true}
-function botPath(b,tx,ty){const map=strikeMapOf(LEVEL),s0=strikeCellAt(b.x,b.y),g0=strikeCellAt(tx,ty);
- const s=strikeOpenNear(map,s0.gx,s0.gy),g=strikeOpenNear(map,g0.gx,g0.gy);
- const key=(x,y)=>y*24+x,prev=new Map(),q=[[s.gx,s.gy]];prev.set(key(s.gx,s.gy),null);
- while(q.length){const[cx,cy]=q.shift();if(cx===g.gx&&cy===g.gy)break;
-  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;
-   if(strikeOpen(map,nx,ny)&&!prev.has(key(nx,ny))){prev.set(key(nx,ny),[cx,cy]);q.push([nx,ny])}}}
- if(!prev.has(key(g.gx,g.gy))){b.path=[];return}
- const cells=[];let cur=[g.gx,g.gy];
- while(cur&&!(cur[0]===s.gx&&cur[1]===s.gy)){cells.push(cur);cur=prev.get(key(cur[0],cur[1]))}
- cells.reverse();b.path=cells.map(c=>strikeCellCenter(c[0],c[1]))}
-function botCollides(x,y,self){if(x<YARD.x0+.45||x>YARD.x1-.45||y<YARD.y0+.45||y>YARD.y1-.45)return true;
- for(const b of solidBoxes())if(circleHitsBox(x,y,.30,b))return true;
- for(const m of MONS)if(m.state==='alive'&&m.z<2&&Math.hypot(x-m.x,y-m.y)<3.1)return true;
- if(Math.hypot(x-P.x,y-P.y)<.85)return true;
- for(const o of BOTS)if(o!==self&&o.alive&&Math.hypot(x-o.x,y-o.y)<.72)return true;
- return false}
-function moveBot(b,dx,dy){let moved=0;
- if(!botCollides(b.x+dx,b.y,b)){b.x+=dx;moved+=Math.abs(dx)}
- if(!botCollides(b.x,b.y+dy,b)){b.y+=dy;moved+=Math.abs(dy)}
- return moved}
-function hurtBot(b,dmg,srcName,srcTeam,t){if(!b.alive)return;b.hp-=dmg;b.hitT=t;
- for(let i=0;i<4;i++)fx3d.push({x:b.x,y:b.y,z:1.1+Math.random()*.6,vx:(Math.random()-.5)*2,
-  vy:(Math.random()-.5)*2,vz:1+Math.random(),t,life:.45,r:.09,col:b.team===0?'90,180,255':'255,110,80'});
- if(b.hp>0)return;b.hp=0;b.alive=false;b.deaths++;b.respawnAt=t+4;b.burst=0;b.rect=null;
- if(srcTeam===0)BOT_SCORE.blue++;else if(srcTeam===1)BOT_SCORE.red++;
- botFeed((srcName||'GIANT')+' ▸ '+b.name,b.team===0?'#ff9a8a':'#8fd0ff',t);
- if(Math.hypot(b.x-P.x,b.y-P.y)<42)Snd.hit(true)}
-function hurtGiantByBot(m,dmg,b,t){if(!m||m.state!=='alive')return;m.hp-=dmg;m.hitT=t;m.shakeT=t;
- if(m.hp>0)return;m.hp=0;m.state='dying';m.deadT=t;m.leap='';m.z=0;m.shootWindup=0;m.roarWindup=0;
- m.deathImpact=false;m.kneeImpact=false;m.hitAnimT=-9;m.act='';
- if(b.team===0)BOT_SCORE.blue++;else BOT_SCORE.red++;b.kills++;
- botFeed(b.name+' ▸ GIANT',b.team===0?'#8fd0ff':'#ff9a8a',t);
- Snd.monsterDeathRoar(1.25);Snd.explosion(0,60);msg(b.name+' KILLED THE GIANT · LEVEL CLEARED!')}
-function giantSplashBots(x,y,r,dmg,t){for(const b of BOTS){if(!b.alive)continue;
-  const d=Math.hypot(b.x-x,b.y-y);if(d<r)hurtBot(b,Math.round(dmg*(1-d/r)+4),'GIANT',-1,t)}}
-function chooseBotTarget(b){const giant=MONS.find(m=>m.state==='alive');
- const foes=BOTS.filter(o=>o.alive&&o.team!==b.team)
-  .map(o=>({kind:'bot',ent:o,x:o.x,y:o.y,d:Math.hypot(o.x-b.x,o.y-b.y)}))
-  .sort((a,c)=>a.d-c.d);
- const playerT=(!DEATH.active&&b.team===1)?{kind:'player',ent:null,x:P.x,y:P.y,
-  d:Math.hypot(P.x-b.x,P.y-b.y)}:null;
- const giantT=giant?{kind:'giant',ent:giant,x:giant.x,y:giant.y,
-  d:Math.hypot(giant.x-b.x,giant.y-b.y)}:null;
- if(b.team===0){ // blue: alongside you vs giant; peel off only for close red bots
-  if(foes[0]&&foes[0].d<19&&botLOS(b.x,b.y,foes[0].x,foes[0].y))return foes[0];
-  return giantT||foes[0]||null}
- // red EASY: two giant-hunters also fight the giant; rest pressure you/blue slowly
- const hunter=(b.idx===5||b.idx===7);
- const human=[playerT,...foes].filter(Boolean).sort((a,c)=>a.d-c.d)[0]||null;
- if(hunter&&giantT&&(!human||human.d>15))return giantT;
- if(giantT&&giantT.d<15&&(!human||human.d>18))return giantT;
- return human||giantT}
-function botShoot(b,target,t,dt){const d=target.d;
- const inRange=target.kind==='giant'?d<54:d<34;
- const see=target.kind==='giant'?true:botLOS(b.x,b.y,target.x,target.y);
- if(b.burst>0){b.burst-=dt;b.shotT-=dt;
-  if(b.shotT<=0){b.shotT=b.team===0?.15:.24; // EASY red fire rate
-   const tx=target.x+(Math.random()-.5)*(target.kind==='giant'?5:2.6),
-         ty=target.y+(Math.random()-.5)*(target.kind==='giant'?5:2.6),
-         tz=target.kind==='giant'?7+Math.random()*12:1.25;
-   BOT_TRACERS.push({x1:b.x,y1:b.y,z1:1.45,x2:tx,y2:ty,z2:tz,t,
-    color:b.team===0?'125,205,255':'255,145,85'});
-   // EASY hostile accuracy/damage; blue help is useful but cannot solo quickly
-   let acc,dmg;
-   if(target.kind==='giant'){acc=b.team===0?.42:.34;dmg=b.team===0?1+Math.random()*1.2:.8+Math.random()*.9} // help vs giant, player stays main damage
-   else if(target.kind==='player'){acc=sClamp(.20-d*.004,.05,.18);dmg=3+Math.random()*3.5}
-   else{acc=b.team===0?.34:.24;dmg=b.team===0?8+Math.random()*6:6+Math.random()*5}
-   if(Math.random()<acc){
-    if(target.kind==='giant')hurtGiantByBot(target.ent,dmg,b,t);
-    else if(target.kind==='player'){if(hurtPlayer(t,Math.round(dmg),b)&&!DEATH.active)
-      msg(b.name+' HIT YOU — EASY BOT, KEEP MOVING')}
-    else hurtBot(target.ent,dmg,b.name,b.team,t)}}}
- else if(inRange&&see&&b.cool<=0&&!DEATH.active){b.burst=b.team===0?.5:.42;b.shotT=0;
-  b.cool=b.team===0?1.6+Math.random()*.9:2.0+Math.random()*1.3; // EASY red reaction/reload
-  const pd=Math.hypot(b.x-P.x,b.y-P.y);if(pd<48)Snd.gun(pd)}}
-function updateBots(t,dt){BOT_TRACERS=BOT_TRACERS.filter(tr=>t-tr.t<.14);
- BOT_FEED=BOT_FEED.filter(f=>t-f.t<4.5);
- for(const b of BOTS){b.dist=Math.hypot(b.x-P.x,b.y-P.y);
-  if(!b.alive){if(t>=b.respawnAt){const sp=botSpawnPoint(b,LEVEL);
-    b.x=sp.x;b.y=sp.y;b.hp=b.max;b.alive=true;b.path=[];b.cool=1.4;
-    botFeed(b.name+' RESPAWNED',b.team===0?'#8fd0ff':'#ff9a8a',t)}continue}
-  b.cool-=dt;b.think-=dt;
-  const target=chooseBotTarget(b);b.target=target;if(!target){b.moving=0;continue}
-  const dx=target.x-b.x,dy=target.y-b.y,d=Math.max(.01,target.d);
-  const see=target.kind==='giant'?d<58:botLOS(b.x,b.y,target.x,target.y);
-  const wantRange=target.kind==='giant'?(b.team===0?b.range:27):b.range;
-  let mvx=0,mvy=0;
-  if(d>wantRange+3||!see){ // navigate the Strike map corridors (BFS)
-   if(b.think<=0||!b.path.length){b.think=1.4+Math.random()*.7;
-    const gx=target.kind==='giant'?target.x-dx/d*wantRange:target.x,
-          gy=target.kind==='giant'?target.y-dy/d*wantRange:target.y;
-    botPath(b,gx,gy)}
-   while(b.path.length&&Math.hypot(b.path[0].x-b.x,b.path[0].y-b.y)<.85)b.path.shift();
-   const wp=b.path[0]||target,wd=Math.max(.01,Math.hypot(wp.x-b.x,wp.y-b.y));
-   mvx=(wp.x-b.x)/wd;mvy=(wp.y-b.y)/wd;
-  }else if(d<wantRange-6){mvx=-dx/d;mvy=-dy/d} // back off to firing range
-  else{mvx=-dy/d*b.strafe;mvy=dx/d*b.strafe; // strafe at range
-   if(Math.random()<dt*.22)b.strafe*=-1}
-  if(t<b.unstickUntil){const px=-mvy*b.strafe,py=mvx*b.strafe;mvx=px;mvy=py} // sidestep around cover corners
-  const sp=b.speed*(see&&d<=wantRange+3?.62:1);
-  const moved=moveBot(b,mvx*sp*dt,mvy*sp*dt);
-  b.moving=moved>.001?1:0;if(b.moving)b.walk+=dt*sp*.72;
-  if(moved<sp*dt*.18&&t>=b.unstickUntil){b.think=.25;b.path=[];b.strafe*=-1;b.unstickUntil=t+.45} // stuck: sidestep + repath
-  const face=(see||d<wantRange+6)?Math.atan2(dy,dx):Math.atan2(mvy,mvx);
-  let fd=Math.atan2(Math.sin(face-b.faceAng),Math.cos(face-b.faceAng));
-  b.faceAng+=sClamp(fd,-(b.team===0?3.4:2.2)*dt,(b.team===0?3.4:2.2)*dt); // EASY red turn
-  botShoot(b,target,t,dt)}}
-function drawBot(t,b){b.dist=Math.hypot(b.x-P.x,b.y-P.y);
- const base=project(b.x,b.y,0),top=project(b.x,b.y,b.h);
- if(!base||!top){b.rect=null;return}
- const objH=base.y-top.y,objW=objH*.64;
- if(objH<3||base.x<-objW||base.x>W+objW){b.rect=null;return}
- b.rect={x:base.x,y:base.y-objH,w:objW,h:objH,baseY:base.y};
- ctx.save();ctx.globalAlpha=.38;ctx.fillStyle='#05070c';ctx.beginPath();
- ctx.ellipse(base.x,base.y,objW*.42,Math.max(1.2,objW*.07),0,0,7);ctx.fill();ctx.restore();
- const sheet=b.skin==='blue'?TROOPER360:b.skin==='robot'?ROBOT360:INFECTED360;
- let alpha=sClamp(1.08-b.dist/150,.35,1),sink=0,tilt=0;
- if(!b.alive){const k=sClamp((t-(b.respawnAt-4))/1.1,0,1);alpha*=1-k*.85;sink=objH*.28*k;tilt=k*.9}
- if(sheet.complete&&sheet.naturalWidth){ctx.save();ctx.globalAlpha=alpha;
-  ctx.translate(base.x,base.y+sink);ctx.rotate(tilt);
-  const vd=Math.atan2(Math.sin(b.faceAng-Math.atan2(P.y-b.y,P.x-b.x)),
-                      Math.cos(b.faceAng-Math.atan2(P.y-b.y,P.x-b.x)));
-  draw360Sheet(sheet,vd,b.moving?b.walk:t*.06,alpha,objW,objH,0);ctx.restore()}
- if(b.alive&&b.dist<46){const col=b.team===0?'#53b7ff':'#ff5a4e',ty=base.y-objH;
-  ctx.save();ctx.textAlign='center';ctx.fillStyle=col;
-  ctx.beginPath();ctx.moveTo(base.x,ty-10*DPR);ctx.lineTo(base.x-6*DPR,ty-20*DPR);
-  ctx.lineTo(base.x+6*DPR,ty-20*DPR);ctx.closePath();ctx.fill();
-  ctx.font='800 '+Math.round(sClamp(190/b.dist,10,15)*DPR)+'px monospace';
-  ctx.shadowColor='#000';ctx.shadowBlur=4*DPR;ctx.fillStyle='#fff';
-  ctx.fillText(b.name,base.x,ty-24*DPR);ctx.shadowBlur=0;
-  const hw=sClamp(objW*.85,30*DPR,82*DPR);
-  ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(base.x-hw/2,ty-21*DPR,hw,4*DPR);
-  ctx.fillStyle=b.hp>35?'#35e065':'#ff5a4e';
-  ctx.fillRect(base.x-hw/2,ty-21*DPR,hw*sClamp(b.hp/b.max,0,1),4*DPR);ctx.restore()}}
-function drawBotTracers(t){ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
- for(const tr of BOT_TRACERS){const a=project(tr.x1,tr.y1,tr.z1),c=project(tr.x2,tr.y2,tr.z2);
+  for(const b of solidBoxes())if(b.h>12&&Math.abs(x-b.x)<b.w/2&&Math.abs(y-b.y)<b.d/2)return false}
+ return true} // low map cover does not block a 26-32m trooper's rifle
+function drawGiantTracers(t){ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
+ for(const tr of GIANT_TRACERS){const a=project(tr.x1,tr.y1,tr.z1),c=project(tr.x2,tr.y2,tr.z2);
   if(!a||!c)continue;const age=sClamp((t-tr.t)/.14,0,1);
-  ctx.strokeStyle='rgba('+tr.color+','+(.9*(1-age))+')';ctx.lineWidth=2.2*DPR;
+  ctx.strokeStyle='rgba(255,170,90,'+(.92*(1-age))+')';ctx.lineWidth=2.4*DPR;
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();
-  ctx.fillStyle='rgba(255,240,200,'+(.85*(1-age))+')';
-  ctx.beginPath();ctx.arc(c.x,c.y,2.6*DPR,0,7);ctx.fill()}
- ctx.restore()}
-function drawStrikeHUD(t){if(!playing)return;ctx.save();ctx.textAlign='center';
- const txt='BLUE '+BOT_SCORE.blue+'  ·  '+strikeMapOf(LEVEL).name+'  ·  RED '+BOT_SCORE.red;
- ctx.font='900 '+Math.round(13*DPR)+'px monospace';
- const tw=ctx.measureText(txt).width+28*DPR;
- ctx.fillStyle='rgba(4,10,18,.66)';ctx.strokeStyle='rgba(255,255,255,.35)';
- ctx.beginPath();ctx.roundRect(W/2-tw/2,32*DPR,tw,24*DPR,8*DPR);ctx.fill();ctx.stroke();
- ctx.fillStyle='#8fd0ff';ctx.fillText('BLUE '+BOT_SCORE.blue,W/2-tw*.31,49*DPR);
- ctx.fillStyle='#ffd75e';ctx.fillText(strikeMapOf(LEVEL).name,W/2,49*DPR);
- ctx.fillStyle='#ff8a7a';ctx.fillText('RED '+BOT_SCORE.red,W/2+tw*.33,49*DPR);
- ctx.textAlign='right';ctx.font='800 '+Math.round(11*DPR)+'px monospace';
- BOT_FEED.forEach((f,i)=>{ctx.globalAlpha=sClamp(1-(t-f.t-3.6)/.9,0,1);
-  ctx.fillStyle=f.color;ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
-  ctx.fillText(f.txt,W-14*DPR,(92+i*17)*DPR)});
+  ctx.fillStyle='rgba(255,240,200,'+(.9*(1-age))+')';
+  ctx.beginPath();ctx.arc(c.x,c.y,2.8*DPR,0,7);ctx.fill()}
  ctx.restore()}
 
 function spawnLevel(lv,t){const mix=mixOf(lv);
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];MONS=[makeMonster(0,solo,lv,t)]; // one enemy, species/behaviour rotates each level
- MON=MONS[0];PROJECTILES=[];levelNextAt=0;spawnStrikeBots(lv,t);window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0}
+ MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];levelNextAt=0;window.__enemy='GIANT BOT TROOPER';window.__otherBots=0;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0}
 let MONS=[],MON=null;spawnLevel(1,0);
 function aliveMonsters(){return MONS.filter(m=>m.state==='alive')}
 function nearestMonster(){let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;
@@ -1346,9 +1214,9 @@ function drawMonster(t,m){m=m||MON;
  const ltReady=MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=base.y-top.y,objW=objH*((m.species&&m.species!=='giant')?.80:m.state==='dying'?1.05:hitK>=0?.98:leapFrame>=0?.95:walkOn?.88:.684); // leap/walk/death/hit cells are square-ish
+ const objH=base.y-top.y,objW=objH*.72; // giant bot trooper: rifle trooper proportions at giant height
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
- m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW,h:objH,baseY:feet?feet.y:base.y};
+ m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
  const shScale=Math.max(.35,1-m.z/26); // shadow shrinks as it rises
  {const _sw=bgOf(LEVEL),_vf=viewFx(_sw),_shx=-Math.sin(_sw.sunAngle)*objW*.34*(1.25-_sw.sunElev)*(.85+.35*_vf.face),_adsFade=Math.max(0,1-P.ads*2.5);
@@ -1373,8 +1241,7 @@ function drawMonster(t,m){m=m||MON;
   const pp=project(d.x+d.vx*age,d.y+d.vy*age,Math.max(.1,d.z+d.vz*age-2.2*age*age));
   if(pp){ctx.save();ctx.globalAlpha=.5*(1-age/d.life);ctx.fillStyle='#a5937a';ctx.beginPath();
    ctx.ellipse(pp.x,pp.y,Math.max(2,(d.r+age*2.4)*160/pp.ry*DPR),Math.max(1,(d.r+age)*60/pp.ry*DPR),0,0,7);ctx.fill();ctx.restore()}}
- if(leapFrame<0&&(!MONSTER_IMG.complete||!MONSTER_IMG.naturalWidth))return;
- if(leapFrame>=0&&(!MONSTER_LEAP.complete||!MONSTER_LEAP.naturalWidth)&&(!MONSTER_IMG.complete||!MONSTER_IMG.naturalWidth))return;
+ if(!TROOPER360.complete||!TROOPER360.naturalWidth)return; // giant bot trooper sheet is tier0
  let alpha=Math.max(.84,Math.min(1,1.14-m.dist/260)); // slight distance haze
  let sink=0,tilt=0;
  if(m.state==='dying'){const k=Math.min(1,(t-m.deadT)/3.6);
@@ -1402,12 +1269,23 @@ function drawMonster(t,m){m=m||MON;
  SPRITE_TINT=m.state!=='alive'?null:(leapFrame<0&&_flashA>0?{color:'rgb(255,64,40)',alpha:.55*_flashA}
   :m.dist>34?{color:'rgb('+bgOf(LEVEL).haze+')',alpha:Math.min(.62,.30+(m.dist-34)/90)} // atmospheric perspective: far monsters dissolve into world haze
   :{color:m.T.color,alpha:.30}); // masked type cast / hit flash, no rectangle
- const _spImg=m.species==='alien'?ALIEN25:m.species==='robot'?ROBOT25:m.species==='infected'?INFECTED25:null;
- const _360=m.species==='alien'?ALIEN360:m.species==='robot'?ROBOT360:m.species==='infected'?INFECTED360:null;
- const _actImg=m.species==='alien'?ALIEN_ACT:m.species==='robot'?ROBOT_ACT:m.species==='infected'?INFECTED_ACT:GIANT_ACT;
+ const _spImg=null;
+ const _360=TROOPER360;
+ const _actImg=null; // trooper states all draw from the trooper sheets below
  const _actRow=m.state!=='alive'?-1:hitK>=0?2:m.act==='stagger'?3:(m.act==='taunt'||m.shootWindup>0||m.roarWindup>0)?4:m.act==='dodge'?1:(m.moving&&(m.dashing||m.enraged||m.dist>22))?0:(m.moving&&Math.abs(m.strafeAmt||0)>.48)?1:-1;
  const _vd=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
- if(_actRow>=0&&_actImg.complete&&_actImg.naturalWidth&&leapFrame<0&&!(m.dist<17&&Math.abs(P.pitch)>.45)){
+ if(m.state==='dying'&&TROOPER_DEATH.complete&&TROOPER_DEATH.naturalWidth){ // knees -> fall -> flat, trooper body only
+  const cw=TROOPER_DEATH.naturalWidth/5,ch=TROOPER_DEATH.naturalHeight/5;
+  const dp=Math.min(.999,(t-m.deadT)/3.6)*24.999,fi=Math.floor(dp),fr=dp-fi;
+  const dF=(i,a2)=>{ctx.globalAlpha=alpha*a2;drawSprite3D(TROOPER_DEATH,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.95,1)};
+  if(fr>.02&&fi<24){dF(fi+1,1);dF(fi,1-fr)}else dF(fi,1);ctx.globalAlpha=alpha}
+ else if(m.state==='alive'&&TROOPER360.complete&&TROOPER360.naturalWidth){
+  draw360Sheet(TROOPER360,_vd,m.moving?m.walkPhase:t*.08,alpha,objW,objH,dy); // 360 trooper walk/strafe/leap/strike
+  if(m.botBurst>0||m.shootWindup>0){const gx2=objW*.20,gy2=-objH*.68+dy,gr=objW*.09; // rifle muzzle flash
+   const grd=ctx.createRadialGradient(gx2,gy2,1,gx2,gy2,gr*2.2);
+   grd.addColorStop(0,'rgba(255,255,255,.95)');grd.addColorStop(.4,'rgba(255,170,70,.9)');grd.addColorStop(1,'rgba(255,120,0,0)');
+   ctx.fillStyle=grd;ctx.beginPath();ctx.arc(gx2,gy2,gr*2.2,0,7);ctx.fill()}}
+ else if(_actRow>=0&&_actImg&&_actImg.complete&&_actImg.naturalWidth&&leapFrame<0&&!(m.dist<17&&Math.abs(P.pitch)>.45)){
   const cw=_actImg.naturalWidth/5,ch=_actImg.naturalHeight/5;let ph,cyc=true;
   if(hitK>=0){ph=Math.min(.999,hitK)*4.999;cyc=false}
   else if(m.act){ph=Math.min(.999,Math.max(0,(t-m.actT)/Math.max(.01,m.actDur)))*4.999;cyc=m.act==='dodge'}
@@ -1509,25 +1387,25 @@ function drawMonster(t,m){m=m||MON;
   cv.style.transform='translate('+((Math.random()-.5)*amp).toFixed(1)+'px,'+((Math.random()-.5)*amp).toFixed(1)+'px)'}
  else if(cv.style.transform)cv.style.transform='';
  // boss health bar (only while it is on screen): name, HP, distance to run
- if(m.state==='alive'&&m===TARGET_MON){const bw=Math.min(W*(H>W?.62:.4),460*DPR),bh=11*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
-  ctx.save();ctx.font='800 '+13*DPR+'px monospace';ctx.textAlign='center';
+ if(m.state==='alive'&&m===TARGET_MON){const bw=Math.min(W*(H>W?.62:.4),460*DPR),bh=6*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
+  ctx.save();ctx.font='700 '+12*DPR+'px system-ui';ctx.textAlign='center';
   ctx.fillStyle='rgba(255,255,255,.92)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
   ctx.fillText('∞ LEVEL '+LEVEL+' · '+(m.leap?'⚠ '+(m.speciesName||m.T.name)+' JUMPING — RUN!':(m.speciesName?m.speciesName+' '+m.T.name:m.T.name))+' · '+Math.ceil(m.hp)+' HP · '+Math.round(m.dist)+'m · '+aliveMonsters().length+' LEFT',W/2,by-6*DPR);
   ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
   ctx.fillStyle='#3a0d0d';ctx.fillRect(bx,by,bw,bh);
-  ctx.fillStyle=m.hp/m.max>.35?m.T.color:'#ff7a1a';
+  ctx.fillStyle=m.hp/m.max>.35?'#ff3b30':'#ff7a1a';
   ctx.fillRect(bx,by,bw*Math.max(0,m.hp/m.max),bh);
   ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
   ctx.restore()}}
 function killPlayer(t,killer){if(DEATH.active)return;DEATH.active=true;DEATH.t0=t;DEATH.killer=killer||null;DEATH.kneeFx=false;DEATH.bodyFx=false;KNEE={t,amt:1}; // knees first, then trooper fall -- old FPS death removed, no overlapplayerHP=0;firing=false;
  for(const m of MONS)m.moving=0;if(killer){killer.killT=t;
-  if(killer.isBot){BOT_SCORE.red++;killer.kills++;botFeed(killer.name+' ▸ YOU','#ff9a8a',t)}}
- msg('THE '+(killer?killer.T.name:'GIANT')+' KILLED YOU');Snd.swipe();Snd.deathSting();Snd.trooperDown()}
+}
+ msg('THE GIANT BOT TROOPER KILLED YOU');Snd.swipe();Snd.deathSting();Snd.trooperDown()}
 function updateDeath(t){if(!DEATH.active)return;
  if(t-DEATH.t0>=3.9){DEATH.active=false;DEATH.killer=null;DEATH.respawnFade=t;playerHP=PLAYER_MAX_HP;lastDamageT=-99;regenOn=false;
   P.x=0;P.y=-9.5;P.vx=0;P.vy=0;P.yaw=0;P.pitch=0;gyroRecenter();
   spawnLevel(LEVEL,t); // same level restarts fresh on respawn
-  Snd.respawnChime();msg('RESPAWNED - LEVEL '+LEVEL+' · '+MONS.length+' MONSTER'+(MONS.length>1?'S':''));
+  Snd.respawnChime();msg('RESPAWNED - ∞ LEVEL '+LEVEL+' · GIANT BOT TROOPER');
   setTimeout(()=>{if(document.getElementById('msg').textContent.startsWith('RESPAWNED'))msg('')},2400)}}
 let HIT_FX={t:-9,side:1}; // screen claw-slash at melee impact
 // --- IMPACT / ENVIRONMENT REACTION (v58): when a monster falls, lands,
@@ -1597,7 +1475,7 @@ function updateProjectiles(t,dt){ // SPITTER plasma bolts: visible, dodgeable
   if(k>=1){pr.done=true;const d=Math.hypot(P.x-pr.tx,P.y-pr.ty);
    if(!aliveMonsters().length)continue; // level already cleared: stray plasma cannot kill during the wait
    for(let i=0;i<16;i++)fx3d.push({x:pr.tx,y:pr.ty,z:.4,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,vz:2+Math.random()*4,t,life:.7,r:.14,col:'255,90,240'});
-   Snd.projectileImpact(d);spawnImpact(pr.tx,pr.ty,.45,t,'255,120,240');giantSplashBots(pr.tx,pr.ty,4.5,30,t);
+   Snd.projectileImpact(d);spawnImpact(pr.tx,pr.ty,.45,t,'255,120,240');
    if(d<3.2){const _hit=hurtPlayer(t,Math.round((16*(1-d/4.5)+6)*levelDmgMul(LEVEL)),pr.src);
     if(_hit&&!DEATH.active)msg('PLASMA HIT — KEEP MOVING!')}
    else if(d<7)msg('PLASMA MISSED — KEEP MOVING!')}}
@@ -1647,13 +1525,28 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;
  if(m.type==='roarer'){
   if(m.roarWindup>0){m.moving=0;m.roarWindup-=dt;
    if(m.roarWindup<=0){Snd.monsterDeathRoar(.85);m.shakeT=t;spawnImpact(m.x,m.y,.8,t);m.roarT=t+Math.max(4.5,7.5-LEVEL*.4);
-    giantSplashBots(m.x,m.y,27,22,t);if(d<27)hurtPlayer(t,Math.round((8+18*(1-d/27))*levelDmgMul(LEVEL)),m);
+    if(d<27)hurtPlayer(t,Math.round((8+18*(1-d/27))*levelDmgMul(LEVEL)),m);
     if(!DEATH.active)msg('ROARER SHOCKWAVE!')}return}
   if(d<34&&t>=m.roarT){m.roarWindup=.8;m.moving=0;msg('⚠ ROARER INHALING — BACK UP!');return}
  }
+ // BOT TROOPER RIFLE: burst fire like a Strike bot, strafing at range.
+ // Accuracy/damage scale with infinite level but cap, so it stays fair
+ // against the user's longer 650 HP lifespan. Dodge i-frames negate hits.
+ if(m.type!=='spitter'&&m.leap===''&&t-m.hitAnimT>=m.hitAnimDur){
+  if(m.botBurst>0){m.botBurst-=dt;m.botShotT-=dt;
+   if(m.botShotT<=0){m.botShotT=m.type==='brute'?.20:.15;
+    const spread=2.8,tx=P.x+(Math.random()-.5)*spread,ty=P.y+(Math.random()-.5)*spread;
+    GIANT_TRACERS.push({x1:m.x,y1:m.y,z1:m.h*.68,x2:tx,y2:ty,z2:1.3,t});
+    const acc=Math.min(.32,.15+LEVEL*.008+Math.max(0,24-d)*.004)*(enraged?1.25:1);
+    if(Math.random()<acc&&hurtPlayer(t,Math.round((7+Math.random()*5)*Math.min(1.7,levelDmgMul(LEVEL))),m)&&!DEATH.active)
+     msg('GIANT BOT TROOPER HIT YOU — DODGE / USE COVER')}}
+  else if(d>8&&d<46&&t>=m.botCool&&losClearTall(m.x,m.y,P.x,P.y)){
+   m.botBurst=m.type==='brute'?.85:.55;m.botShotT=0;
+   m.botCool=t+Math.max(1.5,(2.9-LEVEL*.07))*(0.85+Math.random()*.4);
+   Snd.gun(d)}}
  if(m.state==='alive'&&!m.act&&m.leap===''&&t-m.hitAnimT>=m.hitAnimDur&&!(m.shootWindup>0)&&!(m.roarWindup>0)){
   if(firing&&d<20&&t>=m.nextDodge&&(TARGET_MON===m||d<13)){m.act='dodge';m.actT=t;m.actDur=.55;m.actSide*=-1;m.nextDodge=t+3.2+Math.random()*2.2;Snd.scream(d,.55)}
-  else if(d>5&&d<28&&t>=m.nextTaunt){m.act='taunt';m.actT=t;m.actDur=.95;m.nextTaunt=t+8+Math.random()*5;Snd.scream(d,1);if(d<18)msg('⚠ '+(m.speciesName||m.T.name)+' SCREAMING — IT IS COMING!')}}
+  else if(d>5&&d<28&&t>=m.nextTaunt){m.act='taunt';m.actT=t;m.actDur=.95;m.nextTaunt=t+8+Math.random()*5;Snd.scream(d,1);if(d<18)msg('⚠ GIANT BOT TROOPER SCREAMING — IT IS COMING!')}}
  if(m.act&&t-m.actT<m.actDur){m.moving=m.act==='dodge'?1:0;
   if(m.act==='dodge'){const px2=-(P.y-m.y)/Math.max(1,d)*m.actSide,py2=(P.x-m.x)/Math.max(1,d)*m.actSide,sp2=3.0;
    m.x+=px2*sp2*dt;m.y+=py2*sp2*dt;resolveMonsterCollision(m);m.walkPhase+=dt*2.4;m.faceTarget=Math.atan2(py2,px2)}}
@@ -1661,11 +1554,11 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;
  if(t-m.hitAnimT<m.hitAnimDur){m.moving=0; // melee hit animation: damage lands at the claw-impact frame, dodgeable in windup
   const hk=(t-m.hitAnimT)/m.hitAnimDur;
   if(!m.hitImpactDone&&hk>=.52){m.hitImpactDone=true;
-   if(d<=RANGE*1.28&&t<DODGE.iframeUntil){msg('PERFECT DODGE — '+m.T.name+' MISSED!');Snd.swipe()}
-   else if(d<=RANGE*1.28){HIT_FX={t,side:m.hitSide};m.shakeT=t;Snd.swipe();
+   if(d<=9.5&&t<DODGE.iframeUntil){msg('PERFECT DODGE — '+m.T.name+' MISSED!');Snd.swipe()}
+   else if(d<=9.5){HIT_FX={t,side:m.hitSide};m.shakeT=t;Snd.swipe();
     const kd=Math.max(1,d);P.vx+=(P.x-m.x)/kd*2.4;P.vy+=(P.y-m.y)/kd*2.4; // knocked back by the hit
-    hurtPlayer(t,m.hitDmg,m);giantSplashBots(P.x,P.y,8,26,t);
-    if(!DEATH.active)msg(m.T.name+' HIT YOU — RUN')}
+    hurtPlayer(t,m.hitDmg,m);
+    if(!DEATH.active)msg('GIANT BOT TROOPER '+m.T.name+' HIT YOU — RUN')}
    else msg('YOU DODGED THE '+m.T.name+'!')}}
  else if(m.leap==='warn'){m.moving=0;
   if(t-m.leapT>=.85){m.leap='air';m.leapT=t;m.fx=m.x;m.fy=m.y;Snd.leapWhoosh();Snd.roar(.9)}}
@@ -1676,7 +1569,7 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;
    for(let i=0;i<42;i++){const a=Math.random()*6.283,sp=2+Math.random()*7;
     m.dust.push({x:m.x,y:m.y,z:.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:1+Math.random()*3.2,t,life:.9+Math.random()*.9,r:.5+Math.random()})}
    Snd.landSlam();spawnImpact(m.x,m.y,1.25*(m.sizeMul||1)+.4,t);const ld=Math.hypot(P.x-m.x,P.y-m.y);m.dist=ld;
-   const landR=14;giantSplashBots(m.x,m.y,15,34,t);if(ld<landR){hurtPlayer(t,Math.round((6+22*(1-ld/landR))*m.T.dmg*levelDmgMul(LEVEL)),m);
+   const landR=14;if(ld<landR){hurtPlayer(t,Math.round((6+22*(1-ld/landR))*m.T.dmg*levelDmgMul(LEVEL)),m);
     if(!DEATH.active)msg(m.T.name+' LANDED ON YOU — RUN AND SHOOT!')}
    else msg(m.T.name+' LANDED — RUN AND SHOOT!')}}
  else if(m.leap==='land'){m.moving=0;
@@ -1716,15 +1609,23 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;
    if(d<20)spawnImpact(m.x+m.stepSide*Math.min(2.2,m.h*.12),m.y,.32,t); // giant footfall shakes the ground
    for(let i=0;i<5;i++)m.dust.push({x:m.x+m.stepSide*Math.min(2.2,m.h*.12)+(Math.random()-.5)*2,y:m.y+(Math.random()-.5)*2,z:.25,
     vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,vz:.6+Math.random()*1.1,t,life:.7+Math.random()*.6,r:.7+Math.random()*.8})}}
+ else if(!m.act&&d>7.5){ // BOT STRAFE: hold firing range, sidestep, face you, keep shooting
+  if(t>=m.botStrafeT){m.botStrafeT=t+1.6+Math.random()*1.8;if(Math.random()<.75)m.botStrafe*=-1}
+  const px2=-dy/Math.max(1,d)*m.botStrafe,py2=dx/Math.max(1,d)*m.botStrafe;
+  const sp2=(enraged?2.0:1.55)*Math.min(1.8,spdMul);
+  m.x+=px2*sp2*dt;m.y+=py2*sp2*dt;resolveMonsterCollision(m);m.moving=1;
+  m.strafeAmt=m.botStrafe;m.faceTarget=Math.atan2(dy,dx);
+  const prev2=m.walkPhase;m.walkPhase+=sp2*dt/4.8*((m.variant&&m.variant.stride)||1);
+  if(Math.floor(prev2*2)!==Math.floor(m.walkPhase*2)&&d<26)Snd.monsterStep(d)}
  else{m.moving=0;
-  if(!m.act&&m.type!=='spitter'&&t>=m.atkT){m.hitAnimDur=Math.max(.52,.78/spdMul); // faster hit animation each level
+  if(!m.act&&t>=m.atkT){m.hitAnimDur=Math.max(.52,.78/spdMul); // rifle-butt strike, faster each level
    m.atkT=t+m.hitAnimDur+Math.max(.55,1.15/spdMul);m.hitAnimT=t;m.hitSide*=-1;m.hitImpactDone=false;
-   m.hitDmg=Math.round((10+Math.max(0,RANGE-d)*1.2)*m.T.dmg*levelDmgMul(LEVEL));
-   Snd.roar(.55);msg('⚠ '+m.T.name+' SWIPING — MOVE!')}}
+   m.hitDmg=Math.round((14+Math.max(0,7.5-d)*1.6)*m.T.dmg*Math.min(1.8,levelDmgMul(LEVEL)));
+   Snd.roar(.55);msg('⚠ GIANT BOT TROOPER STRIKING — MOVE!')}}
 }
 function updateMonsters(t,dt){MON=nearestMonster();window.__monster=MON;
  for(const m of MONS)updateMonster(t,dt,m);
- updateBots(t,dt); // Strike bots fight in the same giant arena
+ GIANT_TRACERS=GIANT_TRACERS.filter(tr=>t-tr.t<.14); // giant bot trooper rifle tracers
  updateProjectiles(t,dt);
  // HEALTH REGEN: stay alive and avoid damage for 3.5s, then health
  // steadily regenerates (faster the longer you survive; faster still
@@ -1732,14 +1633,14 @@ function updateMonsters(t,dt){MON=nearestMonster();window.__monster=MON;
  const sinceHurt=t-lastDamageT,cleared=MONS.length&&!aliveMonsters().length;
  const canRegen=!DEATH.active&&playerHP>0&&playerHP<PLAYER_MAX_HP&&(sinceHurt>3.5||cleared);
  if(canRegen){if(!regenOn){regenOn=true;msg('HEALTH REGENERATING — STAY ALIVE')}
-  const rate=cleared?48:Math.min(36,20+Math.max(0,sinceHurt-3.5)*3.2); // scaled to 350 HP pool
+  const rate=cleared?95:Math.min(68,38+Math.max(0,sinceHurt-3.5)*6); // scaled to 650 HP pool, regen starts after 3.5s safe
   playerHP=Math.min(PLAYER_MAX_HP,playerHP+rate*dt);
   if(playerHP>=PLAYER_MAX_HP){regenOn=false;msg('HEALTH FULL')}}
  else regenOn=false;
  if(!DEATH.active&&MONS.length&&!aliveMonsters().length){
   if(!levelNextAt){PROJECTILES=[];levelNextAt=t+2.6;msg('LEVEL '+LEVEL+' CLEARED!');Snd.levelUp()} // ONLY killing every monster advances the level; wait runs WITH death fall/roar
   else if(t>=levelNextAt){LEVEL++;spawnLevel(LEVEL,t);Snd.monsterDeathRoar(.9);Snd.levelUp();
-   msg('NEW WORLD: '+bgOf(LEVEL).name+' · '+strikeMapOf(LEVEL).name+' · ∞ LEVEL '+LEVEL+' · GIANT + EASY BOTS!')}}}
+   msg('NEW WORLD: '+bgOf(LEVEL).name+' · '+strikeMapOf(LEVEL).name+' · ∞ LEVEL '+LEVEL+' · GIANT BOT TROOPER!')}}}
 // --- 3D WORLD ELEMENTS per level (v55): extruded buildings/props with
 // shaded faces + lit windows, projected with the same camera as the
 // ground/monster so they parallax for real when you move/turn. City
@@ -2144,10 +2045,8 @@ function drawYard(t){
  MON=nearestMonster();TARGET_MON=targetMonster();
  const hurtA=Math.max(0,1-(t-Math.max(...MONS.map(m=>m.hurtT),-9))/.45);
  if(hurtA>0){ctx.fillStyle='rgba(200,20,10,'+(hurtA*.30)+')';ctx.fillRect(0,0,W,H)}
- {const ents=[...MONS.map(m=>({d:Math.hypot(m.x-P.x,m.y-P.y),m})),
-   ...BOTS.map(b=>({d:Math.hypot(b.x-P.x,b.y-P.y),b}))].sort((a,c)=>c.d-a.d);
-  for(const e of ents)if(e.m)drawMonster(t,e.m);else drawBot(t,e.b)} // bots + giant, far to near
- drawBotTracers(t);drawProjectiles(t);
+ for(const m of [...MONS].sort((a,c)=>Math.hypot(c.x-P.x,c.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y)))drawMonster(t,m); // one giant bot trooper, no other bots
+ drawGiantTracers(t);drawProjectiles(t);
  const slashA=Math.max(0,1-(t-HIT_FX.t)/.30); // claw marks across the bodycam at impact
  if(slashA>0){ctx.save();ctx.lineCap='round';
   for(let i=0;i<3;i++){const off=(i-1)*H*.085,sw=HIT_FX.side;
@@ -2325,7 +2224,6 @@ function draw(){const t=performance.now()/1000;
     ctx.beginPath();ctx.moveTo(_xx,_yy);ctx.lineTo(_xx-DODGE.dir*W*.16*_ia,_yy);ctx.stroke()}
    ctx.restore()}} // i-frame edge flash + dash streaks
   if(!DEATH.active)drawAvatar(t); // no FPS gun/arms during death: full-person trooper only
- drawStrikeHUD(t); // blue/red score, Strike map name, killfeed (same game HUD)
  if(DEATH.active){const dk=deathK(t);
   document.getElementById('wrap').style.transform=''; // camera stays still: no FPS fall/roll
   ctx.fillStyle='rgba(160,10,5,'+(Math.max(0,.45-dk*.45))+')';ctx.fillRect(0,0,W,H);
@@ -2416,34 +2314,36 @@ function draw(){const t=performance.now()/1000;
   now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+
   pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+' '+tzs+
   '<br>AXON BODY 3 · X60A00001<br>'+(inHouse()?roomName():'OPEN GROUND')+(P.sprint?' · RUN':'')+(P.ads>.5?' · ADS':'');
- document.getElementById('ammo').textContent=ammo+' / ∞';
- const hEl=document.getElementById('health'),hBars=Math.max(0,Math.min(5,Math.ceil(5*playerHP/PLAYER_MAX_HP)));
- hEl.textContent='♥ '+Math.ceil(playerHP)+(regenOn?' + REGEN':'')+'  '+'▰'.repeat(hBars)+'▱'.repeat(5-hBars);
- hEl.style.color=regenOn?'#7dff8a':playerHP<=PLAYER_MAX_HP*.3?'#ff5040':'';
+ document.getElementById('ammo').innerHTML=ammo+'<small>/ ∞</small>';
+ const hFrac=Math.max(0,Math.min(1,playerHP/PLAYER_MAX_HP));
+ document.getElementById('healthNum').textContent=Math.ceil(playerHP);
+ document.getElementById('healthRegen').textContent=regenOn?'+ REGEN':'';
+ const hFill=document.getElementById('healthFill');hFill.style.width=(hFrac*100)+'%';
+ hFill.style.background=regenOn?'linear-gradient(90deg,#7dff8a,#c9ffd2)':hFrac<=.3?'linear-gradient(90deg,#ff3b30,#ff7a5c)':'linear-gradient(90deg,#f5f7fa,#cfd8e2)';
+ document.getElementById('mapLabel').textContent='∞ LV '+LEVEL+' · '+strikeMapOf(LEVEL).name+' · GIANT BOT';
  const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((-P.yaw*180/Math.PI)%360+360)%360; // yaw+ = view left, so heading is -yaw
  document.getElementById('compass').textContent='◄ '+dirs[Math.floor(((deg+22.5)%360)/45)]+' '+Math.round(deg)+'° ►';
- // BIRD-EYE minimap: top-down roofs/street/trees/path, player view cone
+ // COD-CLEAN MAP: dark tactical square, grid, cover blocks, white player
+ // arrow + view cone, ONE red diamond = giant bot trooper. No clutter.
  const mm=document.getElementById('minimap').getContext('2d');
  const mx=x=>8+(x+36)/72*116,my=y=>6+(44-y)/88*120; // large 68x84m arena
- mm.fillStyle='#3d4a34';mm.fillRect(0,0,132,132); // grass
- for(let i=0;i<46;i++){mm.fillStyle=i%3?'#46563a':'#55663f';
-  mm.beginPath();mm.arc(hash(i,3)*132,hash(i,9)*132,3+hash(i,5)*6,0,7);mm.fill()} // tree canopy blobs
- mm.strokeStyle='rgba(230,225,205,.8)';mm.lineWidth=1.5;mm.strokeRect(mx(YARD.x0),my(YARD.y1),(YARD.x1-YARD.x0)/72*116,(YARD.y1-YARD.y0)/88*120); // play-area edge
- const px2=mx(P.x);
- const py2=my(P.y);
- mm.fillStyle='rgba(255,240,180,.30)';mm.beginPath();mm.moveTo(px2,py2);
- mm.arc(px2,py2,17,-P.yaw-Math.PI/2-.55,-P.yaw-Math.PI/2+.55);mm.closePath();mm.fill(); // view cone
- mm.save();mm.translate(px2,py2);mm.rotate(-P.yaw);mm.fillStyle='#fff';
- mm.beginPath();mm.moveTo(0,-6);mm.lineTo(4,5);mm.lineTo(-4,5);mm.closePath();mm.fill();mm.restore();
- mm.fillStyle='rgba(210,220,235,.55)';
+ mm.fillStyle='rgba(10,15,20,.92)';mm.fillRect(0,0,132,132);
+ mm.strokeStyle='rgba(255,255,255,.10)';mm.lineWidth=1;
+ for(let g=0;g<=4;g++){mm.beginPath();mm.moveTo(8+g*29,6);mm.lineTo(8+g*29,126);mm.stroke();
+  mm.beginPath();mm.moveTo(8,6+g*30);mm.lineTo(124,6+g*30);mm.stroke()}
+ mm.strokeStyle='rgba(255,255,255,.4)';mm.strokeRect(mx(YARD.x0),my(YARD.y1),(YARD.x1-YARD.x0)/72*116,(YARD.y1-YARD.y0)/88*120);
+ mm.fillStyle='rgba(220,230,240,.42)';
  for(const b of strikeBoxes(LEVEL))mm.fillRect(mx(b.x-b.w/2),my(b.y+b.d/2),Math.max(1,b.w/72*116),Math.max(1,b.d/88*120));
- for(const b of BOTS){if(!b.alive)continue;mm.fillStyle=b.team===0?'#53b7ff':'#ff5a4e';
-  mm.beginPath();mm.arc(sClamp(mx(b.x),6,126),sClamp(my(b.y),6,126),2.6,0,7);mm.fill()}
- for(const m of MONS){if(m.state!=='alive')continue;
-  const mxx=Math.max(8,Math.min(124,mx(m.x))),myy=Math.max(8,Math.min(124,my(m.y)));
-  mm.fillStyle=m.T.color;mm.beginPath();mm.arc(mxx,myy,4.5,0,7);mm.fill();
-  mm.strokeStyle=m.T.color;mm.lineWidth=1.5;mm.beginPath();mm.arc(mxx,myy,7.5,0,7);mm.stroke()} // monsters by type colour
- mm.fillStyle='#fff';mm.font='bold 10px monospace';mm.fillText('N',62,12)
+ const px2=mx(P.x),py2=my(P.y);
+ mm.fillStyle='rgba(255,255,255,.16)';mm.beginPath();mm.moveTo(px2,py2);
+ mm.arc(px2,py2,18,-P.yaw-Math.PI/2-.5,-P.yaw-Math.PI/2+.5);mm.closePath();mm.fill();
+ mm.save();mm.translate(px2,py2);mm.rotate(-P.yaw);mm.fillStyle='#fff';
+ mm.beginPath();mm.moveTo(0,-6);mm.lineTo(4.5,5);mm.lineTo(-4.5,5);mm.closePath();mm.fill();mm.restore();
+ for(const m of MONS){if(m.state!=='alive')continue; // giant bot trooper: red diamond
+  const mxx=Math.max(10,Math.min(122,mx(m.x))),myy=Math.max(10,Math.min(122,my(m.y)));
+  mm.save();mm.translate(mxx,myy);mm.rotate(Math.PI/4);mm.fillStyle='#ff3b30';
+  mm.fillRect(-4,-4,8,8);mm.strokeStyle='rgba(255,255,255,.85)';mm.lineWidth=1;mm.strokeRect(-4,-4,8,8);mm.restore()}
+ mm.fillStyle='rgba(255,255,255,.9)';mm.font='700 10px system-ui';mm.fillText('N',62,14)
 }
 // --- partial avatar: arms/hands on rifle only (no legs) ---
 function limb(x1,y1,x2,y2,w,tex,sx,sy){ctx.save();ctx.lineCap='round';
@@ -2879,15 +2779,9 @@ function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gu
  tracers.push({x:tx,y:ty,prongs,t:performance.now()/1000});
  let forkHits=0;for(const q of prongs)forkHits+=monsterShot(q.x,q.y,q.mul,q.side)?1:0;
  if(forkHits>=2){const now=performance.now()/1000;
-  if(now-(window.__forkMsgT||0)>2.4){window.__forkMsgT=now;msg('⚡ FORKED BULLET FORCE ×'+forkHits+' — GIANT SHOVED BACK!')}}}
-function monsterShot(tx,ty,mul,side){ // one fork prong: red bots first if in front, else giant
+  if(now-(window.__forkMsgT||0)>2.4){window.__forkMsgT=now;msg('⚡ FORKED BULLET FORCE ×'+forkHits+' — BOT TROOPER SHOVED BACK!')}}}
+function monsterShot(tx,ty,mul,side){ // one fork prong vs the giant bot trooper
  const now=performance.now()/1000;
- const botHits=BOTS.filter(b=>b.alive&&b.team===1&&b.rect&&Math.abs(tx-b.rect.x)<b.rect.w*.55&&ty>b.rect.y&&ty<b.rect.baseY)
-  .sort((a,c)=>a.dist-c.dist);
- if(botHits.length){const b=botHits[0],head=ty<b.rect.y+b.rect.h*.20;
-  hurtBot(b,(head?30:19)*(mul||1),'YOU',0,now);Snd.hit(!b.alive);
-  if(!b.alive)msg(b.name+' DOWN · BLUE '+BOT_SCORE.blue+' — RED '+BOT_SCORE.red);
-  return true}
  const hits=aliveMonsters().filter(m=>m.rect&&Math.abs(tx-m.rect.x)<m.rect.w*.34&&ty>m.rect.y+m.rect.h*.04&&ty<m.rect.baseY-m.rect.h*.01)
   .sort((x,y)=>x.dist-y.dist);
  if(!hits.length)return false;const m=hits[0],r=m.rect;
@@ -2906,7 +2800,7 @@ function monsterShot(tx,ty,mul,side){ // one fork prong: red bots first if in fr
  if(m.hp<=0){m.hp=0;m.state='dying';m.deadT=now;m.leap='';m.z=0;m.shootWindup=0;m.roarWindup=0;m.deathImpact=false;m.kneeImpact=false;m.hitAnimT=-9;m.act=''; // old hit/leap animations end: death replaces, never overlaps
   Snd.hit(true);Snd.monsterDeathRoar(1.25);Snd.explosion(0,60); // LOUD death roar + fall
   const left=aliveMonsters().length;
-  msg(m.T.name+' DOWN'+(left?' · '+left+' LEFT':' · LEVEL CLEARED!'))}
+  msg('GIANT BOT TROOPER '+m.T.name+' DOWN'+(left?' · '+left+' LEFT':' · LEVEL CLEARED!'))}
  else if(!side)Snd.hit(false);
  return true}
 function reload(auto){if(ammo<30&&reserve>0&&reloading<=0){reloading=reloadDur;msg(auto?'AUTO RELOADING…':'RELOADING…');Snd.reload()}}
@@ -3006,15 +2900,16 @@ bind('fire',()=>{Snd.unlock();firing=1},()=>firing=0);
 bind('ads',()=>{adsHeld=adsHeld?0:1;Snd.scopeSnd(adsHeld)}); // scope in/out click + zoom whoosh
 bind('jump',()=>{if(P.z<=FLOAT_Z+.01){P.vz=7.2;Snd.jump()}});
 function setStance(n){stance=stance===n?0:n;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}
-bind('crouch',()=>setStance(1));
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='c')setStance(1);if(k==='q')startDodge(-1);if(k==='e')startDodge(1)});
-function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity-v3')||'45',
- sz=localStorage.getItem('openrw-btn-size-v3')||'82';
+bind('crouch',()=>{stance=(stance+1)%3;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}); // COD stance cycle: stand -> crouch -> prone
+bind('reloadBtn',()=>reload());
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='c'){stance=(stance+1)%3;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING')}if(k==='q')startDodge(-1);if(k==='e')startDodge(1)});
+function applyButtonPrefs(){const op=localStorage.getItem('openrw-btn-opacity-v4')||'92',
+ sz=localStorage.getItem('openrw-btn-size-v4')||'100';
  document.getElementById('btnOpacity').value=op;document.getElementById('btnSize').value=sz;
  document.querySelectorAll('.btn').forEach(el=>{el.style.opacity=op/100;
   el.style.transform='scale('+(sz/100)+')';el.style.transformOrigin='center'})}
-document.getElementById('btnOpacity').addEventListener('input',e=>{localStorage.setItem('openrw-btn-opacity-v3',e.target.value);applyButtonPrefs()});
-document.getElementById('btnSize').addEventListener('input',e=>{localStorage.setItem('openrw-btn-size-v3',e.target.value);applyButtonPrefs()});
+document.getElementById('btnOpacity').addEventListener('input',e=>{localStorage.setItem('openrw-btn-opacity-v4',e.target.value);applyButtonPrefs()});
+document.getElementById('btnSize').addEventListener('input',e=>{localStorage.setItem('openrw-btn-size-v4',e.target.value);applyButtonPrefs()});
 applyButtonPrefs();
 document.getElementById('volume').addEventListener('input',e=>{Snd.unlock();Snd.setVolume(e.target.value/100)});
 Snd.setVolume(Snd.volume);
