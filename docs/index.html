@@ -256,9 +256,9 @@ const AIAnim={pose:0,vel:0,blend(target,dt,stiff){stiff=stiff||90;
 // silhouette masks carry normal-style sun/rim lighting, sky/ground get
 // parallax + distance shading. Flag OFF = byte-identical stable rendering.
 // Rollback: remove ?3d=1, or stay on ai-realism-v1 (live). This branch only.
-const TEST3D=new URLSearchParams(location.search).get('3d')==='1';
+const TEST3D=new URLSearchParams(location.search).get('3d')!=='0'; // live normal; ?3d=0 = instant rollback
 window.__test3d=TEST3D;
-if(TEST3D){const b=document.createElement('div');b.textContent='3D TEST';
+if(TEST3D){const b=document.createElement('div');b.textContent='';
  b.style.cssText='position:absolute;top:44px;right:14px;z-index:9;font:800 11px monospace;color:#8ef3ff;text-shadow:0 1px 3px #000;pointer-events:none';
  document.body.appendChild(b)}
 const _litCache=new Map();
