@@ -1045,7 +1045,7 @@ function draw(){const t=performance.now()/1000;
  tracers=tracers.filter(tr=>t-tr.t<.12);
  for(const tr of tracers){const age=(t-tr.t)/.12;
   ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=2*DPR;
-   ctx.beginPath();ctx.moveTo(W*.56,H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke()}
+   ctx.beginPath();const scoped=scopeOn&&!weapon&&P.ads>.55;ctx.moveTo(scoped?W/2:W*.56,scoped?H/2:H*.8);ctx.lineTo(tr.x,tr.y);ctx.stroke()}
  // 3D-only effects layer: world-space dust particles over photo scenery
  fx3d=fx3d.filter(f=>t-f.t<f.life);
  for(const f of fx3d){const age=(t-f.t)/f.life,p=project(f.x+f.vx*(t-f.t),f.y+f.vy*(t-f.t),f.z+f.vz*(t-f.t)-1.2*(t-f.t)*(t-f.t));
@@ -1129,7 +1129,7 @@ function draw(){const t=performance.now()/1000;
  else{ctx.fillStyle='rgba(225,224,216,.55)'; // fog baked into overlay
   for(let i=0;i<12;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  // muzzle light spills onto room/yard + fine bodycam grain (quality pass)
- if(flash>0){const mg=ctx.createRadialGradient(W*.56,H*.72,10,W*.56,H*.72,H*.75);
+ if(flash>0){const mx=(scopeOn&&!weapon&&P.ads>.55)?W/2:W*.56,my=(scopeOn&&!weapon&&P.ads>.55)?H/2:H*.72;const mg=ctx.createRadialGradient(mx,my,10,mx,my,H*.75);
   mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H)}
  ctx.fillStyle='rgba(255,255,255,.028)';for(let i=0;i<18*PERF.t.fx;i++)ctx.fillRect(Math.random()*W,Math.random()*H,1.2,1.2);
@@ -1190,6 +1190,14 @@ function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4
  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5*DPR;
  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
 function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
+ // SCOPE: gun/arms photo fades out as ADS rises and is fully gone before
+ // the scope lens fades in (ads .55) -- scoped view is reticle + zoom only,
+ // no photo blocking the bottom of the lens or the black diagonal arm.
+ // Scope itself stays toggled on until AIM is tapped again (adsHeld).
+ const scopeFade=(scopeOn&&!weapon)?Math.max(0,Math.min(1,(.55-P.ads)/.20)):1;
+ if(scopeFade<=0)return; // fully scoped: draw no gun photo at all
+ const scopeAlpha=scopeFade*scopeFade*(3-2*scopeFade); // smoothstep fade
+ ctx.save();ctx.globalAlpha*=scopeAlpha;
  const bobY=0,bobX=0; // no sway: gun/avatar locked straight ahead
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
  const straightReady=GUN_STRAIGHT.complete&&GUN_STRAIGHT.naturalWidth;
@@ -1236,7 +1244,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   // shoulders: photo sleeve masses at both bottom corners, pumping opposite
   // each other with stride (left up while right down), bigger when running
   for(const side of[-1,1]){const shx=side<0?-W*.04:W*.84,shy=H*.78+(stance===1?H*.03:stance===2?H*.07:0)+P.land*H*.2; // shoulders steady, no sway
-   ctx.save();ctx.globalAlpha=.92;ctx.beginPath();
+   ctx.save();ctx.globalAlpha=.92*scopeAlpha;ctx.beginPath();
    ctx.ellipse(shx+W*.10,shy+H*.15,W*.135,H*.16,side*.35,0,7);ctx.clip();
    if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
     ctx.drawImage(TEX.avatar,side<0?0:512,256,512,512,shx-W*.04,shy-H*.05,W*.28,H*.35);
@@ -1252,15 +1260,15 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   if(AIAnim.trans!=null&&AIAnim.trans<1&&AIAnim.prevSheet){
    AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.14);
    const e=AIAnim.trans*AIAnim.trans*(3-2*AIAnim.trans);
-   drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,1-e);
-   drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e);
+   drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,(1-e)*scopeAlpha);
+   drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha);
    if(AIAnim.trans>=1)AIAnim.prevSheet=null;
-  }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,1);
+  }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha);
   // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
   if(P.sprint&&sp>2.5&&!firing&&flash<=.05&&P.ads<.35){drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5);
    drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.17,H-vh*.50,vw*.24,vw*.24,.45)}
-  ctx.restore();return}
- if(!weapon)return; // photo gun only: never show the drawn fallback rifle
+  ctx.restore();ctx.restore();return}
+ if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
  // pistol (drawn)
  const cx=W/2+bobX*.25,cy=H*(.90-P.ads*.26)+bobY,s=H/1060*(1+P.ads*.3); // straight ahead, a little smaller
  const shR={x:W*1.02,y:H*1.05},shL={x:-W*.02,y:H*1.08};
@@ -1282,6 +1290,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   ctx.fillStyle='rgba(255,240,180,.85)';ctx.beginPath();ctx.arc(0,-432*s,27*s,0,7);ctx.fill()}
  ctx.restore();
  hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
+ ctx.restore();
 }
 function collides(px,py){const R=.42; // floating: only the play-area edge stops you
  return px<YARD.x0+R||px>YARD.x1-R||py<YARD.y0+R||py>YARD.y1-R}
@@ -1309,7 +1318,7 @@ window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
  PERF.update(Math.min(50,dt*1000)); // adaptive scaler: DPR/detail/props/fx tiers
- curFov=damp(curFov,142+Math.min(20,speed()*2.4)-P.ads*50-(scopeOn&&!weapon?P.ads*62:0),5,dt); // run FOV zoom, smoothed
+ curFov=damp(curFov,142+Math.min(20,speed()*2.4)*(1-P.ads)-P.ads*50-(scopeOn&&!weapon?P.ads*62:0),5,dt); // run FOV zoom, smoothed; scope zoom stable (speed widening fades out in ADS)
  if(playing&&innerWidth>=innerHeight){ // landscape only: portrait = rotate prompt, game paused
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-.75,Math.min(.75,P.pitch+lookVY*dt));
