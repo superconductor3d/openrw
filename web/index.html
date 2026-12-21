@@ -29,6 +29,7 @@
 <link rel="preload" as="image" href="assets/snap-nature-v3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster-v3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster-leap-v3.webp">
+<link rel="preload" as="image" href="assets/monster-walk-v1.webp">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -215,6 +216,11 @@ const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 2
 const SPIRES=lazyImg('assets/panorama-spires-v3.webp',1); // foreground rock-spire parallax layer
 const MONSTER_IMG=lazyImg('assets/monster-v3.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
 const MONSTER_LEAP=lazyImg('assets/monster-leap-v3.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
+const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp',1); // +25 generated walk frames (5x5)
+const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
+const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
+const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp',1); // +25 running-only frames
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
@@ -401,6 +407,8 @@ let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,bre
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
  let playerHP=100; // aliens removed
+const DEATH={active:false,t0:0,respawnFade:0}; // monster-kill death scene: camera falls, then respawn
+function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/2.6)):0}
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
 const CELL=28,items=new Map();
 // --- AI scenery generation hooks ---
@@ -434,7 +442,9 @@ function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P
  const nx=(sx-W/2)/(W/2),ny=(sy-H/2)/(H/2),r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.88); // fisheye, less edge blur // fisheye edge stretch, eases off in ADS/scope
  sx=W/2+(sx-W/2)*fish;sy=H/2+(sy-H/2)*fish;
- const roll=0; // no sway/roll
+ const dk=deathK(performance.now()/1000),de=dk*dk*(3-2*dk);
+ sy+=de*H*.34; // camera falls to the ground
+ const roll=0; // roll applied to whole bodycam frame in draw() during death
  const ca=Math.cos(roll),sa=Math.sin(roll),dx2=sx-W/2,dy2=sy-H/2;
  return{x:W/2+dx2*ca-dy2*sa,y:H/2+dx2*sa+dy2*ca,ry,f}}
 function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
@@ -688,9 +698,10 @@ function drawSky(fov,horizonY){
  // Portrait is taller than the strip at angular scale: stretch Y only so
  // the sky always covers the screen at any pitch (no top gap, no redraw).
  const scaleY=Math.max(scaleX,(viewH*1.18)/PANO_H);
- const destY=horizonY/DPR-PANO_H*.88*scaleY;
+ const destY=horizonY/DPR-PANO_H*.88*scaleY+deathK(performance.now()/1000)**2*viewH*.34; // sky falls WITH ground in death scene
  const srcW=PANO_W*fov/360;
- let sx=PANO_W*(((P.yaw/(Math.PI*2))%1)+1)%1-srcW/2;
+ const phase=((P.yaw/(Math.PI*2))%1+1)%1; // 0..1 around the full 360
+ let sx=-PANO_W*phase-srcW/2; // yaw+ = look LEFT: ground+monster slide RIGHT, background turns WITH the ground (old % precedence pinned sx near 0: sky barely moved)
  sx=((sx%PANO_W)+PANO_W)%PANO_W; // wrap into first copy; second covers seam
  const tr='translate3d('+(-sx*scaleX).toFixed(2)+'px,'+destY.toFixed(2)+'px,0) scale('+scaleX.toFixed(5)+','+scaleY.toFixed(5)+')';
  if(tr!==panoTransform){panoTransform=tr;panoTrack.style.transform=tr}} // offset only, no redraw
@@ -748,7 +759,7 @@ function drawGroundBands(fov){
 // Perf: O(1) steering, ONE drawImage per frame (+brief flash fills), no filters.
 const MON={x:0,y:46,h:30,hp:900,max:900,state:'alive',hitT:-9,hitmarkT:-9,headshot:false,
  deadT:0,respawnAt:0,bornT:0,roared:false,rect:null,dist:999,farMsgT:-9,
- atkT:0,hurtT:-9,lastHurtT:-9,moving:0,
+ atkT:0,hurtT:-9,lastHurtT:-9,moving:0,walkPhase:0,stepSide:1,turnAmt:0,turnDir:1,killT:-9,
  leap:'',leapT:0,leapNext:0,fx:0,fy:46,tx:0,ty:46,z:0,landT:-9,shakeT:-9,dust:[]}; // leap: warn->air(fast)->land->recover; walk stays slow
 window.__monster=MON;
 let monTint=null; // pre-rendered red silhouette for hit flash, built once
@@ -767,7 +778,10 @@ function drawMonster(t){
  const feet=MON.z>0?project(MON.x,MON.y,MON.z):base; // airborne: feet leave the ground
  const leapFrame=MON.leap==='warn'?0:MON.leap==='air'?(MON.z>10?2:(t-MON.leapT)<.38?1:3)
   :MON.leap==='land'?((t-MON.landT)<.45?4:5):-1; // generated leap frames
- const objH=base.y-top.y,objW=objH*(leapFrame>=0?.95:.684); // leap cells are square-ish
+ const walk25=MONSTER_WALK25.complete&&MONSTER_WALK25.naturalWidth;
+ const ltReady=MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
+ const walkOn=leapFrame<0&&MON.moving&&MON.state==='alive'&&(walk25||(MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
+ const objH=base.y-top.y,objW=objH*(leapFrame>=0?.95:walkOn?.88:.684); // leap/walk cells are square-ish
  if(objH<4||base.x<-objW||base.x>W+objW){MON.rect=null;return}
  MON.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW,h:objH,baseY:feet?feet.y:base.y};
  // ground shadow at the horizon line
@@ -789,14 +803,34 @@ function drawMonster(t){
  const breathe=1+Math.sin(t*1.1)*.008; // slow giant breathing, feet anchored
  const flinch=Math.max(0,1-(t-MON.hitT)/.25);
  let dx=flinch*objW*.018,dy=-flinch*objH*.006;
- if(MON.moving&&MON.state==='alive'){const step=Math.sin(t*1.7); // slow lumbering stride
-  dy-=Math.abs(step)*objH*.012;tilt+=step*.012}
+ if(MON.moving&&MON.state==='alive'){const step=Math.sin(MON.walkPhase*Math.PI*4); // stride locked to distance walked, feet don't skate
+  dy-=Math.abs(step)*objH*.010;tilt+=step*.010}
  if(MON.leap==='warn')dy+=objH*.03; // crouch dip before launch
+ const killK=DEATH.active?Math.min(1,(t-DEATH.t0)/.9):0; // monster lunges in for the kill
+ const killScale=1+killK*killK*.55;dy+=killK*objH*.06;dx+=Math.sin(killK*Math.PI)*objW*.10; // swipe across
  ctx.save();ctx.globalAlpha=alpha;
- ctx.translate(base.x+dx,(feet?feet.y:base.y)+sink);ctx.rotate(tilt);ctx.scale(1,breathe);
- if(leapFrame>=0&&MONSTER_LEAP.complete&&MONSTER_LEAP.naturalWidth){
+ ctx.translate(base.x+dx,(feet?feet.y:base.y)+sink);ctx.rotate(tilt);ctx.scale(killScale,breathe*killScale);
+ if(leapFrame>=0&&ltReady){ // 15 new leap frames: crouch 0-4, air 5-9, land/roar 10-14
+  const cw=MONSTER_LEAPTURN.naturalWidth/5,ch=MONSTER_LEAPTURN.naturalHeight/5;
+  const lp=MON.leap==='warn'?Math.min(.999,(t-MON.leapT)/.85)*4.999
+   :MON.leap==='air'?5+Math.min(.999,(t-MON.leapT)/.95)*4.999
+   :10+Math.min(.999,(t-MON.landT)/1.15)*4.999;
+  const fi=Math.floor(lp),fr=lp-fi;
+  const dF=(i,a)=>{ctx.globalAlpha=alpha*a;ctx.drawImage(MONSTER_LEAPTURN,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)};
+  dF(fi,1);if(fr>.6&&fi<14)dF(fi+1,(fr-.6)/.4);ctx.globalAlpha=alpha}
+ else if(leapFrame>=0&&MONSTER_LEAP.complete&&MONSTER_LEAP.naturalWidth){
   const cw=MONSTER_LEAP.naturalWidth/3,ch=MONSTER_LEAP.naturalHeight/2;
   ctx.drawImage(MONSTER_LEAP,(leapFrame%3)*cw,Math.floor(leapFrame/3)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)}
+ else if(walkOn){const sheet=walk25?MONSTER_WALK25:MONSTER_WALK,cols=walk25?5:4,rows=walk25?5:2,nF=walk25?25:8;
+  const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/rows;
+  const ph=((MON.walkPhase%1)+1)%1*nF,fi=Math.floor(ph)%nF,fr=ph-Math.floor(ph);
+  const drawF=(i,a)=>{ctx.globalAlpha=alpha*a;ctx.drawImage(sheet,(i%cols)*cw,Math.floor(i/cols)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)};
+  drawF(fi,1);if(fr>.6)drawF((fi+1)%nF,(fr-.6)/.4);ctx.globalAlpha=alpha;
+  if(ltReady&&MON.turnAmt>.16){const ta=Math.min(.85,(MON.turnAmt-.16)/.22*.85);
+   const tcw=MONSTER_LEAPTURN.naturalWidth/5,tch=MONSTER_LEAPTURN.naturalHeight/5;
+   const ti=(MON.turnDir<0?15:20)+Math.floor(((MON.walkPhase%1)+1)%1*5)%5;
+   ctx.globalAlpha=alpha*ta;ctx.drawImage(MONSTER_LEAPTURN,(ti%5)*tcw,Math.floor(ti/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH);
+   ctx.globalAlpha=alpha}} // smooth crossfade into next stride
  else ctx.drawImage(MONSTER_IMG,-objW/2,-objH+dy,objW,objH);
  const flashA=Math.max(0,1-(t-MON.hitT)/.16);
  if(leapFrame<0&&flashA>0&&monsterTint()){ctx.globalAlpha=alpha*flashA*.55;
@@ -818,10 +852,17 @@ function drawMonster(t){
   ctx.fillRect(bx,by,bw*Math.max(0,MON.hp/MON.max),bh);
   ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
   ctx.restore()}}
+function killPlayer(t){if(DEATH.active)return;DEATH.active=true;DEATH.t0=t;playerHP=0;
+ MON.killT=t;MON.moving=0;firing=false;msg('THE GIANT KILLED YOU');Snd.shriek();Snd.hurt()}
+function updateDeath(t){if(!DEATH.active)return;
+ if(t-DEATH.t0>=3.1){DEATH.active=false;DEATH.respawnFade=t;playerHP=100;
+  P.x=0;P.y=-9.5;P.vx=0;P.vy=0;P.yaw=0;P.pitch=0;gyroRecenter();
+  MON.x=0;MON.y=46;MON.leap='';MON.z=0;MON.dust=[];MON.atkT=t+3;MON.leapNext=t+7;MON.bornT=t;
+  msg('RESPAWNED - RUN AND SHOOT');setTimeout(()=>{if(document.getElementById('msg').textContent.startsWith('RESPAWNED'))msg('')},2200)}}
 function updateMonster(t,dt){
  dt=dt||0;
  MON.dust=MON.dust.filter(d=>t-d.t<d.life);
- if(MON.state==='alive'&&dt>0){
+ if(MON.state==='alive'&&dt>0&&!DEATH.active){
   const dx=P.x-MON.x,dy=P.y-MON.y,d=Math.hypot(dx,dy);MON.dist=d;
   const RANGE=11.5; // stops here and swipes; sprite still fits the screen
   if(!MON.leapNext)MON.leapNext=t+5; // first leap a few seconds in
@@ -839,10 +880,7 @@ function updateMonster(t,dt){
     const ld=Math.hypot(P.x-MON.x,P.y-MON.y);MON.dist=ld;
     if(ld<14){const dmg=Math.round(6+22*(1-ld/14)); // shockwave: closer = harder
      playerHP=Math.max(0,playerHP-dmg);MON.hurtT=t;MON.lastHurtT=t;Snd.hurt();
-     if(playerHP<=0){playerHP=100;P.x=0;P.y=-9.5;P.vx=0;P.vy=0;
-      MON.x=0;MON.y=46;MON.leap='';MON.z=0;MON.dust=[];MON.atkT=t+3;MON.leapNext=t+7;
-      msg('YOU DIED — BACK AT SPAWN');
-      setTimeout(()=>{if(document.getElementById('msg').textContent==='YOU DIED — BACK AT SPAWN')msg('')},2600)}
+     if(playerHP<=0)killPlayer(t)
      else{msg('GIANT LANDED ON YOU — RUN AND SHOOT!');
       setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT LANDED ON YOU — RUN AND SHOOT!')msg('')},1800)}}
     else{msg('GIANT LANDED — RUN AND SHOOT!');
@@ -856,18 +894,23 @@ function updateMonster(t,dt){
    msg('⚠ GIANT JUMPING — RUN!');Snd.shriek();
    setTimeout(()=>{if(document.getElementById('msg').textContent==='⚠ GIANT JUMPING — RUN!')msg('')},1600)}
   else if(d>RANGE){const sp=MON.hp/MON.max<=.35?1.25:.95; // WALK SLOW (jump is the fast part)
-   const step=Math.min(sp*dt,d-RANGE);MON.x+=dx/d*step;MON.y+=dy/d*step;MON.moving=1}
+   // walks AROUND as it comes: gentle curving path (tangential drift that
+   // slowly reverses), same total speed, still closes on the player
+   const tang=d>18?Math.sin(t*.11)*.38:Math.sin(t*.11)*.15;MON.turnAmt=Math.abs(tang);MON.turnDir=tang<0?-1:1;
+   let vx=dx/d-dy/d*tang,vy=dy/d+dx/d*tang;const vl=Math.hypot(vx,vy);vx/=vl;vy/=vl;
+   const step=Math.min(sp*dt,d-RANGE);MON.x+=vx*step;MON.y+=vy*step;MON.moving=1;
+   const prev=MON.walkPhase;MON.walkPhase+=step/4.8; // one full 8-frame cycle per 4.8m: giant stride, feet planted
+   if(Math.floor(prev*2)!==Math.floor(MON.walkPhase*2)){MON.stepSide*=-1; // footfall: dust puff at the planted foot
+    for(let i=0;i<5;i++)MON.dust.push({x:MON.x+MON.stepSide*2.2+(Math.random()-.5)*2,y:MON.y+(Math.random()-.5)*2,z:.25,
+     vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,vz:.6+Math.random()*1.1,t,life:.7+Math.random()*.6,r:.7+Math.random()*.8})}}
   else{MON.moving=0;
    if(t>=MON.atkT){MON.atkT=t+1.7;MON.hurtT=t;MON.lastHurtT=t; // swipe cooldown
     const dmg=Math.round(10+Math.max(0,RANGE-d)*1.2); // closer = harder hit
     playerHP=Math.max(0,playerHP-dmg);Snd.hurt();
-    if(playerHP<=0){playerHP=100;P.x=0;P.y=-9.5;P.vx=0;P.vy=0; // death: back to spawn,
-     MON.x=0;MON.y=46;MON.leap='';MON.z=0;MON.dust=[];MON.atkT=t+3;MON.leapNext=t+7; // giant returns to horizon, keeps its HP
-     msg('YOU DIED — BACK AT SPAWN');
-     setTimeout(()=>{if(document.getElementById('msg').textContent==='YOU DIED — BACK AT SPAWN')msg('')},2600)}
+    if(playerHP<=0)killPlayer(t)
     else{msg('GIANT HIT YOU — RUN');
      setTimeout(()=>{if(document.getElementById('msg').textContent==='GIANT HIT YOU — RUN')msg('')},1400)}}}
-  if(playerHP<100&&t-MON.lastHurtT>6)playerHP=Math.min(100,playerHP+4*dt)} // slow regen
+  if(!DEATH.active&&playerHP<100&&playerHP>0&&t-MON.lastHurtT>6)playerHP=Math.min(100,playerHP+4*dt)} // slow regen
  else MON.moving=0;
  if(MON.state==='dying'&&t-MON.deadT>2.6){MON.state='dead';MON.respawnAt=t+12;MON.rect=null;MON.leap='';MON.z=0}
  else if(MON.state==='dead'&&t>=MON.respawnAt){MON.state='alive';MON.hp=MON.max;
@@ -1027,6 +1070,15 @@ function draw(){const t=performance.now()/1000;
    ctx.globalAlpha=.10+.16*hash(i,61);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,67)*1.6)*DPR,0,7);ctx.fill()}
   ctx.globalAlpha=1}
  drawAvatar(t);
+ if(DEATH.active){const dk=deathK(t),de3=dk*dk*(3-2*dk);
+  document.getElementById('wrap').style.transform='rotate('+(de3*20)+'deg) scale('+(1+de3*.28)+')'; // bodycam rolls onto its side
+  ctx.fillStyle='rgba(160,10,5,'+(Math.max(0,.45-dk*.45))+')';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(0,0,0,'+(dk*dk*.88)+')';ctx.fillRect(0,0,W,H);
+  if(dk>.35){ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(255,70,50,'+Math.min(1,(dk-.35)*2)+')';
+   ctx.font='900 '+Math.round(Math.min(W,H)*.09)+'px system-ui';ctx.shadowColor='#000';ctx.shadowBlur=12*DPR;
+   ctx.fillText('YOU DIED',W/2,H*.42);ctx.restore()}}
+ else if(DEATH.respawnFade&&t-DEATH.respawnFade<.9){document.getElementById('wrap').style.transform='';
+  ctx.fillStyle='rgba(0,0,0,'+(1-(t-DEATH.respawnFade)/.9)+')';ctx.fillRect(0,0,W,H)}
  // aids are invisible: no crosshair/bracket/arrow/hitmarker drawn
  // dark staircase / basement: pistol + flashlight cone (bodycam reference)
  if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
@@ -1153,6 +1205,9 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    else if(P.ads>.35)poseF=10+P.ads*4.999;                            // aim straight, sight centred frames 10-14
    else if(sp>.35)poseF=5+cyc*4.999;                                  // walk straight frames 5-9
    else poseF=(Math.sin(t*1.6)*.5+.5)*4.999}                          // idle straight breathing frames 0-4
+  const cycParity=Math.abs(Math.floor(TRACK.stride/(Math.PI*2)))%2;
+  if(sheet===GUN_STRAIGHT&&P.ads<=.35&&cycParity&&GUN_STRAIGHT2.complete&&GUN_STRAIGHT2.naturalWidth)sheet=GUN_STRAIGHT2;
+  else if(sheet===GUN_RUNNING&&cycParity&&GUN_RUNNING2.complete&&GUN_RUNNING2.naturalWidth)sheet=GUN_RUNNING2;
   const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
   const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
@@ -1167,8 +1222,9 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
     +(P.z>FLOAT_Z+.08?.03:0)-P.land*.55+Math.sin(t*1.6)*.006*(1-run);
   const flexX=1-Math.sin(P.bob*2)*.010*run+(stance===2?.04:0)+P.land*.30;
   const dipY=(stance===1?H*.045:stance===2?H*.10:0)+(P.z>FLOAT_Z+.08?-H*.02:0)+P.land*H*.35;
-  ctx.save();ctx.translate(W/2,H+dipY);
-  ctx.rotate(0); // gun points straight ahead: no sway/cant/tilt/lean
+  const dk2=deathK(t),de2=dk2*dk2*(3-2*dk2);
+  ctx.save();ctx.translate(W/2+de2*W*.16,H+dipY+de2*H*.30); // gun drops as you fall
+  ctx.rotate(de2*.9); // death only; alive gun points straight ahead
   const ws=1+WM.kick*.01;ctx.scale(ws*flexX,ws*flexY);ctx.translate(-W/2,-H);
   // shoulders: photo sleeve masses at both bottom corners, pumping opposite
   // each other with stride (left up while right down), bigger when running
@@ -1259,7 +1315,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   // Analog joystick: drag direction = move direction (up forward, down back,
   // left left, right right). Magnitude = speed: near center normal walk,
   // pushed all the way up = sprint really fast.
-  let mx=move.x,my=move.y;
+  let mx=DEATH.active?0:move.x,my=DEATH.active?0:move.y; // dead: no movement until respawn
   const stickMag=Math.hypot(mx,my);
   if(stickMag<.02){mx=(keys.d?1:0)-(keys.a?1:0);my=(keys.w?1:0)-(keys.s?1:0);
    const km=Math.hypot(mx,my);if(km>0){const target=keys.shift?1:.55;mx=mx/km*target;my=my/km*target}}
@@ -1314,8 +1370,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   P.land*=Math.pow(.001,dt);
   if(autoReloadT>0){autoReloadT-=dt;if(autoReloadT<=0&&ammo<=0)reload(true)} // auto reload the instant the mag empties
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
-  if(firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
-  flash=Math.max(0,flash-dt*14);updateMonster(performance.now()/1000,dt);
+  if(!DEATH.active&&firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
+  flash=Math.max(0,flash-dt*14);updateDeath(performance.now()/1000);updateMonster(performance.now()/1000,dt);
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
  }
 
