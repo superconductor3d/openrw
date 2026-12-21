@@ -231,7 +231,6 @@ const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp',1); // +25 running-only
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
-const MOVE_DETAIL=lazyImg('assets/move-detail-v4.webp',2);
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
@@ -796,7 +795,8 @@ function drawMonster(t){
  MON.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW,h:objH,baseY:feet?feet.y:base.y};
  // ground shadow at the horizon line
  const shScale=Math.max(.35,1-MON.z/26); // shadow shrinks as it rises
- ctx.save();ctx.globalAlpha=.38*shScale;ctx.fillStyle='#14100b';ctx.beginPath();
+ ctx.save();ctx.globalAlpha=.38*shScale*(1-P.ads);ctx.fillStyle='#14100b';ctx.beginPath(); // shadow fades in ADS: no black stripe across scope
+
  ctx.ellipse(base.x,base.y,objW*.52*shScale,Math.max(1.5,objW*.05*shScale),0,0,7);ctx.fill();ctx.restore();
  // landing dust ring (world particles, capped, cheap ellipses)
  for(const d of MON.dust){const age=t-d.t;if(age>d.life)continue;
@@ -1143,7 +1143,7 @@ function draw(){const t=performance.now()/1000;
  // chromatic aberration + fisheye vignette: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
- ctx.drawImage(overlayCv,0,0);
+ if(!(scopeOn&&!weapon&&P.ads>.55))ctx.drawImage(overlayCv,0,0); // no vignette band over scope lens
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
@@ -1200,7 +1200,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
  // the scope lens fades in (ads .55) -- scoped view is reticle + zoom only,
  // no photo blocking the bottom of the lens or the black diagonal arm.
  // Scope itself stays toggled on until AIM is tapped again (adsHeld).
- const scopeFade=(scopeOn&&!weapon)?Math.max(0,Math.min(1,(.55-P.ads)/.20)):1;
+ const scopeFade=(scopeOn&&!weapon)?Math.max(0,Math.min(1,(.50-P.ads)/.15)):1; // gone by ads .50, lens starts .55: no diagonal arm/stripe in scope
  if(scopeFade<=0)return; // fully scoped: draw no gun photo at all
  const scopeAlpha=scopeFade*scopeFade*(3-2*scopeFade); // smoothstep fade
  ctx.save();ctx.globalAlpha*=scopeAlpha;
@@ -1247,14 +1247,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
   ctx.save();ctx.translate(W/2+de2*W*.16,H+dipY+de2*H*.30); // gun drops as you fall
   ctx.rotate(de2*.9); // death only; alive gun points straight ahead
   const ws=1+WM.kick*.01;ctx.scale(ws*flexX,ws*flexY);ctx.translate(-W/2,-H);
-  // shoulders: photo sleeve masses at both bottom corners, pumping opposite
-  // each other with stride (left up while right down), bigger when running
-  for(const side of[-1,1]){const shx=side<0?-W*.04:W*.84,shy=H*.78+(stance===1?H*.03:stance===2?H*.07:0)+P.land*H*.2; // shoulders steady, no sway
-   ctx.save();ctx.globalAlpha=.92*scopeAlpha;ctx.beginPath();
-   ctx.ellipse(shx+W*.10,shy+H*.15,W*.135,H*.16,side*.35,0,7);ctx.clip();
-   if(TEX.avatar.complete&&TEX.avatar.naturalWidth)
-    ctx.drawImage(TEX.avatar,side<0?0:512,256,512,512,shx-W*.04,shy-H*.05,W*.28,H*.35);
-   ctx.restore()}
+  // corner shoulder masses removed (floating corner images)
   // Smooth animation: cross-fade sheet changes and pose wraps/jumps over
   // 140ms instead of snapping; within a sheet, adjacent frames cross-fade
   // in drawMoveFrame and the spring eases small pose changes.
@@ -1270,9 +1263,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
    drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha);
    if(AIAnim.trans>=1)AIAnim.prevSheet=null;
   }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha);
-  // sleeve/torso detail photos (move-detail rows 1+3) at frame edges while moving
-  if(sp>2.5&&!firing&&flash<=.05&&P.ads<.35){const mdA=Math.max(0,Math.min(1,(sp-2.5)/2.5));drawMoveFrame(MOVE_DETAIL,cyc*3.999,vx-vw*.13,vy+vh*.20,vw*.27,vw*.27,.5*mdA);
-   drawMoveFrame(MOVE_DETAIL,10+cyc*3.999,W-vw*.17,H-vh*.50,vw*.24,vw*.24,.45*mdA)} // fades in with speed, no pop
+  // corner sleeve/ghost-gun detail photos removed (floating corner images)
   ctx.restore();ctx.restore();return}
  if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
  // pistol (drawn)

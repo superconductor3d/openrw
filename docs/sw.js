@@ -3,7 +3,7 @@
 // HTML is stored so the game still opens offline / on a dead connection.
 // Bump C whenever any asset file's contents change under the same name,
 // or returning phones keep serving the old cached photo indefinitely.
-const C='openrw-assets-v38';
+const C='openrw-assets-v39';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
