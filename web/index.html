@@ -24,7 +24,7 @@
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/gun-straight-v4.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panorama-sky2.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/panorama-sky3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster-v4.webp" fetchpriority="high">
@@ -219,7 +219,7 @@ const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const GROUND=lazyImg('assets/ground-atlas3.webp',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
-const PANO=lazyImg('assets/panorama-sky2.webp',0); // WebP q90, same 2560x720, 252KB->204KB, PSNR 43dB vs the JPG // generated planet panorama: ringed planet, moons, spires, seamless wrap
+const PANO=lazyImg('assets/panorama-sky3.webp',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
 const SPIRES=lazyImg('assets/panorama-spires-v4.webp',1); // foreground rock-spire parallax layer
 const MONSTER_IMG=lazyImg('assets/monster-v4.webp',0); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
 const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
