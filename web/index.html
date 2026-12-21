@@ -7,29 +7,29 @@
 <meta property="og:title" content="Syfy Shooter">
 <meta property="og:description" content="Bodycam sci-fi FPS. Rotating giant species. Infinite levels. Shoot it.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
-<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=92">
+<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=93">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant enemy on an alien horizon">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syfy Shooter">
 <meta name="twitter:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
-<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=92">
+<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg?v=93">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Syfy Shooter">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=92">
+<link rel="apple-touch-icon" href="assets/syfy-icon-512.png?v=93">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
-<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=92" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=92" fetchpriority="high">
-<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=92" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=92" fetchpriority="high">
-<link rel="preload" as="image" href="assets/giant360-v1.webp?v=92" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=92">
-<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=92">
+<link rel="preload" as="image" href="assets/gun-straight-v4.webp?v=93" fetchpriority="high">
+<link rel="preload" as="image" href="assets/panorama-sky3.webp?v=93" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-atlas3.webp?v=93" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature-v4.webp?v=93" fetchpriority="high">
+<link rel="preload" as="image" href="assets/giant360-v1.webp?v=93" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v4.webp?v=93">
+<link rel="preload" as="image" href="assets/monster-walk-v1.webp?v=93">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -71,7 +71,7 @@
 #stick{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
-#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=92') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
+#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro.webp?v=93') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
 #panel::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 40%,rgba(5,7,10,.72) 88%);pointer-events:none}
 @keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #introScan{position:absolute;left:0;right:0;top:-12%;height:12%;background:linear-gradient(180deg,transparent,rgba(110,230,255,.16),transparent);animation:introScan 3.2s linear infinite;pointer-events:none;z-index:1}
@@ -253,10 +253,10 @@ const SNAP_DEF={
 const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
 const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
-const GROUND=lazyImg('assets/ground-atlas3.webp?v=92',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
+const GROUND=lazyImg('assets/ground-atlas3.webp?v=93',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
-const PANO=lazyImg('assets/panorama-sky3.webp?v=92',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
-const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=92',1); // foreground rock-spire parallax layer
+const PANO=lazyImg('assets/panorama-sky3.webp?v=93',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
+const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=93',1); // foreground rock-spire parallax layer
 // Background changes EVERY 3 LEVELS, cycling: original alien plain ->
 // neon city -> domed city -> dark capital -> orbital ring station -> repeat.
 // Generated from Jawanza's 10 sci-fi city/station references (no text/logos/
@@ -266,15 +266,15 @@ const SPIRES=lazyImg('assets/panorama-spires-v4.webp?v=92',1); // foreground roc
 // plain -> L2 city -> L3 outer space -> L4 domed city -> L5 dark capital
 // -> L6 ring station -> repeat. Ground colour matches each background.
 const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(168,108,52,.42)',haze:'176,168,148',accent:'rgba(255,190,110,.5)',pal:['#6e5136','#86643f','#a37c4c','#ffd9a0','#ffb35c']},
- {img:lazyImg('assets/bg-city-neon-v1.webp?v=92',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
- {img:lazyImg('assets/bg-space-v1.webp?v=92',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
- {img:lazyImg('assets/bg-city-domed-v1.webp?v=92',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
- {img:lazyImg('assets/bg-city-dark-v1.webp?v=92',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
- {img:lazyImg('assets/bg-goldcity-v1.webp?v=92',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
- {img:lazyImg('assets/bg-sunsetspire-v1.webp?v=92',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
- {img:lazyImg('assets/bg-canyoncity-v1.webp?v=92',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
- {img:lazyImg('assets/bg-station-ring-v1.webp?v=92',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
- {img:lazyImg('assets/bg-discstation-v1.webp?v=92',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']}]; // 10 levels, 1 background per level, then cycle repeats; ground drastically recoloured + 3D elements per world (v55) // 10 levels, 1 background per level, then cycle repeats
+ {img:lazyImg('assets/bg-city-neon-v1.webp?v=93',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
+ {img:lazyImg('assets/bg-space-v1.webp?v=93',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
+ {img:lazyImg('assets/bg-city-domed-v1.webp?v=93',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
+ {img:lazyImg('assets/bg-city-dark-v1.webp?v=93',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
+ {img:lazyImg('assets/bg-goldcity-v1.webp?v=93',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
+ {img:lazyImg('assets/bg-sunsetspire-v1.webp?v=93',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
+ {img:lazyImg('assets/bg-canyoncity-v1.webp?v=93',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
+ {img:lazyImg('assets/bg-station-ring-v1.webp?v=93',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
+ {img:lazyImg('assets/bg-discstation-v1.webp?v=93',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']}]; // 10 levels, 1 background per level, then cycle repeats; ground drastically recoloured + 3D elements per world (v55) // 10 levels, 1 background per level, then cycle repeats
 function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: restart doubling every 3 levels
 // INFINITE LEVELS, FIXED LEVEL BUILDS (v91): the 10 photo worlds repeat
 // forever, but each background is recreated ONCE and then stuck to -- the
@@ -304,16 +304,16 @@ window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{na
 // facade texture per world, generated from that world's own background photo
 // (architecture/materials/colours/lighting/windows), replacing the old 4
 // shared textures. Epochs keep the same base texture/shape as their photo.
-const BLD_TEX={'ALIEN PLAIN':lazyImg('assets/tex-bg-plain-v2.webp?v=92',1),
- 'NEON CITY':lazyImg('assets/tex-bg-neon-v2.webp?v=92',1),
- 'OUTER SPACE':lazyImg('assets/tex-bg-space-v2.webp?v=92',1),
- 'DOMED CITY':lazyImg('assets/tex-bg-domed-v2.webp?v=92',1),
- 'DARK CAPITAL':lazyImg('assets/tex-bg-dark-v2.webp?v=92',1),
- 'GOLD CITY':lazyImg('assets/tex-bg-gold-v2.webp?v=92',1),
- 'SUNSET SPIRES':lazyImg('assets/tex-bg-sunset-v2.webp?v=92',1),
- 'CANYON CITY':lazyImg('assets/tex-bg-canyon-v2.webp?v=92',1),
- 'RING STATION':lazyImg('assets/tex-bg-ring-v2.webp?v=92',1),
- 'DISC STATION':lazyImg('assets/tex-bg-disc-v2.webp?v=92',1)};
+const BLD_TEX={'ALIEN PLAIN':lazyImg('assets/tex-bg-plain-v2.webp?v=93',1),
+ 'NEON CITY':lazyImg('assets/tex-bg-neon-v2.webp?v=93',1),
+ 'OUTER SPACE':lazyImg('assets/tex-bg-space-v2.webp?v=93',1),
+ 'DOMED CITY':lazyImg('assets/tex-bg-domed-v2.webp?v=93',1),
+ 'DARK CAPITAL':lazyImg('assets/tex-bg-dark-v2.webp?v=93',1),
+ 'GOLD CITY':lazyImg('assets/tex-bg-gold-v2.webp?v=93',1),
+ 'SUNSET SPIRES':lazyImg('assets/tex-bg-sunset-v2.webp?v=93',1),
+ 'CANYON CITY':lazyImg('assets/tex-bg-canyon-v2.webp?v=93',1),
+ 'RING STATION':lazyImg('assets/tex-bg-ring-v2.webp?v=93',1),
+ 'DISC STATION':lazyImg('assets/tex-bg-disc-v2.webp?v=93',1)};
 function bldTex(bg){return BLD_TEX[bg.base||bg.name]||BLD_TEX['NEON CITY']}
 // Per-world building SHAPE profile taken from each background photo, still at
 // REAL measurements: 3.3m floors, metre footprints/heights/crowns, 38-42m
@@ -331,67 +331,67 @@ const BLD_PROFILE={
  'RING STATION':{taper:.80,wMin:4.2,wMax:4.2,crowns:['arch','ring'],crownH:[4,8]},
  'DISC STATION':{taper:.85,wMin:4.2,wMax:4.2,crowns:['disc','spire'],crownH:[3,7]}};
 function bldProfile(bg){return BLD_PROFILE[bg.base||bg.name]||BLD_PROFILE['NEON CITY']}
-const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=92',1); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=92',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
-const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=92',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
-const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=92',1); // +25 generated walk frames (5x5)
-const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=92',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
-const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=92',1); // 25 generated death frames: roar/stagger/fall/settle
-const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=92',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
-const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1.webp?v=92',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
-const MONSTER_FACING=lazyImg('assets/monster-facing25-v1.webp?v=92',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
-const MONSTER_UNDER=lazyImg('assets/monster-under25-v1.webp?v=92',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
-const ALIEN25=lazyImg('assets/alien25-v1.webp?v=92',1); // generated alien 25: walk/shoot/facing-under/leap/death-knees
-const ROBOT25=lazyImg('assets/robot25-v1.webp?v=92',1); // generated robot shooter 25: walk/shoot/facing-under/leap/death-knees
-const INFECTED25=lazyImg('assets/infected25-v1.webp?v=92',1); // generated non-gory infected trooper 25: shamble/shoot/facing-under/leap-roar/death-knees-flat
-const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=92',1);
+const MONSTER_IMG=lazyImg('assets/monster-v4.webp?v=93',1); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp?v=93',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp?v=93',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
+const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1.webp?v=93',1); // +25 generated walk frames (5x5)
+const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1.webp?v=93',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
+const MONSTER_DEATH=lazyImg('assets/monster-death25-v1.webp?v=93',1); // 25 generated death frames: roar/stagger/fall/settle
+const MONSTER_HIT=lazyImg('assets/monster-hit10-v1.webp?v=93',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
+const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1.webp?v=93',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
+const MONSTER_FACING=lazyImg('assets/monster-facing25-v1.webp?v=93',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
+const MONSTER_UNDER=lazyImg('assets/monster-under25-v1.webp?v=93',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
+const ALIEN25=lazyImg('assets/alien25-v1.webp?v=93',1); // generated alien 25: walk/shoot/facing-under/leap/death-knees
+const ROBOT25=lazyImg('assets/robot25-v1.webp?v=93',1); // generated robot shooter 25: walk/shoot/facing-under/leap/death-knees
+const INFECTED25=lazyImg('assets/infected25-v1.webp?v=93',1); // generated non-gory infected trooper 25: shamble/shoot/facing-under/leap-roar/death-knees-flat
+const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1.webp?v=93',1);
 // v66 GENERATED 3D 360 ANIMATION SHEETS (5x5 each, chroma-keyed/despilled,
 // corners alpha 0): rows front/front-quarter/side/back-quarter/back, cols
 // walk cycle -- true generated 360 views for every character + drone + FX.
-const ALIEN360=lazyImg('assets/alien360-v1.webp?v=92',1);
-const ROBOT360=lazyImg('assets/robot360-v1.webp?v=92',1);
-const INFECTED360=lazyImg('assets/infected360-v1.webp?v=92',1);
-const GIANT360=lazyImg('assets/giant360-v1.webp?v=92',0); // Level 1 giant: loads first
-const TROOPER360=lazyImg('assets/trooper360-v1.webp?v=92',1); // giant bot trooper in species rotation
-const ENEMY_BEHIND=lazyImg('assets/enemy-behind-side25-v1.webp?v=92',1); // +25 generated trooper behind/back-quarter/side views
-const ALIEN_BEHIND=lazyImg('assets/alien-behind-side25-v1.webp?v=92',1); // +25 alien behind/side
-const ROBOT_BEHIND=lazyImg('assets/robot-behind-side25-v1.webp?v=92',1); // +25 robot behind/side
-const INFECTED_BEHIND=lazyImg('assets/infected-behind-side25-v1.webp?v=92',1); // +25 infected behind/side
-const ENV_ANIM=lazyImg('assets/env-anim25-v1.webp?v=92',1); // +25 generated environment animations: pylon/vent/beacon/hologram/debris
-const DRONE360=lazyImg('assets/drone360-v1.webp?v=92',1);
-const FX360=lazyImg('assets/fx360-v1.webp?v=92',1); // rows plasma/portal/explosion/shockwave/flare
+const ALIEN360=lazyImg('assets/alien360-v1.webp?v=93',1);
+const ROBOT360=lazyImg('assets/robot360-v1.webp?v=93',1);
+const INFECTED360=lazyImg('assets/infected360-v1.webp?v=93',1);
+const GIANT360=lazyImg('assets/giant360-v1.webp?v=93',0); // Level 1 giant: loads first
+const TROOPER360=lazyImg('assets/trooper360-v1.webp?v=93',1); // giant bot trooper in species rotation
+const ENEMY_BEHIND=lazyImg('assets/enemy-behind-side25-v1.webp?v=93',1); // +25 generated trooper behind/back-quarter/side views
+const ALIEN_BEHIND=lazyImg('assets/alien-behind-side25-v1.webp?v=93',1); // +25 alien behind/side
+const ROBOT_BEHIND=lazyImg('assets/robot-behind-side25-v1.webp?v=93',1); // +25 robot behind/side
+const INFECTED_BEHIND=lazyImg('assets/infected-behind-side25-v1.webp?v=93',1); // +25 infected behind/side
+const ENV_ANIM=lazyImg('assets/env-anim25-v1.webp?v=93',1); // +25 generated environment animations: pylon/vent/beacon/hologram/debris
+const DRONE360=lazyImg('assets/drone360-v1.webp?v=93',1);
+const FX360=lazyImg('assets/fx360-v1.webp?v=93',1); // rows plasma/portal/explosion/shockwave/flare
 // v67 +100 generated enemy action frames (25 each): sprint / strafe-dodge /
 // close grab-lunge / hurt stagger / taunt-charge-reload, photoreal, keyed.
-const ALIEN_ACT=lazyImg('assets/alien-actions25-v1.webp?v=92',1);
-const ROBOT_ACT=lazyImg('assets/robot-actions25-v1.webp?v=92',1);
-const INFECTED_ACT=lazyImg('assets/infected-actions25-v1.webp?v=92',1);
-const GIANT_ACT=lazyImg('assets/giant-actions25-v1.webp?v=92',1);
+const ALIEN_ACT=lazyImg('assets/alien-actions25-v1.webp?v=93',1);
+const ROBOT_ACT=lazyImg('assets/robot-actions25-v1.webp?v=93',1);
+const INFECTED_ACT=lazyImg('assets/infected-actions25-v1.webp?v=93',1);
+const GIANT_ACT=lazyImg('assets/giant-actions25-v1.webp?v=93',1);
 // v68 more generated photoreal detail textures (seamless, edge-blended)
-const TEX_DETAIL_FACADE=lazyImg('assets/tex-detail-facade-v1.webp?v=92',1);
-const TEX_DETAIL_GROUND=lazyImg('assets/tex-detail-ground-v1.webp?v=92',1);
-const TEX_DETAIL_MATERIAL=lazyImg('assets/tex-detail-material-v1.webp?v=92',1);
-const TEX_DETAIL_CREATURE=lazyImg('assets/tex-detail-creature-v1.webp?v=92',1); // 25 generated space-trooper falling/dying frames
-const TEX_WATER_LAKE=lazyImg('assets/tex-water-lake-v1.webp?v=92',1); // v90 generated photoreal lake/pond water (seamless, edge-blended)
-const TEX_WATER_RIVER=lazyImg('assets/tex-water-river-v1.webp?v=92',1); // v90 generated photoreal flowing river water (seamless)
-const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=92',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
-const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=92',1); // +25 running-only frames
+const TEX_DETAIL_FACADE=lazyImg('assets/tex-detail-facade-v1.webp?v=93',1);
+const TEX_DETAIL_GROUND=lazyImg('assets/tex-detail-ground-v1.webp?v=93',1);
+const TEX_DETAIL_MATERIAL=lazyImg('assets/tex-detail-material-v1.webp?v=93',1);
+const TEX_DETAIL_CREATURE=lazyImg('assets/tex-detail-creature-v1.webp?v=93',1); // 25 generated space-trooper falling/dying frames
+const TEX_WATER_LAKE=lazyImg('assets/tex-water-lake-v1.webp?v=93',1); // v90 generated photoreal lake/pond water (seamless, edge-blended)
+const TEX_WATER_RIVER=lazyImg('assets/tex-water-river-v1.webp?v=93',1); // v90 generated photoreal flowing river water (seamless)
+const GUN_STRAIGHT2=lazyImg('assets/gun-straight2-v1.webp?v=93',1); // +25 straight-forward main frames (idle/walk/aim/crouch/air)
+const GUN_RUNNING2=lazyImg('assets/gun-running2-v1.webp?v=93',1); // +25 running-only frames
 // 100 more movement photos (4 generated 5x5 sheets, chroma-keyed transparent):
 // arms/gun 25 + movement detail 25. Frames are
 // cross-faded by live stride/pose phase so motion is smooth, not stepped.
 // 50 more generated gun photos: 25 mainly STRAIGHT FORWARD (idle/walk/aim/
 // crouch/prone, sight centred) + 25 RUNNING only (sprint carry cycle, never
 // standing/shooting). Fire/reload keep the original sheet. Same rifle/gloves.
-const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=92',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
-const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=92',1); // sprint only, streams after Play
-const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=92',1); // 25 generated straight-forward reload frames, streams after Play
-const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=92',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
-const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=92',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
-const GUN_STRAFE2=lazyImg('assets/gun-strafe2-v1.webp?v=92',1); // +25 dramatic side-step frames: left 0-9, right 10-19, low recovery 20-24
-const GUN_USER2=lazyImg('assets/gun-user2-v1.webp?v=92',1); // +25 user frames: jump / crouch-walk / prone crawl / hurt flinch / sprint-to-stop
-const GUN_USER3=lazyImg('assets/gun-user3-v1.webp?v=92',1); // +25 MORE user frames: slide / rifle-butt melee / grenade throw / lean peek / ready-inspect
-const GUN_USER4=lazyImg('assets/gun-user4-v1.webp?v=92',1); // +25 user frames: backpedal / turn-left / turn-right / dodge-roll recovery / vault
-const GUN_USER5=lazyImg('assets/gun-user5-v1.webp?v=92',1); // +25 MORE user frames: air-strafe / crouch-sprint / prone-roll / wounded limp / victory raise
-const GUN_USER6=lazyImg('assets/gun-user6-v1.webp?v=92',1); // +25 MORE user frames: sprint-start / cover brace / low-ready scan / high-ready advance / mag check
+const GUN_STRAIGHT=lazyImg('assets/gun-straight-v4.webp?v=93',0);GUN_STRAIGHT._prio=-2; // main gun: loads first, Play waits
+const GUN_RUNNING=lazyImg('assets/gun-running-v4.webp?v=93',1); // sprint only, streams after Play
+const GUN_RELOAD=lazyImg('assets/gun-reload-v4.webp?v=93',1); // 25 generated straight-forward reload frames, streams after Play
+const GUN_FIRE=lazyImg('assets/gun-fire-straight-v4.webp?v=93',1); // 25 generated STRAIGHT shooting frames, no side view, streams after Play
+const GUN_STRAFE=lazyImg('assets/gun-strafe-v4.webp?v=93',1); // 25 generated side-step frames: rows 0-1 step LEFT, rows 2-3 step RIGHT, gun straight forward, streams after Play
+const GUN_STRAFE2=lazyImg('assets/gun-strafe2-v1.webp?v=93',1); // +25 dramatic side-step frames: left 0-9, right 10-19, low recovery 20-24
+const GUN_USER2=lazyImg('assets/gun-user2-v1.webp?v=93',1); // +25 user frames: jump / crouch-walk / prone crawl / hurt flinch / sprint-to-stop
+const GUN_USER3=lazyImg('assets/gun-user3-v1.webp?v=93',1); // +25 MORE user frames: slide / rifle-butt melee / grenade throw / lean peek / ready-inspect
+const GUN_USER4=lazyImg('assets/gun-user4-v1.webp?v=93',1); // +25 user frames: backpedal / turn-left / turn-right / dodge-roll recovery / vault
+const GUN_USER5=lazyImg('assets/gun-user5-v1.webp?v=93',1); // +25 MORE user frames: air-strafe / crouch-sprint / prone-roll / wounded limp / victory raise
+const GUN_USER6=lazyImg('assets/gun-user6-v1.webp?v=93',1); // +25 MORE user frames: sprint-start / cover brace / low-ready scan / high-ready advance / mag check
 let _idleSince=0; // idle timer for the inspect animation
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
@@ -775,7 +775,7 @@ function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){
   texTri(img,[pts[0],pts[i],pts[i+1]],
    [[clipped[0].u,clipped[0].v],[clipped[i].u,clipped[i].v],[clipped[i+1].u,clipped[i+1].v]],a)}
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
-const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-48,x1:48,y0:-60,y1:60}; // v82 MORE LAND: 96x120m playing space (was 68x84m)
+const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-64,x1:64,y0:-80,y1:80}; // v93 BIGGER PLAYING SPACE: 128x160m (was 96x120m)
 const IX=500; // interior world offset
 const inHouse=()=>P.x>400;
 // fixed yard snapshot placements [type,x,y,scale] — selected from 102 scenery library
@@ -1123,7 +1123,7 @@ function makeMonster(i,type,lv,t){
  const species=['giant','alien','infected','robot','trooper'][(lv-1)%5]; // each enemy different: species rotates, ALL giant
  const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER'}[species];
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
- const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
+ const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=108+(i%3)*8; // v93 bigger space: giant enters from far north
  const hp=Math.min(330,Math.round(T.hp*1.15*levelHpMul(lv))); // solo enemy is tougher, still below player 350
  // Giant heights in metres at EVERY level: brute 32m, roarer 31m,
  // charger 29m, leaper/spitter 28m, stalker 26m -- all giants, always.
@@ -1134,22 +1134,22 @@ function makeMonster(i,type,lv,t){
   hitAnimT:-9,hitAnimDur:.72,hitSide:1,hitImpactDone:true,hitDmg:0,
   hitT:-9,hitmarkT:-9,headshot:false,deadT:0,bornT:t||0,roared:false,rect:null,dist:999,farMsgT:-9,
   atkT:(t||0)+2+i*.7,hurtT:-9,lastHurtT:-9,moving:0,walkPhase:Math.random(),stepSide:1,turnAmt:0,turnDir:1,
-  killT:-9,leap:'',leapT:0,leapNext:(t||0)+4+i*1.7,fx:0,fy:46,tx:0,ty:46,z:0,landT:-9,shakeT:-9,dust:[],
+  killT:-9,leap:'',leapT:0,leapNext:(t||0)+4+i*1.7,fx:0,fy:62,tx:0,ty:62,z:0,landT:-9,shakeT:-9,dust:[],
   seed:i*2.39+lv,variant,moveMode:-1,botCool:(t||0)+2.4,botBurst:0,botShotT:0,botStrafe:i%2?1:-1,botStrafeT:0,faceAng:-Math.PI/2,faceTarget:-Math.PI/2,shootT:(t||0)+3.5+i*1.3,shootWindup:0,dashT:(t||0)+4+i,dashUntil:0,roarT:(t||0)+6+i*1.9,roarWindup:0,deathImpact:false,kneeImpact:false,act:'',actT:-9,actDur:0,actSide:1,nextTaunt:(t||0)+5+i*2.3,nextDodge:(t||0)+3+i*1.1,lastStagger:-9,strafeAmt:0,enraged:false,dashing:false}}
 
 // ===== v79 ONE GAME: giant bot trooper + Strike maps, NO other bots =====
 // The 9 Strike bots are gone. The giant itself is the bot: a giant trooper
 // with rifle burst fire and bot strafing. All 3 Strike maps (Urban Yard /
 // Desert Base / Neon Station) still rotate by level as solid cover layouts
-// inside the 96x120m arena, fixed per background (v91). Infinite levels, one enemy per level.
+// inside the 128x160m arena, fixed per background (v91). Infinite levels, one enemy per level.
 const STRIKE_MAPS=[
 {name:'URBAN YARD',h:3.4,mat:'rgba(96,104,112,1)',trim:'rgba(232,177,60,1)',lane:'rgba(240,240,235,1)',grade:[150,165,185,.10],grid:['111111111111111111111111','100000000011000000000001','100110000011000011001001','100110000000000011001001','100000011111001111000001','100000010000000001000001','111100010011110001001111','100000000010000000000001','100011100010011100111001','100010000000000000010001','100010011111111100010001','100000010000000010000001','100000010011110010000001','100010010010010010010001','100010000010010000010001','100011100010011100111001','100000000000000000000001','111100010011110001001111','100000010000000001000001','100000011111001111000001','100110000000000000011001','100110000011000011011001','100000000011000000000001','111111111111111111111111']},
 {name:'DESERT BASE',h:2.9,mat:'rgba(176,140,96,1)',trim:'rgba(255,214,150,1)',lane:'rgba(255,240,210,1)',grade:[235,190,130,.13],grid:['111111111111111111111111','100000000000000000000001','101110011100001110011101','101000010000000010000101','101011010111110101101101','100010000100001000010001','100010110100001011010001','100000010000000010000001','111011010011111001011011','100010000010001000010001','100010111010001110100001','100000001000000010000001','100000001011111010000001','100010111010001110100001','100010000010001000010001','111011010011111001011011','100000010000000010000001','100010110100001011010001','100010000100001000010001','101011010111110101101101','101000010000000010000101','101110011100001110011101','100000000000000000000001','111111111111111111111111']},
 {name:'NEON STATION',h:3.8,mat:'rgba(52,66,84,1)',trim:'rgba(0,229,255,1)',lane:'rgba(0,229,255,1)',grade:[90,180,235,.12],grid:['111111111111111111111111','100000100000000000100001','100000100111111100100001','100110000100000100011001','100110000100110100011001','100000000000110000000001','111100111000000111001111','100000001011111010000001','100011001010001001100001','100010000010001000010001','100010111010001110100001','100000000000000000000001','100000000000000000000001','100010111010001110100001','100010000010001000010001','100011001010001001100001','100000001011111010000001','111100111000000111001111','100000000000110000000001','100110000100110100011001','100110000100000100011001','100000100111111100100001','100000100000000000100001','111111111111111111111111']}];
 const sClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function strikeMapOf(lv){return STRIKE_MAPS[(((Math.max(1,lv)-1)%BGS.length)%STRIKE_MAPS.length)]} // v91 map cover stuck to the background build, same on every repeat
-function strikeCellCenter(gx,gy){return{x:-42+(gx+.5)*3.5,y:50-(gy+.5)*4.15}}
-function strikeCellAt(x,y){return{gx:sClamp(Math.floor((x+42)/3.5),0,23),gy:sClamp(Math.floor((50-y)/4.15),0,23)}}
+function strikeCellCenter(gx,gy){return{x:-56+(gx+.5)*4.67,y:66.4-(gy+.5)*5.53}} // v93 cover spread over the bigger arena
+function strikeCellAt(x,y){return{gx:sClamp(Math.floor((x+56)/4.67),0,23),gy:sClamp(Math.floor((66.4-y)/5.53),0,23)}}
 function strikeOpen(map,gx,gy){return gx>=0&&gy>=0&&gx<24&&gy<24&&map.grid[gy][gx]==='0'}
 function strikeOpenNear(map,gx,gy){if(strikeOpen(map,gx,gy))return{gx,gy};
  for(let r=1;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)
@@ -1164,7 +1164,7 @@ function strikeBoxes(lv){const map=strikeMapOf(lv),key=map.name;
   for(let yy=gy;yy<gy+h;yy++)for(let xx=gx;xx<gx+w;xx++)cells[yy][xx]='0';
   const c=strikeCellCenter(gx+(w-1)/2,gy+(h-1)/2);
   if(Math.hypot(c.x,c.y+9.5)<4.6)continue; // keep player spawn clear
-  out.push({x:c.x,y:c.y,w:w*3.5,d:h*4.15,h:(map.h+hash(gx*3+gy,map.name.length)*1.1)*1.35,
+  out.push({x:c.x,y:c.y,w:w*4.67,d:h*5.53,h:(map.h+hash(gx*3+gy,map.name.length)*1.1)*1.5,
    taper:1,seed:gx*17+gy*31+map.name.length,solid:1,wall:1,strike:1,map:map.name})}
  _strikeBoxCache[key]=out;return out}
 // v79 NO other bots: the giant bot trooper is the only bot. Its rifle
@@ -1703,45 +1703,53 @@ const _boxCache={};
 // that background photo), then stuck to forever. [x,y,w,d,floorsOrH,crown,crownH]
 // City/spire/canyon floors are real floors; station/space/plain h is metres.
 const LEVEL_BUILDINGS={
- 'ALIEN PLAIN':[[-102,98,14,12,34,'mesa',6],[102,98,16,12,41,'spire',7],[-84,2,13,10,28,'mesa',5]],
- 'NEON CITY':[[-80,102,30,22,18,'dome',9],[80,100,26,20,22,'spire',12],[-72,-104,28,21,15,'ring',7],[96,0,24,18,20,'spire',10]],
- 'OUTER SPACE':[[-60,88,6.5,6.5,44,'ring',6],[60,90,6.5,6.5,52,'disc',6],[-36,-88,6.5,6.5,40,'ring',5],[80,0,6,6,48,'disc',6]],
- 'DOMED CITY':[[-80,102,38,27,16,'dome',10],[80,100,34,25,19,'dome',11],[-72,-104,36,26,14,'spire',8],[96,0,32,23,17,'dome',9]],
- 'DARK CAPITAL':[[-80,102,28,21,21,'monolith',7],[80,100,25,19,24,'spire',9],[-72,-104,27,20,18,'monolith',6],[96,0,24,18,22,'monolith',7]],
- 'GOLD CITY':[[-80,102,37,27,17,'goldcrown',6],[80,100,33,24,20,'goldcrown',7],[-72,-104,35,25,15,'monolith',5],[96,0,31,22,18,'goldcrown',6]],
- 'SUNSET SPIRES':[[-80,102,21,16,24,'needle',16],[80,100,19,15,27,'needle',18],[-72,-104,20,15,21,'spire',13],[96,0,18,14,25,'needle',15]],
- 'CANYON CITY':[[-80,102,33,24,12,'mesa',6],[80,100,30,22,14,'dome',7],[-72,-104,32,23,11,'mesa',5],[96,0,28,20,13,'mesa',6]],
- 'RING STATION':[[-60,88,6.5,6.5,48,'arch',8],[60,90,6.5,6.5,56,'ring',8],[-36,-88,6.5,6.5,43,'arch',7],[80,0,6,6,51,'ring',8]],
- 'DISC STATION':[[-60,88,6.5,6.5,42,'disc',6],[60,90,6.5,6.5,50,'spire',7],[-36,-88,6.5,6.5,38,'disc',5],[80,0,6,6,46,'disc',6]]};
+ 'ALIEN PLAIN':[[-131,125,14,12,34,'mesa',6],[131,125,16,12,41,'spire',7],[-108,3,13,10,28,'mesa',5]],
+ 'NEON CITY':[[-102,131,30,22,18,'dome',9],[102,128,26,20,22,'spire',12],[-92,-133,28,21,15,'ring',7],[123,0,24,18,20,'spire',10]],
+ 'OUTER SPACE':[[-77,113,6.5,6.5,44,'ring',6],[77,115,6.5,6.5,52,'disc',6],[-46,-113,6.5,6.5,40,'ring',5],[102,0,6,6,48,'disc',6]],
+ 'DOMED CITY':[[-102,131,38,27,16,'dome',10],[102,128,34,25,19,'dome',11],[-92,-133,36,26,14,'spire',8],[123,0,32,23,17,'dome',9]],
+ 'DARK CAPITAL':[[-102,131,28,21,21,'monolith',7],[102,128,25,19,24,'spire',9],[-92,-133,27,20,18,'monolith',6],[123,0,24,18,22,'monolith',7]],
+ 'GOLD CITY':[[-102,131,37,27,17,'goldcrown',6],[102,128,33,24,20,'goldcrown',7],[-92,-133,35,25,15,'monolith',5],[123,0,31,22,18,'goldcrown',6]],
+ 'SUNSET SPIRES':[[-102,131,21,16,24,'needle',16],[102,128,19,15,27,'needle',18],[-92,-133,20,15,21,'spire',13],[123,0,18,14,25,'needle',15]],
+ 'CANYON CITY':[[-102,131,33,24,12,'mesa',6],[102,128,30,22,14,'dome',7],[-92,-133,32,23,11,'mesa',5],[123,0,28,20,13,'mesa',6]],
+ 'RING STATION':[[-77,113,6.5,6.5,48,'arch',8],[77,115,6.5,6.5,56,'ring',8],[-46,-113,6.5,6.5,43,'arch',7],[102,0,6,6,51,'ring',8]],
+ 'DISC STATION':[[-77,113,6.5,6.5,42,'disc',6],[77,115,6.5,6.5,50,'spire',7],[-46,-113,6.5,6.5,38,'disc',5],[102,0,6,6,46,'disc',6]]};
 function worldBoxes(kind){
  const _w=bgOf(LEVEL),_ck=_w.base; // one build per background, cached forever
  if(_boxCache[_ck])return _boxCache[_ck];
  const B=[],city=kind==='city'||kind==='spire'||kind==='canyon',prof=bldProfile(_w),bi=_w.bgIdx||0;
- // Fixed skyline recreated from this background -- identical every visit.
+ // v93: BUILDINGS ONLY ON CITY BACKGROUNDS (city/spire/canyon cityscapes).
+ // Every other background (alien plain / outer space / ring + disc station)
+ // gets ROCKS, BOULDERS and MOUNTAINS in the same fixed positions -- same
+ // created rock skin, same build every visit, no overgenerating.
  (LEVEL_BUILDINGS[_w.base]||[]).forEach((a,i)=>{
   const[x,y,w,d,fh,crown,crownH]=a,h=city?fh*3.3+1.2:fh,sd=bi*100+i+20;
-  const pylon=(kind==='station'||kind==='space')?1:0,rock=kind==='plain'?1:0;
-  // v91 3D RECREATION of the background building: not one flat box -- a
-  // wider podium, the main tower, a stepped upper tier set into the facade,
-  // and a side annex wing, all fixed volumes in real metres with the same
-  // background facade photo wrapped on every face -- the SAME created skin
-  // (same seed/crop) on podium, annex, main and tier, not overgenerated
-  // different textures per part. Same build every visit.
-  B.push({x,y,w:w*1.18,d:d*1.18,floors:city?3:0,h:Math.min(9.9,h*.18),taper:.96,seed:sd,part:1,order:2,pylon,rock}); // podium
-  const sx=i%2?1:-1; // annex wing alternates side per fixed building
-  B.push({x:x+sx*w*.62,y:y-d*.08,w:w*.42,d:d*.72,floors:city?Math.max(3,Math.round(fh*.52)):0,h:h*.52,taper:Math.min(.94,prof.taper+.12),seed:sd,part:1,order:1,pylon,rock});
-  B.push({x,y,w,d,floors:city?fh:0,h,taper:prof.taper,seed:sd,crown,crownH,pylon,rock});
-  B.push({x:x-sx*w*.10,y:y-(y>0?d*.16:-d*.16),w:w*.58,d:d*.58,floors:city?Math.max(3,Math.round(fh*.38)):0,z0:h*.62,h,taper:Math.max(.5,prof.taper-.08),seed:sd,part:1,order:-2,pylon,rock}); // stepped upper tier
+  if(!city){ // mountain cluster: main peak + boulder shoulders + foothill
+   const mw=kind==='plain'?w*2.3:w*4.4,md=kind==='plain'?d*2.1:d*3.8,sx=i%2?1:-1;
+   B.push({x,y,w:mw*1.25,d:md*1.25,h:h*.30,seed:sd,part:1,order:2,rock:1,terrain:'boulder'}); // foothill
+   B.push({x:x+sx*mw*.55,y:y-md*.10,w:mw*.52,d:md*.55,h:h*.46,seed:sd+3,part:1,order:1,rock:1,terrain:'boulder'}); // boulder shoulder
+   B.push({x:x-sx*mw*.48,y:y+md*.14,w:mw*.40,d:md*.44,h:h*.34,seed:sd+5,part:1,order:1,rock:1,terrain:'rock'}); // rock shoulder
+   B.push({x,y,w:mw,d:md,h,seed:sd,rock:1,terrain:'mountain'}); // main mountain peak
+   return}
+  // v91 3D RECREATION of the background building: podium / annex / main /
+  // stepped tier, same background facade skin on every part, fixed build.
+  B.push({x,y,w:w*1.18,d:d*1.18,floors:3,h:Math.min(9.9,h*.18),taper:.96,seed:sd,part:1,order:2}); // podium
+  const sx=i%2?1:-1;
+  B.push({x:x+sx*w*.62,y:y-d*.08,w:w*.42,d:d*.72,floors:Math.max(3,Math.round(fh*.52)),h:h*.52,taper:Math.min(.94,prof.taper+.12),seed:sd,part:1,order:1});
+  B.push({x,y,w,d,floors:fh,h,taper:prof.taper,seed:sd,crown,crownH});
+  B.push({x:x-sx*w*.10,y:y-(y>0?d*.16:-d*.16),w:w*.58,d:d*.58,floors:Math.max(3,Math.round(fh*.38)),z0:h*.62,h,taper:Math.max(.5,prof.taper-.08),seed:sd,part:1,order:-2}); // stepped upper tier
  });
- // SOLID in-arena structures: corner towers/pillars + side walls with a
- // centre gap. Same boxes are drawn and collided, so what you see is
- // exactly what blocks you and the monsters. Fixed per background too.
- const th=city?5*3.3+1.2:kind==='plain'?11:14; // corner towers: 5 floors x 3.3m + parapet = 17.7m
+ // SOLID in-arena structures, spread over the bigger 128x160m space.
+ // City: corner towers + walls. Non-city: solid boulders + rock ridges in
+ // the same spots -- same boxes drawn and collided, no walking through.
+ const th=city?5*3.3+1.2:kind==='plain'?12:15;
  for(const sx of[-1,1])for(const sy of[-1,1])
-  B.push({x:sx*40,y:sy*50,w:9,d:9,floors:5,h:th+(sx*sy>0?3.3:0),taper:Math.max(.55,prof.taper),seed:bi*100+sx*sy*7+53,solid:1,rock:kind==='plain'?1:0,pylon:(kind==='station'||kind==='space')?1:0,crown:prof.crowns[(sx*sy>0?1:0)%prof.crowns.length],crownH:Math.min(4,prof.crownH[0]+1)});
- for(const sx of[-1,1])for(const wy of[-30,0,30])B.push({x:sx*30,y:wy,w:1.2,d:16,h:3.1,taper:1,seed:bi*100+sx*wy+61,solid:1,wall:1});
-  for(const sy of[-1,1])for(const wx of[-22,22])B.push({x:wx,y:sy*40,w:16,d:1.2,h:3.1,taper:1,seed:bi*100+sy*wx+69,solid:1,wall:1});
- for(const b of strikeBoxes(LEVEL))B.push(b); // fixed map cover for this background
+  if(city)B.push({x:sx*54,y:sy*67,w:9,d:9,floors:5,h:th+(sx*sy>0?3.3:0),taper:Math.max(.55,prof.taper),seed:bi*100+sx*sy*7+53,solid:1,crown:prof.crowns[(sx*sy>0?1:0)%prof.crowns.length],crownH:Math.min(4,prof.crownH[0]+1)});
+  else B.push({x:sx*54,y:sy*67,w:12,d:12,h:th+(sx*sy>0?3:0),seed:bi*100+sx*sy*7+53,solid:1,rock:1,terrain:'boulder'});
+ for(const sx of[-1,1])for(const wy of[-40,0,40])B.push(city?{x:sx*40,y:wy,w:1.2,d:21,h:3.1,taper:1,seed:bi*100+sx*wy+61,solid:1,wall:1}
+  :{x:sx*40,y:wy,w:3.2,d:21,h:4.2,seed:bi*100+sx*wy+61,solid:1,rock:1,terrain:'rockwall'});
+ for(const sy of[-1,1])for(const wx of[-30,30])B.push(city?{x:wx,y:sy*54,w:21,d:1.2,h:3.1,taper:1,seed:bi*100+sy*wx+69,solid:1,wall:1}
+  :{x:wx,y:sy*54,w:21,d:3.2,h:4.2,seed:bi*100+sy*wx+69,solid:1,rock:1,terrain:'rockwall'});
+ for(const b of strikeBoxes(LEVEL))B.push(city?b:Object.assign({},b,{rock:1,terrain:'boulder'})); // map cover = boulders off-city
  _boxCache[_ck]=B;return B}
 function solidBoxes(){return worldBoxes(bgOf(LEVEL).kind).filter(b=>b.solid)}
 function circleHitsBox(x,y,r,b){const cx=Math.max(b.x-b.w/2,Math.min(b.x+b.w/2,x)),
@@ -1782,7 +1790,7 @@ function drawCrown(b,T,pal,t,tex,dist,bob){
   ctx.beginPath();ctx.ellipse(cx,baseY,halfW*.92,ch,0,Math.PI,b.crown==='ring'?7:0);ctx.stroke();
   ctx.restore();ctx.globalAlpha=1;return}
  ctx.save();path();ctx.clip();
- if(tex&&tex.complete&&tex.naturalWidth&&dist<98)
+ if(tex&&tex.complete&&tex.naturalWidth&&dist<165)
   ctx.drawImage(tex,hash(b.seed*11,7)*256,0,256,512,cx-halfW,topY,halfW*2,ch+2);
  else{ctx.fillStyle=pal[2];ctx.fillRect(cx-halfW,topY,halfW*2,ch+2)}
  const g=ctx.createLinearGradient(cx-halfW,0,cx+halfW,0); // cylindrical form shading
@@ -1803,8 +1811,80 @@ function viewFx(w){ // reflection/shadow/light follow the USER: facing the sun =
  const sp=Math.hypot(P.vx||0,P.vy||0);
  const strafe=(P.vx||0)*Math.cos(P.yaw)+(P.vy||0)*Math.sin(P.yaw); // sideways speed in view space
  return{rel,face,sp,strafe,shadow:.68+.62*face,refl:.45+1.35*face,light:.78+.46*face}}
+
+// v93 TERRAIN: faceted rock / boulder / mountain / rock-ridge formations
+// replacing buildings on non-city backgrounds. Irregular projected rings
+// (base -> mid -> peak) wrapped in the ONE created rock-cliff skin
+// (tex-bg-plain), tinted by each world's palette, sun-shaded per facet,
+// opaque, with cast shadow + contact AO. Fixed seed = same formation
+// every visit; collision footprint is the box it replaces.
+function drawTerrain3D(b,pal,t){
+ const dx=b.x-P.x,dy=b.y-P.y,dist=Math.hypot(dx,dy);if(dist>185||(b.strike&&dist>105))return;
+ const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),ry=-dx*sy+dy*cy,rx=dx*cy+dy*sy;
+ if(ry<-14||Math.abs(rx)>ry*2.6+34)return;
+ const hw=b.w/2,hd=b.d/2,bob=b.float?Math.sin(t*.7+b.seed)*.8+Math.sin(t*1.7+b.seed*3)*.18:envTremble(b.x,b.y,t);
+ const w=bgOf(LEVEL),vf=viewFx(w),tex=BLD_TEX['ALIEN PLAIN'];
+ const useTex=tex&&tex.complete&&tex.naturalWidth&&dist<170;
+ if(!b.float&&!b.part&&dist<120&&PERF.level<3){ // cast shadow + contact AO
+  const sl=b.h*(1.35-w.sunElev)*.55*(0.85+.35*vf.face);
+  const ox=-Math.sin(w.sunAngle)*sl,oy=Math.cos(w.sunAngle)*sl*.55;
+  const sp=[project(b.x-hw,b.y-hd,0),project(b.x+hw,b.y-hd,0),project(b.x+hw+ox,b.y+hd+oy,0),project(b.x-hw+ox,b.y+hd+oy,0)];
+  if(sp.every(Boolean))quad(sp,'#06070c',Math.min(.55,Math.max(0,.40-dist/320)*vf.shadow)*(PERF.level===2?.6:1));
+  const ao=[project(b.x-hw*1.18,b.y-hd*1.18,0),project(b.x+hw*1.18,b.y-hd*1.18,0),project(b.x+hw*1.18,b.y+hd*1.18,0),project(b.x-hw*1.18,b.y+hd*1.18,0)];
+  if(ao.every(Boolean))quad(ao,'#05060a',.34*(0.8+.4*vf.face))}
+ const shade=(pts,ang,top)=>{ // sun facet shading + palette tint + dark base
+  const dot=Math.cos(ang-w.sunAngle);
+  if(dot>0)quad(pts,'rgba(255,'+Math.round(215+30*w.sunWarm)+','+Math.round(190-60*w.sunWarm)+',1)',Math.min(.34,dot*.24*vf.light));
+  else quad(pts,'#04060e',Math.min(.58,-dot*.46*vf.shadow));
+  quad(pts,pal[1],.16);quad(pts,'#01030a',.20);
+  const hz=Math.min(.30,dist/360*w.fog);if(hz>.02)quad(pts,'rgb('+w.haze+')',hz);
+  ctx.save();ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.55)';
+  ctx.lineWidth=Math.max(.8,60/Math.max(9,dist)*DPR);
+  ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke();ctx.restore()};
+ const face=(pts,ang,seedOff)=>{if(!pts.every(Boolean))return;
+  if(useTex)texQuad(tex,pts,hash(b.seed*3+seedOff,5)*256,hash(b.seed+seedOff,9)*192,256,320,1); // opaque rock skin
+  else quad(pts,pal[0],1);
+  if(dist<110&&PERF.level<3&&TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth){
+   ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.42;
+   texQuad(TEX_DETAIL_GROUND,pts,hash(b.seed*17+seedOff,9)*256,hash(b.seed+seedOff,4)*256,256,256,1);ctx.restore()}
+  shade(pts,ang)};
+ if(b.terrain==='rockwall'){ // jagged rock ridge along the long axis
+  const horiz=b.w>=b.d,L=(horiz?b.w:b.d)/2,T=(horiz?b.d:b.w)/2,SEG=6;
+  const pt=(u,side,z)=>horiz?project(b.x+u,b.y+side,z+bob):project(b.x+side,b.y+u,z+bob);
+  for(let i=0;i<SEG;i++){const u0=-L+2*L*i/SEG,u1=-L+2*L*(i+1)/SEG;
+   const h0=b.h*(.62+.55*hash(b.seed+i*3,7)),h1=b.h*(.62+.55*hash(b.seed+(i+1)*3,7));
+   for(const side of[-1,1]){ // both flanks; far flank mostly hidden by near
+    face([pt(u0,side*T,0),pt(u1,side*T,0),pt(u1,side*T*.16,h1),pt(u0,side*T*.16,h0)],
+     Math.atan2(side*(horiz?1:0),side*(horiz?0:1))+ (horiz?Math.PI/2:0),i*2+(side>0?1:0))}}
+  return}
+ const N=b.terrain==='mountain'?9:8,off=hash(b.seed,13)*6.28;
+ const levels=b.terrain==='mountain'?[[0,1],[.34,.74],[.62,.46],[.84,.22]]:[[0,1],[.42,.84],[.74,.50]];
+ const rings=levels.map(([zf,rf],li)=>{const pts=[];
+  for(let i=0;i<N;i++){const a=off+i/N*6.283+li*.16;
+   const jr=rf*(0.80+.38*hash(b.seed+i*7+li*31,3));
+   pts.push({p:project(b.x+Math.cos(a)*hw*jr,b.y+Math.sin(a)*hd*jr,b.h*zf+bob+(b.z0||0)),a})}
+  return pts});
+ // draw far facets first so near rock overlaps correctly
+ const facets=[];
+ for(let li=0;li<rings.length-1;li++)for(let i=0;i<N;i++){const j=(i+1)%N;
+  const A=rings[li][i],B2=rings[li][j],C=rings[li+1][j],D=rings[li+1][i];
+  if([A.p,B2.p,C.p,D.p].every(Boolean))
+   facets.push({pts:[A.p,B2.p,C.p,D.p],ang:(A.a+B2.a)/2,seed:li*17+i,
+    d:Math.hypot(b.x+Math.cos(A.a)*hw-P.x,b.y+Math.sin(A.a)*hd-P.y)})}
+ const peak={p:project(b.x+(hash(b.seed,21)-.5)*hw*.3,b.y+(hash(b.seed,23)-.5)*hd*.3,b.h+bob+(b.z0||0))};
+ const top=rings[rings.length-1];
+ for(let i=0;i<N;i++){const j=(i+1)%N,A=top[i],B2=top[j];
+  if(A.p&&B2.p&&peak.p)facets.push({pts:[A.p,B2.p,peak.p],ang:(A.a+B2.a)/2,seed:91+i,
+   d:Math.hypot(b.x+Math.cos(A.a)*hw*.3-P.x,b.y+Math.sin(A.a)*hd*.3-P.y)})}
+ facets.sort((a,b2)=>b2.d-a.d);
+ for(const f of facets)face(f.pts,f.ang,f.seed);
+ if(b.float){const tip=project(b.x,b.y,b.h+1+bob); // floating asteroid glint
+  if(tip){ctx.globalAlpha=.4+.4*Math.sin(t*3+b.seed*7);ctx.fillStyle=pal[4];
+   ctx.beginPath();ctx.arc(tip.x,tip.y,Math.max(1.4,50/Math.max(8,dist)*DPR),0,7);ctx.fill();ctx.globalAlpha=1}}
+}
 function drawBox3D(b,pal,t,tex){
- const dx=b.x-P.x,dy=b.y-P.y,dist=Math.hypot(dx,dy);if(dist>105||(b.strike&&dist>76))return;
+ if(b.terrain)return drawTerrain3D(b,pal,t); // v93 rocks/boulders/mountains off-city
+ const dx=b.x-P.x,dy=b.y-P.y,dist=Math.hypot(dx,dy);if(dist>185||(b.strike&&dist>105))return; // v93 bigger space: skyline visible from spawn
  const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),ry=-dx*sy+dy*cy,rx=dx*cy+dy*sy;
  if(ry<-10||Math.abs(rx)>ry*2.4+26)return; // behind / off-axis cull
  const hw=b.w/2,hd=b.d/2,tp=b.taper==null?.92:b.taper;
@@ -1832,12 +1912,12 @@ function drawBox3D(b,pal,t,tex){
   const pts=[B[a],B[bb],T[bb],T[a]];if(!pts.every(Boolean))continue;
   const _map=b.strike?strikeMapOf(LEVEL):null;
   const faceTex=b.strike?TEX_DETAIL_MATERIAL:tex; // map cover = original concrete/metal/sandstone material, not window facade
-  const useTex=faceTex&&faceTex.complete&&faceTex.naturalWidth&&dist<98;
+  const useTex=faceTex&&faceTex.complete&&faceTex.naturalWidth&&dist<165;
   if(useTex){ // photo texture wrapped on the face, seed-varied crop
    const sh=Math.min(512,Math.max(160,b.h*17)),sx=hash(b.seed*3+a*7,5)*256;
     texQuad(faceTex,pts,sx,512-sh,256,sh,1); // v90 OPAQUE building face, never see-through
     if(b.strike)quad(pts,_map.mat,.34); // per-map material tint: urban concrete / desert sandstone / neon metal
-    if(dist<94&&PERF.level<3){const _dt=b.strike?TEX_DETAIL_GROUND:(b.rock||b.wall?TEX_DETAIL_MATERIAL:TEX_DETAIL_FACADE); // generated grime/panel/rock detail over photo wrap
+    if(dist<150&&PERF.level<3){const _dt=b.strike?TEX_DETAIL_GROUND:(b.rock||b.wall?TEX_DETAIL_MATERIAL:TEX_DETAIL_FACADE); // generated grime/panel/rock detail over photo wrap
      if(_dt.complete&&_dt.naturalWidth){ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=b.part?.22:.48; // part skin = background facade, detail only faint
       texQuad(_dt,pts,(hash(b.seed*17+a*11,9)*256),hash(b.seed+a,4)*256,256,256,1);
       ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=b.part?.30:.64;
@@ -1938,7 +2018,7 @@ function drawBox3D(b,pal,t,tex){
      ctx.fillStyle='rgba(24,28,34,.92)';ctx.fillRect(cx-cs/2,cy-cs*.72,cs,cs*.72);
      ctx.fillStyle='rgba(255,244,220,.28)';ctx.fillRect(cx-cs/2,cy-cs*.72,cs,cs*.16);
      ctx.strokeStyle=_map2.trim;ctx.globalAlpha=.7;ctx.strokeRect(cx-cs/2,cy-cs*.72,cs,cs*.72);ctx.globalAlpha=1}}
-   if(dist<94&&PERF.level<3&&TEX_DETAIL_MATERIAL.complete&&TEX_DETAIL_MATERIAL.naturalWidth){
+   if(dist<150&&PERF.level<3&&TEX_DETAIL_MATERIAL.complete&&TEX_DETAIL_MATERIAL.naturalWidth){
     ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.50;
     texQuad(TEX_DETAIL_MATERIAL,T,hash(b.seed*29,3)*256,hash(b.seed,13)*256,256,256,1);ctx.restore()}
    quad(T,'rgba(255,240,210,1)',.05+.07*bgOf(LEVEL).sunElev)} // darker roof
@@ -1982,7 +2062,7 @@ function drawWaterScenery(t){ // v90 photoreal generated lakes/ponds/rivers + re
    ctx.globalAlpha=.35+.55*Math.max(0,Math.sin(t*3.2+k*2.4+pi));ctx.fillStyle='#ffffff';
    ctx.beginPath();ctx.ellipse(c.x+Math.sin(t*2+k)*rr*.3,c.y,Math.max(1,rr*.16),Math.max(.6,rr*.045),0,0,7);ctx.fill();ctx.restore()}}
  // LAKES: two large lakes beyond the arena edges, animated shore waves
- for(const[lx,ly,lw,ld]of[[-86,-34,34,58],[54,-8,36,66],[-30,72,72,30]]){
+ for(const[lx,ly,lw,ld]of[[-114,-44,40,74],[74,-10,42,84],[-40,94,90,36]]){
   const rows=PERF.level>=2?4:7,lcols=PERF.level>=2?3:5;
   for(let r=0;r<rows;r++){const y0=ly+ld*r/rows,y1=ly+ld*(r+1)/rows;
    const wave=Math.sin(t*1.25+r*1.1+lx)*.5+.5;
@@ -1996,9 +2076,9 @@ function drawWaterScenery(t){ // v90 photoreal generated lakes/ponds/rivers + re
   const foam=.35+.3*Math.sin(t*1.9+lx);
   for(let x=lx;x<lx+lw;x+=4)groundStrip(x,ly+Math.sin(t*1.9+x*.4)*.5,4,.55,'#eaf8ff',foam*.55)}
  // RIVERS: flowing channels crossing the scenery, current dashes move downstream
- const rivers=[[[-48,-58],[-34,-34],[-38,-8],[-26,18],[-34,44],[-24,62]],
-               [[46,-60],[34,-36],[40,-12],[30,14],[38,40],[28,62]],
-               [[-48,28],[-24,24],[0,30],[24,24],[48,30]]];
+ const rivers=[[[-62,-78],[-44,-46],[-50,-10],[-34,24],[-44,58],[-32,80]],
+               [[60,-80],[44,-48],[52,-16],[40,18],[50,54],[38,80]],
+               [[-64,36],[-32,31],[0,39],[32,31],[64,39]]];
  for(let ri=0;ri<rivers.length;ri++){const path=rivers[ri],rw=ri===2?3.4:4.6;
   for(let i=0;i<path.length-1;i++){const[x0,y0]=path[i],[x1,y1]=path[i+1];
    const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy),nx=-dy/len*rw/2,ny=dx/len*rw/2;
@@ -2027,15 +2107,15 @@ function drawWorld3D(t){
  const bg=bgOf(LEVEL),kind=bg.kind,pal=bg.pal,city=kind==='city'||kind==='spire'||kind==='canyon';
  // --- ground surface detail: streets / deck plates / perimeter glow ---
  if(city){ // asphalt streets flanking the arena + dashed centre lines
-  for(const sx of[-1,1]){for(let y=-96;y<96;y+=7)groundStrip(sx*52-3,y,6,7.2,pal[0],.62);
-   for(let y=-94;y<96;y+=4)groundStrip(sx*52-.14,y,.28,2,bg.accent,.85)}
-  if(PERF.level<2)for(let gx=-48;gx<=48;gx+=8)for(let y=-60;y<60;y+=14)
+  for(const sx of[-1,1]){for(let y=-128;y<128;y+=7)groundStrip(sx*69-3,y,6,7.2,pal[0],.62);
+   for(let y=-126;y<128;y+=4)groundStrip(sx*69-.14,y,.28,2,bg.accent,.85)}
+  if(PERF.level<2)for(let gx=-64;gx<=64;gx+=8)for(let y=-80;y<80;y+=14)
    groundStrip(gx-.07,y,.14,14.2,bg.accent,.30); // faint city grid
  }else if(kind==='space'||kind==='station'){ // metal deck plates + glowing seams
-  if(PERF.level<2){for(let gx=-48;gx<=48;gx+=6)for(let y=-60;y<60;y+=14)groundStrip(gx-.08,y,.16,14.2,bg.accent,.42);
-   for(let gy=-60;gy<=60;gy+=6)for(let x=-49;x<49;x+=14)groundStrip(x,gy-.08,14.2,.16,bg.accent,.42)}
+  if(PERF.level<2){for(let gx=-64;gx<=64;gx+=6)for(let y=-80;y<80;y+=14)groundStrip(gx-.08,y,.16,14.2,bg.accent,.42);
+   for(let gy=-80;gy<=80;gy+=6)for(let x=-65;x<65;x+=14)groundStrip(x,gy-.08,14.2,.16,bg.accent,.42)}
  }else if(kind==='plain'){ // scattered flat rock slabs
-  for(let i=0;i<34;i++){const x=(hash(i,3)-.5)*132,y=(hash(i,7)-.5)*164;
+  for(let i=0;i<44;i++){const x=(hash(i,3)-.5)*176,y=(hash(i,7)-.5)*218;
    if(Math.abs(x)<8&&Math.abs(y)<10)continue;groundStrip(x,y,1.6+hash(i,9)*2.6,1.2+hash(i,11)*2,'#5d4630',.55)}
  }
  // glowing arena perimeter (all worlds): reads as the play boundary
@@ -2044,14 +2124,14 @@ function drawWorld3D(t){
  // v80 original map ground processing: painted lanes, spawn pad, enemy
  // gate, centre ring -- Bullet Force-style map readability, original art.
  {const _map=strikeMapOf(LEVEL);
-  groundStrip(-8,-20,16,13,'rgba(35,120,220,1)',.16); // user spawn pad (south)
-  groundStrip(-8,48,16,9,'rgba(220,55,45,1)',.20); // giant bot gate (north)
-  for(let y=-58;y<60;y+=4)groundStrip(-.16,y,.32,2.2,_map.lane,.55);
-  for(let x=-46;x<48;x+=4)groundStrip(x,-.16,2.2,.32,_map.lane,.38);
-  for(const sx of[-1,1])for(let y=-58;y<60;y+=8)groundStrip(sx*22-.12,y,.24,3.4,_map.trim,.42);
-  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;groundStrip(Math.cos(a)*10-1.4,Math.sin(a)*10-1.4,2.8,2.8,_map.trim,.6)}
-  for(const[cx,cy]of[[-43,-54],[43,-54],[-43,54],[43,54]])groundStrip(cx-2.2,cy-2.2,4.4,4.4,_map.trim,.5)}
- if(PERF.level<2){const _vf=viewFx(bg);for(const b of worldBoxes(kind)){if(b.solid||b.part||Math.abs(b.x-P.x)>105)continue; // wet-ground reflections: shift against your movement, flare facing the sun
+  groundStrip(-11,-28,22,18,'rgba(35,120,220,1)',.16); // user spawn pad (south)
+  groundStrip(-11,64,22,12,'rgba(220,55,45,1)',.20); // giant bot gate (north)
+  for(let y=-78;y<80;y+=4)groundStrip(-.16,y,.32,2.2,_map.lane,.55);
+  for(let x=-62;x<64;x+=4)groundStrip(x,-.16,2.2,.32,_map.lane,.38);
+  for(const sx of[-1,1])for(let y=-78;y<80;y+=8)groundStrip(sx*30-.12,y,.24,3.4,_map.trim,.42);
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;groundStrip(Math.cos(a)*13-1.4,Math.sin(a)*13-1.4,2.8,2.8,_map.trim,.6)}
+  for(const[cx,cy]of[[-58,-73],[58,-73],[-58,73],[58,73]])groundStrip(cx-2.2,cy-2.2,4.4,4.4,_map.trim,.5)}
+ if(PERF.level<2){const _vf=viewFx(bg);for(const b of worldBoxes(kind)){if(b.solid||b.part||Math.abs(b.x-P.x)>185)continue; // wet-ground reflections: shift against your movement, flare facing the sun
   const _ra=Math.min(.34,(city||kind==='station'||kind==='space'?.15:.07)*_vf.refl),_rl=Math.min(24,(6+b.h*.28)*(.75+.55*_vf.face));
   const _par=Math.max(-3,Math.min(3,-(P.x-b.x)*.055-_vf.strafe*.35)); // reflection parallax as you strafe/walk
   groundStrip(b.x+_par-b.w*.34,b.y-b.d/2-_rl,b.w*.68,_rl,bg.accent,_ra);
@@ -2066,16 +2146,18 @@ function drawWorld3D(t){
   ctx.strokeStyle=bg.accent;ctx.globalAlpha=.75;ctx.lineWidth=Math.max(2,3*DPR);
   ctx.beginPath();let started=false;
   for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;
-   const p=project(Math.cos(a)*60,6+Math.sin(a)*60,24+Math.sin(a*2+t*.15)*1.5);
+   const p=project(Math.cos(a)*80,8+Math.sin(a)*80,30+Math.sin(a*2+t*.15)*1.5);
    if(!p){started=false;continue}if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y)}
   ctx.stroke();ctx.globalAlpha=1;
-  for(let i=0;i<6;i++){const a=t*.05+i*1.047; // slow floating blocks
-   drawBox3D({x:Math.cos(a)*44,y:4+Math.sin(a)*44,w:2.6,d:2.6,h:2.6,taper:1,seed:i+99,float:1},pal,t,bldTex(bg))}}
+  for(let i=0;i<6;i++){const a=t*.05+i*1.047; // slow floating asteroid boulders
+   drawBox3D({x:Math.cos(a)*58,y:5+Math.sin(a)*58,w:4.2,d:4.2,h:3.6,seed:i+99,float:1,rock:1,terrain:'boulder'},pal,t)}}
  // --- near 3D props: crates, barriers, light poles at the arena edge ---
  const propPal=pal;
- for(let i=0;i<14;i++){const sx=i%2?1:-1,y=-52+Math.floor(i/2)*17;
-  drawBox3D({x:sx*45.5,y,w:2.2,d:2.2,h:2.2,taper:1,seed:i+7,wall:0},propPal,t,bldTex(bg));
-  drawBox3D({x:sx*45.5,y:y+4.5,w:.45,d:.45,h:8.5,taper:.8,seed:i+21,pylon:1},propPal,t)}
+ for(let i=0;i<14;i++){const sx=i%2?1:-1,y=-70+Math.floor(i/2)*23;
+  if(city){drawBox3D({x:sx*61.5,y,w:2.2,d:2.2,h:2.2,taper:1,seed:i+7,wall:0},propPal,t,bldTex(bg));
+   drawBox3D({x:sx*61.5,y:y+5.5,w:.45,d:.45,h:8.5,taper:.8,seed:i+21,pylon:1},propPal,t)}
+  else{drawBox3D({x:sx*61.5,y,w:3.6,d:3.6,h:3.1,seed:i+7,rock:1,terrain:'boulder'},propPal,t);
+   drawBox3D({x:sx*61.5,y:y+5.5,w:2.6,d:2.6,h:9.5,seed:i+21,rock:1,terrain:'mountain'},propPal,t)}} // rock spires off-city
 }
 function drawBuildingOccluders(t){ // v90 buildings OPAQUE: any building nearer than the enemy is redrawn over it -- no see-through enemy behind walls/towers
  const bg=bgOf(LEVEL),kind=bg.kind;let md=1e9;
@@ -2176,7 +2258,7 @@ function drawWorldAnim(t){ // drones / searchlights / hologram rings, perf-guard
    ctx.globalAlpha=.10+hash(i,13)*.22;ctx.fillStyle='#ffe9c4';ctx.beginPath();ctx.arc(mx2,my2,ms,0,7);ctx.fill()}
   ctx.restore()}
  if(ENV_ANIM.complete&&ENV_ANIM.naturalWidth){ // +25 generated environment animations, world-anchored, far-to-near
-  const props=[[0,-36,36,10,0,.75],[1,30,20,5,0,1.45],[2,-28,-20,8,0,.72],[3,36,-30,7,2,1.55],[4,20,46,7,6,1.2],[0,42,52,11,0,.75],[1,-40,-36,5,0,1.45],[2,32,60,8,0,.72],[3,-38,8,7,2,1.55],[4,-22,58,7,7,1.2]];
+  const props=[[0,-47,47,10,0,.75],[1,39,26,5,0,1.45],[2,-36,-26,8,0,.72],[3,47,-39,7,2,1.55],[4,26,60,7,6,1.2],[0,55,67,11,0,.75],[1,-52,-47,5,0,1.45],[2,42,74,8,0,.72],[3,-49,10,7,2,1.55],[4,-29,72,7,7,1.2]];
   const show=PERF.level===0?props.length:PERF.level===1?7:4;
   const sorted=props.slice(0,show).map((q,i)=>({q,i,d:Math.hypot(q[1]-P.x,q[2]-P.y)})).sort((a,b)=>b.d-a.d);
   const cw=ENV_ANIM.naturalWidth/5,ch=ENV_ANIM.naturalHeight/5;
@@ -2191,7 +2273,7 @@ function drawWorldAnim(t){ // drones / searchlights / hologram rings, perf-guard
    if(fr>.02&&fi<row*5+4){dF(fi+1,1);dF(fi,1-fr)}else dF(fi,1);
    ctx.restore()}}
  if(levelNextAt&&FX360.complete&&FX360.naturalWidth){ // generated portal ring opens for the next world
-  const pp=project(0,32,6);
+  const pp=project(0,44,6);
   if(pp){const cw=FX360.naturalWidth/5,ch=FX360.naturalHeight/5;
    const col=Math.min(4,Math.floor(Math.max(0,2.6-(levelNextAt-t))/2.6*5)),ps=Math.min(W,H)*.42;
    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.9;
@@ -2510,14 +2592,14 @@ function draw(){const t=performance.now()/1000;
  // COD-CLEAN MAP: dark tactical square, grid, cover blocks, white player
  // arrow + view cone, ONE red diamond = giant bot trooper. No clutter.
  const mm=document.getElementById('minimap').getContext('2d');
- const mx=x=>8+(x+50)/100*116,my=y=>6+(62-y)/124*120; // 96x120m arena
+ const mx=x=>8+(x+66)/132*116,my=y=>6+(82-y)/164*120; // 128x160m arena
  mm.fillStyle='rgba(10,15,20,.92)';mm.fillRect(0,0,132,132);
  mm.strokeStyle='rgba(255,255,255,.10)';mm.lineWidth=1;
  for(let g=0;g<=4;g++){mm.beginPath();mm.moveTo(8+g*29,6);mm.lineTo(8+g*29,126);mm.stroke();
   mm.beginPath();mm.moveTo(8,6+g*30);mm.lineTo(124,6+g*30);mm.stroke()}
- mm.strokeStyle='rgba(255,255,255,.4)';mm.strokeRect(mx(YARD.x0),my(YARD.y1),(YARD.x1-YARD.x0)/100*116,(YARD.y1-YARD.y0)/124*120);
+ mm.strokeStyle='rgba(255,255,255,.4)';mm.strokeRect(mx(YARD.x0),my(YARD.y1),(YARD.x1-YARD.x0)/132*116,(YARD.y1-YARD.y0)/164*120);
  mm.fillStyle='rgba(220,230,240,.42)';
- for(const b of strikeBoxes(LEVEL))mm.fillRect(mx(b.x-b.w/2),my(b.y+b.d/2),Math.max(1,b.w/100*116),Math.max(1,b.d/124*120));
+ for(const b of strikeBoxes(LEVEL))mm.fillRect(mx(b.x-b.w/2),my(b.y+b.d/2),Math.max(1,b.w/132*116),Math.max(1,b.d/164*120));
  const px2=mx(P.x),py2=my(P.y);
  mm.fillStyle='rgba(255,255,255,.16)';mm.beginPath();mm.moveTo(px2,py2);
  mm.arc(px2,py2,18,-P.yaw-Math.PI/2-.5,-P.yaw-Math.PI/2+.5);mm.closePath();mm.fill();
