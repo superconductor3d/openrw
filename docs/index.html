@@ -249,6 +249,45 @@ const AIAnim={pose:0,vel:0,blend(target,dt,stiff){stiff=stiff||90;
   this.vel+=acc*dt;this.pose+=this.vel*dt;
   if(Math.abs(target-this.pose)<.001&&Math.abs(this.vel)<.01){this.pose=target;this.vel=0}
   return this.pose}};
+
+// ===== TEST ONLY (?3d=1): 2D photo -> pseudo-3D realism prototype =====
+// Generative-AI-style code, NOT a true 3D engine: depth is estimated from
+// image position/alpha, sprites are strip-warped for perspective, cached
+// silhouette masks carry normal-style sun/rim lighting, sky/ground get
+// parallax + distance shading. Flag OFF = byte-identical stable rendering.
+// Rollback: remove ?3d=1, or stay on ai-realism-v1 (live). This branch only.
+const TEST3D=new URLSearchParams(location.search).get('3d')==='1';
+window.__test3d=TEST3D;
+if(TEST3D){const b=document.createElement('div');b.textContent='3D TEST';
+ b.style.cssText='position:absolute;top:44px;right:14px;z-index:9;font:800 11px monospace;color:#8ef3ff;text-shadow:0 1px 3px #000;pointer-events:none';
+ document.body.appendChild(b)}
+const _litCache=new Map();
+function litMask(img,sx,sy,sw,sh){ // cached silhouette with baked sun gradient (normal-light approx)
+ const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy);
+ if(_litCache.has(key))return _litCache.get(key);
+ if(_litCache.size>90)_litCache.clear();
+ const c=document.createElement('canvas');c.width=192;c.height=192;
+ const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
+ g.globalCompositeOperation='source-in';
+ const gr=g.createLinearGradient(0,0,192,192); // sun upper-left, shade lower-right
+ gr.addColorStop(0,'rgba(255,214,160,.85)');gr.addColorStop(.45,'rgba(255,255,255,0)');
+ gr.addColorStop(1,'rgba(10,16,34,.9)');g.fillStyle=gr;g.fillRect(0,0,192,192);
+ _litCache.set(key,c);return c}
+// Strip-warped sprite: each horizontal slice scaled/shifted by its height
+// (nearer slices larger, top recedes), parallax from look velocity, then
+// the lit mask composited in 'overlay' for form shading. depth 0..1.
+function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth){
+ if(!TEST3D){ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);return}
+ const strips=(typeof PERF!=='undefined'&&PERF.level>=2)?10:18;
+ const par=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)) :0)*w*.012*depth;
+ for(let i=0;i<strips;i++){const v=i/strips; // 0 top .. 1 bottom
+  const persp=1+(v-.55)*.10*depth; // perspective: base nearer/bigger
+  const dw=w*persp,dx=x+(w-dw)/2+par*(v-.4)+Math.sin(v*3.1)*w*.004*depth;
+  ctx.drawImage(img,sx,sy+sh*v,sw,sh/strips+1,dx,y+h*v,dw,h/strips+1)}
+ const a=ctx.globalAlpha;ctx.globalCompositeOperation='overlay';
+ ctx.globalAlpha=a*.38;ctx.drawImage(litMask(img,sx,sy,sw,sh),x,y,w,h);
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a}
+
 function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade adjacent frames
  if(!img.complete||!img.naturalWidth)return false;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
@@ -259,10 +298,10 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade a
  // frame fades OUT on top -- old way double-exposed both at full+partial
  // alpha, so brightness/ghosting pulsed every frame change. No drift/scale.
  if(fr>.02&&f1!==f0){ctx.globalAlpha=A;
-  ctx.drawImage(img,(f1%5)*cw,Math.floor(f1/5)*ch,cw,ch,x,y,w,h);
+  drawSprite3D(img,(f1%5)*cw,Math.floor(f1/5)*ch,cw,ch,x,y,w,h,.9);
   ctx.globalAlpha=A*(1-fr)}
  else ctx.globalAlpha=A;
- ctx.drawImage(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x,y,w,h);
+ drawSprite3D(img,(f0%5)*cw,Math.floor(f0/5)*ch,cw,ch,x,y,w,h,.9);
  ctx.restore();return true}
 // 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
 // Library total: 27 original scenery + 75 new scenery = 102 scenery, +25 interior = 127.
@@ -770,6 +809,10 @@ function drawGroundBands(fov){
    ctx.beginPath(); // fill the quad polygon in pattern space, not its bbox
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
    ctx.closePath();ctx.fill();
+   if(TEST3D){ // normal-light approx: sun-facing warm near, cool haze far + centre specular path
+    const dk=Math.min(1,ry0/46),warm=.10*(1-dk);
+    ctx.fillStyle='rgba(255,196,130,'+warm.toFixed(3)+')';ctx.fill();
+    ctx.fillStyle='rgba(70,84,104,'+(dk*.20).toFixed(3)+')';ctx.fill()}
    ctx.restore()}}}
 // --- ONE GIANT MONSTER: starts on the horizon, CHASES you slowly ---
 // Dead centre (x=0) far beyond the north edge (y=46, spawn is y=-9.5), 30m
@@ -837,24 +880,24 @@ function drawMonster(t){
    :MON.leap==='air'?5+Math.min(.999,(t-MON.leapT)/.95)*4.999
    :10+Math.min(.999,(t-MON.landT)/1.15)*4.999;
   const fi=Math.floor(lp),fr=lp-fi;
-  const dF=(i,a)=>{ctx.globalAlpha=alpha*a;ctx.drawImage(MONSTER_LEAPTURN,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)};
+  const dF=(i,a)=>{ctx.globalAlpha=alpha*a;drawSprite3D(MONSTER_LEAPTURN,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)};
   if(fr>.02&&fi<14){dF(fi+1,1);dF(fi,1-fr)}else dF(fi,1);ctx.globalAlpha=alpha} // true crossfade, no double-exposure pulse
  else if(leapFrame>=0&&MONSTER_LEAP.complete&&MONSTER_LEAP.naturalWidth){
   const cw=MONSTER_LEAP.naturalWidth/3,ch=MONSTER_LEAP.naturalHeight/2;
-  ctx.drawImage(MONSTER_LEAP,(leapFrame%3)*cw,Math.floor(leapFrame/3)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)}
+  drawSprite3D(MONSTER_LEAP,(leapFrame%3)*cw,Math.floor(leapFrame/3)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)}
  else if(walkOn){const sheet=walk25?MONSTER_WALK25:MONSTER_WALK,cols=walk25?5:4,rows=walk25?5:2,nF=walk25?25:8;
   const cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/rows;
   const ph=((MON.walkPhase%1)+1)%1*nF,fi=Math.floor(ph)%nF,fr=ph-Math.floor(ph);
-  const drawF=(i,a)=>{ctx.globalAlpha=alpha*a;ctx.drawImage(sheet,(i%cols)*cw,Math.floor(i/cols)*ch,cw,ch,-objW/2,-objH+dy,objW,objH)};
+  const drawF=(i,a)=>{ctx.globalAlpha=alpha*a;drawSprite3D(sheet,(i%cols)*cw,Math.floor(i/cols)*ch,cw,ch,-objW/2,-objH+dy,objW,objH,.65)};
   if(fr>.02){drawF((fi+1)%nF,1);drawF(fi,1-fr)}else drawF(fi,1);ctx.globalAlpha=alpha; // true crossfade
   if(ltReady&&MON.turnAmt>.16){const ta=Math.min(.85,(MON.turnAmt-.16)/.22*.85);
    const tcw=MONSTER_LEAPTURN.naturalWidth/5,tch=MONSTER_LEAPTURN.naturalHeight/5;
    const tp=((MON.walkPhase%1)+1)%1*5,ti=(MON.turnDir<0?15:20)+Math.floor(tp)%5,tfr=tp-Math.floor(tp);
    const ti2=(MON.turnDir<0?15:20)+(Math.floor(tp)+1)%5;
-   ctx.globalAlpha=alpha*ta;ctx.drawImage(MONSTER_LEAPTURN,(ti2%5)*tcw,Math.floor(ti2/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH);
-   ctx.globalAlpha=alpha*ta*(1-tfr);ctx.drawImage(MONSTER_LEAPTURN,(ti%5)*tcw,Math.floor(ti/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH);
+   ctx.globalAlpha=alpha*ta;drawSprite3D(MONSTER_LEAPTURN,(ti2%5)*tcw,Math.floor(ti2/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH,.65);
+   ctx.globalAlpha=alpha*ta*(1-tfr);drawSprite3D(MONSTER_LEAPTURN,(ti%5)*tcw,Math.floor(ti/5)*tch,tcw,tch,-objW/2,-objH+dy,objW,objH,.65);
    ctx.globalAlpha=alpha}} // turn frames crossfade, no frame pop
- else ctx.drawImage(MONSTER_IMG,-objW/2,-objH+dy,objW,objH);
+ else drawSprite3D(MONSTER_IMG,0,0,MONSTER_IMG.naturalWidth,MONSTER_IMG.naturalHeight,-objW/2,-objH+dy,objW,objH,.65);
  const flashA=Math.max(0,1-(t-MON.hitT)/.16);
  if(leapFrame<0&&flashA>0&&monsterTint()){ctx.globalAlpha=alpha*flashA*.55;
   ctx.drawImage(monTint,-objW/2,-objH+dy,objW,objH)} // hit flash, brief extra blit only
@@ -944,6 +987,13 @@ function drawYard(t){
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const horizonY=H/2+P.pitch*f; // matches project(): far ground line
  drawSky(fov,horizonY); // 1-2 blits of the baked 360 sky strip
+ if(TEST3D&&SPIRES.complete&&SPIRES.naturalWidth&&P.ads<.5){ // depth parallax layer
+  const ph=((P.yaw/(Math.PI*2))%1+1)%1,sw2=SPIRES.naturalWidth,sh2=SPIRES.naturalHeight;
+  const srcW2=sw2*fov/360;let sx2=((sw2*.5-ph*sw2*1.07-srcW2/2)%sw2+sw2)%sw2;
+  const dh=H*.34,dy2=horizonY-dh*.92;ctx.save();ctx.globalAlpha=.55;
+  let rem=srcW2,destX=0;while(rem>.01){const take=Math.min(rem,sw2-sx2);
+   ctx.drawImage(SPIRES,sx2,0,take,sh2,destX,dy2,take*(W/srcW2)+1,dh);
+   destX+=take*(W/srcW2);rem-=take;sx2=0}ctx.restore()}
  drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
  drawMonster(t); // giant on the horizon, behind nearer yard props
  // puddles
