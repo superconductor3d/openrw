@@ -261,8 +261,6 @@ const SNAP_DEF={
  crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
  ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
 
-const DETAIL1000=[];for(let i=0;i<10;i++)DETAIL1000.push(lazyImg('assets/detail1000-'+i+'.webp',3)) // tier3: interior-only, unreachable with house removed — never downloads (saves 1.66MB) // 10 atlases x 100 = 1000 detail photo variants
-const DETAIL2000=[];for(let i=0;i<10;i++)DETAIL2000.push(lazyImg('assets/detail2000-'+i+'.webp',3)) // 10 atlases x 200 = 2000 more variants, all placed inside house
 const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const GROUND=lazyImg('assets/ground-atlas3.webp',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 // v117 GENERATED REALISTIC GROUND-TEXTURE PHOTOS (2x2 atlas, 512px tiles):
@@ -277,7 +275,6 @@ function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='EMERALD MOON JUNGLE'||n==='RIVER SPIRE VALLEY'||n==='VINE RUIN CITY'||n==='CANOPY DOME CITY'||n==='PILLAR MOUNTAIN MIST'||n==='DATA TREE FOREST'||n==='DISC CANOPY CITY')return 3; // jungle bedrock/moss rock
  if(n==='BRIDGE TOWER JUNGLE')return 2; // granite towers
  return 0} // NEON CITY / DARK CAPITAL / OUTER SPACE / THREE MOON LAKE / MIDNIGHT PLANET SWAMP: dark wet basalt
-const GT=i=>[GROUND,(i%5)*200,Math.floor(i/5)*200,'#4f4638',200]; // ground tile picker (5x5, 200px tiles)
 const PANO=lazyImg('assets/panorama-sky3.webp',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
 const SPIRES=lazyImg('assets/panorama-spires-v4.webp',1); // foreground rock-spire parallax layer
 // Background changes EVERY 3 LEVELS, cycling: original alien plain ->
@@ -359,47 +356,6 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
  if(_worldCache.size>64)_worldCache.clear();
  _worldCache.set(lv,w);return w}
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
-// v64: buildings look EXACTLY like each level background -- one regenerated
-// facade texture per world, generated from that world's own background photo
-// (architecture/materials/colours/lighting/windows), replacing the old 4
-// shared textures. Epochs keep the same base texture/shape as their photo.
-const BLD_TEX={'ALIEN PLAIN':lazyImg('assets/tex-bg-plain-v2.webp',1),
- 'NEON CITY':lazyImg('assets/tex-bg-neon-v2.webp',1),
- 'OUTER SPACE':lazyImg('assets/tex-bg-space-v2.webp',1),
- 'DOMED CITY':lazyImg('assets/tex-bg-domed-v2.webp',1),
- 'DARK CAPITAL':lazyImg('assets/tex-bg-dark-v2.webp',1),
- 'GOLD CITY':lazyImg('assets/tex-bg-gold-v2.webp',1),
- 'SUNSET SPIRES':lazyImg('assets/tex-bg-sunset-v2.webp',1),
- 'CANYON CITY':lazyImg('assets/tex-bg-canyon-v2.webp',1),
- 'RING STATION':lazyImg('assets/tex-bg-ring-v2.webp',1),
- 'DISC STATION':lazyImg('assets/tex-bg-disc-v2.webp',1),
- 'EMERALD MOON JUNGLE':lazyImg('assets/tex-bg-plain-v2.webp',1),
- 'RIVER SPIRE VALLEY':lazyImg('assets/tex-bg-plain-v2.webp',1),
- 'THREE MOON LAKE':lazyImg('assets/tex-bg-dark-v2.webp',1),
- 'VINE RUIN CITY':lazyImg('assets/tex-bg-domed-v2.webp',1),
- 'BRIDGE TOWER JUNGLE':lazyImg('assets/tex-bg-ring-v2.webp',1),
- 'CANOPY DOME CITY':lazyImg('assets/tex-bg-domed-v2.webp',1),
- 'PILLAR MOUNTAIN MIST':lazyImg('assets/tex-bg-plain-v2.webp',1),
- 'DATA TREE FOREST':lazyImg('assets/tex-bg-plain-v2.webp',1),
- 'DISC CANOPY CITY':lazyImg('assets/tex-bg-disc-v2.webp',1),
- 'MIDNIGHT PLANET SWAMP':lazyImg('assets/tex-bg-dark-v2.webp',1)};
-function bldTex(bg){return BLD_TEX[bg.base||bg.name]||BLD_TEX['NEON CITY']}
-// Per-world building SHAPE profile taken from each background photo, still at
-// REAL measurements: 3.3m floors, metre footprints/heights/crowns, 38-42m
-// centre spacing. taper=roof/footprint, wMin/wMax=footprint width (m),
-// crowns=roof forms seen in that photo, crownH=crown height range (m).
-const BLD_PROFILE={
- 'ALIEN PLAIN':{taper:.42,wMin:8,wMax:13,crowns:['mesa','spire'],crownH:[3,7]},
- 'NEON CITY':{taper:.70,wMin:16,wMax:24,crowns:['dome','spire','ring'],crownH:[5,12]},
- 'OUTER SPACE':{taper:.82,wMin:4.2,wMax:4.2,crowns:['ring','disc'],crownH:[3,6]},
- 'DOMED CITY':{taper:.58,wMin:20,wMax:30,crowns:['dome','spire'],crownH:[5,11]},
- 'DARK CAPITAL':{taper:.88,wMin:15,wMax:22,crowns:['monolith','spire'],crownH:[4,9]},
- 'GOLD CITY':{taper:.94,wMin:19,wMax:29,crowns:['goldcrown','monolith'],crownH:[3,7]},
- 'SUNSET SPIRES':{taper:.38,wMin:11,wMax:17,crowns:['needle','spire'],crownH:[10,18]},
- 'CANYON CITY':{taper:.78,wMin:17,wMax:26,crowns:['mesa','dome'],crownH:[3,7]},
- 'RING STATION':{taper:.80,wMin:4.2,wMax:4.2,crowns:['arch','ring'],crownH:[4,8]},
- 'DISC STATION':{taper:.85,wMin:4.2,wMax:4.2,crowns:['disc','spire'],crownH:[3,7]}};
-function bldProfile(bg){return BLD_PROFILE[bg.base||bg.name]||BLD_PROFILE['NEON CITY']}
 const MONSTER_IMG=lazyImg('assets/monster-v4.webp',1); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
 const MONSTER_LEAP=lazyImg('assets/monster-leap-v4.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
 const MONSTER_WALK=lazyImg('assets/monster-walk-v1.webp',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
@@ -426,7 +382,6 @@ const ENEMY_BEHIND=lazyImg('assets/enemy-behind-side25-v1.webp',1); // +25 gener
 const ALIEN_BEHIND=lazyImg('assets/alien-behind-side25-v1.webp',1); // +25 alien behind/side
 const ROBOT_BEHIND=lazyImg('assets/robot-behind-side25-v1.webp',1); // +25 robot behind/side
 const INFECTED_BEHIND=lazyImg('assets/infected-behind-side25-v1.webp',1); // +25 infected behind/side
-const ENV_ANIM=lazyImg('assets/env-anim25-v1.webp',1); // +25 generated environment animations: pylon/vent/beacon/hologram/debris
 const DRONE360=lazyImg('assets/drone360-v1.webp',1);
 const FX360=lazyImg('assets/fx360-v2.webp',1); // rows plasma/portal/explosion/shockwave/flare
 // v123 GENERATED PHOTO LASER FX (5x2 each); v129 black background
@@ -786,7 +741,6 @@ Object.assign(SNAP_DEF,{
  dryFountain2:['detail2',22,2.4,0.75],
  cemeteryGate2:['detail2',23,3.4,0.75],
  swingSet2:['detail2',24,3,0.75]});
-const SNAP_LIBRARY_COUNT=Object.keys(SNAP_DEF).length; // 127 previous + 100 new = 227
 function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
  const img=SNAP_IMG[atlas];if(!img||!img.complete||!img.naturalWidth)return false;
  const base=project(x,y,0),top=project(x,y,hgt);if(!base||!top)return false;
@@ -879,36 +833,8 @@ function texTri(img,p,u,alpha){ // affine photo triangle (clipped ground pieces)
  ctx.save();ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.clip();
  ctx.globalAlpha=alpha;ctx.transform(a,b,c,d,p[0].x-a*u[0][0]-c*u[0][1],p[0].y-b*u[0][0]-d*u[0][1]);
  ctx.drawImage(img,0,0);ctx.restore()}
-function groundQuad(x,y,w,d,img,sx,sy,sw,sh,color){
- // Clip the cell against the camera near plane in camera space, carrying UVs,
- // so ground cells partly behind you still draw photo ground to the bottom
- // of the screen instead of leaving a flat-colour gap.
- const sn=Math.sin(-P.yaw),cs=Math.cos(-P.yaw);
- let poly=[[x,y,sx,sy],[x+w,y,sx+sw,sy],[x+w,y+d,sx+sw,sy+sh],[x,y+d,sx,sy+sh]].map(([wx,wy,u,v])=>{
-  const dx=wx-P.x,dy=wy-P.y;return{rx:dx*cs-dy*sn,ry:dx*sn+dy*cs,u,v}});
- const clipped=[];
- for(let i=0;i<poly.length;i++){const cur=poly[i],nxt=poly[(i+1)%poly.length];
-  if(cur.ry>=.55)clipped.push(cur);
-  if((cur.ry>=.55)!==(nxt.ry>=.55)){const t=(.55-cur.ry)/(nxt.ry-cur.ry);
-   clipped.push({rx:cur.rx+(nxt.rx-cur.rx)*t,ry:.55,u:cur.u+(nxt.u-cur.u)*t,v:cur.v+(nxt.v-cur.v)*t})}}
- if(clipped.length<3)return;
- const pts=clipped.map(c=>{const fov=fovNow();
-  const f=(W/2)/Math.tan(fov*Math.PI/360);
-  const _kneeAge2=performance.now()/1000-KNEE.t,_knee2=_kneeAge2<.85?Math.sin(Math.min(1,_kneeAge2/.85)*Math.PI)*.34*KNEE.amt:0;
-  const bobY=-P.land-_knee2-(stance===1?.45:stance===2?.85:0)-SLIDE.amt*.62; // knee/slide dip matches project()
-  let px=W/2+c.rx/c.ry*f,py=H/2-(-1.28-P.z+bobY)/c.ry*f+P.pitch*f;
-  const nx=(px-W/2)/(W/2),ny=(py-H/2)/(H/2),fish=1+.16*(nx*nx+ny*ny)*(1-P.ads*.88); // same as project(): flat, even ground
-  px=W/2+(px-W/2)*fish;py=H/2+(py-H/2)*fish;
-  const roll=0,ca=1,sa=0; // no sway/roll
-  return{x:W/2+(px-W/2)*ca-(py-H/2)*sa,y:H/2+(px-W/2)*sa+(py-H/2)*ca,ry:c.ry}});
- const ry=Math.min(...clipped.map(c=>c.ry)),a=1; // even opacity: no patchy distance fade on ground
- quad(pts,color,a); // colour fill under photo
- for(let i=1;i<pts.length-1;i++)
-  texTri(img,[pts[0],pts[i],pts[i+1]],
-   [[clipped[0].u,clipped[0].v],[clipped[i].u,clipped[i].v],[clipped[i+1].u,clipped[i+1].v]],a)}
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
-const HOUSE={x0:-9,x1:9,y0:10,y1:26,h:9.5},YARD={x0:-48,x1:48,y0:-60,y1:60}; // v82 MORE LAND: 96x120m playing space (was 68x84m)
-const IX=500; // interior world offset
+const YARD={x0:-48,x1:48,y0:-60,y1:60}; // v82 MORE LAND: 96x120m playing space (was 68x84m)
 const inHouse=()=>false; // v106 infinite open world: no house/interior zones anywhere
 // fixed yard snapshot placements [type,x,y,scale] — selected from 102 scenery library
 const YARD_PROPS=[
@@ -920,106 +846,8 @@ const YARD_PROPS=[
  ['campfire',-16,-10,.9],['cairn',21,-21,.8],['dryGrassMound',-5,-18,1.3],['dryGrassMound',5,-15,1.1],['grassTuft',-3,-8,1.4],['grassTuft',4,-20,1.4],
  ['bush',-14,12,1],['bush',14,14,1],['crates',12,9,.9],['sandbags',-13,9,.9],['swingSet',25,-28,.9],['cemeteryGate',-29,18,.8],
  ['rockSpire',30,20,.8],['hillock',-26,26,1.2],['cliffFace',0,40,1.6],['deadOak',-38,-6,1.3],['deadTree',38,-2,1.3],['pine',-36,28,1.2],['pine',36,28,1.2]];
-const INT_PROPS=[ // [type,x,y,scale] interior rooms, IX offset applied
- ['sofa',493,-8,1],['armchair',496,-10,.95],['crtTv',497,-5.5,.9],['fireplace',489.5,-6,1],['bookshelf',491,-11,1],['floorLamp',498,-11,.9],
- ['plasterDebris',495,-7,1.1],['bottles',492,-4,.9],['leaningDoor',498.5,-3,.95],['radiator',490,-2.5,.9],
- ['bedFrame',494,8,1.15],['mattress',494,10.2,1],['dresser',490,5,1],['wardrobe',497,10.5,1],['crib',490,10,.95],['rolledRug',496,4,1],['windowFrame',498,6,.9],
- ['diningTable',506,-7,1.1],['fridge',510,-10.5,1],['stove',510,-5,1],['cardboardBoxes',502,-10.5,1],['armchair',503,-4,.9],['plasterDebris',507,-9,1],
- ['bathtub',508,9,1.1],['toilet',510,4.5,.95],['sink',506,11,.95],['mattress',503,7,.9],['bottles',504,10,.8],['staircase',502,2.5,.9]];
-
-// 100-photo fill: every new snapshot placed at least once [yard + interior + seams]
-YARD_PROPS.push(['porchRail2', -6, 6.2, 0.9],['porchSwing', 7.5, 7.6, 0.9],['screenDoor', -10.2, 9, 0.9],['fenceGate2', 0, -36.8, 1],['mudPuddlePatch', -6, -17, 1.5],['gravelPatch', 2, -12, 1.4],['grassClump2', -10, -9, 1.2],['deadShrub', 12, -11, 1],['branchPile', -15, -16, 1],['wheelbarrow', 14, -19, 0.95],['lawnChair', -12, -23, 0.9],['waterPump', 19, -10, 0.95],['toolBucket', 10.5, 5.8, 0.85],['firewood', -11, 13, 1],['mailbox', 4.5, -34.5, 0.9],['clothesline', -23, -5, 0.95],['doghouse', 22, -23, 0.95],['birdbath', -17, -28, 0.9],['trellis', 12.5, 13, 0.9],['clapboardPatch', -9.4, 16, 1],['clapboardPatch', 9.4, 19, 1],['roofShingles', -6, 10.5, 0.9],['chimneyPatch', 7, 24, 0.9],['shatteredWindow', -10.1, 19, 0.85],['frontDoor2', -3.2, 9.4, 0.8],['porchSteps2', 3.4, 5.7, 0.8],['deadOak2', -29, 8, 1],['pine2', 29, 9, 1],['willow2', -28, -22, 0.95],['birches2', 28, -25, 0.95],['thorn2', -20, 0, 0.95],['mossBoulder2', 20, -16, 0.9],['splitRock2', -21, -25, 0.9],['stoneWall2', 24, 16, 0.95],['hollowLog2', -16, -31, 0.9],['stump2', 15, -30, 0.9],['burntPickup2', -25, -12, 0.95],['rustySedan2', 25, -32, 0.9],['overturnedVan2', -28, 20, 0.9],['tractor2', 27, -4, 0.9],['motorcycle2', 8, -34, 0.85],['crates2', 13, 10, 0.85],['barrels2', -13, 10, 0.85],['sandbags2', -8, -34, 0.9],['concreteBarrier2', 9, -35, 0.9],['chainGate2', -31, -18, 0.9],['waterTower2', -42, 30, 1],['windmill2', 42, 28, 1],['utilityPole', -31, -34, 0.9],['streetlight2', 30, -35, 0.85],['roadSigns2', -5, -35.5, 0.8],['ivyCorner', -9.6, 11, 0.95],['stoneFoundation', -6, 9.2, 1.1],['stoneFoundation', 6, 9.2, 1.1],['concreteSlab', 5, -21, 1.2],['debrisPile2', -18, 6, 0.9],['plasterRubble', 11, 6.2, 0.85],['tireStack2', -12, -5, 0.85],['scrapPile2', 21, 6, 0.85],['pallets2', -11, 4, 0.85],['ladder', 10.2, 12, 0.9],['gardenTools', 12, 3, 0.85],['campfire2', -17, -11, 0.85],['cairn2', 22, -20, 0.8],['dryFountain2', -22, -29, 0.85],['cemeteryGate2', 30, 20, 0.8],['swingSet2', 25, -27, 0.85]);
-INT_PROPS.push(['wallpaperPatch', 489, -6, 0.95],['graffitiPatch', 511, 6, 0.95],['ceilingPatch', 494, 8, 0.8],['floorboardsPatch', 505, -6, 1.1],['curtainWindow', 489, 6, 0.9],['bedFrame2', 506, 8, 0.95],['mattress2', 506, 10, 0.9],['dresser2', 510, -2, 0.85],['wardrobe2', 489, 10.5, 0.9],['rockingChair', 498, -10, 0.85],['sofa2', 493, -10, 0.9],['armchair2', 497, -3, 0.85],['crtTv2', 491, -3, 0.8],['floorLamp2', 510, 10.5, 0.8],['bookshelf2', 489, -10, 0.9],['stove2', 510, -8, 0.85],['fridge2', 502, -11, 0.85],['farmSink', 506, -11, 0.85],['diningSet', 505, -7, 0.9],['hangingPots', 509, -6, 0.75],['clawTub', 508, 9, 0.95],['toilet2', 511, 4, 0.8],['pedestalSink', 503, 11, 0.8],['mirrorCabinet', 510, 11, 0.75],['radiator2', 489, 2, 0.8],['cardboardBoxes2', 498, 2, 0.8],['bottles2', 493, -2, 0.75],['suitcase', 496, 11, 0.75],['rolledRug2', 504, 2, 0.8],['leaningDoor2', 511, -2, 0.85],['fireplace2', 489, -8, 0.9],['staircase2', 502, 4, 0.8],['crib2', 491, 8, 0.85],['highChair', 503, -10, 0.8],['grandfatherClock', 498, 11, 0.85]);
-// interior walls [x1,y1,x2,y2,wallTextureQuadrant]
-const INT_WALLS=[
- [488,-12,499,-12,0],[501,-12,512,-12,0],[488,12,512,12,3],[488,-12,488,12,1],[512,-12,512,12,2],
- [500,-9,500,-7.3,0],[500,-4.7,500,4.7,1],[500,7.3,500,12,3],
- [488,0,492.7,0,2],[495.3,0,504.7,0,0],[507.3,0,512,0,1]];
-
 // --- many rooms: ground floor (500) + basement (800) + upstairs (1100) ---
 const zoneOf=()=>P.x>1000?'up':P.x>650?'base':'ground';
-const zoneOX=()=>zoneOf()==='up'?1100:zoneOf()==='base'?800:500;
-function roomWalls(ox){return[
- [ox-12,-12,ox-1,-12,0],[ox+1,-12,ox+12,-12,0],[ox-12,12,ox+12,12,3],[ox-12,-12,ox-12,12,1],[ox+12,-12,ox+12,12,2],
- [ox-4,-12,ox-4,-7.3,0],[ox-4,-4.7,ox-4,4.7,1],[ox-4,7.3,ox-4,12,3],
- [ox+4,-12,ox+4,-7.3,2],[ox+4,-4.7,ox+4,4.7,0],[ox+4,7.3,ox+4,12,1],
- [ox-12,0,ox-9.3,0,2],[ox-6.7,0,ox-1.3,0,0],[ox+1.3,0,ox+6.7,0,1],[ox+9.3,0,ox+12,0,3],
- [ox-12,6,ox-9.3,6,1],[ox-6.7,6,ox+6.7,6,2],[ox+9.3,6,ox+12,6,0]]} // 9 rooms per added floor
-const BASE_WALLS=roomWalls(800),UP_WALLS=roomWalls(1100);
-const BASE_PROPS=[ // furnace / storage / laundry / cellar / workshop / coal / pantry / tunnel / boiler
- ['fireplace2',792,-9,1.2],['barrels2',795,-10,.9],['scrapPile2',790,-4,.9],['cardboardBoxes2',796,-8,.9],['crates2',793,3,.9],
- ['wardrobe2',790,9,.9],['suitcase',796,10,.8],['bottles2',793,8,.8],['dresser2',805,-9,.9],['farmSink',810,-10,.9],
- ['radiator2',808,-4,.85],['hangingPots',804,-7,.75],['staircase2',800,-10.5,.9],['ladder',801,3,.85],['gardenTools',805,4,.85],
- ['pallets2',810,3,.9],['tireStack2',808,9,.85],['debrisPile2',803,10,.9],['plasterRubble',790,4,.85],['leaningDoor2',811,8,.85],
- ['bedFrame2',805,8,.9],['mattress2',793,-2,.85],['bookshelf2',810,-2,.85],['grandfatherClock',796,2,.8],['campfire2',800,9,.7]];
-const UP_PROPS=[ // bedrooms / bath / nursery / study / dressing / hall
- ['bedFrame2',1092,-9,1],['mattress2',1092,-6,.9],['dresser2',1096,-10,.85],['wardrobe2',1090,-3,.9],['rockingChair',1097,-3,.85],
- ['sofa2',1105,-9,.9],['armchair2',1110,-10,.85],['crtTv2',1108,-4,.8],['bookshelf2',1103,-11,.9],['floorLamp2',1111,-3,.8],
- ['crib2',1092,3,.9],['highChair',1096,5,.8],['armchair2',1090,9,.85],['rolledRug2',1095,10,.8],['staircase2',1100,-10.5,.9],
- ['clawTub',1108,9,.95],['toilet2',1111,3,.8],['pedestalSink',1105,11,.8],['mirrorCabinet',1110,11,.75],['radiator2',1103,3,.8],
- ['diningSet',1100,8,.85],['fireplace2',1090,11,.85],['bottles2',1106,5,.7],['cardboardBoxes2',1097,9,.8],['grandfatherClock',1100,4,.8]];
-// BIGGER HOUSE INTERIOR: scale every floor 1.9x (24m -> 45.6m across).
-// Rooms ~15m wide, doorways ~4.9m, props spread out: walk/run freely inside.
-const INT_SCALE=1.9,INT_HALF=12*INT_SCALE;
-function scaleInterior(list,ox,isWall){for(const a of list){
- if(isWall){a[0]=ox+(a[0]-ox)*INT_SCALE;a[1]*=INT_SCALE;a[2]=ox+(a[2]-ox)*INT_SCALE;a[3]*=INT_SCALE}
- else{a[1]=ox+(a[1]-ox)*INT_SCALE;a[2]*=INT_SCALE;a[3]=(a[3]||1)*1.3}}}
-scaleInterior(INT_WALLS,500,true);scaleInterior(BASE_WALLS,800,true);scaleInterior(UP_WALLS,1100,true);
-scaleInterior(INT_PROPS,500);scaleInterior(BASE_PROPS,800);scaleInterior(UP_PROPS,1100);
-// 1000 detail photo placements: every variant placed once, no collision.
-// 600 interior (200/floor, along walls/rooms), 400 yard/house exterior.
-const DETAIL_PLACES=[];
-for(let i=0;i<1000;i++){
- if(i<600){const ox=[500,800,1100][Math.floor(i/200)],k=i%200;
-  const gx=-20+(k%20)*2.1,gy=-20+Math.floor(k/20)*4.2;
-  DETAIL_PLACES.push([i,ox+gx+((k*37)%10)/10-0.5,gy+((k*53)%10)/10-0.5,.55+((k*29)%10)/14])}
- else{const k=i-600;let x=-24+(k%25)*2,y=-28+Math.floor(k/25)*3.6;
-  if(Math.abs(x)<11&&y>5&&y<28)x=x<0?-13-(k%5):13+(k%5); // keep house body clear
-  DETAIL_PLACES.push([i,x,y,.6+((k*31)%10)/12])}}
-// 2000 MORE detail variants, ALL inside the house (668 ground / 666 basement /
-// 666 upstairs), denser grid along rooms/walls, no collision. Index 1000+i.
-for(let i=0;i<2000;i++){
- const floor=i<668?0:i<1334?1:2,ox=[500,800,1100][floor];
- const k=floor===0?i:floor===1?i-668:i-1334;
- const gx=-21+(k%26)*1.68,gy=-21+Math.floor(k/26)*1.68;
- DETAIL_PLACES.push([1000+i,ox+gx+(((k*41+floor*17)%10)/10-.5)*.9,
-  gy+(((k*59+floor*23)%10)/10-.5)*.9,.45+((k*37)%10)/18])}
-function drawDetail1000(){
- const inI=P.x>400,ox=inI?(P.x>1000?1100:P.x>650?800:500):0;
- const cand=[];
- for(const d of DETAIL_PLACES){const inside=d[1]>400;
-  if(inI!==inside)continue;if(inI&&Math.abs(d[1]-ox)>24)continue;
-  const dx=d[1]-P.x,dy=d[2]-P.y,q=dx*dx+dy*dy;if(q<900)cand.push([q,d])}
- cand.sort((a,b)=>a[0]-b[0]);
- for(const[q,d]of cand.slice(0,Math.round((inI?36:24)*PERF.t.detail))){const dist=Math.sqrt(q); // scaler-capped detail patches
-  const is2k=d[0]>=1000,idx=is2k?d[0]-1000:d[0];
-  const img=is2k?DETAIL2000[Math.floor(idx/200)]:DETAIL1000[Math.floor(idx/100)];
-  if(!img||!img.complete||!img.naturalWidth)continue;
-  const cols=is2k?20:10,cell=img.naturalWidth/cols,c=idx%(is2k?200:100);
-  const feet=project(d[1],d[2],0),top=project(d[1],d[2],d[3]*1.7);
-  if(!feet||!top)continue;const h=feet.y-top.y;if(h<3)continue;
-  ctx.save();ctx.globalAlpha=Math.max(.25,Math.min(.92,1.05-dist/48));
-  ctx.drawImage(img,(c%cols)*cell,Math.floor(c/cols)*cell,cell,cell,feet.x-h/2,top.y,h,h);ctx.restore()}}
-let zoneCooldown=0;
-function zoneWalls(){return zoneOf()==='up'?UP_WALLS:zoneOf()==='base'?BASE_WALLS:INT_WALLS}
-function zoneProps(){return zoneOf()==='up'?UP_PROPS:zoneOf()==='base'?BASE_PROPS:INT_PROPS}
-function roomName(){const ox=zoneOX(),lx=P.x-ox,ly=P.y;
- if(zoneOf()==='base')return ly<-11?'BASEMENT — FURNACE / STORAGE':ly<6?'BASEMENT — WORKSHOP / LAUNDRY':'BASEMENT — CELLAR / BOILER';
- if(zoneOf()==='up')return ly<-11?'UPSTAIRS — BEDROOMS':ly<6?'UPSTAIRS — NURSERY / STUDY':'UPSTAIRS — BATH / HALL';
- return lx<0?(ly<0?'LIVING ROOM':'BEDROOM'):(ly<0?'KITCHEN':'BATHROOM')}
-function texWall(x1,y1,x2,y2,h,img,sx,sy,sw,sh,alpha,z0){z0=z0||0;
- const len=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(len/1.2));
- for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
-  const pts=[project(x1+(x2-x1)*a,y1+(y2-y1)*a,z0),project(x1+(x2-x1)*b,y1+(y2-y1)*b,z0),
-   project(x1+(x2-x1)*b,y1+(y2-y1)*b,z0+h),project(x1+(x2-x1)*a,y1+(y2-y1)*a,z0+h)];
-  if(pts.every(q=>q&&q.ry>.85)&&pts[0].ry<90)
-   if(!texQuad(img,pts,sx+sw*a,sy,sw/n,sh,alpha==null?1:alpha))quad(pts,'#5a554c',alpha)}}
-function groundGrid(x0,x1,y0,y1,step,texFn){
- const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw); // camera forward (matches project): cull behind
- for(let x=x0;x<x1;x+=step)for(let y=y0;y<y1;y+=step){
-  const dx=x+step/2-P.x,dy=y+step/2-P.y;
-  if(dx*dx+dy*dy>3844||dx*fx+dy*fy<-step*.8)continue; // >62m or behind: no draw
-  const t=texFn(x,y);if(t)groundQuad(x,y,step,step,t[0],t[1],t[2],t[4]||256,t[4]||256,t[3])}}
 function drawProps(list,t){
  // rotation culling: drop behind/off-axis props before sorting or drawing
  const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),vis=[];
@@ -1038,39 +866,6 @@ function drawProps(list,t){
     if(sec<.7||sec>5.58)ai=0;else if(sec<2.35){ai=1;fl=true}else if(sec<3.93)ai=2;else ai=1;
     drawBillboard('truck-angles',ai,p[1],p[2],2.3*(p[3]||1),fl,.94,.85,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),0)}
    else drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),sway)}} // fade in at draw distance, no pop
-function drawHouse(){
- // sides + back first, then hero front facade in vertical strips (perspective-correct)
- // live angle switching: only facades facing the player are drawn (no see-through mistakes)
- if(P.x<HOUSE.x0+2)texWall(HOUSE.x0,HOUSE.y1,HOUSE.x0,HOUSE.y0,HOUSE.h,TEX['house-side'],0,0,1024,978,.96);
- if(P.x>HOUSE.x1-2)texWall(HOUSE.x1,HOUSE.y0,HOUSE.x1,HOUSE.y1,HOUSE.h,TEX['house-side'],0,0,1024,978,.96);
- if(P.y>HOUSE.y1-4)texWall(HOUSE.x1,HOUSE.y1,HOUSE.x0,HOUSE.y1,HOUSE.h,TEX['house-back'],0,0,1024,978,.95);
- // roof slopes
- quad([project(-9.6,9.6,9.5),project(9.6,9.6,9.5),project(9.6,18,12),project(-9.6,18,12)],'#4a3428',1);
- quad([project(9.6,26.4,9.5),project(-9.6,26.4,9.5),project(-9.6,18,12),project(9.6,18,12)],'#3c2b21',1);
- if(P.y<HOUSE.y0+3)texWall(HOUSE.x0,HOUSE.y0,HOUSE.x1,HOUSE.y0,HOUSE.h,TEX['house-front'],0,0,1024,978,1);
- // wraparound porch: floor, roof, posts, railing (center steps open)
- groundQuad(-9.4,6.6,18.8,3.6,GROUND,400,400,200,200,'#4c4238');
- quad([project(-9.6,6.4,3.5),project(9.6,6.4,3.5),project(9.6,10.2,4.3),project(-9.6,10.2,4.3)],'#3a2e26',.97);
- quad([project(-9.6,6.4,3.5),project(-9.6,10.2,4.3),project(-9.6,10.2,3.5)],'#2e251f',.95);
- quad([project(9.6,10.2,4.3),project(9.6,6.4,3.5),project(9.6,10.2,3.5)],'#2e251f',.95);
- ctx.strokeStyle='#cfc8ba';ctx.lineCap='round';
- for(const px of[-8.8,-5.5,-2.2,2.2,5.5,8.8]){const a=project(px,6.8,0),b=project(px,6.8,3.5);
-  if(a&&b){ctx.lineWidth=Math.max(2,260/a.ry*DPR);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
- ctx.strokeStyle='rgba(205,198,184,.9)';
- for(const[rx1,rx2]of[[-9.2,-1.7],[1.7,9.2]]){const a=project(rx1,6.8,1.05),b=project(rx2,6.8,1.05);
-  if(a&&b){ctx.lineWidth=Math.max(1.5,150/a.ry*DPR);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-   for(let i=0;i<=14;i++){const px=rx1+(rx2-rx1)*i/14,u=project(px,6.8,0),v=project(px,6.8,1.05);
-    if(u&&v){ctx.lineWidth=Math.max(1,70/u.ry*DPR);ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(v.x,v.y);ctx.stroke()}}}}
- // OPEN front door: dark doorway in facade centre + door swung open inward,
- // warm light spill. This is the ONLY way in/out (walls solid, see collides).
- if(P.y<HOUSE.y0+3){const dl=project(-1.15,10,0),dr=project(1.15,10,0),dt2=project(1.15,10,3.1),dtl=project(-1.15,10,3.1);
-  quad([dl,dr,dt2,dtl],'#0b0906',1); // open doorway darkness
-  const hinge=project(-1.15,10,0),edge=project(-2.5,8.9,0),edgeT=project(-2.5,8.9,3.1),hingeT=project(-1.15,10,3.1);
-  texQuad(TEX['house-front'],[hinge,edge,edgeT,hingeT],430,520,120,300,.98); // swung-open door panel (photo)
-  quad([project(-1.15,10,.02),project(1.15,10,.02),project(1.7,6.8,.02),project(-1.7,6.8,.02)],'rgba(255,196,110,.20)',1)} // light spill on porch
- // porch steps center
- for(let i=0;i<3;i++)groundQuad(-1.6,5.4+i*.45,3.2,.5,GROUND,200,400,200,200,'#55483c');
-}
 // --- Rotation-lag fix: pre-rendered sky strip + ground depth bands ---
 // Before: every frame redrew sky gradient + panorama + haze + spires + haze
 // (5 large passes) and ~414 ground cells, each cell a colour fill plus two
@@ -1226,10 +1021,8 @@ const CYCLE_VARIANTS=[ // character animation cycle per background
  {hue:165,sx:.9,sy:1.1,stride:1.28,name:'VOID REAPER'}];
 let LEVEL=Math.max(1,Math.min(999,parseInt(new URLSearchParams(location.search).get('level'))||1)),levelNextAt=0,PROJECTILES=[]; // ?level=N previews any world
 function levelCount(lv){return 1} // v69 ONE very realistic enemy every level -- overrides doubling
-function levelSizeMul(lv){return 1} // v72 ALL enemies are giants at every level -- no shrink
 // Asymptotic scaling: harder forever, never impossible/unplayable at L1000.
 function levelSpeedMul(lv){return 1+2.15*(1-Math.exp(-(lv-1)/16))} // -> ~3.15x cap
-function levelHpMul(lv){return 1+.95*(1-Math.exp(-(lv-1)/14))}
 function levelDmgMul(lv){return 1+1.9*(1-Math.exp(-(lv-1)/18))} // -> ~2.9x cap
 const VARIANT_PREFIX=['','ECLIPSE ','CRIMSON ','VOID ','AURORA ','OBSIDIAN ','SOLAR ','PHANTOM ','EMBER ','GLACIER ','NEBULA '];
 function variantOf(lv){const base=CYCLE_VARIANTS[cycleOf(lv)%CYCLE_VARIANTS.length],epoch=worldEpoch(lv);
@@ -1276,25 +1069,6 @@ const STRIKE_MAPS=[
 {name:'NEON STATION',h:3.8,mat:'rgba(52,66,84,1)',trim:'rgba(0,229,255,1)',lane:'rgba(0,229,255,1)',grade:[90,180,235,.12],grid:['111111111111111111111111','100000100000000000100001','100000100111111100100001','100110000100000100011001','100110000100110100011001','100000000000110000000001','111100111000000111001111','100000001011111010000001','100011001010001001100001','100010000010001000010001','100010111010001110100001','100000000000000000000001','100000000000000000000001','100010111010001110100001','100010000010001000010001','100011001010001001100001','100000001011111010000001','111100111000000111001111','100000000000110000000001','100110000100110100011001','100110000100000100011001','100000100111111100100001','100000100000000000100001','111111111111111111111111']}];
 const sClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function strikeMapOf(lv){return STRIKE_MAPS[((Math.max(1,lv)-1)%STRIKE_MAPS.length)]}
-function strikeCellCenter(gx,gy){return{x:-42+(gx+.5)*3.5,y:50-(gy+.5)*4.15}}
-function strikeCellAt(x,y){return{gx:sClamp(Math.floor((x+42)/3.5),0,23),gy:sClamp(Math.floor((50-y)/4.15),0,23)}}
-function strikeOpen(map,gx,gy){return gx>=0&&gy>=0&&gx<24&&gy<24&&map.grid[gy][gx]==='0'}
-function strikeOpenNear(map,gx,gy){if(strikeOpen(map,gx,gy))return{gx,gy};
- for(let r=1;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)
-  if(strikeOpen(map,gx+dx,gy+dy))return{gx:gx+dx,gy:gy+dy};return{gx:12,gy:12}}
-const _strikeBoxCache={};
-function strikeBoxes(lv){const map=strikeMapOf(lv),key=map.name;
- if(_strikeBoxCache[key])return _strikeBoxCache[key];
- const cells=map.grid.map(r=>r.split('')),out=[];
- for(let gy=1;gy<23;gy++)for(let gx=1;gx<23;gx++){if(cells[gy][gx]!=='1')continue;
-  let w=0;while(gx+w<23&&cells[gy][gx+w]==='1')w++;
-  let h=1;while(gy+h<23&&cells[gy+h].slice(gx,gx+w).every(c=>c==='1'))h++;
-  for(let yy=gy;yy<gy+h;yy++)for(let xx=gx;xx<gx+w;xx++)cells[yy][xx]='0';
-  const c=strikeCellCenter(gx+(w-1)/2,gy+(h-1)/2);
-  if(Math.hypot(c.x,c.y+9.5)<4.6)continue; // keep player spawn clear
-  out.push({x:c.x,y:c.y,w:w*3.5,d:h*4.15,h:(map.h+hash(gx*3+gy,map.name.length)*1.1)*1.35,
-   taper:1,seed:gx*17+gy*31+map.name.length,solid:1,wall:1,strike:1,map:map.name})}
- _strikeBoxCache[key]=out;return out}
 // v79 NO other bots: the giant bot trooper is the only bot. Its rifle
 // tracers + tall-cover line-of-sight live here; Strike maps stay as cover.
 let GIANT_TRACERS=[];
@@ -1410,51 +1184,7 @@ function claimPower(t,gap){if(t<nextPowerAt)return false;nextPowerAt=t+gap;
  powerStarts.push(t);if(powerStarts.length>24)powerStarts.shift();
  window.__nextPowerAt=nextPowerAt;window.__powerStarts=powerStarts.slice();return true}
 function giantMonster(){return MONS.find(m=>m.giant)||MONS[0]||null}
-function aliveFighters(){return MONS.filter(m=>m.fighter&&m.state==='alive')}
-function fighterCap(){return 3} // v122 NEVER more than 3 fighter bots PER ROUND TOTAL (alive cap and total spawned cap), any level, any perf tier
-function giantGateOpen(){return true} // v132 ONE GIANT ONLY: no fighter bots, giant killable from the start (v126 shield gate superseded; fighter code kept dormant/reversible)
 function giantProtected(m){return false} // v132 no shield gate: the one giant takes damage immediately (its own shield POWER still reduces damage briefly)
-function makeFighter(t){
- const g=giantMonster(),seq=fighterSeq++;
- // v114 FIGHTER CLASSES, rotating so every level fields the full mix:
- // RUNNER sprints straight at you and strikes · FLYER hovers/dives and
- // shoots · SHOOTER strafes and fires a sci-fi plasma gun · ZOMBIE
- // infected shamble-lurches in for heavy melee. Offset by level so the
- // opening wave differs each round.
- const cls=['runner','shooter','zombie','flyer','runner','zombie','shooter','flyer'][(seq+LEVEL-1)%8];
- const type={runner:'charger',shooter:'stalker',zombie:'brute',flyer:'leaper'}[cls];
- const m=makeMonster(100+seq,type,LEVEL,t);
- m.fighter=true;m.giant=false;m.cls=cls;
- m.species={runner:['giant','alien','trooper'][seq%3],shooter:['robot','trooper','alien'][seq%3],zombie:'infected',flyer:['alien','robot'][seq%2]}[cls];
- m.speciesName={runner:'RUNNER BOT',shooter:'SHOOTER BOT',zombie:'ZOMBIE',flyer:'FLYER BOT'}[cls];
- m.h=(cls==='zombie'?2.75:cls==='flyer'?2.6:2.9)+hash(seq*7+LEVEL,19)*.6; // smaller fighter bot, roughly one-tenth giant height
- m.sizeMul=.22;m.leapH=cls==='runner'?3.1:2.4;
- m.range={runner:3.1,shooter:14.5,zombie:3.0,flyer:10.5}[cls]; // runners/zombies run right AT the user
- m.T={...m.T,range:m.range,dmg:cls==='zombie'?.85:cls==='runner'?.62:.45,armor:cls==='zombie'?1.05:1.3,
-  speed:cls==='runner'?4.35:cls==='flyer'?3.5:cls==='zombie'?2.35:2.5,
-  enraged:cls==='runner'?5.3:cls==='flyer'?4.3:cls==='zombie'?3.1:3.1,
-  leap:cls==='runner'?[6,9.5]:cls==='zombie'?[10,15]:[9.5,14], // v124 leaps far less often
-  color:{runner:'#ffb02a',shooter:'#38e6ff',zombie:'#8fe63c',flyer:'#ff3ce6'}[cls]};
- const hp=Math.min(120,Math.round((cls==='zombie'?78:cls==='runner'?48:54)+LEVEL*1.7+hash(seq,29)*10));m.hp=hp;m.max=hp;
- m.flyZ=cls==='flyer'?5.2+hash(seq,43)*3.4:0;m.z=m.flyZ;m.diveNext=t+7+hash(seq,47)*4+seq*1.7;m.plasmaNext=t+3.2+hash(seq,53)*2.4+seq*1.7; // v124 slower, staggered first powers
- // Enter the fight beside the enemy: between player and giant when the
- // giant is far (visible, not a 3m speck at 82m), on its flank when close.
- const dx=g?g.x-P.x:0,dy=g?g.y-P.y:40,gd=Math.max(1,Math.hypot(dx,dy)),ux=dx/gd,uy=dy/gd;
- const side=seq%2?1:-1;
- let placed=false;
- for(let k=0;k<10&&!placed;k++){
-  const along=gd>34?30+hash(seq+k,31)*8:Math.max(13,gd-5-k);
-  const off=side*(6+hash(seq+k,37)*8)+(k>4?(k-4)*side*4:0);
-  const x=P.x+ux*along-uy*off,y=P.y+uy*along+ux*off;
-  if(Math.hypot(x-P.x,y-P.y)<13)continue;
-  if(solidBoxes().some(b=>Math.abs(x-b.x)<b.w/2+.7&&Math.abs(y-b.y)<b.d/2+.7))continue; // never spawn inside terrain
-  m.x=x;m.y=y;placed=true}
- if(!placed){m.x=P.x+ux*26-uy*side*10;m.y=P.y+uy*26+ux*side*10;resolveMonsterCollision(m)}
- m.bornT=t;m.atkT=t+2.2+seq*1.3;m.botCool=t+2.6+seq*1.5;m.botBurst=0;
- m.leapNext=cls==='flyer'?t+9999:t+(cls==='runner'?5.5:7)+hash(seq,41)*3+seq*1.4; // flyers dive instead of leaping
- m.nextDodge=t+4+seq;m.nextTaunt=t+9999;m.shootT=t+9999;m.roarT=t+9999;m.dashT=t+5+seq*1.6;
- m.faceAng=Math.atan2(P.y-m.y,P.x-m.x);m.faceTarget=m.faceAng;m.dist=Math.hypot(m.x-P.x,m.y-P.y);
- return m}
 function powerDownFighters(t){let i=0; // v114 AFTER KILLING THE GIANT THEY ALL DIE
  for(const m of MONS)if(m.fighter&&m.state==='alive'){
   m.hp=0;m.state='dying';m.deadT=t+i*.14;m.leap='';m.act='';m.botBurst=0;m.shootWindup=0;m.roarWindup=0;
@@ -1463,22 +1193,7 @@ function powerDownFighters(t){let i=0; // v114 AFTER KILLING THE GIANT THEY ALL 
  if(i){PROJECTILES=[];GIANT_TRACERS=[];Snd.monsterDeathRoar(.8)}} // stray shots die with them
 function updateFighterSpawner(t){ // v132 DORMANT: one giant only, no fighter bots spawn
  window.__fighterBots=0;window.__otherBots=0;window.__fighterSpawned=0;window.__nextFighterAt=0;
- window.__giantGateOpen=true;window.__giantProtected=false;window.__fighterCap=0;window.__fighterClasses=[];return;
- const g=giantMonster();
- window.__fighterBots=aliveFighters().length;window.__otherBots=window.__fighterBots;
- window.__fighterSpawned=fighterSpawned;window.__nextFighterAt=nextFighterAt;
- window.__giantGateOpen=giantGateOpen();window.__giantProtected=giantProtected(g);
- if(!g||g.state!=='alive'){powerDownFighters(t);return} // spawning stops the moment the giant is defeated
- if(!playing||DEATH.active)return;
- if(!nextFighterAt){nextFighterAt=t+1.6;return} // first fighter joins fast after Play / level start
- if(t<nextFighterAt)return;
- if(fighterSpawned>=fighterCap())return; // v122 per-round total reached: no replacements after kills
- if(aliveFighters().length>=fighterCap()){nextFighterAt=t+1.4;return} // queue: still strictly one by one
- const m=makeFighter(t);MONS.push(m);fighterSpawned++;
- spawnImpact(m.x,m.y,.55,t,'255,196,110');Snd.scream(m.dist,.75); // arrival burst + scream, no popup words
- nextFighterAt=t+Math.max(1.7,3.6-LEVEL*.16); // one by one, but MUCH faster and faster every level
- window.__fighterBots=aliveFighters().length;window.__otherBots=window.__fighterBots;
- window.__fighterSpawned=fighterSpawned;window.__nextFighterAt=nextFighterAt;window.__fighterCap=fighterCap();window.__fighterClasses=aliveFighters().map(m=>m.cls)}
+ window.__giantGateOpen=true;window.__giantProtected=false;window.__fighterCap=0;window.__fighterClasses=[];return}
 function spawnLevel(lv,t){const mix=mixOf(lv);
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];MONS=[makeMonster(0,solo,lv,t)]; // one enemy, species/behaviour rotates each level
  MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=0;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON.speciesName;window.__otherBots=0;window.__fighterBots=0;window.__fighterSpawned=0;window.__giantGateOpen=true;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;try{const _nb=bgOf(lv+1).img;if(_nb&&!_nb._done)_nb._prio=-1}catch(e){}} // preload next level's background first
@@ -2830,60 +2545,6 @@ function drawYard(t){
      for(const p of _nat)_propTileList.push([p[0],p[1]+(_tx+i)*96,p[2]+(_ty+j)*120,p[3]])}
    drawProps(_propTileList,t)}}
 }
-function drawInterior(t){const ox=zoneOX();
- ctx.fillStyle=zoneOf()==='base'?'#0a0908':'#171512';ctx.fillRect(0,0,W,H);
- // floor: worn boards / debris texture (basement: concrete/ash)
- groundGrid(ox-INT_HALF,ox+INT_HALF,-INT_HALF,INT_HALF,4,(x,y)=>zoneOf()==='base'
-  ?GT(hash(x,y)<.65?12:4)          // basement concrete / ash photos
-  :GT(hash(x,y)<.78?11:13));       // floorboards / dirty rug photos
- // ceiling
- for(let x=ox-INT_HALF;x<ox+INT_HALF;x+=4)for(let y=-INT_HALF;y<INT_HALF;y+=4){
-  const cp=[project(x,y,3.25),project(x+4,y,3.25),project(x+4,y+4,3.25),project(x,y+4,3.25)];
-  if(cp.every(q=>q&&q.ry>1.1)){ // panorama ceiling: sky photo wraps overhead
-   const u=((x-ox+INT_HALF)/(2*INT_HALF))*2304,v=((y+INT_HALF)/(2*INT_HALF))*648;
-   if(!texQuad(PANO,cp,u,v,256,72,.96))quad(cp,'#29251f',.98)}}
- // walls far-to-near, graffiti / peeling / broken-window textures
- const walls=[...zoneWalls()].sort((a,b)=>
-  Math.hypot((b[0]+b[2])/2-P.x,(b[1]+b[3])/2-P.y)-Math.hypot((a[0]+a[2])/2-P.x,(a[1]+a[3])/2-P.y));
- for(const w of walls){const q=w[4];
-  texWall(w[0],w[1],w[2],w[3],2.35,TEX['interior-walls'],(q%2)*512,Math.floor(q/2)*512,512,512,.98);
-  // panorama wall band: sky/mountains wrap the top of every wall
-  texWall(w[0],w[1],w[2],w[3],.9,PANO,q*640,120,640,300,.95,2.35)}
- // doorway darkness + daylight shafts from broken windows
- ctx.fillStyle='rgba(215,225,230,.10)';
- for(const[wx,wy]of[[479,-11],[521,11],[489,21],[511,-21]]){
-  const a=project(wx,wy,2.6),b=project(wx,wy,.4);
-  if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+W*.16,b.y);ctx.lineTo(b.x-W*.05,H);ctx.lineTo(a.x-W*.1,a.y);ctx.fill()}}
- drawDetail1000();drawProps(zoneProps(),t); // clean functional interior: furniture only, excess clutter removed
- // lived-in practical lighting: warm lamp/TV flicker, cool kitchen/laundry
- // fluorescent buzz, wood-floor sheen streaks toward windows
- const flick=.92+.08*Math.sin(t*23)+ (hash(Math.floor(t*7),3)>.92?-.25:0);
- const warm=ctx.createRadialGradient(W*.32,H*.42,10,W*.32,H*.42,H*.9);
- warm.addColorStop(0,'rgba(255,190,110,'+(.20*flick)+')');warm.addColorStop(1,'rgba(255,160,80,0)');
- ctx.fillStyle=warm;ctx.fillRect(0,0,W,H);
- const tv=ctx.createRadialGradient(W*.68,H*.48,8,W*.68,H*.48,H*.62);
- const tvf=.75+.25*Math.sin(t*9.3)*Math.sin(t*3.7);
- tv.addColorStop(0,'rgba(150,190,255,'+(.16*tvf)+')');tv.addColorStop(1,'rgba(120,170,255,0)');
- ctx.fillStyle=tv;ctx.fillRect(0,0,W,H);
- if(P.x-zoneOX()>0||zoneOf()==='base'){const fl2=ctx.createLinearGradient(0,0,0,H*.5);
-  fl2.addColorStop(0,'rgba(190,230,210,'+(.13*flick)+')');fl2.addColorStop(1,'rgba(190,230,210,0)');
-  ctx.fillStyle=fl2;ctx.fillRect(0,0,W,H*.5)} // kitchen/laundry fluorescent
- ctx.save();ctx.globalCompositeOperation='lighter';
- for(let i=0;i<7;i++){const sx=W*(.12+i*.13)+Math.sin(t*.4+i)*6*DPR;
-  const sheen=ctx.createLinearGradient(sx,H*.62,sx+W*.05,H);
-  sheen.addColorStop(0,'rgba(255,225,180,0)');sheen.addColorStop(.5,'rgba(255,225,180,.07)');sheen.addColorStop(1,'rgba(255,225,180,0)');
-  ctx.fillStyle=sheen;ctx.beginPath();ctx.moveTo(sx,H*.62);ctx.lineTo(sx+W*.035,H*.62);ctx.lineTo(sx+W*.09,H);ctx.lineTo(sx-W*.02,H);ctx.fill()}
- ctx.restore();
- // dust motes in daylight
- ctx.fillStyle='rgba(230,228,218,.5)';
- for(let i=0;i<18;i++){const dx=(hash(i,7)*W+t*12*DPR)%W,dy=(hash(i,11)*H+t*8*DPR)%H;ctx.fillRect(dx,dy,1.8*DPR,1.8*DPR)}
- if(zoneOf()==='base'){ // dark basement: flashlight cone + furnace glow
-  const fl=ctx.createRadialGradient(W/2,H/2,H*.08,W/2,H/2,H*.85);
-  fl.addColorStop(0,'rgba(0,0,0,0)');fl.addColorStop(.55,'rgba(0,0,0,.38)');fl.addColorStop(1,'rgba(0,0,0,.88)');
-  ctx.fillStyle=fl;ctx.fillRect(0,0,W,H);
-  const fp=project(785,-17,1);if(fp&&fp.ry<40){const g=ctx.createRadialGradient(fp.x,fp.y,2,fp.x,fp.y,180*DPR/Math.max(4,fp.ry)*4);
-   g.addColorStop(0,'rgba(255,140,40,.55)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
-}
 function buildOverlay(){overlayDirty=false;overlayCv=document.createElement('canvas');overlayCv.width=W;overlayCv.height=H;
  const c=overlayCv.getContext('2d');
  // v111 NO FOG in the baked overlay
@@ -3744,7 +3405,6 @@ function bind(id,down,up){const el=document.getElementById(id);
 bind('fire',()=>{Snd.unlock();fireBtnHeld=1},()=>fireBtnHeld=0); // hip fire, unchanged
 bind('ads',()=>{Snd.unlock();adsHeld=1;Snd.scopeSnd(1)},()=>{adsHeld=0;Snd.scopeSnd(0)}); // v126 HOLD scope = scope + shoot together (1.5x since v128); release stops both
 bind('jump',()=>jumpOrAirDodge()); // tap: high jump; tap again mid-air: directional air dodge
-function setStance(n){stance=stance===n?0:n;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}
 function crouchTap(){const t=performance.now()/1000; // v131 squat button: slide while sprinting forward, else stance cycle
  if(playing&&!DEATH.active&&t>=SLIDE.until&&t>=SLIDE.coolUntil&&P.z<=FLOAT_Z+.08&&speed()>4.2&&TRACK.fwd>2.5){
   const sp=speed();SLIDE.vx=P.vx/sp;SLIDE.vy=P.vy/sp;SLIDE.t=t;SLIDE.until=t+SLIDE.dur;SLIDE.coolUntil=t+SLIDE.dur+.55;
