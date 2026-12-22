@@ -311,7 +311,7 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  const want=LOADQ.filter(i=>i._want),wantDone=want.filter(i=>i._ready).length;
  if(!_prepStarted&&done>=LOADQ.length&&wantDone>=want.length&&typeof startPrep==='function')startPrep();
  if(_prepStarted&&prepReady()&&!_verifyStarted&&typeof startVerify==='function')startVerify();
- const pct=LOADQ.length?Math.round((done/LOADQ.length)*52+(want.length?wantDone/want.length:1)*18+(_prepTotal?_prepDone/_prepTotal:0)*18+(_verifyTotal?_verifyDone/_verifyTotal:0)*12):100; // v149 phases download/decode/prepare/verify
+ const pct=LOADQ.length?Math.round((done/LOADQ.length)*44+(want.length?wantDone/want.length:1)*16+(_prepTotal?_prepDone/_prepTotal:0)*28+(_verifyTotal?_verifyDone/_verifyTotal:0)*12):100; // v150 phases download/decode/prepare(precompute)/verify
  el.textContent=pct>=100?'':(pct+'%');el.style.display=pct>=100?'none':'block';
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
@@ -648,67 +648,57 @@ window.__test3d=TEST3D;
 if(TEST3D){const b=document.createElement('div');b.textContent='';
  b.style.cssText='position:absolute;top:44px;right:14px;z-index:9;font:800 11px monospace;color:#8ef3ff;text-shadow:0 1px 3px #000;pointer-events:none';
  document.body.appendChild(b)}
-const _litCache=new Map();let SPRITE_TINT=null; // {color,alpha}: type/hit tint, silhouette-masked only
+const _litCache=new Map();let SPRITE_TINT=null;const MASK_PX=144; // v150 soft overlay masks at 144px: caps hold the whole warmed set, evict-oldest never clear-all (clear-all forced mid-fight recompute)
+function _maskPut(map,key,c,cap){map.set(key,c);while(map.size>cap)map.delete(map.keys().next().value);return c} // {color,alpha}: type/hit tint, silhouette-masked only
 const _tintCache=new Map();
 function tintMask(img,sx,sy,sw,sh,color){ // cached solid silhouette: tint can never paint the sprite rectangle
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+color;
  if(_tintCache.has(key))return _tintCache.get(key);
- if(_tintCache.size>28)_tintCache.clear(); // v146 mask-cache memory cap
- const c=document.createElement('canvas');c.width=192;c.height=192;
- const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
- g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,192,192);
- _tintCache.set(key,c);return c}
+ const c=document.createElement('canvas');c.width=MASK_PX;c.height=MASK_PX;
+ const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,MASK_PX,MASK_PX);
+ g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,MASK_PX,MASK_PX);
+ return _maskPut(_tintCache,key,c,96)}
 function litMask(img,sx,sy,sw,sh){ // cached silhouette, sun gradient follows this level's sun (normal-light approx)
  const _w=bgOf(window.__level||1),_sb=Math.round((_w.sunAngle+1)*4)+'|'+Math.round(_w.sunWarm*4);
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+_sb;
  if(_litCache.has(key))return _litCache.get(key);
- if(_litCache.size>64)_litCache.clear(); // v149 mask memory trim
- const c=document.createElement('canvas');c.width=192;c.height=192;
- const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
+ const c=document.createElement('canvas');c.width=MASK_PX;c.height=MASK_PX;
+ const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,MASK_PX,MASK_PX);
  g.globalCompositeOperation='source-in';
- const _sa=_w.sunAngle,_sx=96+Math.sin(_sa)*120,_sy=96-Math.cos(_sa)*70;
- const gr=g.createLinearGradient(_sx,_sy,192-_sx,192-_sy); // lit side faces the level sun
+ const _sa=_w.sunAngle,_sx=MASK_PX/2+Math.sin(_sa)*MASK_PX*.625,_sy=MASK_PX/2-Math.cos(_sa)*MASK_PX*.36;
+ const gr=g.createLinearGradient(_sx,_sy,MASK_PX-_sx,MASK_PX-_sy); // lit side faces the level sun
  const _warm=_w.sunWarm;
  gr.addColorStop(0,'rgba('+Math.round(210+45*_warm)+','+Math.round(190+30*_warm)+','+Math.round(235-85*_warm)+',.9)');
  gr.addColorStop(.42,'rgba(255,255,255,0)');gr.addColorStop(.78,'rgba(20,26,44,.35)');
- gr.addColorStop(1,'rgba(6,10,24,.95)');g.fillStyle=gr;g.fillRect(0,0,192,192);
- _litCache.set(key,c);return c}
-// Advanced techniques researched from public CodePen demos (public Pens are
-// MIT-licensed per CodePen licensing docs; ideas reimplemented originally
-// here, no Pen code copied): raycaster strip distance-shading, sprite
-// outline-normal rim lighting, cheap screen-space bloom/sunrays, z-sorting.
-// Strip-warped sprite: each horizontal slice scaled/shifted by its height
-// (nearer slices larger, top recedes), parallax from look velocity, then
-// the lit mask composited in 'overlay' for form shading. depth 0..1.
+ gr.addColorStop(1,'rgba(6,10,24,.95)');g.fillStyle=gr;g.fillRect(0,0,MASK_PX,MASK_PX);
+ return _maskPut(_litCache,key,c,320)}
 const _formCache=new Map();const _detailCache=new Map();
 function detailMask(img,sx,sy,sw,sh){ // generated creature-surface texture clipped to the sprite silhouette only
  if(!imgReady(TEX_DETAIL_CREATURE))return null;
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy);
  if(_detailCache.has(key))return _detailCache.get(key);
- if(_detailCache.size>28)_detailCache.clear();
- const c=document.createElement('canvas');c.width=192;c.height=192;const g=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=MASK_PX;c.height=MASK_PX;const g=c.getContext('2d');
  const ox=(Math.round(sx)*37)%256,oy=(Math.round(sy)*53)%256;
- g.drawImage(TEX_DETAIL_CREATURE,ox,oy,256,256,0,0,192,192);
- g.globalCompositeOperation='destination-in';g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
- _detailCache.set(key,c);return c}
+ g.drawImage(TEX_DETAIL_CREATURE,ox,oy,256,256,0,0,MASK_PX,MASK_PX);
+ g.globalCompositeOperation='destination-in';g.drawImage(img,sx,sy,sw,sh,0,0,MASK_PX,MASK_PX);
+ return _maskPut(_detailCache,key,c,320)}
 function formMask(img,sx,sy,sw,sh){ // silhouette-masked cylindrical wrap: dark curved edges, sun-offset lit core, ground AO -- photo reads as a rounded 3D body, never a rectangle
  const _w=bgOf(window.__level||1),_sb=Math.round((_w.sunAngle+1)*4);
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+_sb;
  if(_formCache.has(key))return _formCache.get(key);
- if(_formCache.size>64)_formCache.clear(); // v149 mask memory trim
- const c=document.createElement('canvas');c.width=192;c.height=192;
- const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
+ const c=document.createElement('canvas');c.width=MASK_PX;c.height=MASK_PX;
+ const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,MASK_PX,MASK_PX);
  g.globalCompositeOperation='source-in';
- const cx=96+Math.sin(_w.sunAngle)*34; // lit core shifted toward the sun
- const gr=g.createLinearGradient(0,0,192,0);
- gr.addColorStop(0,'rgba(4,6,14,.96)');gr.addColorStop(Math.max(.08,(cx-70)/192),'rgba(18,24,40,.55)');
- gr.addColorStop(Math.min(.92,cx/192),'rgba(255,246,228,.92)');
- gr.addColorStop(Math.min(.97,(cx+74)/192),'rgba(16,20,36,.6)');gr.addColorStop(1,'rgba(3,5,12,.97)');
- g.fillStyle=gr;g.fillRect(0,0,192,192);
- const gv=g.createLinearGradient(0,0,0,192); // top light, feet AO
+ const cx=MASK_PX/2+Math.sin(_w.sunAngle)*MASK_PX*.177; // lit core shifted toward the sun
+ const gr=g.createLinearGradient(0,0,MASK_PX,0);
+ gr.addColorStop(0,'rgba(4,6,14,.96)');gr.addColorStop(Math.max(.08,(cx-MASK_PX*.36)/MASK_PX),'rgba(18,24,40,.55)');
+ gr.addColorStop(Math.min(.92,cx/MASK_PX),'rgba(255,246,228,.92)');
+ gr.addColorStop(Math.min(.97,(cx+MASK_PX*.385)/MASK_PX),'rgba(16,20,36,.6)');gr.addColorStop(1,'rgba(3,5,12,.97)');
+ g.fillStyle=gr;g.fillRect(0,0,MASK_PX,MASK_PX);
+ const gv=g.createLinearGradient(0,0,0,MASK_PX); // top light, feet AO
  gv.addColorStop(0,'rgba(255,250,238,.38)');gv.addColorStop(.55,'rgba(255,255,255,0)');gv.addColorStop(1,'rgba(2,4,10,.72)');
- g.fillStyle=gv;g.fillRect(0,0,192,192);
- _formCache.set(key,c);return c}
+ g.fillStyle=gv;g.fillRect(0,0,MASK_PX,MASK_PX);
+ return _maskPut(_formCache,key,c,320)}
 function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth,wrap){
  if(!imgReady(img))return; // v146 non-resident/evicted bitmap: skip photo layer, never a black rectangle
  if(!TEST3D){ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
@@ -729,33 +719,36 @@ function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth,wrap){
   const dw=w*persp+flex,dx=x+(w-dw)/2+par*(v-.4)+Math.sin(v*3.1)*w*.005*depth+sway;
   ctx.drawImage(img,sx,sy+sh*v,sw,sh/strips+1,dx,y+h*v+parY*(v-.5),dw,h/strips+1)}
  const a=ctx.globalAlpha;ctx.globalCompositeOperation='overlay';
- ctx.globalAlpha=a*.32;ctx.drawImage(litMask(img,sx,sy,sw,sh),x,y,w,h); // v149 lighter wrap, photo readable
+ const _lm=litMask(img,sx,sy,sw,sh); // v150 one lookup per mask per sprite (was form x3 + lit x2)
+ ctx.globalAlpha=a*.32;ctx.drawImage(_lm,x,y,w,h); // v149 lighter wrap, photo readable
  if(wrap){ // creatures only (gun never passes wrap): photo wrapped around a rounded 3D form
+  const _fm0=formMask(img,sx,sy,sw,sh);
   ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=a*.68;
-  ctx.drawImage(formMask(img,sx,sy,sw,sh),x,y,w,h);
+  ctx.drawImage(_fm0,x,y,w,h);
    ctx.globalCompositeOperation='overlay';ctx.globalAlpha=a*.32;
-   ctx.drawImage(formMask(img,sx,sy,sw,sh),x,y,w,h);
+   ctx.drawImage(_fm0,x,y,w,h);
    const _dm=detailMask(img,sx,sy,sw,sh); // scarred chitin/armor micro-texture over the photo body
    if(_dm){ctx.globalCompositeOperation='overlay';ctx.globalAlpha=a*.28;ctx.drawImage(_dm,x,y,w,h);
     ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=a*.38;ctx.drawImage(_dm,x,y,w,h)}
-  if(typeof PERF==='undefined'||PERF.level<2){const _fm=formMask(img,sx,sy,sw,sh),_sa2=bgOf(window.__level||1).sunAngle;
+  if(typeof PERF==='undefined'||PERF.level<2){const _fm=_fm0,_sa2=bgOf(window.__level||1).sunAngle;
    ctx.globalCompositeOperation='screen'; // outline-normal rim: edges facing sun glow, far edge stays dark
    ctx.globalAlpha=a*.28*(0.65+.7*viewFx(bgOf(window.__level||1)).face);ctx.drawImage(_fm,x+Math.sin(_sa2)*w*.02,y,w,h);
    ctx.globalAlpha=a*.08;ctx.drawImage(_fm,x-Math.sin(_sa2)*w*.02,y+h*.004,w,h)}}
  // rim light: same lit silhouette nudged toward the sun, screen-blended
  if(typeof PERF==='undefined'||PERF.level<2){const _w2=bgOf(window.__level||1);
   ctx.globalCompositeOperation='screen';ctx.globalAlpha=a*.16;
-  ctx.drawImage(litMask(img,sx,sy,sw,sh),x+Math.sin(_w2.sunAngle)*w*.012,y-h*.008,w,h);
+  ctx.drawImage(_lm,x+Math.sin(_w2.sunAngle)*w*.012,y-h*.008,w,h);
   ctx.globalCompositeOperation='overlay'}
  if(SPRITE_TINT){ctx.globalAlpha=a*SPRITE_TINT.alpha;
   ctx.drawImage(tintMask(img,sx,sy,sw,sh,SPRITE_TINT.color),x,y,w,h)} // masked to this frame's alpha
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;ctx.restore()}
 
-function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, densest sub-frame ladder
+function drawMoveFrame(img,frameFloat,x,y,w,h,alpha,flat){ // 5x5 sheet, densest sub-frame ladder
  if(!imgReady(img))return false;
  const A=alpha==null?1:alpha;ctx.save();
  const cell=(im,i,a)=>{ctx.globalAlpha=A*a;const iw=im.naturalWidth/5,ih=im.naturalHeight/5;
-  drawSprite3D(im,(i%5)*iw,Math.floor(i/5)*ih,iw,ih,x,y,w,h,.9)};
+  if(flat)ctx.drawImage(im,(i%5)*iw,Math.floor(i/5)*ih,iw,ih,x,y,w,h); // v150 viewmodel: one clean draw, no strip warp/mask ghost (banding + sight-ghost fix), gun pose untouched
+  else drawSprite3D(im,(i%5)*iw,Math.floor(i/5)*ih,iw,ih,x,y,w,h,.9)};
  const seq=subSeq(img),n=seq.length;
  if(n>1){const d=Math.max(0,Math.min(25*n-.001,frameFloat*n)),d0=Math.floor(d);
   const lf=smooth01(Math.max(0,Math.min(1,(d-d0-.34)/.32))); // hold true frames, blend at boundary
@@ -767,28 +760,64 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, densest sub-
   let fr=Math.max(0,Math.min(1,frameFloat-f0));fr=smooth01(Math.max(0,Math.min(1,(fr-.34)/.32)));
   if(fr>.01&&f1!==f0){cell(img,f1,1);cell(img,f0,1-fr)}else cell(img,f0,1)}
  ctx.restore();return true}
-// v147 PREPARE phase: warm lit/form/detail mask caches for the current
-// species + gun sheets, spawn-area terrain cells and sky strip, all during
-// the loading screen (Jawanza: longer loading, more efficient game).
+// v150 PRECOMPUTE phase (Jawanza: even longer loading so the game runs
+// way faster and cleaner): every one-time cost moves into the loading
+// screen -- ALL mask variants for current+next species sheets, scenery
+// atlas cells, every fx cell, terrain/scenery cells for a wide radius
+// around spawn + next world, ground patterns, sky strip, and a JIT
+// warmup of the hot math paths. Nothing recomputes mid-fight.
 function startPrep(){if(_prepStarted)return;_prepStarted=true;
- const sp=['giant','alien','infected','robot','trooper'][(Math.max(1,window.__level||1)-1)%5];
- const nsp=['giant','alien','infected','robot','trooper'][Math.max(1,window.__level||1)%5];
- const sheets=[{giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360}[sp],
-  {giant:GIANT_ACT,alien:ALIEN_ACT,infected:INFECTED_ACT,robot:ROBOT_ACT}[sp],
-  GIANT_RUN[sp],GIANT_CAST[sp],sp==='trooper'?TROOPER_DEATH:MONSTER_DEATH,GUN_STRAIGHT,
-  {giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360}[nsp],
-  GIANT_RUN[nsp]].filter(i=>i&&imgReady(i)); // v149 next species masks warmed too
+ const lv=window.__level||1;
+ const sp=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
+ const nsp=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
+ const sheet360={giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360};
+ const sheetAct={giant:GIANT_ACT,alien:ALIEN_ACT,infected:INFECTED_ACT,robot:ROBOT_ACT};
+ const sheets=[sheet360[sp],sheetAct[sp],GIANT_RUN[sp],GIANT_CAST[sp],
+  sp==='trooper'?TROOPER_DEATH:MONSTER_DEATH,MONSTER_WALK25,MONSTER_DEATH,
+  sheet360[nsp],sheetAct[nsp],GIANT_RUN[nsp],GIANT_CAST[nsp]].filter(i=>i&&imgReady(i));
  const jobs=[];
+ // 1. all lit/form/detail masks, every cell, current+next species
  for(const img of sheets){const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
   for(let k=0;k<25;k++)jobs.push(()=>{const sx=(k%5)*cw,sy=Math.floor(k/5)*ch;
    litMask(img,sx,sy,cw,ch);formMask(img,sx,sy,cw,ch);detailMask(img,sx,sy,cw,ch)})}
- jobs.push(()=>{try{worldBoxes(bgOf(window.__level||1).kind)}catch(e){}});
- jobs.push(()=>{try{worldBoxes(bgOf((window.__level||1)+1).kind)}catch(e){}});
+ // tint masks for hit/type colours on current species 360
+ if(imgReady(sheet360[sp])){const img=sheet360[sp],cw=img.naturalWidth/5,ch=img.naturalHeight/5;
+  for(const col of['#ff3b30','#ffffff'])for(let k=0;k<25;k++)
+   jobs.push(()=>tintMask(img,(k%5)*cw,Math.floor(k/5)*ch,cw,ch,col))}
+ // 2. scenery atlas cells drawn once offscreen (bitmap + GPU upload warm)
+ const _oc=document.createElement('canvas');_oc.width=192;_oc.height=192;
+ const _og=_oc.getContext('2d');
+ for(const name of Object.keys(SNAP_IMG)){const img=SNAP_IMG[name];
+  if(!imgReady(img))continue;const cols=SNAP_COLS[name]||3,cp=img.naturalWidth/cols;
+  const rows=Math.max(1,Math.round(img.naturalHeight/cp));
+  for(let k=0;k<cols*rows;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
+   _og.drawImage(img,(k%cols)*cp,Math.floor(k/cols)*cp,cp,cp,0,0,192,192)})}
+ // 3. every fx cell: fxwrap 16, fx360 grid, laser/laser2 rows x cols
+ const fxSheets=[[FXWRAP,4,4],[FX360,5,5],[LASER_USER,5,5],[LASER_ENEMY,5,5],
+  [LASER2_USER,5,5],[LASER2_ENEMY,5,5]];
+ for(const[img,cols,rows]of fxSheets){if(!imgReady(img))continue;
+  const cw=img.naturalWidth/cols,ch=img.naturalHeight/rows;
+  for(let k=0;k<cols*rows;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
+   _og.drawImage(img,(k%cols)*cw,Math.floor(k/cols)*ch,cw,ch,0,0,192,192)})}
+ // gun/user sheets: sub-frame ladders resolved + cells warmed (flat draw)
+ for(const img of[GUN_STRAIGHT,GUN_RUNNING,GUN_RELOAD,GUN_FIRE,GUN_SLIDE,GUN_STRAFE])
+  if(imgReady(img))jobs.push(()=>{subSeq(img);
+   _og.clearRect(0,0,192,192);_og.drawImage(img,0,0,192,192)});
+ // 4. terrain/scenery cells: wide radius around spawn, current + next world
+ for(const kind of[bgOf(lv).kind,bgOf(lv+1).kind])
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)
+   jobs.push(()=>{const px=P.x,py=P.y;P.x=dx*72;P.y=-9.5+dy*72;
+    try{worldBoxes(kind)}catch(e){}P.x=px;P.y=py});
  jobs.push(()=>{try{buildSkyStrip()}catch(e){}});
- for(const _fx of[FXWRAP,FX360,LASER_USER,LASER_ENEMY,LASER2_USER,LASER2_ENEMY])
-  if(imgReady(_fx))jobs.push(()=>{const c=document.createElement('canvas');c.width=128;c.height=128;
-   c.getContext('2d').drawImage(_fx,0,0,128,128)}); // v149 warm fx wrap draws
- _prepTotal=jobs.length;_prepDone=0;
+ jobs.push(()=>{try{groundPatterns()}catch(e){}});
+ jobs.push(()=>{try{if(imgReady(TEX_DETAIL_GROUND)&&!_detailPat)
+  _detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')}catch(e){}});
+ // 5. JIT warmup: hot math paths (project/hash/damp/subSeq/AIAnim blend)
+ for(let r=0;r<6;r++)jobs.push(()=>{let acc=0;
+  for(let i=0;i<4000;i++){const q=project(i%97-48,(i%89)-20,(i%13)*.4);
+   acc+=q?q.x+q.y:0;acc+=hash(i,i*1.7);acc+=damp(acc%10,5,8,.016)}
+  return acc});
+ _prepTotal=jobs.length;_prepDone=0;window.__prepJobs=_prepTotal;
  const step=()=>{const t0=performance.now();
   while(_prepDone<jobs.length&&performance.now()-t0<24){try{jobs[_prepDone]()}catch(e){}_prepDone++}
   updLoad();if(_prepDone<jobs.length)setTimeout(step,0)};
@@ -1040,9 +1069,10 @@ const YARD_PROPS=[
  ['rockSpire',30,20,.8],['hillock',-26,26,1.2],['cliffFace',0,40,1.6],['deadOak',-38,-6,1.3],['deadTree',38,-2,1.3],['pine',-36,28,1.2],['pine',36,28,1.2]];
 // --- many rooms: ground floor (500) + basement (800) + upstairs (1100) ---
 const zoneOf=()=>P.x>1000?'up':P.x>650?'base':'ground';
+const _propsVis=[];
 function drawProps(list,t){
  // rotation culling: drop behind/off-axis props before sorting or drawing
- const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),vis=[];
+ const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),vis=_propsVis;vis.length=0; // v150 reused scratch, no per-frame array alloc
  for(const p of list){const dx=p[1]-P.x,dy=p[2]-P.y,d2=dx*dx+dy*dy;
   if(d2>PERF.t.prop*PERF.t.prop)continue;
   const ry=-dx*sy+dy*cy,rx=dx*cy+dy*sy; // camera space
@@ -1067,7 +1097,7 @@ function drawProps(list,t){
 // into a 360 strip and blitted as 1-2 slices, and the flat ground is 14
 // depth bands x 3 lateral segments of pattern fill (42 fills, mip-scaled
 // patterns far away). Same photos, same look, far less per-frame work.
-let skyKey='',groundPats=null,panoTransform='';
+let skyKey='',groundPats=null,panoTransform='',_detailPat=null; // v150 cached detail pattern
 const PANO_W=3200,PANO_H=900,panoTrack=document.getElementById('panoTrack');
 function buildSkyStrip(){
  // Baked ONCE at fixed resolution (never on resize/DPR/rotation): gradient +
@@ -1172,7 +1202,7 @@ function drawGroundBands(fov){
    const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
     if(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2)&&ry1<=36){
      ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.48; // cracked asphalt/rock micro-detail, world-locked pattern
-     ctx.fillStyle=ctx.createPattern(TEX_DETAIL_GROUND,'repeat');ctx.fill();
+     ctx.fillStyle=_detailPat||(_detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')||'#888');ctx.fill(); // v150 pattern cached, was rebuilt per band per frame
      ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.52;ctx.fill();
      ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.16;ctx.fill(); // dark cracks/pores
      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
@@ -1466,7 +1496,7 @@ function drawMonster(t,m){m=m||MON;
  // ground shadow at the horizon line
  const shScale=Math.max(.35,1-m.z/26); // shadow shrinks as it rises
  {const _sw=bgOf(LEVEL),_vf=viewFx(_sw),_shOk=imgReady({giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360}[m.species]||TROOPER360),_shx=-Math.sin(_sw.sunAngle)*objW*.34*(1.25-_sw.sunElev)*(.85+.35*_vf.face),_adsFade=Math.max(0,1-P.ads*2.5);
-  for(const[_r,_a]of(_shOk?[[1.05,.05],[.82,.10],[.60,.18],[.42,.30],[.26,.42]]:[])){ // v149 layered soft shadow, no grey arena disc
+  for(const[_r,_a]of(_shOk?[[1.05,.03],[.82,.06],[.60,.11],[.42,.19],[.26,.28]]:[])){ // v150 softer shadow stack, no grey disc
    ctx.save();ctx.globalAlpha=Math.min(.7,_a*_vf.shadow)*shScale*_adsFade;ctx.fillStyle='#07080d';ctx.beginPath();
    ctx.ellipse(base.x+_shx*(1.5-_r),base.y+objH*.006,objW*_r*shScale,Math.max(1.5,objW*.07*_r*shScale),_sw.sunAngle*.22,0,7);ctx.fill();ctx.restore()}
   if(_shOk){const _len=objH*(1.05-_sw.sunElev)*.42,_ex=base.x-Math.sin(_sw.sunAngle)*_len,_ey=base.y+_len*.16; // long body shadow on the ground
@@ -1480,7 +1510,7 @@ function drawMonster(t,m){m=m||MON;
    ctx.globalAlpha=Math.min(.4,(.13+.05*Math.sin(t*(7+_vf.sp*1.6)+m.seed*9))*_vf.refl)*shScale*_adsFade;ctx.fillStyle=_refl;
    ctx.beginPath();ctx.moveTo(base.x+_rsh-objW*.34,base.y);ctx.lineTo(base.x+_rsh+objW*.34,base.y);
    ctx.lineTo(base.x+_rsh*1.7+objW*.20,base.y+objH*.34);ctx.lineTo(base.x+_rsh*1.7-objW*.20,base.y+objH*.34);ctx.closePath();ctx.fill();
-   ctx.globalAlpha=Math.min(.16,.07*_vf.refl)*shScale*_adsFade;ctx.fillStyle='#ffffff';
+   ctx.globalAlpha=Math.min(.07,.03*_vf.refl)*shScale*_adsFade;ctx.fillStyle='#ffffff'; // v150 faint glint only, no white ellipse disc
    ctx.beginPath();ctx.ellipse(base.x,base.y+objH*.012,objW*.30,objW*.035,0,0,7);ctx.fill();
    fxWrap(15,base.x+_rsh,base.y+objH*.05,objW*1.15,objW*.30,Math.min(.4,.2*_vf.refl)*shScale*_adsFade,0,'screen'); // v142 photo light pool in wet reflection
    fxWrap(3,base.x+_shx*.8,base.y+objH*.008,objW*1.5*shScale,objW*.34*shScale,.30*_vf.shadow*shScale*_adsFade,0); // v142 photo ground-contact shadow texture
@@ -1658,11 +1688,11 @@ function drawMonster(t,m){m=m||MON;
    ctx.ellipse(base.x,ry2,rw,rw*.17,0,0,7);ctx.stroke();ctx.restore()}
   laser2Cell(LASER2_ENEMY,2,Math.floor(t*9)%5,base.x,base.y,objW*(1.25+.5*pk),objW*(.42+.17*pk),.55,0); // photo shockwave ring at the base
   // v142 photo ring band over the dashed power rings + shield bubble wrap
-  fxWrap(sh?4:5,base.x,base.y-objH*.34,objW*(1.35+.5*pk),objW*.46*(1+.35*pk),sh?.5:.42,0,'screen');
-  fxWrap(sh?4:5,base.x,base.y-objH*.68,objW*(1.1+.42*pk),objW*.38*(1+.35*pk),sh?.38:.3,0,'screen');
+  fxWrap(sh?4:5,base.x,base.y-objH*.34,objW*(1.35+.5*pk),objW*.46*(1+.35*pk),sh?.38:.30,0,'screen'); // v150 translucent photo rings only
+  fxWrap(sh?4:5,base.x,base.y-objH*.68,objW*(1.1+.42*pk),objW*.38*(1+.35*pk),sh?.28:.22,0,'screen');
   if(sh)fxWrap(13,base.x,base.y-objH*.52,objW*1.5,objH*1.06,.34,0,'screen');
   const grd=ctx.createRadialGradient(base.x,base.y-objH*.62,1,base.x,base.y-objH*.62,objW*.5);
-  grd.addColorStop(0,sh?'rgba(120,230,255,.16)':'rgba(255,140,250,'+(.22*pk)+')');grd.addColorStop(.55,sh?'rgba(120,230,255,.05)':'rgba(255,140,250,'+(.08*pk)+')');grd.addColorStop(1,'rgba(0,0,0,0)'); // v149 end stop restored (was comment-swallowed = solid pink disc)
+  grd.addColorStop(0,sh?'rgba(120,230,255,.10)':'rgba(255,140,250,'+(.13*pk)+')');grd.addColorStop(.55,sh?'rgba(120,230,255,.03)':'rgba(255,140,250,'+(.05*pk)+')'); // v150 translucent orb, rings carry itgrd.addColorStop(1,'rgba(0,0,0,0)'); // v149 end stop restored (was comment-swallowed = solid pink disc)
   ctx.fillStyle=grd;ctx.beginPath();ctx.arc(base.x,base.y-objH*.62,objW*.5,0,7);ctx.fill();
   fxWrap(sh?15:6,base.x,base.y-objH*.62,objW*1.05,objW*1.05,sh?.4:.55*pk,0,'screen'); // v142 photo glow over gradient orb
   ctx.restore();
@@ -2133,9 +2163,11 @@ function worldBoxes(kind){
    if(!clearSpawn(x,y,16))continue;
    if(H(cx,cy,43+i*4)<.5)put(x,y,len,3.4,3.1,cx*47+cy*73+i*9+23,'ridge');
    else put(x,y,3.4,len,3.1,cx*47+cy*73+i*9+23,'ridge')}}
- if(Object.keys(_boxCache).length>8)for(const k in _boxCache)delete _boxCache[k];
+ if(Object.keys(_boxCache).length>24){const _ks=Object.keys(_boxCache);for(let i=0;i<_ks.length-12;i++)delete _boxCache[_ks[i]]} // v150 cap holds precomputed neighbourhood, evict oldest half
  _boxCache[_ck]=B;window.__terrainBoxes=B.length;return B}
-function solidBoxes(){return worldBoxes(bgOf(LEVEL).kind).filter(b=>b.solid)}
+let _solidCache=null,_solidSrc=null;
+function solidBoxes(){const all=worldBoxes(bgOf(LEVEL).kind); // v150 cached: collides() runs 2x+/frame, filter alloc removed
+ if(_solidSrc!==all){_solidSrc=all;_solidCache=all.filter(b=>b.solid)}return _solidCache}
 function circleHitsBox(x,y,r,b){const cx=Math.max(b.x-b.w/2,Math.min(b.x+b.w/2,x)),
  cy=Math.max(b.y-b.d/2,Math.min(b.y+b.d/2,y));return (x-cx)*(x-cx)+(y-cy)*(y-cy)<r*r}
 function resolveMonsterCollision(m){ // push enemies out of solid terrain (slide around)
@@ -3169,12 +3201,12 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
    AIAnim.sheet=sheet;AIAnim.pose=poseF;AIAnim.vel=0}
   const drawPose=AIAnim.blend(poseF,frameDt,(firing||flash>.05)?260:110);
   if(AIAnim.trans!=null&&AIAnim.trans<1&&AIAnim.prevSheet){
-   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.22);
+   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.14); // v150 shorter sheet crossfade: less sight ghost
    const e=AIAnim.trans*AIAnim.trans*(3-2*AIAnim.trans);
-   drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,(1-e)*scopeAlpha);
-   drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha);
+   drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,(1-e)*scopeAlpha,1);
+   drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha,1);
    if(AIAnim.trans>=1)AIAnim.prevSheet=null;
-  }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha);
+  }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha,1);
   // corner sleeve/ghost-gun detail photos removed (floating corner images)
   ctx.restore();ctx.restore();return}
  if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
