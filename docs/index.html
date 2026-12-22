@@ -768,7 +768,7 @@ const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStri
 const SLIDE={t:-9,until:0,coolUntil:0,dur:.8,vx:0,vy:0,amt:0}; // v131 slide state (squat button while sprinting)
 window.__slide=false;
 const WM={lagX:0,lagY:0,tilt:0,kick:0,idleT:0,inspect:0,lastPitch:0,pitchVel:0}; // weapon-motion spring: look lag, cant, recoil, idle inspect (GIF-reference motion, original code)
-let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=Infinity,reloading=0,reloadDur=1.8,autoReloadT=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1;
+let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,breathT2=0,scopeSway={x:0,y:0};let ammo=30,reserve=Infinity,reloading=0,reloadDur=1.15,autoReloadT=0,firing=0,flash=0,fireAcc=0,tracers=[],playing=false,keys={},move={x:0,y:0},sens=1.1; // v141 reload 1.8s->1.15s
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
 const PLAYER_MAX_HP=650; // v79 longer user lifespan: nearly double, always far above enemy cap 330
@@ -1557,7 +1557,7 @@ function envTremble(x,y,t){ // building/prop shake from the latest impact
  const d=Math.hypot(x-ENV_SHAKE.x,y-ENV_SHAKE.y);
  return Math.sin(age*46+x*1.7+y)*.14*ENV_SHAKE.power*Math.max(0,1-age/.8)*Math.max(0,1-d/42)}
 let KNEE={t:-9,amt:0}; // user knee-buckle: eye-height dip, gun pose untouched
-const JUMP_V=11.8,JUMP_G=20.5; // v81 high jump: ~3.4m apex, ~1.15s airtime (was ~1.2m)
+const JUMP_V=13.4,JUMP_G=20.5; // v141 higher jump ~4.4m apex (v81 was 11.8/~3.4m)
 const airHeight=()=>Math.max(0,P.z-FLOAT_Z);
 const DODGE={t:-9,until:0,coolUntil:0,iframeUntil:0,dir:1,air:false,used:false,vx:0,vy:0,dur:.45}; // side-step + air dodge with i-frames
 function startDodge(dir){const t=performance.now()/1000,air=P.z>FLOAT_Z+.05;
@@ -2582,7 +2582,7 @@ function acquireAutoTarget(range){let best=null,bestScore=1e9;
  return best}
 function updateAimAssist(dt){AIM.assist=0;
  const scoped=!!(scopeOn&&!weapon&&(adsHeld||keys.mouse2));
- const range=scoped?150:90; // scope reach 150m, regular fire 90m (same as shoot ranges)
+ const range=scoped?230:140; // v141 range up: scope reach 230m, regular fire 140m (same as shoot ranges)
  if(playing&&(scoped||firing)){ // v130 auto-lock on scope AND regular shooting
   let m=AIM.lockMon;
   if(!m||m.state!=='alive'||Math.hypot(m.x-P.x,m.y-P.y)>range)m=acquireAutoTarget(range);
@@ -3011,10 +3011,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   let sp=0;
   if(m>.05){const mag=(m-.05)/.95; // deadzone, then 0..1 push
    mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
-   sp=.35+Math.pow(mag,1.18)*8.3; // smooth analog: gentle walk near center -> 8.65 fast free run at full push
-   if(my<-.25)sp*=.55;        // backward naturally slower, still free
-   else if(Math.abs(mx)>Math.abs(my))sp*=1.08; // fast side-step strafe
-   sp*=(1-P.ads*.55)*(stance===1?.5:1)}
+   sp=.35+Math.pow(mag,1.18)*10.9; // v141 mobility up: gentle walk near center -> 11.25 fast free run at full push (was 8.65)
+   if(my<-.25)sp*=.72;        // v141 backward faster (was .55)
+   else if(Math.abs(mx)>Math.abs(my))sp*=1.16; // v141 faster side-step strafe
+   sp*=(1-P.ads*.32)*(stance===1?.5:1)} // v141 less ADS slowdown: move while scoped
   else{mx=0;my=0}
   P.sprint=(sp>3.2&&my>0)?1:0;
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
@@ -3022,18 +3022,18 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   // Stick up (my+) = forward toward giant, down = back, left (mx-) = left, right = right, at ANY yaw.
   let tx=(mx*c-my*s)*sp,ty=(my*c+mx*s)*sp;
    const _nowD=performance.now()/1000;
-   if(_nowD<DODGE.until){const _dk=(_nowD-DODGE.t)/(DODGE.dur||.45),_dsp=(DODGE.air?20.5:19)*(1-_dk*.38); // FAST long-distance side / air dash (~7-8m)
+   if(_nowD<DODGE.until){const _dk=(_nowD-DODGE.t)/(DODGE.dur||.45),_dsp=(DODGE.air?25:23.5)*(1-_dk*.38); // v141 longer/faster side + air dash
     if(DODGE.air){const _dl=Math.hypot(DODGE.vx,DODGE.vy)||1;tx=DODGE.vx/_dl*_dsp;ty=DODGE.vy/_dl*_dsp;P.roll=DODGE.dir*.13*(1-_dk)}
     else{tx=c*DODGE.dir*_dsp+(-s)*my*2.2;ty=s*DODGE.dir*_dsp+c*my*2.2;P.roll=DODGE.dir*.09*(1-_dk)}}
    if(_nowD<SLIDE.until){const _sk=(_nowD-SLIDE.t)/SLIDE.dur;SLIDE.amt=Math.sin(Math.min(1,_sk)*Math.PI); // v131 slide burst, decaying
-    const _ssp=13.5*(1-_sk*.55);tx=SLIDE.vx*_ssp;ty=SLIDE.vy*_ssp;
+    const _ssp=17*(1-_sk*.55);tx=SLIDE.vx*_ssp;ty=SLIDE.vy*_ssp; // v141 faster slide
     if(Math.random()<.75)fx3d.push({x:P.x-SLIDE.vx*.4+(Math.random()-.5)*.8,y:P.y-SLIDE.vy*.4+(Math.random()-.5)*.8,z:.15+Math.random()*.4,vx:-SLIDE.vx*2.2+(Math.random()-.5)*2,vy:-SLIDE.vy*2.2+(Math.random()-.5)*2,vz:.8+Math.random()*1.4,t:_nowD,life:.55,r:.16,col:'214,196,168'})} // slide dust trail
    else SLIDE.amt=0;
   // Natural momentum: velocity steers toward target with limited acceleration,
   // so starting, stopping and turning arc smoothly instead of snapping.
   // Exponential-damped velocity (own version of CodePen FPS smoothing):
   // responsive start, smooth arc turns, quick clean stop, same feel any fps.
-  const lam=P.z>FLOAT_Z+.05?3.5:(m>.05?11:13);
+  const lam=P.z>FLOAT_Z+.05?4.5:(m>.05?15:16); // v141 snappier accel/stop/air control
   P.vx=damp(P.vx,tx,lam,dt);P.vy=damp(P.vy,ty,lam,dt)
   const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
   if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
@@ -3066,7 +3066,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   P.land*=Math.pow(.001,dt);
   if(autoReloadT>0){autoReloadT-=dt;if(autoReloadT<=0&&ammo<=0)reload(true)} // auto reload the instant the mag empties
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(30-ammo,reserve);ammo+=take;reserve-=take;msg('')}}
-  if(!DEATH.active&&firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/750)){fireAcc-=(weapon?.30:60/750);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()}
+  if(!DEATH.active&&firing&&ammo>0&&reloading<=0){fireAcc+=dt;while(fireAcc>(weapon?.30:60/1100)){fireAcc-=(weapon?.30:60/1100);shoot()}}else if(firing&&ammo<=0&&reloading<=0){shoot()} // v141 fire rate 750->1100rpm
   flash=Math.max(0,flash-dt*14);updateDeath(performance.now()/1000);updateMonsters(performance.now()/1000,dt);
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
  }
@@ -3271,8 +3271,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.unlock
 addEventListener('pageshow',()=>Snd.unlock());addEventListener('focus',()=>Snd.unlock());
 
 function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gun();if(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
- lookVY+=.35;lookVX+=(Math.random()-.5)*.12; // recoil kicks view up, recovers via inertia
- const spread=(1-P.ads)*.014*(AIM.locked?.3:1)*(P.ads>.55?.15:1); // scoped: near-zero spread at far range
+ lookVY+=.16;lookVX+=(Math.random()-.5)*.05; // v141 control up: recoil halved, view stays on target
+ const spread=(1-P.ads)*.0075*(AIM.locked?.3:1)*(P.ads>.55?.15:1); // v141 control up: spread halved; scoped near-zero
  const tx=W/2+(Math.random()-.5)*W*spread*4,ty=H/2+(Math.random()-.5)*H*spread*4;
  // FORKED BULLET FORCE: every round splits into 3 prongs (centre + 2 sides).
  // Each prong that lands adds damage AND physical force shoving the giant back.
@@ -3286,10 +3286,10 @@ function monsterShot(tx,ty,mul,side){ // one fork prong vs the giant bot trooper
  const hits=aliveMonsters().filter(m=>m.rect&&Math.abs(tx-m.rect.x)<m.rect.w*.34&&ty>m.rect.y+m.rect.h*.04&&ty<m.rect.baseY-m.rect.h*.01)
   .sort((x,y)=>x.dist-y.dist);
  if(!hits.length)return false;const m=hits[0],r=m.rect;
- const _scoped=scopeOn&&!weapon&&P.ads>.55,_range=_scoped?150:90; // v115 scope shoots FAR (giant spawns ~82m: snipe from spawn)
+ const _scoped=scopeOn&&!weapon&&P.ads>.55,_range=_scoped?230:140; // v141 range up (giant spawns ~82m: snipe from spawn and beyond)
  if(m.dist>_range){if(now-m.farMsgT>1.8){m.farMsgT=now;msg('TOO FAR — SCOPE IN')}return false}
  m.headshot=ty<r.y+r.h*.17;
- let dmg=Math.max(46,Math.min(98,132-m.dist*.62))*m.T.armor*(mul||1); // v115 WAY MORE DAMAGE (~3.2x): fork prong share, all 3 landing = 1.58x + force
+ let dmg=2*Math.max(46,Math.min(98,132-m.dist*.62))*m.T.armor*(mul||1); // v141 gun damage DOUBLED at Jawanza's ask (v115 base): fork prong share, all 3 landing = 1.58x + force
  if(_scoped)dmg*=1.65; // far-scope rounds hit hardest
  if(m.headshot)dmg*=2.2;if(m.giant)dmg*=(m.hp/m.max>.66?.62:m.hp/m.max>.33?.52:.42); // v132 armor phases: takes 62%/52%/42% damage by health phase
  if(m.shieldUntil&&m.shieldUntil>now)dmg*=.35; // shield power/phase burst on top
