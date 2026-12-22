@@ -26,8 +26,11 @@
 <link rel="preload" as="image" href="assets/gun-straight-v4.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/panorama-sky3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v4.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature-v5.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/giant360-v1.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/ground-photo-atlas-v1.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/fxwrap-v2.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature2-v5.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster-leap-v4.webp">
 <link rel="preload" as="image" href="assets/monster-walk-v1.webp">
 <style>
@@ -197,33 +200,66 @@ updFovScale();rs();
 // immediately; tier1/2 stream in after Play (3 at a time); tier3 detail
 // atlases defer until inside the house or idle. Draw code already skips
 // images that are not complete yet, so Play is instant and detail fills in.
-const LOADQ=[];let loadTotal=0,loadDone=0,loadActive=0,playAt=0;const pageLoadAt=Date.now(); // v134 loader fail-safe clock
+const LOADQ=[];let loadTotal=0,loadDone=0,loadActive=0,playAt=0,_loadSeq=0;const pageLoadAt=Date.now(); // v134 loader fail-safe clock
 const _imgByUrl={};function lazyImg(url,tier){if(_imgByUrl[url])return _imgByUrl[url]; // v139 same photo referenced twice = one download/decode
- const i=new Image();_imgByUrl[url]=i;i.decoding='async';try{i.fetchPriority=tier===0?'high':tier===1?'auto':'low'}catch(e){}i._url=url;i._tier=tier;i._tried=0;LOADQ.push(i);loadTotal++;return i}
-function loadGate(i){if(i._tier===0)return true;if(!playing)return false;
- if(i._tier===1)return true;
- // tier2 (sprint detail) waits until tier1 is in AND 4s of play have passed,
- // so it never competes with the scenery the player is looking at.
- if(i._tier===2)return Date.now()-playAt>4000&&LOADQ.every(j=>j._tier!==1||j._done);
- return false} // tier3 house/interior detail atlases: house removed, never load
-function pumpLoads(){LOADQ.sort((a,b)=>(a._tier-b._tier)||((a._prio||0)-(b._prio||0)));
- for(const i of LOADQ){if(loadActive>=4)break; // HTTP/2: 4 parallel streams
+ const i=new Image();_imgByUrl[url]=i;i.decoding='async';try{i.fetchPriority=tier===0?'high':'auto'}catch(e){}
+ i._url=url;i._tier=tier;i._tried=0;i._seq=_loadSeq++;i._prio=50;i._crit=false;LOADQ.push(i);loadTotal++;return i}
+// v143 IMMEDIATE TEXTURES: tier1 streams during the MENU too (was: only
+// after Play, so textures popped in mid-fight). Critical first-screen set
+// gates Play; everything else follows in priority order (prioritizeLoads).
+function loadGate(i){if(i._tier<=1)return true;
+ if(i._tier===2)return LOADQ.every(j=>j._tier!==1||j._done);
+ return false}
+function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
+ for(const i of LOADQ){if(loadActive>=8)break; // HTTP/2: 8 parallel streams (was 4)
   if(i._started||i._done||!loadGate(i))continue;
   i._started=true;loadActive++;let _fin=false;
-  const fin=ok=>{if(_fin)return;_fin=true;loadActive--;if(ok){loadDone++;i._done=true;if(i.decode)i.decode().catch(()=>{})}else if(++i._tried<(i._prio<0?6:2)){i._started=false;setTimeout(pumpLoads,1200)}
+  const fin=ok=>{if(_fin)return;_fin=true;loadActive--;if(ok){loadDone++;i._done=true}else if(++i._tried<(i._crit?6:2)){i._started=false;setTimeout(pumpLoads,1200)}
    else{loadDone++;i._done=true}updLoad();pumpLoads()};
-  i.onload=()=>fin(true);i.onerror=()=>fin(false);i.src=i._url;
-  setTimeout(()=>{if(!i._done)fin(false)},i._tier===0?7000:20000)} // v134 hung image times out, retries, never blocks Play
+  i.onload=()=>{ // decode before counting ready so first frame is textured, not blank-then-pop
+   if(i.decode){let _d=false;const _go=()=>{if(!_d){_d=true;fin(true)}};
+    i.decode().then(_go).catch(_go);setTimeout(_go,i._crit?1800:600)}
+   else fin(true)};
+  i.onerror=()=>fin(false);i.src=i._url;
+  setTimeout(()=>{if(!i._done)fin(false)},i._crit?9000:20000)} // hung image times out, retries, never blocks Play
  updLoad()}
+// v143 priority: 0 first-screen critical (gates Play) > 10 current species
+// rest + scenery + gun action sheets > 20 next level bg/species > 50 rest.
+function prioritizeLoads(lv){try{
+ const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
+ const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
+ const mainOf=sp=>({giant:['giant360','giant-actions','giant-run-giant'],
+  alien:['alien360','alien-actions','giant-run-alien'],
+  robot:['robot360','robot-actions','giant-run-robot'],
+  infected:['infected360','infected-actions','giant-run-infected'],
+  trooper:['trooper360','giant-run-trooper']}[sp]);
+ const restOf=sp=>({giant:['monster-','giant-cast-giant'],
+  alien:['alien25','alien-behind','giant-cast-alien'],
+  robot:['robot25','robot-behind','giant-cast-robot'],
+  infected:['infected25','infected-behind','giant-cast-infected'],
+  trooper:['trooper-death','enemy-behind','giant-cast-trooper']}[sp]);
+ const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
+ const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
+ const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4.webp',
+  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v5','panorama-spires'];
+ for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
+  const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-');
+  if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
+  else if(_variant&&mainOf(species).some(c=>u.includes(c)))pr=10;
+  else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-ground')
+    ||u.includes('gun-fire')||u.includes('gun-running-v4')||u.includes('gun-reload'))pr=10;
+  else if(u===nextBgUrl||mainOf(nextSpecies).some(c=>u.includes(c)))pr=20;
+  i._prio=pr;i._crit=crit;
+  try{i.fetchPriority=crit?'high':pr<=10?'auto':'low'}catch(e){}}
+ window.__critLoads=LOADQ.filter(i=>i._crit).map(i=>i._url);
+ window.__loadOrder=LOADQ.slice().sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq)).map(i=>i._url);
+}catch(e){}}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
- // % counts only what is supposed to load now: tier0 before Play, tier<3
- // after. Tier3 detail atlases stream silently later. (Counting all 47
- // left the Play screen stuck at LOADING 15% forever: 7 critical / 47.)
- const rel=LOADQ.filter(i=>i._tier===0); // tier1+ stream silently in game, no LOADING % over gameplay
+ const rel=LOADQ.filter(i=>i._crit); // bar counts the first-screen critical set Play waits for
  const done=rel.filter(i=>i._done).length;
  const pct=rel.length?Math.round(done/rel.length*100):100;
  el.textContent=pct>=100?'':(pct+'%');el.style.display=pct>=100?'none':'block';const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
- if(!playing){const b=document.getElementById('play');const ready=LOADQ.length&&(LOADQ.every(i=>i._tier!==0||i._done)||Date.now()-pageLoadAt>9000); // v134 fail-safe: Play never stuck
+ if(!playing){const b=document.getElementById('play');const ready=LOADQ.length&&(LOADQ.every(i=>!i._crit||i._done)||Date.now()-pageLoadAt>9000); // v134 fail-safe: Play never stuck
   if(b){b.disabled=!ready;b.style.opacity=ready?'1':'.55';b.textContent=ready?'▶ PLAY':(pct+'%')}}}
 setInterval(pumpLoads,500);
 // generated realistic texture images (original, in assets/)
@@ -242,7 +278,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
 const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
 for(const n of['nature','nature2','ruins2','landmarks','truck-angles']){
- SNAP_IMG[n]=lazyImg('assets/snap-'+n+'-v4.webp',n==='nature'?0:1)} // v4: alpha re-hardened (halo killed), no green rectangle / edge shimmer
+ SNAP_IMG[n]=lazyImg('assets/snap-'+n+'-v5.webp',n==='nature'?0:1)} // v143 v5: alpha eroded+feathered, cell-border fade (no straight crop edges)
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
 ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
@@ -404,7 +440,7 @@ const LASER2_ENEMY=lazyImg('assets/fx-laser2-enemy-v2.webp',1);
 // 11 flat splash ring, 12 claw slash, 13 shield bubble, 14 muzzle star,
 // 15 light pool. Transparent, slight transparency, procedural layer stays
 // underneath as fallback while it streams in (tier 1).
-const FXWRAP=lazyImg('assets/fxwrap-v1.webp',1);
+const FXWRAP=lazyImg('assets/fxwrap-v2.webp',1); // v143 cell-border fade
 function fxWrap(idx,cx,cy,w,h,alpha,ang,comp){
  if(!FXWRAP.complete||!FXWRAP.naturalWidth||alpha<=0||w<1||h<1)return false;
  const cw=FXWRAP.naturalWidth/4,ch=FXWRAP.naturalHeight/4;
@@ -489,7 +525,7 @@ tweenPair(MONSTER_LEAP,'monster-leap-v4-tween-v1.webp');tweenPair(MONSTER_WALK,'
 const GIANT_RUN={},GIANT_CAST={};
 for(const sp of['giant','alien','robot','infected','trooper']){
  GIANT_RUN[sp]=lazyImg('assets/giant-run-'+sp+'-v1.webp',1); // v132 sprint cycle, lean/blur/bob variants
- GIANT_CAST[sp]=lazyImg('assets/giant-cast-'+sp+'-v1.webp',1)} // v132 cast rows: slam/volley-laser/shockwave/shield/blink-roar
+ GIANT_CAST[sp]=lazyImg('assets/giant-cast-'+sp+'-v2.webp',1)} // v143 cell-border fade // v132 cast rows: slam/volley-laser/shockwave/shield/blink-roar
 let _idleSince=0; // idle timer for the inspect animation
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
@@ -1216,7 +1252,7 @@ function updateFighterSpawner(t){ // v132 DORMANT: one giant only, no fighter bo
  window.__giantGateOpen=true;window.__giantProtected=false;window.__fighterCap=0;window.__fighterClasses=[];return}
 function spawnLevel(lv,t){const mix=mixOf(lv);
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];MONS=[makeMonster(0,solo,lv,t)]; // one enemy, species/behaviour rotates each level
- MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=0;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON.speciesName;window.__otherBots=0;window.__fighterBots=0;window.__fighterSpawned=0;window.__giantGateOpen=true;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;try{const _nb=bgOf(lv+1).img;if(_nb&&!_nb._done)_nb._prio=-1}catch(e){}} // preload next level's background first
+ MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=0;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON.speciesName;window.__otherBots=0;window.__fighterBots=0;window.__fighterSpawned=0;window.__giantGateOpen=true;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;try{prioritizeLoads(lv);pumpLoads()}catch(e){}} // v143 re-prioritize: current species/world first, next level queued
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
 function aliveMonsters(){return MONS.filter(m=>m.state==='alive')}
@@ -1426,7 +1462,7 @@ function drawMonster(t,m){m=m||MON;
   drawCellSeq(MONSTER_LEAPTURN,fi,Math.min(14,fi+1),fi<14?fr:0,alpha,objW,objH,dy);
   const cg=1-m.shootWindup/.7,gr=objW*(.05+cg*.10); // charging plasma orb at its mouth
   const grd=ctx.createRadialGradient(0,-objH*.86+dy,1,0,-objH*.86+dy,gr*2.4);
-  grd.addColorStop(0,'rgba(255,255,255,.95)');grd.addColorStop(.35,'rgba(255,80,240,.85)');grd.addColorStop(1,'rgba(160,0,255,0)');
+  grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,'rgba(255,80,240,.42)');grd.addColorStop(1,'rgba(160,0,255,0)'); // v143 translucent fallback, no solid disc
   ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.86+dy,gr*2.4,0,7);ctx.fill()}
  else if(leapFrame>=0&&ltReady){ // 15 new leap frames: crouch 0-4, air 5-9, land/roar 10-14
   const lp=m.leap==='warn'?Math.min(.999,(t-m.leapT)/.85)*4.999
@@ -1479,7 +1515,7 @@ function drawMonster(t,m){m=m||MON;
   fxWrap(sh?4:5,base.x,base.y-objH*.68,objW*(1.1+.42*pk),objW*.38*(1+.35*pk),sh?.38:.3,0,'screen');
   if(sh)fxWrap(13,base.x,base.y-objH*.52,objW*1.5,objH*1.06,.34,0,'screen');
   const grd=ctx.createRadialGradient(base.x,base.y-objH*.62,1,base.x,base.y-objH*.62,objW*.5);
-  grd.addColorStop(0,sh?'rgba(120,230,255,.30)':'rgba(255,140,250,'+(.45*pk)+')');grd.addColorStop(1,'rgba(0,0,0,0)');
+  grd.addColorStop(0,sh?'rgba(120,230,255,.18)':'rgba(255,140,250,'+(.26*pk)+')'); // v143 translucent fallbackgrd.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=grd;ctx.beginPath();ctx.arc(base.x,base.y-objH*.62,objW*.5,0,7);ctx.fill();
   fxWrap(sh?15:6,base.x,base.y-objH*.62,objW*1.05,objW*1.05,sh?.4:.55*pk,0,'screen'); // v142 photo glow over gradient orb
   ctx.restore();
@@ -1644,7 +1680,7 @@ function drawProjectiles(t){for(const pr of PROJECTILES){const k=Math.min(1,(t-p
    const z=pr.fz+(0.8-pr.fz)*e+Math.sin(e*Math.PI)*2.2,pp=project(x,y,z);if(!pp)continue;
    const r=Math.max(2,(i?9-i*1.5:15)*90/Math.max(4,pp.ry)*DPR*.14);
    const g=ctx.createRadialGradient(pp.x,pp.y,1,pp.x,pp.y,r*2.6);
-   g.addColorStop(0,'rgba(255,255,255,'+(i?.35:.95)+')');g.addColorStop(.35,'rgba(255,80,240,'+(i?.25:.9)+')');
+   g.addColorStop(0,'rgba(255,255,255,'+(i?.22:.55)+')');g.addColorStop(.35,'rgba(255,80,240,'+(i?.16:.45)+')'); // v143 translucent fallback
    g.addColorStop(1,'rgba(150,0,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(pp.x,pp.y,r*2.6,0,7);ctx.fill();
    if(i===0)fxWrap(6,pp.x,pp.y,r*6.4,r*6.4,.8,0,'screen'); // v142 photo plasma orb over gradient glow
     if(i===0){const _gp=project(x,y,0);if(_gp){const _rg=ctx.createRadialGradient(_gp.x,_gp.y,1,_gp.x,_gp.y,r*4.2);
@@ -2107,8 +2143,8 @@ function drawTerrain3D(b,pal,t){
   // flows around the mountain instead of checker-boarding per facet.
   const tu=(f.i/seg)*408+hash(b.seed,61)*52,tv=f.ri*64+hash(b.seed,62)*40;
   if(useTex)texQuad(tex,ptsTex,tex===GROUND_PHOTO?gtx+(tu%452):(tex===GROUND?(gtile%5)*200+(tu%112):tu%256),tex===GROUND_PHOTO?gty+(tv%408):(tex===GROUND?Math.floor(gtile/5)*200+(tv%64):tv%256),tex===GROUND_PHOTO?52:76,tex===GROUND_PHOTO?96:124,1); // generated ground photo wrapped on scenery, opaque, 0 transparency
-  else quad(pts,pal[f.ri%2?0:1],1); // dark fallback palette, never the light bands
-  quad(pts,'#04060c',.20); // darken every facet, generated photo still reads (v117)
+  else quad(pts,pal[f.ri%2?1:2],1); // v143 lighter fallback while texture streams (was near-black polygons)
+  quad(pts,'#04060c',useTex?.20:.07); // darken textured facets; fallback stays readable (v143)
   if(useDetail){ // second ground-texture layer, multiply only: finer dark
    // grain/cracks painted over the first, never lightening the rock
    ctx.save();ctx.globalCompositeOperation='multiply';
@@ -2118,7 +2154,7 @@ function drawTerrain3D(b,pal,t){
   const sunDot=f.n.x*sunX+f.n.y*sunY+f.n.z*w.sunElev;
   const slope=1-Math.abs(f.n.z); // steep faces darker, ledges catch light
   if(sunDot>0)quad(pts,'rgba(255,238,205,1)',Math.min(.20,sunDot*.18*vf.light*(1-slope*.35))); // muted sun wash: rock stays dark
-  else quad(pts,'#03050c',Math.min(.56,-sunDot*.52*vf.shadow));
+  else quad(pts,'#03050c',Math.min(useTex?.56:.30,-sunDot*.52*vf.shadow)); // v143 fallback shade cap
   quad(pts,pal[0],.20); // darkest world palette tint over the ground-textured rock
   // Sediment strata: deterministic bands by height break up big faces.
   const strata=.5+.5*Math.sin(f.c.z*1.35+hash(b.seed,71)*6.28+Math.sin(f.i*1.7)*.6);
@@ -3504,17 +3540,17 @@ function goFullscreen(){try{const el=document.documentElement;
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
  }catch(e){}}
 document.getElementById('play').onclick=()=>{ // v135 Play can never stick: start the game FIRST, extras best-effort
- if(!LOADQ.every(i=>i._tier!==0||i._done)&&Date.now()-pageLoadAt<=9000){pumpLoads();return} // v134 after 9s Play always starts
+ if(!LOADQ.every(i=>!i._crit||i._done)&&Date.now()-pageLoadAt<=9000){pumpLoads();return} // v134 after 9s Play always starts
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}
  playAt=Date.now();
- document.getElementById('panel').style.display='none';try{newWorldDeck()}catch(e){}playing=true;msg(''); // v133 fresh world shuffle every Play (L1 stays ALIEN PLAIN)
+ document.getElementById('panel').style.display='none';try{newWorldDeck();prioritizeLoads(LEVEL)}catch(e){}playing=true;msg(''); // v133 fresh world shuffle every Play (L1 stays ALIEN PLAIN)
  try{pumpLoads()}catch(e){}
  try{const audioReady=Snd.unlock();if(audioReady&&audioReady.then)audioReady.then(ok=>{if(ok)Snd.start()}).catch(()=>{})}catch(e){}}; // audio failure never blocks Play
 // Fullscreen is requested once, from the PLAY tap only. Re-requesting
 // them on gameplay taps (old behaviour) made iOS cancel the active joystick
 // touch, so walking died. If fullscreen is refused, the game plays windowed.
-pumpLoads(); // tier0 critical only, before Play
+prioritizeLoads(LEVEL);pumpLoads(); // v143 critical first, tier1 streams during menu
 if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded||playing)return;swReloaded=true;location.reload()}); // new build takes over: reload once so phone never plays stale cached game (not mid-game)
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})} // register now, not on window load; updateViaCache none: sw.js never from HTTP cache
 </script></body></html>
