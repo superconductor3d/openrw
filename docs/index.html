@@ -30,7 +30,7 @@
 <link rel="preload" as="image" href="assets/giant360-v1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v2.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature2-v5.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature2-v6.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/monster-leap-v4.webp">
 <link rel="preload" as="image" href="assets/monster-walk-v1.webp">
 <style>
@@ -241,7 +241,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4.webp',
-  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v5','panorama-spires'];
+  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires'];
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-');
   if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
@@ -278,7 +278,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
 const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
 for(const n of['nature','nature2','ruins2','landmarks','truck-angles']){
- SNAP_IMG[n]=lazyImg('assets/snap-'+n+'-v5.webp',n==='nature'?0:1)} // v143 v5: alpha eroded+feathered, cell-border fade (no straight crop edges)
+ SNAP_IMG[n]=lazyImg('assets/snap-'+n+(n==='nature2'?'-v6.webp':'-v5.webp'),n==='nature'?0:1)} // v143 v5 edges; v144 nature2 v6: willow canopy un-flattened, pink chroma keyed out, stray fragments removed
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
 ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
@@ -310,6 +310,7 @@ function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='DOMED CITY'||n==='RING STATION'||n==='DISC STATION')return 2; // granite
  if(n==='EMERALD MOON JUNGLE'||n==='RIVER SPIRE VALLEY'||n==='VINE RUIN CITY'||n==='CANOPY DOME CITY'||n==='PILLAR MOUNTAIN MIST'||n==='DATA TREE FOREST'||n==='DISC CANOPY CITY')return 3; // jungle bedrock/moss rock
  if(n==='BRIDGE TOWER JUNGLE')return 2; // granite towers
+ if(n==='ICE CAVE STARSHIP'||n==='FROZEN MOON LAKE'||n==='GLACIER DISC LAKE')return 2; // v144 blue-grey granite = ice rock
  return 0} // NEON CITY / DARK CAPITAL / OUTER SPACE / THREE MOON LAKE / MIDNIGHT PLANET SWAMP: dark wet basalt
 const PANO=lazyImg('assets/panorama-sky3.webp',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
 const SPIRES=lazyImg('assets/panorama-spires-v4.webp',1); // foreground rock-spire parallax layer
@@ -344,9 +345,17 @@ const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(16
  {img:lazyImg('assets/bg-pillarmist-v1.webp',1),name:'PILLAR MOUNTAIN MIST',kind:'jungle',ground:'rgba(36,64,44,.84)',haze:'180,200,190',accent:'rgba(200,255,220,.6)',pal:['#20342a','#2e4c3a','#426850','#e4fff0','#9fffc8']},
  {img:lazyImg('assets/bg-datatree-v1.webp',1),name:'DATA TREE FOREST',kind:'jungle',ground:'rgba(10,48,26,.86)',haze:'90,200,130',accent:'rgba(60,255,140,.8)',pal:['#0c2a16','#14401f','#1f5c2e','#ccffd9','#3cff8c']},
  {img:lazyImg('assets/bg-disccanopy-v1.webp',1),name:'DISC CANOPY CITY',kind:'city',ground:'rgba(44,70,52,.82)',haze:'190,205,190',accent:'rgba(255,230,170,.7)',pal:['#26382e','#38503f','#52755a','#f2ffe4','#c8ffb0']},
- {img:lazyImg('assets/bg-midnightswamp-v1.webp',1),name:'MIDNIGHT PLANET SWAMP',kind:'jungle',night:true,ground:'rgba(8,36,40,.88)',haze:'70,170,180',accent:'rgba(90,255,230,.8)',pal:['#08222a','#0e363e','#17525a','#d2fff6','#4fffe0']}]; // v133: 20 worlds total; L1 fixed, rest shuffled deck (see bgOf)
+ {img:lazyImg('assets/bg-midnightswamp-v1.webp',1),name:'MIDNIGHT PLANET SWAMP',kind:'jungle',night:true,ground:'rgba(8,36,40,.88)',haze:'70,170,180',accent:'rgba(90,255,230,.8)',pal:['#08222a','#0e363e','#17525a','#d2fff6','#4fffe0']},
+ // v144 THREE ICE WORLDS from Jawanza's ice references, same mirror-tiled
+ // panorama process. The glacier-disc reference had a Dreamstime watermark:
+ // NOT shipped and watermark NOT erased -- that world is a local composite
+ // (frozen-lake base + disc-station platform texture disc), no watermark.
+ // The frozen-lake reference's standing figure was painted out.
+ {img:lazyImg('assets/bg-icecave-v1.webp',1),name:'ICE CAVE STARSHIP',kind:'canyon',night:true,ground:'rgba(150,190,220,.62)',haze:'150,200,235',accent:'rgba(110,225,255,.85)',pal:['#2a4258','#3f5f7c','#5f87a8','#eaf7ff','#6ee1ff']},
+ {img:lazyImg('assets/bg-frozenlake-v1.webp',1),name:'FROZEN MOON LAKE',kind:'canyon',ground:'rgba(168,205,228,.58)',haze:'185,220,240',accent:'rgba(130,240,255,.8)',pal:['#38506a','#52748f','#7ba3c0','#f2fbff','#82f0ff']},
+ {img:lazyImg('assets/bg-glacierdisc-v1.webp',1),name:'GLACIER DISC LAKE',kind:'canyon',ground:'rgba(140,185,218,.64)',haze:'160,210,240',accent:'rgba(100,230,255,.85)',pal:['#243c52','#395a76','#5b84a6','#e6f6ff','#64e6ff']}]; // v144: 23 worlds total; L1 fixed, rest shuffled deck (see bgOf)
 function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: restart doubling every 3 levels
-// INFINITE LEVELS (v57, 20 worlds since v133): the photo worlds repeat forever, but every
+// INFINITE LEVELS (v57, 23 worlds since v144): the photo worlds repeat forever, but every
 // deck-epoch is procedurally re-lit/re-graded/re-seeded -- new sun
 // angle + colour temperature, fog density, colour grade, building layout
 // seed + heights, monster variant -- so Level 11, 101 and 1001 are all
@@ -354,12 +363,12 @@ function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: rest
 const WORLD_PREFIX=['','ECLIPSE ','CRIMSON ','VOID ','AURORA ','OBSIDIAN ','SOLAR ','PHANTOM ','EMBER ','GLACIER ','NEBULA ','IRON '];
 const _worldCache=new Map();
 // v133 RANDOM LEVEL ORDER (his direction): Level 1 is always ALIEN PLAIN.
-// Every level after that draws from a shuffled deck of the other 19
-// worlds -- no repeats until all 19 have been seen, then the deck
+// Every level after that draws from a shuffled deck of the other 22
+// worlds -- no repeats until all 22 have been seen, then the deck
 // reshuffles for the next epoch, never dealing the same world twice in
 // a row across the reshuffle. New shuffle on every fresh Play.
 const _decks=[];
-function shuffledDeck(prevLast){const d=BGS.map((_,i)=>i).slice(1); // worlds 2..20
+function shuffledDeck(prevLast){const d=BGS.map((_,i)=>i).slice(1); // worlds 2..23
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
  if(d[0]===prevLast)[d[0],d[1]]=[d[1],d[0]]; // no same world twice in a row
  return d}
