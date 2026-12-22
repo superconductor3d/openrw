@@ -26,13 +26,13 @@
 <link rel="preload" as="image" href="assets/gun-straight-v4.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/panorama-sky3-s1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-s1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v5-s1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/giant360-v1-s1.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature-v5-s2.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/giant360-v1-s2.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-s1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/fxwrap-v2-s1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature2-v6-s1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/monster-leap-v4-s1.webp">
-<link rel="preload" as="image" href="assets/monster-walk-v1-s1.webp">
+<link rel="preload" as="image" href="assets/fxwrap-v2-s2.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/snap-nature2-v6-s2.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/monster-leap-v4-s2.webp">
+<link rel="preload" as="image" href="assets/monster-walk-v1-s2.webp">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -200,31 +200,60 @@ updFovScale();rs();
 // immediately; tier1/2 stream in after Play (3 at a time); tier3 detail
 // atlases defer until inside the house or idle. Draw code already skips
 // images that are not complete yet, so Play is instant and detail fills in.
-const LOADQ=[];let loadTotal=0,loadDone=0,loadActive=0,playAt=0,_loadSeq=0;const pageLoadAt=Date.now(); // v134 loader fail-safe clock
-const _imgByUrl={};function lazyImg(url,tier){if(_imgByUrl[url])return _imgByUrl[url]; // v139 same photo referenced twice = one download/decode
+const LOADQ=[];let loadTotal=0,loadDone=0,loadActive=0,playAt=0,_loadSeq=0,_resActive=0;const pageLoadAt=Date.now();
+const _imgByUrl={};function lazyImg(url,tier){if(_imgByUrl[url])return _imgByUrl[url];
  const i=new Image();_imgByUrl[url]=i;i.decoding='async';try{i.fetchPriority=tier===0?'high':'auto'}catch(e){}
- i._url=url;i._tier=tier;i._tried=0;i._seq=_loadSeq++;i._prio=50;i._crit=false;LOADQ.push(i);loadTotal++;return i}
-// v143 IMMEDIATE TEXTURES: tier1 streams during the MENU too (was: only
-// after Play, so textures popped in mid-fight). Critical first-screen set
-// gates Play; everything else follows in priority order (prioritizeLoads).
-function loadGate(i){if(i._tier<=1)return true;
- if(i._tier===2)return LOADQ.every(j=>j._tier!==1||j._done);
- return false}
-function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
- for(const i of LOADQ){if(loadActive>=8)break; // HTTP/2: 8 parallel streams (was 4)
-  if(i._started||i._done||!loadGate(i))continue;
-  i._started=true;loadActive++;let _fin=false;
-  const fin=ok=>{if(_fin)return;_fin=true;loadActive--;if(ok){loadDone++;i._done=true}else if(++i._tried<(i._crit?6:2)){i._started=false;setTimeout(pumpLoads,1200)}
-   else{loadDone++;i._done=true}updLoad();pumpLoads()};
-  i.onload=()=>{ // decode before counting ready so first frame is textured, not blank-then-pop
-   if(i.decode){let _d=false;const _go=()=>{if(!_d){_d=true;fin(true)}};
-    i.decode().then(_go).catch(_go);setTimeout(_go,3000)}
-   else fin(true)};
-  i.onerror=()=>fin(false);i.src=i._url;
-  setTimeout(()=>{if(!i._done)fin(false)},i._crit?9000:20000)} // hung image times out, retries, never blocks Play
+ i._url=url;i._tier=tier;i._tried=0;i._seq=_loadSeq++;i._prio=50;i._crit=false;
+ i._dl=false;i._ready=false;i._want=false;i._dlStarted=false;i._resStarted=false;LOADQ.push(i);loadTotal++;return i}
+function imgReady(i){return !!(i&&i._ready&&i.complete&&i.naturalWidth)}
+// v146 MEMORY-SAFE LOAD-EVERYTHING. Root cause of black rectangles: v145
+// decoded ALL 170 textures and kept them resident (~507MB decoded);
+// iPhone Safari evicted bitmaps under memory pressure and drawImage then
+// painted black/blank boxes. Also the v145 gate counted timeouts, decode
+// failures and retry-exhaustion as "done", and PLAY ANYWAY appeared at 25s.
+// Now: beginning screen DOWNLOADS every texture into the persistent cache
+// (verified ok + non-empty, failures retry and never count as done), and
+// only the working set (current+next level, fx, scenery, gun bases) is
+// decoded/resident. The rest stays stored on the phone, decoded from
+// cache at level change. Working set ~190MB decoded vs ~484MB for all.
+function wantResident(i){const u=i._url;
+ return i._prio<=20||(u.includes('/gun-')&&!u.includes('-tween-'))}
+function syncResident(){
+ const want=LOADQ.filter(i=>i._want);
+ // decode wanted textures (from cache after download phase; src set once)
+ for(const i of want){if(_resActive>=4)break;
+  if(i._ready||i._resStarted)continue;
+  i._resStarted=true;_resActive++;
+  const done=ok=>{_resActive--;i._resStarted=false;
+   if(ok&&i.naturalWidth){i._ready=true}
+   else{i._ready=false;try{i.removeAttribute('src')}catch(e){}}
+   updLoad();syncResident()};
+  i.onload=()=>{if(!i.naturalWidth){done(false);return}
+   if(i.decode)i.decode().then(()=>done(true)).catch(()=>done(true));
+   else done(true)};
+  i.onerror=()=>done(false);
+  i.src=i._url}
+ // release non-wanted bitmaps only once the wanted set is fully ready,
+ // so a level change never blanks the screen mid-transition
+ if(want.length&&want.every(i=>i._ready)){
+  for(const i of LOADQ){if(!i._want&&i._ready){i._ready=false;
+   try{i.removeAttribute('src')}catch(e){}}}}
  updLoad()}
-// v143 priority: 0 first-screen critical (gates Play) > 10 current species
-// rest + scenery + gun action sheets > 20 next level bg/species > 50 rest.
+function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
+ for(const i of LOADQ){if(loadActive>=8)break;
+  if(i._dl||i._dlStarted)continue;
+  i._dlStarted=true;loadActive++;
+  const retry=()=>{loadActive--;i._dlStarted=false;i._tried++;
+   setTimeout(pumpLoads,Math.min(5000,800*i._tried));updLoad()};
+  try{fetch(i._url).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+   .then(b=>{if(!b||!b.size)throw new Error('empty');
+    loadActive--;i._dlStarted=false;i._dl=true;loadDone++;updLoad();pumpLoads();syncResident()})
+   .catch(retry)}
+  catch(e){retry()}}
+ syncResident();updLoad()}
+// v143 priority: 0 first-screen critical > 10 current species rest +
+// scenery + gun actions > 20 next level bg/species > 50 rest. v146:
+// _want (resident working set) = priority<=20 + gun base sheets.
 function prioritizeLoads(lv){try{
  const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
  const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
@@ -249,23 +278,22 @@ function prioritizeLoads(lv){try{
   else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-ground')
     ||u.includes('gun-fire')||u.includes('gun-running-v4')||u.includes('gun-reload'))pr=10;
   else if(u===nextBgUrl||mainOf(nextSpecies).some(c=>u.includes(c)))pr=20;
-  i._prio=pr;i._crit=crit;
+  i._prio=pr;i._crit=crit;i._want=wantResident(i);
   try{i.fetchPriority=crit?'high':pr<=10?'auto':'low'}catch(e){}}
  window.__critLoads=LOADQ.filter(i=>i._crit).map(i=>i._url);
+ window.__wantLoads=LOADQ.filter(i=>i._want).map(i=>i._url);
  window.__loadOrder=LOADQ.slice().sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq)).map(i=>i._url);
+ syncResident();
 }catch(e){}}
+function gateReady(){return LOADQ.length&&LOADQ.every(i=>i._dl)&&LOADQ.filter(i=>i._want).every(i=>i._ready)}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
- // v145 LOAD EVERYTHING BEFORE PLAY (Jawanza's ask): bar counts EVERY
- // referenced texture, Play waits for all downloaded+decoded. Priority
- // order still fills current level first. Fail-safe only for a dead
- // connection: PLAY ANYWAY appears after 25s, never trapped forever.
- const rel=LOADQ;
- const done=rel.filter(i=>i._done).length;
- const pct=rel.length?Math.round(done/rel.length*100):100;
- el.textContent=pct>=100?'':(pct+'%');el.style.display=pct>=100?'none':'block';const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
+ const done=LOADQ.filter(i=>i._dl).length;
+ const pct=LOADQ.length?Math.round(done/LOADQ.length*100):100;
+ el.textContent=pct>=100?'':(pct+'%');el.style.display=pct>=100?'none':'block';
+ const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
-  const ready=LOADQ.length&&LOADQ.every(i=>i._done);
-  const anyway=Date.now()-pageLoadAt>25000;
+  const ready=gateReady();
+  const anyway=Date.now()-pageLoadAt>60000;
   if(b){b.disabled=!ready&&!anyway;b.style.opacity=(ready||anyway)?'1':'.55';
    b.textContent=ready?'▶ PLAY':anyway?('▶ PLAY ANYWAY '+pct+'%'):('LOADING '+pct+'%')}}}
 setInterval(pumpLoads,500);
@@ -285,7 +313,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
 const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
 for(const n of['nature','nature2','ruins2','landmarks','truck-angles']){
- SNAP_IMG[n]=lazyImg('assets/snap-'+n+(n==='nature2'?'-v6-s1.webp':'-v5-s1.webp'),n==='nature'?0:1)} // v143 v5 edges; v144 nature2 v6: willow canopy un-flattened, pink chroma keyed out, stray fragments removed
+ SNAP_IMG[n]=lazyImg('assets/snap-'+n+(n==='nature2'?'-v6-s2.webp':'-v5-s2.webp'),n==='nature'?0:1)} // v143 v5 edges; v144 nature2 v6: willow canopy un-flattened, pink chroma keyed out, stray fragments removed
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
 ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
@@ -409,45 +437,45 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
  _worldCache.set(lv,w);return w}
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
 const MONSTER_IMG=lazyImg('assets/monster-v4-s1.webp',1); // original generated giant, chroma-keyed, 126KB tier0: visible on the horizon from spawn
-const MONSTER_LEAP=lazyImg('assets/monster-leap-v4-s1.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
-const MONSTER_WALK=lazyImg('assets/monster-walk-v1-s1.webp',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
-const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1-s1.webp',1); // +25 generated walk frames (5x5)
-const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1-s1.webp',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
-const MONSTER_DEATH=lazyImg('assets/monster-death25-v1-s1.webp',1); // 25 generated death frames: roar/stagger/fall/settle
-const MONSTER_HIT=lazyImg('assets/monster-hit10-v1-s1.webp',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
-const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1-s1.webp',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
-const MONSTER_FACING=lazyImg('assets/monster-facing25-v1-s1.webp',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
-const MONSTER_UNDER=lazyImg('assets/monster-under25-v1-s1.webp',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
-const ALIEN25=lazyImg('assets/alien25-v1-s1.webp',1); // generated alien 25: walk/shoot/facing-under/leap/death-knees
-const ROBOT25=lazyImg('assets/robot25-v1-s1.webp',1); // generated robot shooter 25: walk/shoot/facing-under/leap/death-knees
-const INFECTED25=lazyImg('assets/infected25-v1-s1.webp',1); // generated non-gory infected trooper 25: shamble/shoot/facing-under/leap-roar/death-knees-flat
-const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1-s1.webp',1);
+const MONSTER_LEAP=lazyImg('assets/monster-leap-v4-s2.webp',1); // 6 generated leap frames (3x2): crouch/launch/air/fall/land/roar, streams after Play
+const MONSTER_WALK=lazyImg('assets/monster-walk-v1-s2.webp',1); // 8 generated walk-cycle frames (4x2), same giant, alpha-hardened, streams after Play
+const MONSTER_WALK25=lazyImg('assets/monster-walk25-v1-s2.webp',1); // +25 generated walk frames (5x5)
+const MONSTER_LEAPTURN=lazyImg('assets/monster-leapturn25-v1-s2.webp',1); // +25: leap crouch/air/land 15 + turn left 5 + turn right 5
+const MONSTER_DEATH=lazyImg('assets/monster-death25-v1-s2.webp',1); // 25 generated death frames: roar/stagger/fall/settle
+const MONSTER_HIT=lazyImg('assets/monster-hit10-v1-s2.webp',1); // 10 generated melee-hit frames (5x2): claw windup -> swipe at camera -> impact -> recover
+const MONSTER_MOVE2=lazyImg('assets/monster-move25-v1-s2.webp',1); // +25 movement frames: prowl / side-step L / side-step R / charge / retreat
+const MONSTER_FACING=lazyImg('assets/monster-facing25-v1-s2.webp',1); // +25 facing frames: back / left profile / right profile / back-left / back-right
+const MONSTER_UNDER=lazyImg('assets/monster-under25-v1-s2.webp',1); // +25 pitch frames: underneath / low front / low side / leap overhead / top-down
+const ALIEN25=lazyImg('assets/alien25-v1-s2.webp',1); // generated alien 25: walk/shoot/facing-under/leap/death-knees
+const ROBOT25=lazyImg('assets/robot25-v1-s2.webp',1); // generated robot shooter 25: walk/shoot/facing-under/leap/death-knees
+const INFECTED25=lazyImg('assets/infected25-v1-s2.webp',1); // generated non-gory infected trooper 25: shamble/shoot/facing-under/leap-roar/death-knees-flat
+const TROOPER_DEATH=lazyImg('assets/trooper-death25-v1-s2.webp',1);
 // v66 GENERATED 3D 360 ANIMATION SHEETS (5x5 each, chroma-keyed/despilled,
 // corners alpha 0): rows front/front-quarter/side/back-quarter/back, cols
 // walk cycle -- true generated 360 views for every character + drone + FX.
-const ALIEN360=lazyImg('assets/alien360-v1-s1.webp',1);
-const ROBOT360=lazyImg('assets/robot360-v1-s1.webp',1);
-const INFECTED360=lazyImg('assets/infected360-v1-s1.webp',1);
-const GIANT360=lazyImg('assets/giant360-v1-s1.webp',0); // Level 1 giant: loads first
-const TROOPER360=lazyImg('assets/trooper360-v1-s1.webp',1); // giant bot trooper in species rotation
-const ENEMY_BEHIND=lazyImg('assets/enemy-behind-side25-v1-s1.webp',1); // +25 generated trooper behind/back-quarter/side views
-const ALIEN_BEHIND=lazyImg('assets/alien-behind-side25-v1-s1.webp',1); // +25 alien behind/side
-const ROBOT_BEHIND=lazyImg('assets/robot-behind-side25-v1-s1.webp',1); // +25 robot behind/side
-const INFECTED_BEHIND=lazyImg('assets/infected-behind-side25-v1-s1.webp',1); // +25 infected behind/side
-const DRONE360=lazyImg('assets/drone360-v1-s1.webp',1);
-const FX360=lazyImg('assets/fx360-v2-s1.webp',1); // rows plasma/portal/explosion/shockwave/flare
+const ALIEN360=lazyImg('assets/alien360-v1-s2.webp',1);
+const ROBOT360=lazyImg('assets/robot360-v1-s2.webp',1);
+const INFECTED360=lazyImg('assets/infected360-v1-s2.webp',1);
+const GIANT360=lazyImg('assets/giant360-v1-s2.webp',0); // Level 1 giant: loads first
+const TROOPER360=lazyImg('assets/trooper360-v1-s2.webp',1); // giant bot trooper in species rotation
+const ENEMY_BEHIND=lazyImg('assets/enemy-behind-side25-v1-s2.webp',1); // +25 generated trooper behind/back-quarter/side views
+const ALIEN_BEHIND=lazyImg('assets/alien-behind-side25-v1-s2.webp',1); // +25 alien behind/side
+const ROBOT_BEHIND=lazyImg('assets/robot-behind-side25-v1-s2.webp',1); // +25 robot behind/side
+const INFECTED_BEHIND=lazyImg('assets/infected-behind-side25-v1-s2.webp',1); // +25 infected behind/side
+const DRONE360=lazyImg('assets/drone360-v1-s2.webp',1);
+const FX360=lazyImg('assets/fx360-v2-s2.webp',1); // rows plasma/portal/explosion/shockwave/flare
 // v123 GENERATED PHOTO LASER FX (5x2 each); v129 black background
 // alpha-keyed OUT (real transparency, 88% max alpha = slight transparency):
 // row 0 laser bolt frames, row 1 impact burst frames. User = cyan,
 // enemy = magenta bolt + orange impact. Combined with 3D projection below.
-const LASER_USER=lazyImg('assets/fx-laser-user-v2-s1.webp',1);
-const LASER_ENEMY=lazyImg('assets/fx-laser-enemy-v2-s1.webp',1);
+const LASER_USER=lazyImg('assets/fx-laser-user-v2-s2.webp',1);
+const LASER_ENEMY=lazyImg('assets/fx-laser-enemy-v2-s2.webp',1);
 // v127 MORE generated photo laser animations (5x4 each); v129 transparent:
 // row0 muzzle-flash frames, row1 charge-orb frames, row2 shockwave-ring
 // frames, row3 ground scorch/light-pool frames. User cyan, enemy
 // magenta/orange. Combined with the 3D beam projection below.
-const LASER2_USER=lazyImg('assets/fx-laser2-user-v2-s1.webp',1);
-const LASER2_ENEMY=lazyImg('assets/fx-laser2-enemy-v2-s1.webp',1);
+const LASER2_USER=lazyImg('assets/fx-laser2-user-v2-s2.webp',1);
+const LASER2_ENEMY=lazyImg('assets/fx-laser2-enemy-v2-s2.webp',1);
 // v142 PHOTO-WRAP ATLAS (4x4): photo textures derived locally from existing
 // game photos (fx sheets, bg panoramas, ground atlas) wrapped over every
 // effect that was still drawn purely procedurally. Cells: 0 dust puff,
@@ -456,9 +484,9 @@ const LASER2_ENEMY=lazyImg('assets/fx-laser2-enemy-v2-s1.webp',1);
 // 11 flat splash ring, 12 claw slash, 13 shield bubble, 14 muzzle star,
 // 15 light pool. Transparent, slight transparency, procedural layer stays
 // underneath as fallback while it streams in (tier 1).
-const FXWRAP=lazyImg('assets/fxwrap-v2-s1.webp',1); // v143 cell-border fade
+const FXWRAP=lazyImg('assets/fxwrap-v2-s2.webp',1); // v143 cell-border fade
 function fxWrap(idx,cx,cy,w,h,alpha,ang,comp){
- if(!FXWRAP.complete||!FXWRAP.naturalWidth||alpha<=0||w<1||h<1)return false;
+ if(!imgReady(FXWRAP)||alpha<=0||w<1||h<1)return false;
  const cw=FXWRAP.naturalWidth/4,ch=FXWRAP.naturalHeight/4;
  ctx.save();if(comp)ctx.globalCompositeOperation=comp;
  ctx.globalAlpha=Math.min(1,alpha);ctx.translate(cx,cy);if(ang)ctx.rotate(ang);
@@ -466,10 +494,10 @@ function fxWrap(idx,cx,cy,w,h,alpha,ang,comp){
  ctx.restore();return true}
 // v67 +100 generated enemy action frames (25 each): sprint / strafe-dodge /
 // close grab-lunge / hurt stagger / taunt-charge-reload, photoreal, keyed.
-const ALIEN_ACT=lazyImg('assets/alien-actions25-v1-s1.webp',1);
-const ROBOT_ACT=lazyImg('assets/robot-actions25-v1-s1.webp',1);
-const INFECTED_ACT=lazyImg('assets/infected-actions25-v1-s1.webp',1);
-const GIANT_ACT=lazyImg('assets/giant-actions25-v1-s1.webp',1);
+const ALIEN_ACT=lazyImg('assets/alien-actions25-v1-s2.webp',1);
+const ROBOT_ACT=lazyImg('assets/robot-actions25-v1-s2.webp',1);
+const INFECTED_ACT=lazyImg('assets/infected-actions25-v1-s2.webp',1);
+const GIANT_ACT=lazyImg('assets/giant-actions25-v1-s2.webp',1);
 // v68 more generated photoreal detail textures (seamless, edge-blended)
 const TEX_DETAIL_FACADE=lazyImg('assets/tex-detail-facade-v1.webp',1);
 const TEX_DETAIL_GROUND=lazyImg('assets/tex-detail-ground-v1.webp',1);
@@ -534,14 +562,14 @@ quarterPair(ENEMY_BEHIND,'enemy-behind-side25-v1');quarterPair(ALIEN_BEHIND,'ali
 quarterPair(ROBOT_BEHIND,'robot-behind-side25-v1');quarterPair(INFECTED_BEHIND,'infected-behind-side25-v1');
 quarterPair(ALIEN25,'alien25-v1');quarterPair(ROBOT25,'robot25-v1');quarterPair(INFECTED25,'infected25-v1');
 quarterPair(MONSTER_DEATH,'monster-death25-v1');quarterPair(TROOPER_DEATH,'trooper-death25-v1');
-tweenPair(MONSTER_WALK25,'monster-walk25-v1-tween-v1-s1.webp');tweenPair(MONSTER_LEAPTURN,'monster-leapturn25-v1-tween-v1-s1.webp');
-tweenPair(MONSTER_MOVE2,'monster-move25-v1-tween-v1-s1.webp');tweenPair(MONSTER_FACING,'monster-facing25-v1-tween-v1-s1.webp');
-tweenPair(MONSTER_UNDER,'monster-under25-v1-tween-v1-s1.webp');tweenPair(MONSTER_HIT,'monster-hit10-v1-tween-v1-s1.webp');
-tweenPair(MONSTER_LEAP,'monster-leap-v4-tween-v1-s1.webp');tweenPair(MONSTER_WALK,'monster-walk-v1-tween-v1-s1.webp');
+tweenPair(MONSTER_WALK25,'monster-walk25-v1-tween-v1-s2.webp');tweenPair(MONSTER_LEAPTURN,'monster-leapturn25-v1-tween-v1-s2.webp');
+tweenPair(MONSTER_MOVE2,'monster-move25-v1-tween-v1-s2.webp');tweenPair(MONSTER_FACING,'monster-facing25-v1-tween-v1-s2.webp');
+tweenPair(MONSTER_UNDER,'monster-under25-v1-tween-v1-s2.webp');tweenPair(MONSTER_HIT,'monster-hit10-v1-tween-v1-s2.webp');
+tweenPair(MONSTER_LEAP,'monster-leap-v4-tween-v1-s2.webp');tweenPair(MONSTER_WALK,'monster-walk-v1-tween-v1-s2.webp');
 const GIANT_RUN={},GIANT_CAST={};
 for(const sp of['giant','alien','robot','infected','trooper']){
- GIANT_RUN[sp]=lazyImg('assets/giant-run-'+sp+'-v1-s1.webp',1); // v132 sprint cycle, lean/blur/bob variants
- GIANT_CAST[sp]=lazyImg('assets/giant-cast-'+sp+'-v2-s1.webp',1)} // v143 cell-border fade // v132 cast rows: slam/volley-laser/shockwave/shield/blink-roar
+ GIANT_RUN[sp]=lazyImg('assets/giant-run-'+sp+'-v1-s2.webp',1); // v132 sprint cycle, lean/blur/bob variants
+ GIANT_CAST[sp]=lazyImg('assets/giant-cast-'+sp+'-v2-s2.webp',1)} // v143 cell-border fade // v132 cast rows: slam/volley-laser/shockwave/shield/blink-roar
 let _idleSince=0; // idle timer for the inspect animation
 // --- Procedural AI animation blending (adapted from rwengine Animator:
 // blend all active animations). Critically-damped pose blending so state
@@ -571,7 +599,7 @@ const _tintCache=new Map();
 function tintMask(img,sx,sy,sw,sh,color){ // cached solid silhouette: tint can never paint the sprite rectangle
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+color;
  if(_tintCache.has(key))return _tintCache.get(key);
- if(_tintCache.size>120)_tintCache.clear();
+ if(_tintCache.size>28)_tintCache.clear(); // v146 mask-cache memory cap
  const c=document.createElement('canvas');c.width=192;c.height=192;
  const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
  g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,192,192);
@@ -580,7 +608,7 @@ function litMask(img,sx,sy,sw,sh){ // cached silhouette, sun gradient follows th
  const _w=bgOf(window.__level||1),_sb=Math.round((_w.sunAngle+1)*4)+'|'+Math.round(_w.sunWarm*4);
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+_sb;
  if(_litCache.has(key))return _litCache.get(key);
- if(_litCache.size>90)_litCache.clear();
+ if(_litCache.size>28)_litCache.clear();
  const c=document.createElement('canvas');c.width=192;c.height=192;
  const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
  g.globalCompositeOperation='source-in';
@@ -600,10 +628,10 @@ function litMask(img,sx,sy,sw,sh){ // cached silhouette, sun gradient follows th
 // the lit mask composited in 'overlay' for form shading. depth 0..1.
 const _formCache=new Map();const _detailCache=new Map();
 function detailMask(img,sx,sy,sw,sh){ // generated creature-surface texture clipped to the sprite silhouette only
- if(!TEX_DETAIL_CREATURE.complete||!TEX_DETAIL_CREATURE.naturalWidth)return null;
+ if(!imgReady(TEX_DETAIL_CREATURE))return null;
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy);
  if(_detailCache.has(key))return _detailCache.get(key);
- if(_detailCache.size>90)_detailCache.clear();
+ if(_detailCache.size>28)_detailCache.clear();
  const c=document.createElement('canvas');c.width=192;c.height=192;const g=c.getContext('2d');
  const ox=(Math.round(sx)*37)%256,oy=(Math.round(sy)*53)%256;
  g.drawImage(TEX_DETAIL_CREATURE,ox,oy,256,256,0,0,192,192);
@@ -613,7 +641,7 @@ function formMask(img,sx,sy,sw,sh){ // silhouette-masked cylindrical wrap: dark 
  const _w=bgOf(window.__level||1),_sb=Math.round((_w.sunAngle+1)*4);
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+_sb;
  if(_formCache.has(key))return _formCache.get(key);
- if(_formCache.size>90)_formCache.clear();
+ if(_formCache.size>28)_formCache.clear();
  const c=document.createElement('canvas');c.width=192;c.height=192;
  const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,192,192);
  g.globalCompositeOperation='source-in';
@@ -628,6 +656,7 @@ function formMask(img,sx,sy,sw,sh){ // silhouette-masked cylindrical wrap: dark 
  g.fillStyle=gv;g.fillRect(0,0,192,192);
  _formCache.set(key,c);return c}
 function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth,wrap){
+ if(!imgReady(img))return; // v146 non-resident/evicted bitmap: skip photo layer, never a black rectangle
  if(!TEST3D){ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
   if(SPRITE_TINT){const a0=ctx.globalAlpha;ctx.globalCompositeOperation='overlay';
    ctx.globalAlpha=a0*SPRITE_TINT.alpha;ctx.drawImage(tintMask(img,sx,sy,sw,sh,SPRITE_TINT.color),x,y,w,h);
@@ -668,12 +697,12 @@ function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth,wrap){
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a}
 
 function drawMoveFrame(img,frameFloat,x,y,w,h,alpha){ // 5x5 sheet, cross-fade adjacent frames
- if(!img.complete||!img.naturalWidth)return false;
+ if(!imgReady(img))return false;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/5;
  const A=alpha==null?1:alpha;ctx.save();
  const cell=(im,i,a)=>{ctx.globalAlpha=A*a;drawSprite3D(im,(i%5)*cw,Math.floor(i/5)*ch,cw,ch,x,y,w,h,.9)};
  const tw=TWEEN.get(img);
- if(tw&&tw.complete&&tw.naturalWidth){ // v131 doubled: original, in-between, original... (50 poses per sheet)
+ if(tw&&imgReady(tw)){ // v131 doubled: original, in-between, original... (50 poses per sheet)
   const d=Math.max(0,Math.min(49.999,frameFloat*2)),d0=Math.floor(d);
   let fr=d-d0;fr=fr*fr*fr*(fr*(fr*6-15)+10);
   const seq=k=>k%2?[tw,(k-1)/2]:[img,k/2];
@@ -810,7 +839,7 @@ Object.assign(SNAP_DEF,{
  cemeteryGate2:['detail2',23,3.4,0.75],
  swingSet2:['detail2',24,3,0.75]});
 function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
- const img=SNAP_IMG[atlas];if(!img||!img.complete||!img.naturalWidth)return false;
+ const img=SNAP_IMG[atlas];if(!imgReady(img))return false;
  const base=project(x,y,0),top=project(x,y,hgt);if(!base||!top)return false;
  const cols=SNAP_COLS[atlas]||3,cellPx=img.naturalWidth/cols;const box=(SNAP_BOX[atlas]&&SNAP_BOX[atlas][idx])||[.02,.02,.98,.98],bw=box[2]-box[0],bh=box[3]-box[1];
  const objH=Math.max(1,base.y-top.y),objW=objH*(bw/bh);
@@ -1152,7 +1181,7 @@ function losClearTall(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(2,
 let LASER_FX=[];
 function spawnLaserFx(x,y,z,enemy,size){LASER_FX.push({x,y,z,t:performance.now()/1000,enemy:!!enemy,size:size||1});
  if(LASER_FX.length>24)LASER_FX.shift()}
-function laserCell(img,row,col,cx,cy,w,h,alpha,ang){if(!img.complete||!img.naturalWidth||alpha<=0)return;
+function laserCell(img,row,col,cx,cy,w,h,alpha,ang){if(!imgReady(img)||alpha<=0)return;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/2;
  ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(cx,cy);if(ang)ctx.rotate(ang);
  // v129 3D depth layers: wide faint halo copy offset up (parallax) + main
@@ -1161,7 +1190,7 @@ function laserCell(img,row,col,cx,cy,w,h,alpha,ang){if(!img.complete||!img.natur
  ctx.globalAlpha=Math.min(1,alpha)*.85;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w/2,-h/2,w,h);
  ctx.globalAlpha=Math.min(1,alpha)*.45;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w*.31,-h*.31,w*.62,h*.62);
  ctx.restore()}
-function laser2Cell(img,row,col,cx,cy,w,h,alpha,ang){if(!img.complete||!img.naturalWidth||alpha<=0)return;
+function laser2Cell(img,row,col,cx,cy,w,h,alpha,ang){if(!imgReady(img)||alpha<=0)return;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/4,cc=Math.min(4,Math.max(0,col|0));
  ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(cx,cy);if(ang)ctx.rotate(ang);
  // v129 3D depth layers: halo copy offset up + main 85% + core copy
@@ -3556,7 +3585,7 @@ function goFullscreen(){try{const el=document.documentElement;
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
  }catch(e){}}
 document.getElementById('play').onclick=()=>{ // v135 Play can never stick: start the game FIRST, extras best-effort
- if(!LOADQ.every(i=>i._done)&&Date.now()-pageLoadAt<=25000){pumpLoads();return} // v145 wait for everything; PLAY ANYWAY after 25s
+ if(!gateReady()&&Date.now()-pageLoadAt<=60000){pumpLoads();return} // v146 everything downloaded + working set decoded; PLAY ANYWAY only after 60s dead connection
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}
  playAt=Date.now();
