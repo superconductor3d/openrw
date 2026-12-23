@@ -3360,7 +3360,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 // --- OpenRW procedural audio: WebAudio synthesis only, no samples ---
 const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null,unlockEl=null;
  let volume=parseFloat(localStorage.getItem('openrw-volume')||'.85'),muted=localStorage.getItem('openrw-muted')==='1';
- let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0,ambT=4,growlT=6,battleT=2.5;
+ let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0,ambT=4,growlT=6,battleT=2.5,thunderT=14,heartT=0,rainGain=null,distNode=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
  function sessionPlayback(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
  function silentLoop(){ // iOS home-screen/standalone: a looping silent <audio> element
@@ -3373,7 +3373,9 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   sessionPlayback();ac=new AC();
   ac.onstatechange=()=>{if(ac.state==='interrupted'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}};comp=ac.createDynamicsCompressor();comp.threshold.value=-19;comp.knee.value=18;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.26;const shelf=ac.createBiquadFilter();shelf.type='lowshelf';shelf.frequency.value=130;shelf.gain.value=5;const dark=ac.createBiquadFilter();dark.type='highshelf';dark.frequency.value=5200;dark.gain.value=-4;comp.connect(shelf);shelf.connect(dark);dark.connect(ac.destination);
-  master=ac.createGain();master.gain.value=muted?0:volume;master.connect(comp);
+  master=ac.createGain();master.gain.value=muted?0:volume;
+  distNode=ac.createWaveShaper();{const curve=new Float32Array(512);for(let i=0;i<512;i++){const x=i/256-1;curve[i]=Math.tanh(1.6*x)/Math.tanh(1.6)}distNode.curve=curve;distNode.oversample='2x'} // gentle saturation glue, Suno-style master warmth
+  master.connect(distNode);distNode.connect(comp);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);let last=0;
   for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+.025*w)/1.025;d[i]=(w*.55+last*2.2)*.72}
   // dark outdoor reverb: generated stereo impulse, lowpassed brown-noise decay
@@ -3410,11 +3412,18 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   const rf=ac.createBiquadFilter();rf.type='lowpass';rf.frequency.value=105;
   const rg=ac.createGain();rg.gain.value=.055;rsrc.connect(rf);rf.connect(rg);rg.connect(master);rsrc.start();
   const rlfo=ac.createOscillator(),rlg=ac.createGain();rlfo.frequency.value=.03;rlg.gain.value=.022;
-  rlfo.connect(rlg);rlg.connect(rg.gain);rlfo.start()}
+  rlfo.connect(rlg);rlg.connect(rg.gain);rlfo.start();
+  // stereo rain bed: two detuned filtered-noise layers panned apart (always raining)
+  rainGain=ac.createGain();rainGain.gain.value=.052;rainGain.connect(master);
+  [-0.65,0.65].forEach((pan,i)=>{const rs=ac.createBufferSource();rs.buffer=noiseBuf;rs.loop=true;rs.playbackRate.value=i?1.31:1.13;
+   const rf2=ac.createBiquadFilter();rf2.type='bandpass';rf2.frequency.value=i?2600:1900;rf2.Q.value=.42;
+   const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;
+   let dest=rainGain;if(ac.createStereoPanner){const pn=ac.createStereoPanner();pn.pan.value=pan;pn.connect(rainGain);dest=pn}
+   rs.connect(rf2);rf2.connect(hp);hp.connect(dest);rs.start()})}
  function gun(dist=0,pan=0){if(!ensure())return;const now=performance.now();if(dist===0&&now-lastGun<45)return;lastGun=now;
   // dark realistic heavy rifle: supersonic crack, deep muzzle blast, sub thump,
   // mechanical action, long canyon tail. No plasma whine / arcade crackle.
-  const v=dist?clamp(20/(dist+9),.035,.5):1,far=clamp(dist/110,0,1),pitch=rnd(.93,1.04),when=dist?Math.min(dist/343,.38):0;
+  const v=dist?clamp(20/(dist+9),.035,.5):1,far=clamp(dist/110,0,1),scoped=dist===0&&typeof scopeOn!=='undefined'&&scopeOn,pitch=rnd(.93,1.04)*(scoped?.82:1),when=dist?Math.min(dist/343,.38):0;
   noise(.028,{type:'highpass',freq:3400*(1-far*.6),gain:.85*v*(1-far*.75),pan,echo:.10*v,rate:pitch,attack:.001,when}); // crack
   noise(.16,{type:'bandpass',freq:1500*(1-far*.65),freq2:320,q:.8,gain:.62*v,pan,echo:.30*v,rate:pitch,attack:.002,when}); // blast snap
   noise(.52,{type:'lowpass',freq:1050*(1-far*.72),freq2:62,gain:1.05*v,pan,echo:.55*v,rate:pitch*.82,attack:.003,when}); // muzzle body + tail
@@ -3465,6 +3474,12 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
     setTimeout(()=>gun(bd,bp),w*1000)}
    if(Math.random()<.45)setTimeout(()=>shriek(),rnd(300,1100))}
   ambT-=dt;if(ambT<=0){ambT=rnd(4,11);ambientTick()} // ambient bed: rumble/gusts/alien tone
+  thunderT-=dt;if(thunderT<=0){thunderT=rnd(16,42);thunder()} // occasional storm thunder over the rain
+  heartT-=dt;if(playerHP<PLAYER_MAX_HP*.3&&playerHP>0&&heartT<=0){heartT=clamp(.55+playerHP/PLAYER_MAX_HP*1.4,.6,1.05);heartbeat(1.15-playerHP/PLAYER_MAX_HP)} // heartbeat quickens as HP falls
+  if(rainGain)rainGain.gain.setTargetAtTime(.046+sp*.0012,ac.currentTime,.6); // rain swells slightly with movement
+  {const bgName=(typeof bgOf==='function'&&typeof LEVEL!=='undefined')?bgOf(LEVEL).name:''; // world-flavored ambience
+   if(/ICE|FROZEN|GLACIER/.test(bgName)&&Math.random()<dt*.7)iceCrackle();
+   else if(/JUNGLE|SWAMP|CANOPY/.test(bgName)&&Math.random()<dt*.25)noise(rnd(.15,.4),{type:'bandpass',freq:rnd(900,1700),freq2:rnd(500,900),q:4,gain:.018,pan:rnd(-1,1),echo:.5,attack:.06})}
   growlT-=dt;if(growlT<=0){growlT=rnd(5,10);if(typeof MONS!=='undefined'){const nm=MONS.filter(m=>m.state==='alive').sort((a,b)=>a.dist-b.dist)[0];if(nm&&nm.dist<46)roar(clamp(1.15-nm.dist/46,.25,.8))}}} // giant growls as it closes in
  function setVolume(v){volume=clamp(v,0,1);localStorage.setItem('openrw-volume',String(volume));
   if(master&&!muted)master.gain.setTargetAtTime(volume,ac.currentTime,.03);
@@ -3484,7 +3499,11 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   tone(1.0,{type:'triangle',freq:392,freq2:147,gain:.20*v,echo:.55,attack:.06});
   tone(.9,{freq:98,freq2:43,gain:.34*v,echo:.5,attack:.05})}
  function shriek(){scream(rnd(18,42),.9)} // distant scary scream, loud in the mix
- function roar(big=1){if(!ensure())return;const v=big; // deep giant roar: layered detuned saws + breath noise, echo
+ function roar(big=1,species){if(!ensure())return;const v=big; // species-flavored roar: formant layers pitched by species
+  const sp=(species||(typeof MON!=='undefined'&&MON?MON.species:''))||'';
+  const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88}[sp]||1;
+  tone(1.2,{type:'sawtooth',freq:58*base,freq2:34*base,gain:.10*v,echo:.5,attack:.10}); // throat saw fundamental through the master saturation
+  noise(1.05,{type:'bandpass',freq:900*base,freq2:300*base,q:2.6,gain:.16*v,echo:.5,attack:.09,rate:.7}); // formant band
   tone(1.15,{type:'triangle',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
   tone(1.05,{type:'triangle',freq:124,freq2:63,gain:.20*v,echo:.45,attack:.07,when:.03});
   tone(.9,{type:'triangle',freq:196,freq2:88,gain:.14*v,echo:.4,attack:.06,when:.05});
@@ -3535,6 +3554,17 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   else if(r<.8)noise(rnd(1.0,2.0),{type:'bandpass',freq:rnd(210,380),freq2:rnd(120,220),q:.7,gain:.04,pan:rnd(-1,1),attack:.5,rate:.42}); // far debris/wind gust
   else{noise(rnd(.3,.7),{type:'lowpass',freq:rnd(260,480),freq2:90,gain:.05,pan:rnd(-1,1),echo:.55,attack:.05,rate:.5}); // distant collapse thud
    tone(rnd(.8,1.4),{type:'sine',freq:rnd(52,72),freq2:32,gain:.05,pan:rnd(-.7,.7),echo:.55,attack:.1})}}
+ function shieldHit(dist=20){if(!ensure())return;const v=clamp(24/(dist+8),.1,.6); // shield absorbs a round: deep glassy thud, NO buzz
+  tone(.42,{type:'sine',freq:392,freq2:118,gain:.30*v,echo:.45});
+  tone(.3,{type:'triangle',freq:587,freq2:196,gain:.12*v,echo:.4,when:.015});
+  noise(.28,{type:'bandpass',freq:2100,freq2:700,q:3,gain:.14*v,echo:.4})}
+ function thunder(dist=rnd(300,900)){if(!ensure())return;const v=clamp(220/dist,.12,.5),pan=rnd(-.8,.8); // rolling thunder, delayed crack
+  noise(.5,{type:'lowpass',freq:900,freq2:120,gain:.30*v,pan,echo:.5,attack:.02,rate:.5});
+  noise(3.4,{type:'lowpass',freq:260,freq2:36,gain:.85*v,pan,echo:.65,attack:.35,when:.22,rate:.38});
+  tone(3.0,{freq:52,freq2:24,gain:.6*v,pan,echo:.55,attack:.3,when:.25})}
+ function heartbeat(intensity=1){tone(.13,{freq:64,freq2:40,gain:.42*intensity});tone(.11,{freq:56,freq2:36,gain:.30*intensity,when:.17})} // lub-dub at low HP
+ function uiClick(){noise(.035,{type:'bandpass',freq:1800,q:5,gain:.16});tone(.07,{freq:220,freq2:140,gain:.10,when:.01})}
+ function iceCrackle(){noise(rnd(.08,.2),{type:'bandpass',freq:rnd(2400,4200),q:6,gain:rnd(.02,.05),pan:rnd(-1,1),echo:.4,attack:.005})} // frozen-world ambience tick
  function unlock(){ // call inside a user gesture (Play tap / any touch)
   if(ac&&ac.state==='running'&&unlockEl&&!unlockEl.paused&&!muted)return Promise.resolve(true);
   sessionPlayback();if(!ensure()||!ac)return Promise.resolve(false);
@@ -3547,7 +3577,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   let p;try{p=ac.resume()}catch(e){}
   return Promise.resolve(p).then(()=>ac.state==='running').catch(()=>false)}
  function start(){tone(.55,{freq:72,freq2:38,gain:.34,echo:.5});noise(.5,{type:'lowpass',freq:600,freq2:120,gain:.16,echo:.45,rate:.55})}
- return{ensure,unlock,start,gun,zap,shriek,scream,roar,monsterDeathRoar,projectileCharge,projectileLaunch,projectileImpact,levelUp,trooperDown,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
+ return{ensure,unlock,start,gun,zap,shriek,scream,roar,shieldHit,thunder,heartbeat,uiClick,iceCrackle,monsterDeathRoar,projectileCharge,projectileLaunch,projectileImpact,levelUp,trooperDown,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
 // iOS standalone can leave the context suspended/interrupted after launch,
  // a call, or backgrounding — retry the unlock on EVERY gesture, not once.
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>Snd.unlock(),{passive:true}));
@@ -3576,7 +3606,7 @@ function monsterShot(tx,ty,mul,side){ // one fork prong vs the giant bot trooper
  let dmg=2*Math.max(46,Math.min(98,132-m.dist*.62))*m.T.armor*(mul||1); // v141 gun damage DOUBLED at Jawanza's ask (v115 base): fork prong share, all 3 landing = 1.58x + force
  if(_scoped)dmg*=1.65; // far-scope rounds hit hardest
  if(m.headshot)dmg*=2.2;if(m.giant)dmg*=(m.hp/m.max>.66?.62:m.hp/m.max>.33?.52:.42); // v132 armor phases: takes 62%/52%/42% damage by health phase
- if(m.shieldUntil&&m.shieldUntil>now)dmg*=.35; // shield power/phase burst on top
+ if(m.shieldUntil&&m.shieldUntil>now){dmg*=.35;if(!side)Snd.shieldHit(m.dist)} // shield power/phase burst on top + shield-hit thud
  const gateBlocked=false; // v132 one giant, killable from the start (v126 gate superseded)
  m.hp-=dmg;m.hitT=now;m.hitmarkT=now;m.shakeT=now;
  {const kd=Math.max(1,m.dist),force=(side?3.4:4.8)*Math.max(.45,1.25-m.dist/90) // heavier rounds shove harder, even far*(m.headshot?1.5:1)*(m.fighter?1.7:1); // physical force, stronger up close / headshot; small bots shove further
@@ -3732,7 +3762,7 @@ document.getElementById('play').onclick=()=>{ // v135 Play can never stick: star
  playAt=Date.now();
  document.getElementById('panel').style.display='none';try{newWorldDeck();prioritizeLoads(LEVEL)}catch(e){}playing=true;msg(''); // v133 fresh world shuffle every Play (L1 stays ALIEN PLAIN)
  try{pumpLoads()}catch(e){}
- try{const audioReady=Snd.unlock();if(audioReady&&audioReady.then)audioReady.then(ok=>{if(ok)Snd.start()}).catch(()=>{})}catch(e){}}; // audio failure never blocks Play
+ try{const audioReady=Snd.unlock();if(audioReady&&audioReady.then)audioReady.then(ok=>{if(ok){Snd.uiClick();Snd.start()}}).catch(()=>{})}catch(e){}}; // audio failure never blocks Play
 // Fullscreen is requested once, from the PLAY tap only. Re-requesting
 // them on gameplay taps (old behaviour) made iOS cancel the active joystick
 // touch, so walking died. If fullscreen is refused, the game plays windowed.
