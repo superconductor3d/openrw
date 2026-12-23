@@ -169,7 +169,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #ammo{font-size:19px!important;opacity:.72;background:rgba(8,12,16,.28)!important;padding:1px 7px 2px 9px!important}
 #ammo small{font-size:11px!important}
 </style></head><body><div id="wrap">
-<div id="pano"><div id="panoTrack"><canvas id="panoA" width="2560" height="720"></canvas><canvas id="panoB" width="2560" height="720" style="left:2558px"></canvas></div></div>
+<div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3198px"></canvas></div></div>
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
@@ -1225,7 +1225,7 @@ function drawProps(list,t){
 // depth bands x 3 lateral segments of pattern fill (42 fills, mip-scaled
 // patterns far away). Same photos, same look, far less per-frame work.
 let skyKey='',groundPats=null,deckPats=null,icePats=null,panoTransform='',_detailPat=null; // v150 cached detail pattern
-const PANO_W=2560,PANO_H=720,panoTrack=document.getElementById('panoTrack');
+const PANO_W=3200,PANO_H=900,panoTrack=document.getElementById('panoTrack');
 function buildSkyStrip(){
  // Baked ONCE at fixed resolution (never on resize/DPR/rotation): gradient +
  // panorama photo + haze + spires into two identical side-by-side copies so
@@ -1285,8 +1285,8 @@ function groundPatterns(surface){ // v156/v157 station deck / ice-water photo gr
   if(surface==='ice'&&icePats)return icePats;
   if(surface==='station'&&deckPats)return deckPats;
   if(!img.complete||!img.naturalWidth)return null;
-  const pats=[160,80,40].map(px=>{let src=img;
-   if(px<160){src=document.createElement('canvas');src.width=src.height=px*12.8;
+  const pats=[80,40,20].map(px=>{let src=img; // v179 exact v160 deck/ice pattern scale
+   if(px<80){src=document.createElement('canvas');src.width=src.height=px*12.8;
     src.getContext('2d').drawImage(img,0,0,px*12.8,px*12.8)}
    return{pat:ctx.createPattern(src,'repeat'),px}});
   if(surface==='ice')icePats=pats;else deckPats=pats;
@@ -1345,7 +1345,7 @@ function drawGroundBands(fov){
    if(TEST3D){ // sun distance lighting: warm near sun (v111 no fog)
     const _gw=bgOf(window.__level||1),dk=Math.min(1,ry0/46),warm=(.06+.10*_gw.sunWarm)*(1-dk)*(.65+.7*viewFx(_gw).face); // ground warms facing the sun, cools turning away
     ctx.fillStyle='rgba(255,'+Math.round(180+40*_gw.sunWarm)+','+Math.round(150-40*_gw.sunWarm)+','+warm.toFixed(3)+')';ctx.fill();
-    const _aoA=.13*Math.max(0,1-ry0/3.7);if(_aoA>.004){ctx.fillStyle='rgba(0,0,0,'+_aoA.toFixed(3)+')';ctx.fill()}} // v174 near AO smooth by distance, no band-cutoff trapezoid panel
+    if(_ring){if(bi<4){ctx.fillStyle='rgba(0,0,0,'+(.13*(1-bi/4)).toFixed(3)+')';ctx.fill()}}else{const _aoA=.13*Math.max(0,1-ry0/3.7);if(_aoA>.004){ctx.fillStyle='rgba(0,0,0,'+_aoA.toFixed(3)+')';ctx.fill()}}} // v179 ring=v160 AO, rest v174 smooth
    ctx.restore()}}}
 // --- LEVELS: level changes ONLY when every monster is killed (never on
 // player death/respawn/time). Count DOUBLES each level within the 3-level
@@ -2733,7 +2733,7 @@ function drawBox3D(b,pal,t,tex){
  const hw=b.w/2,hd=b.d/2,tp=b.taper==null?.92:b.taper;
  const bob=b.float?Math.sin(t*.7+b.seed)*.8+Math.sin(t*1.7+b.seed*3)*.18:envTremble(b.x,b.y,t); // ground impacts shake buildings/props
  // cast shadow + ambient-occlusion base (sun-directional, perf-guarded)
- if(!b.float&&dist<92&&PERF.level<3){const _w=bgOf(LEVEL),_vf=viewFx(_w),_ringSh=(_w.kind==='station'||_w.kind==='space'||_w.kind==='ice')?.4:1,_sl=b.h*(1.35-_w.sunElev)*.55*(0.85+.35*_vf.face); // shadow stretches toward you as you face the sun
+ if(!b.float&&dist<92&&PERF.level<3){const _w=bgOf(LEVEL),_vf=viewFx(_w),_ringSh=1,_sl=b.h*(1.35-_w.sunElev)*.55*(0.85+.35*_vf.face); // shadow stretches toward you as you face the sun
   const _ox=-Math.sin(_w.sunAngle)*_sl,_oy=Math.cos(_w.sunAngle)*_sl*.55;
   const _sp=[project(b.x-hw,b.y-hd,0),project(b.x+hw,b.y-hd,0),project(b.x+hw+_ox,b.y+hd+_oy,0),project(b.x-hw+_ox,b.y+hd+_oy,0)];
    if(_sp.every(Boolean)){quad(_sp,'#06070c',Math.min(.55,Math.max(0,.38-dist/280)*_vf.shadow)*(PERF.level===2?.6:1)*_ringSh);
@@ -2880,8 +2880,8 @@ function drawWorld3D(t){
    if(!pts.every(Boolean))continue;
    const pd2=Math.hypot(x+pw/2-P.x,y+pd/2-P.y);
    if((kind==='station'||kind==='ice')&&pd2<92){const _surf=kind==='ice'?ICE_IMG:DECK_IMG; // v156 deck / v157 ice-water slabs
-    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,hash(cx*7,cy*3)*2800,hash(cy*5,cx*11)*2800,1200,1200,.55,true); // v173 v160 slabs .55 (noFill keeps grey underfill out)
-    }
+    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,hash(cx*7,cy*3)*700,hash(cy*5,cx*11)*700,300,300,.55); // v179 exact v160 slab sample/fill
+    quad(pts,pal[Math.abs(cx+cy)%2],.12)}
    else if(pd2<92&&((GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth)||(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth))){ // v148 land photo wrap at every perf tier
     // v117 same generated ground photo on the floor as on the scenery:
     // world-matched tile, world-locked by cell, palette-tinted, soft edge
@@ -2892,7 +2892,7 @@ function drawWorld3D(t){
     quad(pts,pal[Math.abs(cx+cy)%2],.20);
     ctx.save();ctx.strokeStyle='rgba(0,0,0,.30)';ctx.lineWidth=Math.max(.7,30/Math.max(9,pd2)*DPR);
     ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke();ctx.restore()}
-   else if(kind!=='station'&&kind!=='ice')groundStrip(x,y,pw,pd,pal[Math.abs(cx+cy)%2],.58)}
+   else groundStrip(x,y,pw,pd,pal[Math.abs(cx+cy)%2],.58)} // v179 exact v160 far-slab fallback incl station/ice
   // scattered near-field pebbles / scree stones with sun-side highlight
   if(kind!=='station'&&kind!=='ice'&&PERF.level<2)for(let gx=Math.floor(P.x/5)-6;gx<=Math.floor(P.x/5)+6;gx++)
    for(let gy=Math.floor(P.y/5)-6;gy<=Math.floor(P.y/5)+6;gy++){
@@ -2925,10 +2925,17 @@ function drawWorld3D(t){
     prev=base;prevTop=top;var prevLow=low}}
  }
  // v106: NO arena perimeter -- infinite playing space, no boundary glow
- // v176 Jawanza: old 3D-model road/street lines REMOVED all worlds --
- // v80 painted lane dashes (both axes), side trim lines, centre ring,
- // corner markers and blue/red spawn pads are gone. Station cyan deck
- // striping + edge rails (deck texture + ring rails, v160 LOCKED) stay.
+ // v179 space/ice back to v160: painted lane dashes, trim, centre ring,
+ // corner markers, spawn pads restored on ring worlds ONLY; v176 street
+ // line removal stays on every other world.
+ if(kind==='station'||kind==='space'||kind==='ice'){const _map=strikeMapOf(LEVEL);
+  groundStrip(-8,-20,16,13,'rgba(35,120,220,1)',.16);
+  groundStrip(-8,48,16,9,'rgba(220,55,45,1)',.20);
+  for(let y=-58;y<60;y+=4)groundStrip(-.16,y,.32,2.2,_map.lane,.55);
+  for(let x=-46;x<48;x+=4)groundStrip(x,-.16,2.2,.32,_map.lane,.38);
+  for(const sx of[-1,1])for(let y=-58;y<60;y+=8)groundStrip(sx*22-.12,y,.24,3.4,_map.trim,.42);
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;groundStrip(Math.cos(a)*10-1.4,Math.sin(a)*10-1.4,2.8,2.8,_map.trim,.6)}
+  for(const[cx,cy]of[[-43,-54],[43,-54],[-43,54],[43,54]])groundStrip(cx-2.2,cy-2.2,4.4,4.4,_map.trim,.5)}
  // --- mountains / hills / boulders, far to near (parallax) ---
  const boxes=[...worldBoxes(kind)].sort((a,b)=>
   Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));
@@ -3013,7 +3020,7 @@ function drawRain3D(t){ // v108 ALWAYS RAINING every level: drops fall through w
     fxWrap(11,g.x,g.y,rr*2.5,rr*.78,.5*(1-ph),0,'screen')}}} // v142 photo splash ring
  ctx.restore()}
 function drawSmoke3D(t){ // v113 3D SMOKE ONLY: rising smoke vents in the endless world, no fire
- const w=bgOf(LEVEL);if(w.kind==='space'||w.kind==='station'||w.kind==='ice')return; // v174 no grey smoke smudges/vent discs on ring deck or ice
+ const w=bgOf(LEVEL);if(w.kind==='space')return; // v179 exact v160: smoke on station/ice, none in space
  const CELL=36,pcx=Math.floor(P.x/CELL),pcy=Math.floor(P.y/CELL),vents=[];
  for(let cx=pcx-1;cx<=pcx+1;cx++)for(let cy=pcy-1;cy<=pcy+1;cy++){
   const h1=hash(cx*3.7+11,cy*5.3+w.seed),h2=hash(cx*7.9,cy*2.9+4),h3=hash(cx*1.3+8,cy*9.1);
@@ -3056,11 +3063,13 @@ function drawSmoke3D(t){ // v113 3D SMOKE ONLY: rising smoke vents in the endles
 function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
  if(!TEST3D)return;const w=bgOf(LEVEL),vf=viewFx(w);
  // moving cloud shadows drifting over the ground
- if(PERF.level<2&&w.kind!=='station'&&w.kind!=='space'&&w.kind!=='ice'){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.40+.22*(1-vf.face); // v166 cloud shadows: soft ellipse only, never grey rectangle; none over planet deck
+ const _ringW=w.kind==='station'||w.kind==='space'||w.kind==='ice'; // v179 ring=v160 cloud shadows
+ if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=_ringW?.72+.38*(1-vf.face):.40+.22*(1-vf.face);
   for(let i=0;i<7;i++){const cx=((hash(i,w.seed)*1.6+t*.008*(i+1))%1.6-.3)*W,cy=H*(.50+i*.075)+Math.sin(t*.11+i*2)*H*.02;
-   const g=ctx.createRadialGradient(cx,cy,10,cx,cy,W*.30);
-   g.addColorStop(0,'rgba(120,128,145,.45)');g.addColorStop(.7,'rgba(160,166,180,.12)');g.addColorStop(1,'rgba(255,255,255,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,W*.30,W*.30*.42,0,0,7);ctx.fill();
+   const g=ctx.createRadialGradient(cx,cy,10,cx,cy,W*(_ringW?.34:.30));
+   if(_ringW){g.addColorStop(0,'rgba(105,114,132,.68)');g.addColorStop(1,'rgba(255,255,255,0)')}
+   else{g.addColorStop(0,'rgba(120,128,145,.45)');g.addColorStop(.7,'rgba(160,166,180,.12)');g.addColorStop(1,'rgba(255,255,255,0)')}
+   ctx.fillStyle=g;if(_ringW)ctx.fillRect(0,H*.4,W,H*.6);else{ctx.beginPath();ctx.ellipse(cx,cy,W*.30,W*.30*.42,0,0,7);ctx.fill()}
    fxWrap(1,cx,cy,W*.62,W*.30,.16,0)} // v142 photo cloud texture in drifting cloud shadows
   ctx.restore()}
  // sun glare when facing the sun
@@ -3072,10 +3081,8 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
  // v111 NO FOG: no horizon depth haze
  if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='screen'; // cheap bloom: horizon glow band + sun rays
-  const _ring3=w.kind==='station'||w.kind==='space'||w.kind==='ice';
   const _bg2=ctx.createLinearGradient(0,H*.30,0,H*.62);
-  if(_ring3){_bg2.addColorStop(0,'rgba(90,180,255,0)');_bg2.addColorStop(.72,'rgba(90,180,255,.05)');_bg2.addColorStop(1,'rgba(90,180,255,0)')}
-  else{_bg2.addColorStop(0,'rgba(255,230,190,0)');_bg2.addColorStop(.72,'rgba(255,226,180,.16)');_bg2.addColorStop(1,'rgba(255,226,180,0)')}
+  _bg2.addColorStop(0,'rgba(255,230,190,0)');_bg2.addColorStop(.72,'rgba(255,226,180,.16)');_bg2.addColorStop(1,'rgba(255,226,180,0)'); // v179 exact v160 horizon glow all worlds
   ctx.fillStyle=_bg2;ctx.fillRect(0,H*.30,W,H*.32);
   if(Math.abs(rel)<1.3){const _gx=W/2-Math.tan(rel)*W*.42,_gy=H*(.42-w.sunElev*.30)+P.pitch*H*.5;
    for(let i=0;i<7;i++){const _ra=rel+(i-3)*.13; // fan of light shafts from the sun
@@ -3198,17 +3205,17 @@ function drawYard(t){
      for(const p of _nat)_propTileList.push([p[0],p[1]+(_tx+i)*96,p[2]+(_ty+j)*120,p[3]])}
    drawProps(_propTileList,t)}}
 }
-function buildOverlay(){overlayDirty=false;overlayCv=document.createElement('canvas');overlayCv.width=W;overlayCv.height=H;
+let _overlayRing=null;function buildOverlay(){overlayDirty=false;const _rk=bgOf(LEVEL).kind;_overlayRing=_rk==='station'||_rk==='space'||_rk==='ice';overlayCv=document.createElement('canvas');overlayCv.width=W;overlayCv.height=H;
  const c=overlayCv.getContext('2d');
  // v111 NO FOG in the baked overlay
- const caL=c.createLinearGradient(0,0,W*.16,0);caL.addColorStop(0,'rgba(255,0,70,.07)');caL.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caL;c.fillRect(0,0,W*.16,H);
- const caR=c.createLinearGradient(W,0,W*.84,0);caR.addColorStop(0,'rgba(0,220,255,.07)');caR.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caR;c.fillRect(W*.84,0,W*.16,H);
- const caT=c.createLinearGradient(0,0,0,H*.12);caT.addColorStop(0,'rgba(0,220,255,.05)');caT.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caT;c.fillRect(0,0,W,H*.12);
- const caB=c.createLinearGradient(0,H,0,H*.88);caB.addColorStop(0,'rgba(255,0,70,.05)');caB.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caB;c.fillRect(0,H*.88,W,H*.12);
+ const caL=c.createLinearGradient(0,0,W*.16,0);caL.addColorStop(0,'rgba(255,0,70,'+(_overlayRing?.20:.07)+')');caL.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caL;c.fillRect(0,0,W*.16,H);
+ const caR=c.createLinearGradient(W,0,W*.84,0);caR.addColorStop(0,'rgba(0,220,255,'+(_overlayRing?.20:.07)+')');caR.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caR;c.fillRect(W*.84,0,W*.16,H);
+ const caT=c.createLinearGradient(0,0,0,H*.12);caT.addColorStop(0,'rgba(0,220,255,'+(_overlayRing?.13:.05)+')');caT.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caT;c.fillRect(0,0,W,H*.12);
+ const caB=c.createLinearGradient(0,H,0,H*.88);caB.addColorStop(0,'rgba(255,0,70,'+(_overlayRing?.13:.05)+')');caB.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caB;c.fillRect(0,H*.88,W,H*.12);
  // v171 clean grade: subtle warm top / cool bottom split-tone, no vignette
  const gt=c.createLinearGradient(0,0,0,H);gt.addColorStop(0,'rgba(255,196,130,.045)');
  gt.addColorStop(.5,'rgba(0,0,0,0)');gt.addColorStop(1,'rgba(38,78,138,.055)');
- c.fillStyle=gt;c.fillRect(0,0,W,H);
+ if(!_overlayRing){c.fillStyle=gt;c.fillRect(0,0,W,H)} // v179 no split-tone on ring (v160)
  // v118 black circle/vignette removed: no radial darkening, no ellipse ring, no black edge bands
 }
 
@@ -3400,7 +3407,7 @@ function draw(){const t=performance.now()/1000;
  // v171 REFLECTIVE LIGHTING + BLOOM (CoD-style, original): wet-ground
  // env sheen + quarter-res threshold bloom composite. Pseudo-3D canvas
  // approximation -- no true PBR/raytraced reflections. PERF-gated.
- if(PERF.level<3&&playing){const _wk=bgOf(LEVEL).kind;
+ if(PERF.level<3&&playing&&bgOf(LEVEL).kind!=='station'&&bgOf(LEVEL).kind!=='space'&&bgOf(LEVEL).kind!=='ice'){const _wk=bgOf(LEVEL).kind; // v179 no v171 sheen/bloom on ring worlds (v160)
   const _sheen=(_wk==='station'||_wk==='space')?.08:_wk==='ice'?.07:.07; // deck/ice most reflective, rain-wet elsewhere
   ctx.save();ctx.globalCompositeOperation='screen';
   const _rg=ctx.createLinearGradient(0,H*.52,0,H);
@@ -3459,11 +3466,12 @@ function draw(){const t=performance.now()/1000;
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
   fxWrap(15,mx,my,H*.95,H*.95,.5*flash,0,'screen')} // v142 photo light pool in muzzle spill
  const gseed=(frameCount/3)|0; // grain updates at 20Hz seeded, not random every frame (flicker)
- ctx.fillStyle='rgba(255,255,255,.008)';for(let i=0;i<7*PERF.t.fx;i++)ctx.fillRect(hash(i,gseed)*W,hash(gseed,i+40)*H,1.2,1.2);
- ctx.fillStyle='rgba(0,0,0,.010)';for(let i=0;i<5*PERF.t.fx;i++)ctx.fillRect(hash(i+80,gseed)*W,hash(gseed+9,i)*H,1.2,1.2);
+ const _gr=bgOf(LEVEL).kind,_ringG=_gr==='station'||_gr==='space'||_gr==='ice'; // v179 ring grain exact v160
+ ctx.fillStyle=_ringG?'rgba(255,255,255,.016)':'rgba(255,255,255,.008)';for(let i=0;i<(_ringG?14:7)*PERF.t.fx;i++)ctx.fillRect(hash(i,gseed)*W,hash(gseed,i+40)*H,1.2,1.2);
+ ctx.fillStyle=_ringG?'rgba(0,0,0,.020)':'rgba(0,0,0,.010)';for(let i=0;i<(_ringG?10:5)*PERF.t.fx;i++)ctx.fillRect(hash(i+80,gseed)*W,hash(gseed+9,i)*H,1.2,1.2);
  // chromatic aberration only, NO vignette/black circle: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
- if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
+ {const _rk2=bgOf(LEVEL).kind;if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H||_overlayRing!==(_rk2==='station'||_rk2==='space'||_rk2==='ice'))buildOverlay()}
  if(!(scopeOn&&!weapon&&P.ads>.35))ctx.drawImage(overlayCv,0,0); // chromatic edges only, no black circle
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
