@@ -24,7 +24,7 @@
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/gun-straight-v4-4k.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panorama-sky3-r1.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/panorama-alienplain-v4-4k-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/giant360-v1-r1-4k.webp" fetchpriority="high">
@@ -307,7 +307,7 @@ function prioritizeLoads(lv){try{
   trooper:['trooper-death','enemy-behind','giant-cast-trooper']}[sp]);
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
- const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
+ const critUrls=['panorama-alienplain','ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
   'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires','rock-mountain','deck-station','icewater'];
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
@@ -456,7 +456,7 @@ function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='BRIDGE TOWER JUNGLE')return 2; // granite towers
  if(n==='ICE CAVE STARSHIP'||n==='FROZEN MOON LAKE'||n==='GLACIER DISC LAKE')return 2; // v144 blue-grey granite = ice rock
  return 0} // NEON CITY / DARK CAPITAL / OUTER SPACE / THREE MOON LAKE / MIDNIGHT PLANET SWAMP: dark wet basalt
-const PANO=lazyImg('assets/panorama-sky3-r1.webp',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
+const PANO=lazyImg('assets/panorama-alienplain-v4-4k-r1.webp',0); // v177 L1 ALIEN PLAIN regenerated unified 3840x1080: spires baked in colour-matched, wrap seam blended, one cohesive background (spires overlay off)
 const SPIRES=lazyImg('assets/panorama-spires-v5-4k-r1.webp',1); // v172 4K spires, contrast/sharpen
 const ROCK_MTN=lazyImg('assets/rock-mountain-v1-4k.webp',1); // v172 realistic rock atlas 2048 (strata/cracks/scree/snow), loads in gate
 // Background changes EVERY 3 LEVELS, cycling: original alien plain ->
@@ -467,41 +467,41 @@ const ROCK_MTN=lazyImg('assets/rock-mountain-v1-4k.webp',1); // v172 realistic r
 // World sequence EACH LEVEL (from Jawanza's uploaded photos): L1 alien
 // plain -> L2 city -> L3 outer space -> L4 domed city -> L5 dark capital
 // -> L6 ring station -> repeat. Ground colour matches each background.
-const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(168,108,52,.42)',haze:'176,168,148',accent:'rgba(255,190,110,.5)',pal:['#6e5136','#86643f','#a37c4c','#ffd9a0','#ffb35c']},
- {img:lazyImg('assets/bg-city-neon-v1-r1.webp',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
- {img:lazyImg('assets/bg-space-v2-4k-r1.webp',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
- {img:lazyImg('assets/bg-city-domed-v1-r1.webp',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
- {img:lazyImg('assets/bg-city-dark-v1-r1.webp',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
- {img:lazyImg('assets/bg-goldcity-v1-r1.webp',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
- {img:lazyImg('assets/bg-sunsetspire-v1-r1.webp',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
- {img:lazyImg('assets/bg-canyoncity-v1-r1.webp',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
- {img:lazyImg('assets/bg-station-ring-v3-4k-r1.webp',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
- {img:lazyImg('assets/bg-discstation-v3-4k-r1.webp',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']},
- {img:lazyImg('assets/bg-station-ringcity-v3-4k-r1.webp',1),name:'RING CITY STATION',kind:'station',ground:'rgba(30,48,72,.80)',haze:'120,165,210',accent:'rgba(140,220,255,.8)',pal:['#1c2c42','#2c425e','#44648a','#e2f4ff','#8cdcff']},
- {img:lazyImg('assets/bg-station-discdeck-v2-4k-r1.webp',1),name:'DISC DECK STATION',kind:'station',ground:'rgba(24,44,70,.84)',haze:'110,160,205',accent:'rgba(255,205,130,.8)',pal:['#18283e','#263c58','#3c5c80','#ffe9c4','#ffc882']},
- {img:lazyImg('assets/bg-station-orbitalring-v3-4k-r1.webp',1),name:'ORBITAL RING DECK',kind:'station',ground:'rgba(16,40,64,.86)',haze:'100,170,215',accent:'rgba(120,235,255,.85)',pal:['#14263c','#203c5c','#33587e','#dcf6ff','#78ebff']}, // v156 station worlds: fight ON the deck, planet underneath
+const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:false,kind:'plain',ground:'rgba(168,108,52,.42)',haze:'176,168,148',accent:'rgba(255,190,110,.5)',pal:['#6e5136','#86643f','#a37c4c','#ffd9a0','#ffb35c']},
+ {img:lazyImg('assets/bg-city-neon-v2-4k-r1.webp',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
+ {img:lazyImg('assets/bg-space-v2-v177-4k-r1.webp',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
+ {img:lazyImg('assets/bg-city-domed-v2-4k-r1.webp',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
+ {img:lazyImg('assets/bg-city-dark-v2-4k-r1.webp',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
+ {img:lazyImg('assets/bg-goldcity-v2-4k-r1.webp',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
+ {img:lazyImg('assets/bg-sunsetspire-v2-4k-r1.webp',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
+ {img:lazyImg('assets/bg-canyoncity-v2-4k-r1.webp',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
+ {img:lazyImg('assets/bg-station-ring-v3-v177-4k-r1.webp',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
+ {img:lazyImg('assets/bg-discstation-v3-v177-4k-r1.webp',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']},
+ {img:lazyImg('assets/bg-station-ringcity-v3-v177-4k-r1.webp',1),name:'RING CITY STATION',kind:'station',ground:'rgba(30,48,72,.80)',haze:'120,165,210',accent:'rgba(140,220,255,.8)',pal:['#1c2c42','#2c425e','#44648a','#e2f4ff','#8cdcff']},
+ {img:lazyImg('assets/bg-station-discdeck-v2-v177-4k-r1.webp',1),name:'DISC DECK STATION',kind:'station',ground:'rgba(24,44,70,.84)',haze:'110,160,205',accent:'rgba(255,205,130,.8)',pal:['#18283e','#263c58','#3c5c80','#ffe9c4','#ffc882']},
+ {img:lazyImg('assets/bg-station-orbitalring-v3-v177-4k-r1.webp',1),name:'ORBITAL RING DECK',kind:'station',ground:'rgba(16,40,64,.86)',haze:'100,170,215',accent:'rgba(120,235,255,.85)',pal:['#14263c','#203c5c','#33587e','#dcf6ff','#78ebff']}, // v156 station worlds: fight ON the deck, planet underneath
  // v133 TEN NEW WORLDS from Jawanza's 10 jungle/city references, locally
  // processed to 2560x720 mirror-tiled panoramas (seamless 360 wrap, credit
  // bars cropped; the watermarked data-tree reference was NOT shipped --
  // that world is a local composite inspired by it, no watermark/figures).
- {img:lazyImg('assets/bg-emeraldmoon-v1-r1.webp',1),name:'EMERALD MOON JUNGLE',kind:'jungle',ground:'rgba(24,64,34,.82)',haze:'120,190,160',accent:'rgba(90,255,190,.7)',pal:['#14301e','#1e4a2a','#2e6b3a','#c8ffd9','#5cffb0']},
- {img:lazyImg('assets/bg-riverspire-v1-r1.webp',1),name:'RIVER SPIRE VALLEY',kind:'jungle',ground:'rgba(28,72,40,.82)',haze:'140,200,180',accent:'rgba(120,255,210,.7)',pal:['#16341f','#21512e','#337544','#d2ffe0','#6fffc0']},
- {img:lazyImg('assets/bg-threemoonlake-v1-r1.webp',1),name:'THREE MOON LAKE',kind:'jungle',night:true,ground:'rgba(16,44,52,.86)',haze:'110,160,180',accent:'rgba(150,230,255,.75)',pal:['#10242e','#183a44','#24525e','#d8f4ff','#7fe0ff']},
- {img:lazyImg('assets/bg-vineruin-v1-r1.webp',1),name:'VINE RUIN CITY',kind:'city',ground:'rgba(40,72,44,.82)',haze:'170,200,190',accent:'rgba(170,255,200,.65)',pal:['#24382a','#33513a','#4a7050','#e2ffe8','#8fffc0']},
- {img:lazyImg('assets/bg-bridgetower-v1-r1.webp',1),name:'BRIDGE TOWER JUNGLE',kind:'city',ground:'rgba(34,58,48,.84)',haze:'150,180,190',accent:'rgba(160,230,255,.65)',pal:['#1c2e2a','#2a443c','#3e6054','#dcfff2','#7fe8d0']},
- {img:lazyImg('assets/bg-canopydome-v1-r1.webp',1),name:'CANOPY DOME CITY',kind:'city',ground:'rgba(52,74,34,.82)',haze:'210,190,140',accent:'rgba(255,210,120,.75)',pal:['#2e3a1c','#44542a','#5f753c','#fff2cc','#ffd76e']},
- {img:lazyImg('assets/bg-pillarmist-v1-r1.webp',1),name:'PILLAR MOUNTAIN MIST',kind:'jungle',ground:'rgba(36,64,44,.84)',haze:'180,200,190',accent:'rgba(200,255,220,.6)',pal:['#20342a','#2e4c3a','#426850','#e4fff0','#9fffc8']},
- {img:lazyImg('assets/bg-datatree-v1-r1.webp',1),name:'DATA TREE FOREST',kind:'jungle',ground:'rgba(10,48,26,.86)',haze:'90,200,130',accent:'rgba(60,255,140,.8)',pal:['#0c2a16','#14401f','#1f5c2e','#ccffd9','#3cff8c']},
- {img:lazyImg('assets/bg-disccanopy-v1-r1.webp',1),name:'DISC CANOPY CITY',kind:'city',ground:'rgba(44,70,52,.82)',haze:'190,205,190',accent:'rgba(255,230,170,.7)',pal:['#26382e','#38503f','#52755a','#f2ffe4','#c8ffb0']},
- {img:lazyImg('assets/bg-midnightswamp-v1-r1.webp',1),name:'MIDNIGHT PLANET SWAMP',kind:'jungle',night:true,ground:'rgba(8,36,40,.88)',haze:'70,170,180',accent:'rgba(90,255,230,.8)',pal:['#08222a','#0e363e','#17525a','#d2fff6','#4fffe0']},
+ {img:lazyImg('assets/bg-emeraldmoon-v2-4k-r1.webp',1),name:'EMERALD MOON JUNGLE',kind:'jungle',ground:'rgba(24,64,34,.82)',haze:'120,190,160',accent:'rgba(90,255,190,.7)',pal:['#14301e','#1e4a2a','#2e6b3a','#c8ffd9','#5cffb0']},
+ {img:lazyImg('assets/bg-riverspire-v2-4k-r1.webp',1),name:'RIVER SPIRE VALLEY',kind:'jungle',ground:'rgba(28,72,40,.82)',haze:'140,200,180',accent:'rgba(120,255,210,.7)',pal:['#16341f','#21512e','#337544','#d2ffe0','#6fffc0']},
+ {img:lazyImg('assets/bg-threemoonlake-v2-4k-r1.webp',1),name:'THREE MOON LAKE',kind:'jungle',night:true,ground:'rgba(16,44,52,.86)',haze:'110,160,180',accent:'rgba(150,230,255,.75)',pal:['#10242e','#183a44','#24525e','#d8f4ff','#7fe0ff']},
+ {img:lazyImg('assets/bg-vineruin-v2-4k-r1.webp',1),name:'VINE RUIN CITY',kind:'city',ground:'rgba(40,72,44,.82)',haze:'170,200,190',accent:'rgba(170,255,200,.65)',pal:['#24382a','#33513a','#4a7050','#e2ffe8','#8fffc0']},
+ {img:lazyImg('assets/bg-bridgetower-v2-4k-r1.webp',1),name:'BRIDGE TOWER JUNGLE',kind:'city',ground:'rgba(34,58,48,.84)',haze:'150,180,190',accent:'rgba(160,230,255,.65)',pal:['#1c2e2a','#2a443c','#3e6054','#dcfff2','#7fe8d0']},
+ {img:lazyImg('assets/bg-canopydome-v2-4k-r1.webp',1),name:'CANOPY DOME CITY',kind:'city',ground:'rgba(52,74,34,.82)',haze:'210,190,140',accent:'rgba(255,210,120,.75)',pal:['#2e3a1c','#44542a','#5f753c','#fff2cc','#ffd76e']},
+ {img:lazyImg('assets/bg-pillarmist-v2-4k-r1.webp',1),name:'PILLAR MOUNTAIN MIST',kind:'jungle',ground:'rgba(36,64,44,.84)',haze:'180,200,190',accent:'rgba(200,255,220,.6)',pal:['#20342a','#2e4c3a','#426850','#e4fff0','#9fffc8']},
+ {img:lazyImg('assets/bg-datatree-v2-4k-r1.webp',1),name:'DATA TREE FOREST',kind:'jungle',ground:'rgba(10,48,26,.86)',haze:'90,200,130',accent:'rgba(60,255,140,.8)',pal:['#0c2a16','#14401f','#1f5c2e','#ccffd9','#3cff8c']},
+ {img:lazyImg('assets/bg-disccanopy-v2-4k-r1.webp',1),name:'DISC CANOPY CITY',kind:'city',ground:'rgba(44,70,52,.82)',haze:'190,205,190',accent:'rgba(255,230,170,.7)',pal:['#26382e','#38503f','#52755a','#f2ffe4','#c8ffb0']},
+ {img:lazyImg('assets/bg-midnightswamp-v2-4k-r1.webp',1),name:'MIDNIGHT PLANET SWAMP',kind:'jungle',night:true,ground:'rgba(8,36,40,.88)',haze:'70,170,180',accent:'rgba(90,255,230,.8)',pal:['#08222a','#0e363e','#17525a','#d2fff6','#4fffe0']},
  // v144 THREE ICE WORLDS from Jawanza's ice references, same mirror-tiled
  // panorama process. The glacier-disc reference had a Dreamstime watermark:
  // NOT shipped and watermark NOT erased -- that world is a local composite
  // (frozen-lake base + disc-station platform texture disc), no watermark.
  // The frozen-lake reference's standing figure was painted out.
- {img:lazyImg('assets/bg-icecave-v3-4k-r1.webp',1),name:'ICE CAVE STARSHIP',kind:'ice',night:true,ground:'rgba(150,190,220,.62)',haze:'150,200,235',accent:'rgba(110,225,255,.85)',pal:['#2a4258','#3f5f7c','#5f87a8','#eaf7ff','#6ee1ff']},
- {img:lazyImg('assets/bg-frozenlake-v3-4k-r1.webp',1),name:'FROZEN MOON LAKE',kind:'ice',ground:'rgba(168,205,228,.58)',haze:'185,220,240',accent:'rgba(130,240,255,.8)',pal:['#38506a','#52748f','#7ba3c0','#f2fbff','#82f0ff']},
- {img:lazyImg('assets/bg-glacierdisc-v3-4k-r1.webp',1),name:'GLACIER DISC LAKE',kind:'ice',ground:'rgba(140,185,218,.64)',haze:'160,210,240',accent:'rgba(100,230,255,.85)',pal:['#243c52','#395a76','#5b84a6','#e6f6ff','#64e6ff']}]; // v144: 26 worlds total; L1 fixed, rest shuffled deck (see bgOf)
+ {img:lazyImg('assets/bg-icecave-v3-v177-4k-r1.webp',1),name:'ICE CAVE STARSHIP',kind:'ice',night:true,ground:'rgba(150,190,220,.62)',haze:'150,200,235',accent:'rgba(110,225,255,.85)',pal:['#2a4258','#3f5f7c','#5f87a8','#eaf7ff','#6ee1ff']},
+ {img:lazyImg('assets/bg-frozenlake-v3-v177-4k-r1.webp',1),name:'FROZEN MOON LAKE',kind:'ice',ground:'rgba(168,205,228,.58)',haze:'185,220,240',accent:'rgba(130,240,255,.8)',pal:['#38506a','#52748f','#7ba3c0','#f2fbff','#82f0ff']},
+ {img:lazyImg('assets/bg-glacierdisc-v3-v177-4k-r1.webp',1),name:'GLACIER DISC LAKE',kind:'ice',ground:'rgba(140,185,218,.64)',haze:'160,210,240',accent:'rgba(100,230,255,.85)',pal:['#243c52','#395a76','#5b84a6','#e6f6ff','#64e6ff']}]; // v144: 26 worlds total; L1 fixed, rest shuffled deck (see bgOf)
 function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: restart doubling every 3 levels
 // INFINITE LEVELS (v57, 26 worlds since v156): the photo worlds repeat forever, but every
 // deck-epoch is procedurally re-lit/re-graded/re-seeded -- new sun
