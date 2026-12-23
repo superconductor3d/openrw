@@ -363,7 +363,8 @@ function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
 let _decDone=0,_decTotal=0,_decStarted=false,_decActive=0;
 function decReady(){return _decStarted&&_decDone>=_decTotal}
 function startDecodeAll(){if(_decStarted)return;_decStarted=true;
- const list=LOADQ.filter(i=>!i._want&&!isBgUrl(i._url));_decTotal=list.length;_decDone=0;
+ const list=LOADQ.filter(i=>!i._want).sort((a,b)=>(a._prio-b._prio)||(a._seq-b._seq));_decTotal=list.length; // v181 decode-verify EVERYTHING incl all backgrounds
+_decDone=0;
  window.__decTotal=_decTotal;
  const c=document.createElement('canvas');c.width=32;c.height=32;
  const g=c.getContext('2d');let idx=0;
@@ -385,10 +386,11 @@ function startDecodeAll(){if(_decStarted)return;_decStarted=true;
 function prepReady(){return _prepTotal>0&&_prepDone>=_prepTotal}
 function verifyReady(){return _verifyTotal>0&&_verifyDone>=_verifyTotal}
 function sfxReady(){return SFXQ.every(q=>q.dl&&q.dec)}
-function isBgUrl(u){return u.includes('/bg-')||u.includes('/panorama-')} // v178 backgrounds not 4K-required: gate waits on gameplay/audio/enemies, backgrounds stream in cache
-function gateReady(){return LOADQ.length&&LOADQ.filter(i=>!isBgUrl(i._url)||i._want).every(i=>i._dl)&&sfxReady()&&LOADQ.filter(i=>i._want).every(i=>i._ready)&&decReady()&&prepReady()&&verifyReady()}
+function isBgUrl(u){return u.includes('/bg-')||u.includes('/panorama-')} // v181 Jawanza load EVERYTHING before gameplay: backgrounds (original sizes, no 4K requirement) also download+decode-verify in loading screen
+function gateReady(){return LOADQ.length&&LOADQ.every(i=>i._dl)&&sfxReady()&&LOADQ.filter(i=>i._want).every(i=>i._ready)&&decReady()&&prepReady()&&verifyReady()}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
- const _gateQ=LOADQ.filter(i=>!isBgUrl(i._url)||i._want);const done=_gateQ.filter(i=>i._dl).length;
+ const _gateQ=LOADQ;const done=_gateQ.filter(i=>i._dl).length; // v181 gate counts every queued image
+
  const want=LOADQ.filter(i=>i._want),wantDone=want.filter(i=>i._ready).length;
  const sfxDone=SFXQ.filter(q=>q.dl&&q.dec).length;
  pumpSfx();
@@ -401,13 +403,14 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
   const ready=gateReady();
-  const anyway=Date.now()-pageLoadAt>120000; // v170 PLAY ANYWAY only after 120s dead connection
+  const anyway=Date.now()-pageLoadAt>600000; // v181 PLAY ANYWAY only after 10min dead connection: L1 must finish loading first (120s fired mid-load on phone)
   if(b){b.disabled=!ready&&!anyway;b.style.opacity=(ready||anyway)?'1':'.55';
    b.textContent=ready?'▶ PLAY':anyway?('▶ PLAY ANYWAY '+pct+'%'):('LOADING '+pct+'%')}}}
 setInterval(pumpLoads,500);
 // generated realistic texture images (original, in assets/)
 const TEX={};// atlas-s3.webp dropped: nothing drew it (143KB dead load)
 for(const n of['arms','avatar']){TEX[n]=lazyImg('assets/'+n+'-s1.webp',1)}
+lazyImg('assets/syfy-intro-s1.webp',0); // v181 menu/intro art gated in loading too
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 // --- PHOTOREAL SNAPSHOT BILLBOARDS ---
 // Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
@@ -4263,7 +4266,7 @@ function goFullscreen(){try{const el=document.documentElement;
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
  }catch(e){}}
 document.getElementById('play').onclick=()=>{ // v135 Play can never stick: start the game FIRST, extras best-effort
- if(!gateReady()&&Date.now()-pageLoadAt<=120000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
+ if(!gateReady()&&Date.now()-pageLoadAt<=600000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}
  playAt=Date.now();
