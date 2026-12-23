@@ -156,8 +156,16 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 @media (orientation:portrait){
 #minimap{top:calc(6px + var(--sat))!important;width:56px!important;height:56px!important}
 #healthWrap{top:calc(66px + var(--sat));bottom:auto;width:96px}}
+/* v163 smaller + more transparent health/map/ammo */
+#healthWrap{width:82px!important;opacity:.72}
+#healthNum{font-size:13px!important}
+#healthTrack{height:3px!important;background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.22)!important}
+#healthFill{opacity:.75}
+#minimap{width:min(48px,14vh)!important;height:min(48px,14vh)!important;opacity:.62;background:rgba(8,12,16,.38)!important;border-color:rgba(255,255,255,.30)!important}
+#ammo{font-size:19px!important;opacity:.72;background:rgba(8,12,16,.28)!important;padding:1px 7px 2px 9px!important}
+#ammo small{font-size:11px!important}
 </style></head><body><div id="wrap">
-<div id="pano"><div id="panoTrack"><canvas id="panoA" width="3840" height="1080"></canvas><canvas id="panoB" width="3840" height="1080" style="left:3838px"></canvas></div></div>
+<div id="pano"><div id="panoTrack"><canvas id="panoA" width="2560" height="720"></canvas><canvas id="panoB" width="2560" height="720" style="left:2558px"></canvas></div></div>
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
@@ -1135,7 +1143,7 @@ function drawProps(list,t){
 // depth bands x 3 lateral segments of pattern fill (42 fills, mip-scaled
 // patterns far away). Same photos, same look, far less per-frame work.
 let skyKey='',groundPats=null,deckPats=null,icePats=null,panoTransform='',_detailPat=null; // v150 cached detail pattern
-const PANO_W=3840,PANO_H=1080,panoTrack=document.getElementById('panoTrack');
+const PANO_W=2560,PANO_H=720,panoTrack=document.getElementById('panoTrack');
 function buildSkyStrip(){
  // Baked ONCE at fixed resolution (never on resize/DPR/rotation): gradient +
  // panorama photo + haze + spires into two identical side-by-side copies so
@@ -1143,12 +1151,12 @@ function buildSkyStrip(){
  // translates the layer (GPU compositing) — zero canvas redraw per frame.
  for(const id of['panoA','panoB']){
   const c=document.getElementById(id).getContext('2d'),hz=PANO_H*.88;
-  const sky=c.createLinearGradient(0,0,0,PANO_H*.87);
-  sky.addColorStop(0,'#565d63');sky.addColorStop(.6,'#8b8f8c');sky.addColorStop(1,'#b0a894');
-  c.fillStyle=sky;c.fillRect(0,0,PANO_W,PANO_H);
   const _bw=bgOf(window.__level||1),bg=_bw.img; // current infinite-level world
-  if(bg.complete&&bg.naturalWidth)c.drawImage(bg,0,0,PANO_W,PANO_H);
-  else if(PANO.complete&&PANO.naturalWidth)c.drawImage(PANO,0,0,PANO_W,PANO_H); // fallback while streaming
+  const sky=c.createLinearGradient(0,0,0,PANO_H); // v163 fallback = world palette, NEVER flat grey
+  sky.addColorStop(0,_bw.pal[1]);sky.addColorStop(.55,_bw.pal[2]);sky.addColorStop(1,_bw.pal[0]);
+  c.fillStyle=sky;c.fillRect(0,0,PANO_W,PANO_H);
+  if(imgReady(bg))c.drawImage(bg,0,0,PANO_W,PANO_H); // v163 decode-verified only; evicted bitmap must not bake blank/grey
+  else if(imgReady(PANO))c.drawImage(PANO,0,0,PANO_W,PANO_H); // fallback while streaming
   // per-epoch colour grade + sun glow (wrapped copies: seamless 360)
   c.globalCompositeOperation='overlay';
   c.fillStyle='rgba('+_bw.grade[0]+','+_bw.grade[1]+','+_bw.grade[2]+','+_bw.grade[3]+')';
@@ -1166,7 +1174,7 @@ function buildSkyStrip(){
   }}}
 function drawSky(fov,horizonY){
  // Rebuild only when a source photo arrives — never for yaw/pitch/resize.
- const _bg=bgOf(window.__level||1),key=_bg.name+'|'+_bg.seed+'|'+(_bg.img.complete&&_bg.img.naturalWidth?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
+ const _bg=bgOf(window.__level||1),key=_bg.name+'|'+_bg.seed+'|'+(imgReady(_bg.img)?1:0)+'|'+(imgReady(PANO)?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
  if(key!==skyKey){skyKey=key;buildSkyStrip()}
  ctx.clearRect(0,0,W,H); // reveal the stable panorama layer behind
  const scaleX=(viewW*360/fov)/PANO_W;
@@ -1628,22 +1636,22 @@ function drawCrawler(t,m){
  if(flashA>0&&m.state==='alive'){ctx.save();ctx.globalCompositeOperation='screen';
   ctx.globalAlpha=.4*flashA;ctx.fillStyle='rgb(255,64,40)';ctx.beginPath();
   ctx.ellipse(base.x,base.y-objH*.45,objW*.36,objH*.42,0,0,7);ctx.fill();ctx.restore()}
- if(m.state==='alive'&&(m===TARGET_MON||m.hp<m.max)){const bw=Math.max(30*DPR,m.rect.w*.7),bh=4*DPR;
+ if(m.state==='alive'&&(m===TARGET_MON||m.hp<m.max)){const bw=Math.max(22*DPR,m.rect.w*.5),bh=3*DPR;
   const bx=m.rect.x-bw/2,by=m.rect.y-9*DPR;
-  ctx.save();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-1.5*DPR,by-1.5*DPR,bw+3*DPR,bh+3*DPR);
-  ctx.fillStyle='#3a0d0d';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#ff8a2a';
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(bx-1.5*DPR,by-1.5*DPR,bw+3*DPR,bh+3*DPR);
+  ctx.fillStyle='rgba(58,13,13,.55)';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='rgba(255,138,42,.78)';
   ctx.fillRect(bx,by,bw*Math.max(0,m.hp/m.max),bh);ctx.restore()}}
 function drawPhaseBar(t){ // icons/numbers only, no words
  if(PHASE!=='crawlers')return;
  const left=MONS.filter(m=>m.crawler&&m.state==='alive').length+CRAWL_QUEUE;
- const bw=Math.min(W*(H>W?.62:.4),460*DPR),bh=6*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
- ctx.save();ctx.font='700 '+12*DPR+'px system-ui';ctx.textAlign='center';
- ctx.fillStyle='rgba(255,255,255,.92)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
+ const bw=Math.min(W*(H>W?.44:.32),300*DPR),bh=4*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
+ ctx.save();ctx.font='700 '+10*DPR+'px system-ui';ctx.textAlign='center';
+ ctx.fillStyle='rgba(255,255,255,.72)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
  ctx.fillText('∞ '+LEVEL+' · 🕷 '+left+' / '+CRAWL_TOTAL,W/2,by-6*DPR);
- ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
- ctx.fillStyle='#3a0d0d';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#ff8a2a';
+ ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
+ ctx.fillStyle='rgba(58,13,13,.55)';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='rgba(255,138,42,.78)';
  ctx.fillRect(bx,by,bw*(CRAWL_TOTAL?1-left/CRAWL_TOTAL:1),bh);
- ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
+ ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
  ctx.restore()}
 
 function spawnLevel(lv,t){const mix=mixOf(lv);
@@ -1964,19 +1972,19 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
   cv.style.transform='translate('+((Math.random()-.5)*amp).toFixed(1)+'px,'+((Math.random()-.5)*amp).toFixed(1)+'px)'}
  else if(cv.style.transform)cv.style.transform='';
  // boss health bar (only while it is on screen): name, HP, distance to run
- if(m.state==='alive'&&m.fighter&&m.rect&&(m===TARGET_MON||m.hp<m.max)){const bw=Math.max(34*DPR,m.rect.w*.72),bh=4*DPR,bx=m.rect.x-bw/2,by=m.rect.y-10*DPR;
-  ctx.save();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-1.5*DPR,by-1.5*DPR,bw+3*DPR,bh+3*DPR);
-  ctx.fillStyle='#3a0d0d';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#ff8a2a';
+ if(m.state==='alive'&&m.fighter&&m.rect&&(m===TARGET_MON||m.hp<m.max)){const bw=Math.max(24*DPR,m.rect.w*.52),bh=3*DPR,bx=m.rect.x-bw/2,by=m.rect.y-10*DPR;
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(bx-1.5*DPR,by-1.5*DPR,bw+3*DPR,bh+3*DPR);
+  ctx.fillStyle='rgba(58,13,13,.55)';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='rgba(255,138,42,.78)';
   ctx.fillRect(bx,by,bw*Math.max(0,m.hp/m.max),bh);ctx.restore()} // fighter HP, numbers/icons HUD only
- if(m.state==='alive'&&m.giant&&m===TARGET_MON){const bw=Math.min(W*(H>W?.62:.4),460*DPR),bh=6*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
-  ctx.save();ctx.font='700 '+12*DPR+'px system-ui';ctx.textAlign='center';
-  ctx.fillStyle='rgba(255,255,255,.92)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
+ if(m.state==='alive'&&m.giant&&m===TARGET_MON){const bw=Math.min(W*(H>W?.44:.32),300*DPR),bh=4*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
+  ctx.save();ctx.font='700 '+10*DPR+'px system-ui';ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,255,255,.72)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
   ctx.fillText((m.leap?'⚠ ':'')+((m.shieldUntil&&m.shieldUntil>t)?'🛡 ':'')+'∞ '+LEVEL+' · '+Math.ceil(m.hp)+' · '+Math.round(m.dist)+'m',W/2,by-6*DPR); // shield icon while fighter bots remain
-  ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
-  ctx.fillStyle='#3a0d0d';ctx.fillRect(bx,by,bw,bh);
-  ctx.fillStyle=m.hp/m.max>.35?'#ff3b30':'#ff7a1a';
+  ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
+  ctx.fillStyle='rgba(58,13,13,.55)';ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle=m.hp/m.max>.35?'rgba(255,59,48,.78)':'rgba(255,122,26,.78)';
   ctx.fillRect(bx,by,bw*Math.max(0,m.hp/m.max),bh);
-  ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
   ctx.restore()}}
 function killPlayer(t,killer){if(DEATH.active)return;DEATH.active=true;DEATH.t0=t;DEATH.killer=killer||null;DEATH.kneeFx=false;DEATH.bodyFx=false;KNEE={t,amt:1}; // knees first, then trooper fall -- old FPS death removed, no overlapplayerHP=0;firing=false;
  for(const m of MONS)m.moving=0;if(killer){killer.killT=t;
