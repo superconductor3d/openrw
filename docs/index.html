@@ -442,8 +442,8 @@ const GROUND=lazyImg('assets/ground-atlas3-r1.webp',0); // 25 colour-matched nat
 // The same photo that textures the ground is wrapped around every 3D
 // mountain/hill/boulder/ridge, matched to the world (see groundPhotoTile).
 const GROUND_PHOTO=lazyImg('assets/ground-photo-atlas-v1-r1.webp',1);
-const DECK_IMG=lazyImg('assets/deck-station-v4-r1.webp',1); // v161 2048 transparent ring-deck landscape over 4K panorama (planet clearly through: plates ~.5 alpha x .62 ground)
-const ICE_IMG=lazyImg('assets/icewater-v4-r1.webp',1); // v161 2048 transparent frozen-water landscape over 4K panorama // v160 transparent frozen-water landscape over panorama // v157 ice worlds: landscape IS the frozen water surface // v156 station deck plates: ground IS the station, planet underneath in panorama
+const DECK_IMG=lazyImg('assets/deck-station-v5-r1.webp',1); // v173 LOCKED v160 look at 4K: 2048 deck from v160 v2 alpha-preserved, translucent plates/cyan strips/rails, planet underneath subtle mirror surface -- do not push transparency
+const ICE_IMG=lazyImg('assets/icewater-v5-r1.webp',1); // v173 LOCKED v160 look at 4K: 2048 icewater from v160 v2 alpha-preserved, transparent frozen-water tiles // v160 transparent frozen-water landscape over panorama // v157 ice worlds: landscape IS the frozen water surface // v156 station deck plates: ground IS the station, planet underneath in panorama
 function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='ALIEN PLAIN')return 3; // alien bedrock
  if(n==='CANYON CITY'||n==='SUNSET SPIRES'||n==='GOLD CITY')return 1; // canyon sandstone
@@ -465,17 +465,17 @@ const ROCK_MTN=lazyImg('assets/rock-mountain-v1-4k.webp',1); // v172 realistic r
 // -> L6 ring station -> repeat. Ground colour matches each background.
 const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(168,108,52,.42)',haze:'176,168,148',accent:'rgba(255,190,110,.5)',pal:['#6e5136','#86643f','#a37c4c','#ffd9a0','#ffb35c']},
  {img:lazyImg('assets/bg-city-neon-v1-r1.webp',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
- {img:lazyImg('assets/bg-space-v8-4k-r1.webp',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
+ {img:lazyImg('assets/bg-space-v2-4k-r1.webp',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
  {img:lazyImg('assets/bg-city-domed-v1-r1.webp',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
  {img:lazyImg('assets/bg-city-dark-v1-r1.webp',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
  {img:lazyImg('assets/bg-goldcity-v1-r1.webp',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
  {img:lazyImg('assets/bg-sunsetspire-v1-r1.webp',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
  {img:lazyImg('assets/bg-canyoncity-v1-r1.webp',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
- {img:lazyImg('assets/bg-station-ring-v9-4k-r1.webp',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
- {img:lazyImg('assets/bg-discstation-v9-4k-r1.webp',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']},
- {img:lazyImg('assets/bg-station-ringcity-v9-4k-r1.webp',1),name:'RING CITY STATION',kind:'station',ground:'rgba(30,48,72,.80)',haze:'120,165,210',accent:'rgba(140,220,255,.8)',pal:['#1c2c42','#2c425e','#44648a','#e2f4ff','#8cdcff']},
- {img:lazyImg('assets/bg-station-discdeck-v8-4k-r1.webp',1),name:'DISC DECK STATION',kind:'station',ground:'rgba(24,44,70,.84)',haze:'110,160,205',accent:'rgba(255,205,130,.8)',pal:['#18283e','#263c58','#3c5c80','#ffe9c4','#ffc882']},
- {img:lazyImg('assets/bg-station-orbitalring-v9-4k-r1.webp',1),name:'ORBITAL RING DECK',kind:'station',ground:'rgba(16,40,64,.86)',haze:'100,170,215',accent:'rgba(120,235,255,.85)',pal:['#14263c','#203c5c','#33587e','#dcf6ff','#78ebff']}, // v156 station worlds: fight ON the deck, planet underneath
+ {img:lazyImg('assets/bg-station-ring-v3-4k-r1.webp',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
+ {img:lazyImg('assets/bg-discstation-v3-4k-r1.webp',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']},
+ {img:lazyImg('assets/bg-station-ringcity-v3-4k-r1.webp',1),name:'RING CITY STATION',kind:'station',ground:'rgba(30,48,72,.80)',haze:'120,165,210',accent:'rgba(140,220,255,.8)',pal:['#1c2c42','#2c425e','#44648a','#e2f4ff','#8cdcff']},
+ {img:lazyImg('assets/bg-station-discdeck-v2-4k-r1.webp',1),name:'DISC DECK STATION',kind:'station',ground:'rgba(24,44,70,.84)',haze:'110,160,205',accent:'rgba(255,205,130,.8)',pal:['#18283e','#263c58','#3c5c80','#ffe9c4','#ffc882']},
+ {img:lazyImg('assets/bg-station-orbitalring-v3-4k-r1.webp',1),name:'ORBITAL RING DECK',kind:'station',ground:'rgba(16,40,64,.86)',haze:'100,170,215',accent:'rgba(120,235,255,.85)',pal:['#14263c','#203c5c','#33587e','#dcf6ff','#78ebff']}, // v156 station worlds: fight ON the deck, planet underneath
  // v133 TEN NEW WORLDS from Jawanza's 10 jungle/city references, locally
  // processed to 2560x720 mirror-tiled panoramas (seamless 360 wrap, credit
  // bars cropped; the watermarked data-tree reference was NOT shipped --
@@ -495,9 +495,9 @@ const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(16
  // NOT shipped and watermark NOT erased -- that world is a local composite
  // (frozen-lake base + disc-station platform texture disc), no watermark.
  // The frozen-lake reference's standing figure was painted out.
- {img:lazyImg('assets/bg-icecave-v5-4k-r1.webp',1),name:'ICE CAVE STARSHIP',kind:'ice',night:true,ground:'rgba(150,190,220,.62)',haze:'150,200,235',accent:'rgba(110,225,255,.85)',pal:['#2a4258','#3f5f7c','#5f87a8','#eaf7ff','#6ee1ff']},
- {img:lazyImg('assets/bg-frozenlake-v5-4k-r1.webp',1),name:'FROZEN MOON LAKE',kind:'ice',ground:'rgba(168,205,228,.58)',haze:'185,220,240',accent:'rgba(130,240,255,.8)',pal:['#38506a','#52748f','#7ba3c0','#f2fbff','#82f0ff']},
- {img:lazyImg('assets/bg-glacierdisc-v5-4k-r1.webp',1),name:'GLACIER DISC LAKE',kind:'ice',ground:'rgba(140,185,218,.64)',haze:'160,210,240',accent:'rgba(100,230,255,.85)',pal:['#243c52','#395a76','#5b84a6','#e6f6ff','#64e6ff']}]; // v144: 26 worlds total; L1 fixed, rest shuffled deck (see bgOf)
+ {img:lazyImg('assets/bg-icecave-v3-4k-r1.webp',1),name:'ICE CAVE STARSHIP',kind:'ice',night:true,ground:'rgba(150,190,220,.62)',haze:'150,200,235',accent:'rgba(110,225,255,.85)',pal:['#2a4258','#3f5f7c','#5f87a8','#eaf7ff','#6ee1ff']},
+ {img:lazyImg('assets/bg-frozenlake-v3-4k-r1.webp',1),name:'FROZEN MOON LAKE',kind:'ice',ground:'rgba(168,205,228,.58)',haze:'185,220,240',accent:'rgba(130,240,255,.8)',pal:['#38506a','#52748f','#7ba3c0','#f2fbff','#82f0ff']},
+ {img:lazyImg('assets/bg-glacierdisc-v3-4k-r1.webp',1),name:'GLACIER DISC LAKE',kind:'ice',ground:'rgba(140,185,218,.64)',haze:'160,210,240',accent:'rgba(100,230,255,.85)',pal:['#243c52','#395a76','#5b84a6','#e6f6ff','#64e6ff']}]; // v144: 26 worlds total; L1 fixed, rest shuffled deck (see bgOf)
 function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: restart doubling every 3 levels
 // INFINITE LEVELS (v57, 26 worlds since v156): the photo worlds repeat forever, but every
 // deck-epoch is procedurally re-lit/re-graded/re-seeded -- new sun
@@ -1258,14 +1258,14 @@ function drawSky(fov,horizonY){
  // Portrait is taller than the strip at angular scale: stretch Y only so
  // the sky always covers the screen at any pitch (no top gap, no redraw).
  const scaleY=Math.max(scaleX,(viewH*1.9)/PANO_H); // full-pitch panorama: sky covers looking fully up/down, no gaps
- const _ringKind=_bg.kind==='station'||_bg.kind==='space'||_bg.kind==='ice';const destY=horizonY/DPR-(_ringKind?900*.55:PANO_H*.88)*scaleY; // v165 planet-through-deck: pano CSS height is 900 (not PANO_H 720) -- old anchor pushed planet band below foreground, deck revealed only gradient; now planet/water band starts AT horizon and fills foreground through transparent deck
+ const _ringKind=_bg.kind==='station'||_bg.kind==='space'||_bg.kind==='ice';const destY=horizonY/DPR-PANO_H*(_ringKind?.55:.88)*scaleY; // v165 planet-through-deck: pano CSS height is 900 (not PANO_H 720) -- old anchor pushed planet band below foreground, deck revealed only gradient; now planet/water band starts AT horizon and fills foreground through transparent deck
  const srcW=PANO_W*fov/360;
  const phase=((P.yaw/(Math.PI*2))%1+1)%1; // 0..1 around the full 360
  let sx=-PANO_W*phase-srcW/2; // yaw+ = look LEFT: ground+monster slide RIGHT, background turns WITH the ground (old % precedence pinned sx near 0: sky barely moved)
  sx=((sx%PANO_W)+PANO_W)%PANO_W; // wrap into first copy; second covers seam
  if(scaleX>1.1){ // ADS zoom: DOM sky layer would be 6400*scaleX px wide (>20000px at 4x) -- iOS compositor tiles/clips it into diagonal bands. Draw the same baked strip as 1-2 canvas slices instead, hide the layer.
   if(panoTrack.style.visibility!=='hidden')panoTrack.style.visibility='hidden';
-  const destH=(_ringKind?900:PANO_H)*scaleY*DPR,destYpx=destY*DPR,pxPerSrc=W/srcW; // v165 ADS slice matches CSS-height anchor
+  const destH=PANO_H*scaleY*DPR,destYpx=destY*DPR,pxPerSrc=W/srcW; // v165 ADS slice matches CSS-height anchor
   let remaining=srcW,srcX=sx,destX=0,second=false;
   while(remaining>.01){const take=Math.min(remaining,PANO_W-srcX);
    const img=document.getElementById(second?'panoB':'panoA');
@@ -1329,8 +1329,8 @@ function drawGroundBands(fov){
    ctx.fillStyle=pat.pat;
    ctx.beginPath(); // fill the quad polygon in pattern space, not its bbox
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
-   ctx.closePath();if(_ring)ctx.globalAlpha=_kind==='ice'?.08:.05;ctx.fill();ctx.globalAlpha=1; // v168 radical: slab photo fill near-removed on station/space (<=.05), faint ice frame .08 -- deck reads from rails/lines/props, planet fills foreground
-   const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=_ring?.005:.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
+   ctx.closePath();if(_ring)ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1; // v173 v160 restored: transparent landscape over panorama at .85 ground alpha
+   const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=_ring?.07:.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
     if(!_ring&&TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2)&&ry1<=36){
      ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.48; // cracked asphalt/rock micro-detail, world-locked pattern
      ctx.fillStyle=_detailPat||(_detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')||'#888');ctx.fill(); // v150 pattern cached, was rebuilt per band per frame
@@ -2875,8 +2875,8 @@ function drawWorld3D(t){
    if(!pts.every(Boolean))continue;
    const pd2=Math.hypot(x+pw/2-P.x,y+pd/2-P.y);
    if((kind==='station'||kind==='ice')&&pd2<92){const _surf=kind==='ice'?ICE_IMG:DECK_IMG; // v156 deck / v157 ice-water slabs
-    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,hash(cx*7,cy*3)*1500,hash(cy*5,cx*11)*1500,420,420,kind==='ice'?.05:.03,true); // v168 slab photo near-removed, planet/water unobstructed
-    quad(pts,kind==='ice'?'rgba(120,200,240,1)':'rgba(36,96,168,1)',.01)}
+    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,hash(cx*7,cy*3)*2800,hash(cy*5,cx*11)*2800,1200,1200,.55,true); // v173 v160 slabs .55 (noFill keeps grey underfill out)
+    }
    else if(pd2<92&&((GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth)||(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth))){ // v148 land photo wrap at every perf tier
     // v117 same generated ground photo on the floor as on the scenery:
     // world-matched tile, world-locked by cell, palette-tinted, soft edge
@@ -2909,7 +2909,7 @@ function drawWorld3D(t){
    for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,x=Math.cos(a)*R,y=Math.sin(a)*R;
     const base=project(x,y,0),top=project(x,y,1.1),low=project(x,y,-3.2);
     if(base&&prev){ // deck edge skirt dropping toward planet
-     if(low&&prevLow)quad([prev,base,low,prevLow],'rgba(24,84,150,1)',.07); // v168 skirt faint, planet beyond ring edge
+     if(low&&prevLow)quad([prev,base,low,prevLow],R<50?'rgba(20,50,80,1)':'rgba(16,42,70,1)',.42); // v168 skirt faint, planet beyond ring edge
      ctx.save();ctx.strokeStyle=R<50?'rgba(140,225,255,.95)':'rgba(255,190,110,.95)';
      ctx.lineWidth=Math.max(1,26/Math.max(9,base.ry)*DPR);ctx.beginPath();
      ctx.moveTo(prev.x,prev.y);ctx.lineTo(base.x,base.y);ctx.stroke();
@@ -2923,10 +2923,10 @@ function drawWorld3D(t){
  // v80 original map ground processing: painted lanes, spawn pad, enemy
  // gate, centre ring -- Bullet Force-style map readability, original art.
  {const _map=strikeMapOf(LEVEL),_ring2=kind==='station'||kind==='space'||kind==='ice';
-  const _mk=_ring2?.42:1, // v168 frame/lane lines carry deck read now slab fill is gone
-  _pad=_ring2?.10:1,_lane=_ring2?'rgba(90,200,255,1)':_map.lane,_trim=_ring2?'rgba(70,170,240,1)':_map.trim;
-  groundStrip(-8,-20,16,13,'rgba(35,120,220,1)',.16*_pad+.01);
-  groundStrip(-8,48,16,9,'rgba(220,55,45,1)',.20*_pad+.01);
+  const _mk=1, // v173 v160 lane/trim full strength
+  _pad=1,_lane=_map.lane,_trim=_map.trim;
+  groundStrip(-8,-20,16,13,'rgba(35,120,220,1)',.16);
+  groundStrip(-8,48,16,9,'rgba(220,55,45,1)',.20);
   for(let y=-58;y<60;y+=4)groundStrip(-.16,y,.32,2.2,_lane,.55*_mk);
   for(let x=-46;x<48;x+=4)groundStrip(x,-.16,2.2,.32,_lane,.38*_mk);
   for(const sx of[-1,1])for(let y=-58;y<60;y+=8)groundStrip(sx*22-.12,y,.24,3.4,_trim,.42*_mk);
@@ -3404,7 +3404,7 @@ function draw(){const t=performance.now()/1000;
  // env sheen + quarter-res threshold bloom composite. Pseudo-3D canvas
  // approximation -- no true PBR/raytraced reflections. PERF-gated.
  if(PERF.level<3&&playing){const _wk=bgOf(LEVEL).kind;
-  const _sheen=(_wk==='station'||_wk==='space')?.16:_wk==='ice'?.14:.07; // deck/ice most reflective, rain-wet elsewhere
+  const _sheen=(_wk==='station'||_wk==='space')?.08:_wk==='ice'?.07:.07; // deck/ice most reflective, rain-wet elsewhere
   ctx.save();ctx.globalCompositeOperation='screen';
   const _rg=ctx.createLinearGradient(0,H*.52,0,H);
   _rg.addColorStop(0,'rgba(150,200,255,0)');
