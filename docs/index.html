@@ -304,7 +304,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
-  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires','deck-station','icewater'];
+  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires','rock-mountain','deck-station','icewater'];
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
   if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
@@ -453,7 +453,8 @@ function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='ICE CAVE STARSHIP'||n==='FROZEN MOON LAKE'||n==='GLACIER DISC LAKE')return 2; // v144 blue-grey granite = ice rock
  return 0} // NEON CITY / DARK CAPITAL / OUTER SPACE / THREE MOON LAKE / MIDNIGHT PLANET SWAMP: dark wet basalt
 const PANO=lazyImg('assets/panorama-sky3-r1.webp',0); // 2560x720 planet panorama; v3 = sharp generated sky composited over the old smeared wrap-seam blur bands (seam crossed screen centre when turning)
-const SPIRES=lazyImg('assets/panorama-spires-v4-r1.webp',1); // foreground rock-spire parallax layer
+const SPIRES=lazyImg('assets/panorama-spires-v5-4k-r1.webp',1); // v172 4K spires, contrast/sharpen
+const ROCK_MTN=lazyImg('assets/rock-mountain-v1-4k.webp',1); // v172 realistic rock atlas 2048 (strata/cracks/scree/snow), loads in gate
 // Background changes EVERY 3 LEVELS, cycling: original alien plain ->
 // neon city -> domed city -> dark capital -> orbital ring station -> repeat.
 // Generated from Jawanza's 10 sci-fi city/station references (no text/logos/
@@ -2614,7 +2615,7 @@ function drawTerrain3D(b,pal,t){
  // every visit; collision footprints unchanged; no buildings/structures.
  const near=dist<72,mid=dist<128;
  const seg=b.terrain==='mountain'||b.terrain==='hill'
-   ?(PERF.level===0?(near?16:mid?12:10):PERF.level===1?(near?12:10):PERF.level===2?9:7)
+   ?(PERF.level===0?(near?20:mid?14:11):PERF.level===1?(near?14:11):PERF.level===2?10:8) // v172 finer mountain silhouette
    :(PERF.level===0?(near?12:9):PERF.level===1?9:7);
  const levels=b.terrain==='mountain'
    ?[[1,0],[.88,.14],[.74,.30],[.60,.47],[.46,.63],[.32,.78],[.18,.90]]
@@ -2665,13 +2666,14 @@ function drawTerrain3D(b,pal,t){
  // ground detail texture multiplied over it -- scenery and ground read
  // as one dark rock world, not light material over ground.
  const photoReady=GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth;
- const tex=photoReady?GROUND_PHOTO:((GROUND.complete&&GROUND.naturalWidth)?GROUND:TEX_DETAIL_GROUND);
+ const _rock=(b.terrain==='mountain'||b.terrain==='hill')&&ROCK_MTN.complete&&ROCK_MTN.naturalWidth;
+ const tex=_rock?ROCK_MTN:(photoReady?GROUND_PHOTO:((GROUND.complete&&GROUND.naturalWidth)?GROUND:TEX_DETAIL_GROUND)); // v172 mountains get real rock skin
  const useTex=tex.complete&&tex.naturalWidth&&dist<210; // v148 base photo wrap never perf-dropped (flat tan polygons on phone at PERF 3); detail layers still tier off
  const detail=TEX_DETAIL_GROUND,useDetail=detail.complete&&detail.naturalWidth&&dist<96&&PERF.level<2;
  // world-matched generated ground photo per formation; ~1 in 4 formations
  // takes the neighbouring photo so a range is not one repeated skin
  let gtile=groundPhotoTile(w);if(hash(b.seed,63)>.76)gtile=(gtile+1+Math.floor(hash(b.seed,64)*3))%4;
- const _ts=tex.naturalWidth/(tex===GROUND_PHOTO?2:tex===GROUND?5:1),gtx=tex===GROUND_PHOTO?(gtile%2)*_ts:tex===GROUND?(gtile%5)*_ts:0,gty=tex===GROUND_PHOTO?Math.floor(gtile/2)*_ts:tex===GROUND?Math.floor(gtile/5)*_ts:0; // v148 tile coords from actual sheet size (shrink passes broke hardcoded 512/200)
+ const _ts=tex.naturalWidth/(tex===GROUND_PHOTO||tex===ROCK_MTN?2:tex===GROUND?5:1),gtx=(tex===GROUND_PHOTO||tex===ROCK_MTN)?(gtile%2)*_ts:tex===GROUND?(gtile%5)*_ts:0,gty=(tex===GROUND_PHOTO||tex===ROCK_MTN)?Math.floor(gtile/2)*_ts:tex===GROUND?Math.floor(gtile/5)*_ts:0; // v148 tile coords from actual sheet size (shrink passes broke hardcoded 512/200)
  const sunX=Math.sin(w.sunAngle),sunY=-Math.cos(w.sunAngle);
  for(const f of facets){
   const pts=f.verts.map(v=>v.p);
@@ -2680,7 +2682,7 @@ function drawTerrain3D(b,pal,t){
   // texture regions (angle -> U, height ring -> V), so the photo skin
   // flows around the mountain instead of checker-boarding per facet.
   const tu=(f.i/seg)*408+hash(b.seed,61)*52,tv=f.ri*64+hash(b.seed,62)*40;
-  if(useTex)texQuad(tex,ptsTex,gtx+(tu%Math.max(8,_ts-60)),gty+(tv%Math.max(8,_ts-104)),tex===GROUND_PHOTO?52:76,tex===GROUND_PHOTO?96:124,1); // generated ground photo wrapped on scenery, opaque, 0 transparency
+  if(useTex)texQuad(tex,ptsTex,gtx+(tu%Math.max(8,_ts-60)),gty+(tv%Math.max(8,_ts-104)),tex===ROCK_MTN?180:tex===GROUND_PHOTO?52:76,tex===ROCK_MTN?260:tex===GROUND_PHOTO?96:124,1); // v172 larger rock sample = finer detail // generated ground photo wrapped on scenery, opaque, 0 transparency
   else quad(pts,pal[f.ri%2?1:2],1); // v143 lighter fallback while texture streams (was near-black polygons)
   quad(pts,'#04060c',useTex?.20:.07); // darken textured facets; fallback stays readable (v143)
   if(useDetail){ // second ground-texture layer, multiply only: finer dark
@@ -2691,8 +2693,8 @@ function drawTerrain3D(b,pal,t){
     texQuad(detail,ptsTex,(tu*2.6)%256,(tv*2.6)%256,58,58,1);ctx.restore()}}
   const sunDot=f.n.x*sunX+f.n.y*sunY+f.n.z*w.sunElev;
   const slope=1-Math.abs(f.n.z); // steep faces darker, ledges catch light
-  if(sunDot>0)quad(pts,'rgba(255,238,205,1)',Math.min(.20,sunDot*.18*vf.light*(1-slope*.35))); // muted sun wash: rock stays dark
-  else quad(pts,'#03050c',Math.min(useTex?.56:.30,-sunDot*.52*vf.shadow)); // v143 fallback shade cap
+  if(sunDot>0)quad(pts,'rgba(255,232,190,1)',Math.min(.30,sunDot*.27*vf.light*(1-slope*.3))); // v172 warm sun side
+  else quad(pts,'#0a1220',Math.min(useTex?.62:.30,-sunDot*.58*vf.shadow)); // v172 cool shadow side
   quad(pts,pal[0],.20); // darkest world palette tint over the ground-textured rock
   // Sediment strata: deterministic bands by height break up big faces.
   const strata=.5+.5*Math.sin(f.c.z*1.35+hash(b.seed,71)*6.28+Math.sin(f.i*1.7)*.6);
@@ -2701,7 +2703,11 @@ function drawTerrain3D(b,pal,t){
   // Crevice AO low on the form + bright summit rock / snow-bright crest.
   const hFrac=b.h?f.c.z/b.h:0;
   if(hFrac<.22)quad(pts,'#02040a',(.22-hFrac)*1.15);
-  if(b.terrain==='mountain'&&hFrac>.72)quad(pts,pal[3],Math.min(.15,(hFrac-.72)*.48)); // faint crest only, summit stays dark
+  if(b.terrain==='mountain'&&hFrac>.66){const _snow=Math.min(.88,(hFrac-.66)*2.6)*(1-slope*.55); // v172 snow cap, ledges hold snow
+   quad(pts,sunDot>0?'#f4f8ff':'#b9c9de',_snow)}
+  if(b.terrain==='hill'&&hFrac>.86)quad(pts,'#e8f0fa',Math.min(.5,(hFrac-.86)*3)*(1-slope*.5));
+  {const _aerial=Math.max(0,Math.min(.42,(dist-70)/160)); // v172 atmospheric depth on far mountains only
+   if(_aerial>.02)quad(pts,'rgb('+w.haze+')',_aerial)}
   // Rim/specular glint where the facet half-vector aligns with the sun:
   // the highlight slides over the rock as the player moves.
   if(dist<96&&PERF.level<2&&sunDot>0){
