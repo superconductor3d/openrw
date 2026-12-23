@@ -2924,18 +2924,10 @@ function drawWorld3D(t){
     prev=base;prevTop=top;var prevLow=low}}
  }
  // v106: NO arena perimeter -- infinite playing space, no boundary glow
- // v80 original map ground processing: painted lanes, spawn pad, enemy
- // gate, centre ring -- Bullet Force-style map readability, original art.
- {const _map=strikeMapOf(LEVEL),_ring2=kind==='station'||kind==='space'||kind==='ice';
-  const _mk=1, // v173 v160 lane/trim full strength
-  _pad=1,_lane=_map.lane,_trim=_map.trim;
-  groundStrip(-8,-20,16,13,'rgba(35,120,220,1)',.16);
-  groundStrip(-8,48,16,9,'rgba(220,55,45,1)',.20);
-  for(let y=-58;y<60;y+=4)groundStrip(-.16,y,.32,2.2,_lane,.55*_mk);
-  for(let x=-46;x<48;x+=4)groundStrip(x,-.16,2.2,.32,_lane,.38*_mk);
-  for(const sx of[-1,1])for(let y=-58;y<60;y+=8)groundStrip(sx*22-.12,y,.24,3.4,_trim,.42*_mk);
-  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;groundStrip(Math.cos(a)*10-1.4,Math.sin(a)*10-1.4,2.8,2.8,_trim,.6*_mk)}
-  for(const[cx,cy]of[[-43,-54],[43,-54],[-43,54],[43,54]])groundStrip(cx-2.2,cy-2.2,4.4,4.4,_trim,.5*_mk)}
+ // v176 Jawanza: old 3D-model road/street lines REMOVED all worlds --
+ // v80 painted lane dashes (both axes), side trim lines, centre ring,
+ // corner markers and blue/red spawn pads are gone. Station cyan deck
+ // striping + edge rails (deck texture + ring rails, v160 LOCKED) stay.
  // --- mountains / hills / boulders, far to near (parallax) ---
  const boxes=[...worldBoxes(kind)].sort((a,b)=>
   Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));
