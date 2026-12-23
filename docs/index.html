@@ -3361,7 +3361,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null,unlockEl=null;
  let volume=parseFloat(localStorage.getItem('openrw-volume')||'.85'),muted=localStorage.getItem('openrw-muted')==='1';
  let sampleBufs={},samplesTried=false;
- let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0,ambT=4,growlT=6,battleT=2.5,thunderT=14,heartT=0,rainGain=null,distNode=null;
+ let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0,ambT=4,growlT=6,battleT=2.5,thunderT=14,distEvT=5,battleBed=null,battleBedGain=null,heartT=0,rainGain=null,distNode=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
  function sessionPlayback(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
  function silentLoop(){ // iOS home-screen/standalone: a looping silent <audio> element
@@ -3476,6 +3476,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
    if(Math.random()<.45)setTimeout(()=>shriek(),rnd(300,1100))}
   ambT-=dt;if(ambT<=0){ambT=rnd(4,11);ambientTick()} // ambient bed: rumble/gusts/alien tone
   thunderT-=dt;if(thunderT<=0){thunderT=rnd(16,42);thunder()} // occasional storm thunder over the rain
+  distEvT-=dt;if(distEvT<=0){distEvT=rnd(6,18);distantBattleEvent()} // v154 randomized distant battle events
   heartT-=dt;if(playerHP<PLAYER_MAX_HP*.3&&playerHP>0&&heartT<=0){heartT=clamp(.55+playerHP/PLAYER_MAX_HP*1.4,.6,1.05);heartbeat(1.15-playerHP/PLAYER_MAX_HP)} // heartbeat quickens as HP falls
   if(rainGain)rainGain.gain.setTargetAtTime(.046+sp*.0012,ac.currentTime,.6); // rain swells slightly with movement
   {const bgName=(typeof bgOf==='function'&&typeof LEVEL!=='undefined')?bgOf(LEVEL).name:''; // world-flavored ambience
@@ -3556,12 +3557,23 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   else{noise(rnd(.3,.7),{type:'lowpass',freq:rnd(260,480),freq2:90,gain:.05,pan:rnd(-1,1),echo:.55,attack:.05,rate:.5}); // distant collapse thud
    tone(rnd(.8,1.4),{type:'sine',freq:rnd(52,72),freq2:32,gain:.05,pan:rnd(-.7,.7),echo:.55,attack:.1})}}
  function loadSamples(){if(samplesTried||!ac)return;samplesTried=true; // optional Suno clips drop in as sample layers; missing file = procedural only, never blocks
-  ['gunshot','roar','footstep','plasma','death','rain','thunder'].forEach(name=>{
+  ['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble'].forEach(name=>{
    fetch('assets/sfx-'+name+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
-    .then(b=>ac.decodeAudioData(b)).then(buf=>{sampleBufs[name]=buf}).catch(()=>{})})}
- function playSample(name,gain=.8,pan=0,rate=1){const buf=sampleBufs[name];if(!buf||!ac)return false;
+    .then(b=>ac.decodeAudioData(b)).then(buf=>{sampleBufs[name]=buf;if(name==='battle-ambience')startBattleBed()}).catch(()=>{})})}
+ function playSample(name,gain=.8,pan=0,rate=1,lpFreq=0){const buf=sampleBufs[name];if(!buf||!ac)return false;
   const src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
-  const g=ac.createGain();g.gain.value=gain;src.connect(g);g.connect(out(pan,.18));src.start();return true}
+  const g=ac.createGain();g.gain.value=gain;let head=src;
+  if(lpFreq>0){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lpFreq;src.connect(f);head=f}
+  head.connect(g);g.connect(out(pan,.18));src.start();return true}
+ function startBattleBed(){if(battleBed||!ac||!sampleBufs['battle-ambience'])return; // v154 original battle ambience loop, quiet under rain, through master so mute/volume apply
+  battleBed=ac.createBufferSource();battleBed.buffer=sampleBufs['battle-ambience'];battleBed.loop=true;
+  battleBedGain=ac.createGain();battleBedGain.gain.value=0;
+  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2600;
+  battleBed.connect(f);f.connect(battleBedGain);battleBedGain.connect(master);battleBed.start();
+  battleBedGain.gain.setTargetAtTime(.14,ac.currentTime,2.5)}
+ function distantBattleEvent(){const ev=[['distant-boom',.20],['flyover',.13],['alarm',.07],['energy-blast',.16],['rubble',.12]];
+  const pick=ev[Math.random()*ev.length|0];
+  playSample(pick[0],pick[1]*rnd(.7,1.15),rnd(-.9,.9),rnd(.88,1.08),rnd(700,1500))} // far away: low, panned, lowpassed, never masks gun/roar
  function shieldHit(dist=20){if(!ensure())return;const v=clamp(24/(dist+8),.1,.6); // shield absorbs a round: deep glassy thud, NO buzz
   tone(.42,{type:'sine',freq:392,freq2:118,gain:.30*v,echo:.45});
   tone(.3,{type:'triangle',freq:587,freq2:196,gain:.12*v,echo:.4,when:.015});
