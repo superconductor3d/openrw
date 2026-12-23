@@ -327,20 +327,76 @@ function prioritizeLoads(lv){try{
 // scenery/sky prep during loading so first frames don't pay for it.
 let _prepDone=0,_prepTotal=0,_prepStarted=false;
 let _verifyDone=0,_verifyTotal=0,_verifyStarted=false; // v149 verify phase
+// v170 LOAD EVERYTHING (Jawanza: load everything during loading screen,
+// longer loading): ALL audio clips download AND decode during loading
+// (OfflineAudioContext, no user gesture needed), and EVERY image sheet --
+// panoramas, enemies, droids, faces, variants, tweens, gun, fx -- gets a
+// decode-verify pass (decode + draw + pixel read) before Play. Resident
+// working set stays decoded; non-resident bitmaps are released after
+// verification and stay verified in the persistent cache, decoded from
+// cache at level/close-range need (iPhone residency: decoding all 409
+// sheets resident = eviction/black rectangles, v146). Failures retry
+// forever and never count as done.
+const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing'];
+const SFXQ=SFX_NAMES.map(name=>({name,url:'assets/sfx-'+name+'.mp3',dl:false,dec:false,buf:null,bytes:null,tried:0,started:false}));
+window.__sfxBufs={};let _sfxActive=0;
+function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
+  if(q.dl&&q.dec||q.started)continue;
+  q.started=true;_sfxActive++;
+  const retry=()=>{_sfxActive--;q.started=false;q.tried++;
+   setTimeout(pumpSfx,Math.min(5000,800*q.tried));updLoad()};
+  try{fetch(q.url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})
+   .then(b=>{if(!b||!b.byteLength)throw new Error('empty');
+    q.bytes=b;q.dl=true;
+    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    if(!OC){q.dec=true;_sfxActive--;q.started=false;updLoad();pumpSfx();return}
+    const oc=new OC(1,44100,44100);
+    oc.decodeAudioData(b.slice(0)).then(buf=>{q.buf=buf;q.dec=true;
+     window.__sfxBufs[q.name]=buf;_sfxActive--;q.started=false;updLoad();pumpSfx()})
+    .catch(retry)})
+   .catch(retry)}
+  catch(e){retry()}}}
+let _decDone=0,_decTotal=0,_decStarted=false,_decActive=0;
+function decReady(){return _decStarted&&_decDone>=_decTotal}
+function startDecodeAll(){if(_decStarted)return;_decStarted=true;
+ const list=LOADQ.filter(i=>!i._want);_decTotal=list.length;_decDone=0;
+ window.__decTotal=_decTotal;
+ const c=document.createElement('canvas');c.width=32;c.height=32;
+ const g=c.getContext('2d');let idx=0;
+ const step=()=>{while(_decActive<2&&idx<list.length){
+   const i=list[idx];
+   if(_decActive>0&&i._url.includes('/face-'))break; // 4096 face sheets decode alone (memory)
+   idx++;_decActive++;
+   const t=new Image();t.decoding='async';
+   const fail=()=>{_decActive--;i._decTried=(i._decTried||0)+1;
+    setTimeout(()=>{list.push(i);step()},Math.min(5000,800*i._decTried));updLoad()};
+   t.onload=()=>{const ok=()=>{try{g.clearRect(0,0,32,32);
+      g.drawImage(t,0,0,32,32);g.getImageData(16,16,1,1)}catch(e){}
+     try{t.removeAttribute('src')}catch(e){}
+     _decActive--;_decDone++;updLoad();step()};
+    if(t.decode)t.decode().then(ok).catch(fail);else ok()};
+   t.onerror=fail;t.src=i._url}
+  updLoad()};
+ step()}
 function prepReady(){return _prepTotal>0&&_prepDone>=_prepTotal}
 function verifyReady(){return _verifyTotal>0&&_verifyDone>=_verifyTotal}
-function gateReady(){return LOADQ.length&&LOADQ.every(i=>i._dl)&&LOADQ.filter(i=>i._want).every(i=>i._ready)&&prepReady()&&verifyReady()}
+function sfxReady(){return SFXQ.every(q=>q.dl&&q.dec)}
+function gateReady(){return LOADQ.length&&LOADQ.every(i=>i._dl)&&sfxReady()&&LOADQ.filter(i=>i._want).every(i=>i._ready)&&decReady()&&prepReady()&&verifyReady()}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  const done=LOADQ.filter(i=>i._dl).length;
  const want=LOADQ.filter(i=>i._want),wantDone=want.filter(i=>i._ready).length;
- if(!_prepStarted&&done>=LOADQ.length&&wantDone>=want.length&&typeof startPrep==='function')startPrep();
+ const sfxDone=SFXQ.filter(q=>q.dl&&q.dec).length;
+ pumpSfx();
+ if(!_decStarted&&done>=LOADQ.length&&wantDone>=want.length)startDecodeAll();
+ if(!_prepStarted&&decReady()&&sfxReady()&&typeof startPrep==='function')startPrep();
  if(_prepStarted&&prepReady()&&!_verifyStarted&&typeof startVerify==='function')startVerify();
- const pct=LOADQ.length?Math.round((done/LOADQ.length)*44+(want.length?wantDone/want.length:1)*16+(_prepTotal?_prepDone/_prepTotal:0)*28+(_verifyTotal?_verifyDone/_verifyTotal:0)*12):100; // v150 phases download/decode/prepare(precompute)/verify
- el.textContent=pct>=100?'':(pct+'%');el.style.display=pct>=100?'none':'block';
+ const pct=LOADQ.length?Math.min(100,Math.round((done/LOADQ.length)*34+(sfxDone/SFXQ.length)*6+(want.length?wantDone/want.length:1)*12+(_decTotal?_decDone/_decTotal:0)*22+(_prepTotal?_prepDone/_prepTotal:0)*16+(_verifyTotal?_verifyDone/_verifyTotal:0)*10)):100; // v170 phases download images/audio, resident decode, decode-verify ALL sheets, prepare, verify
+ const phase=pct>=100?'':done<LOADQ.length?'DOWNLOADING':sfxDone<SFXQ.length?'LOADING AUDIO':wantDone<want.length?'DECODING':!decReady()?'DECODING ALL SHEETS':!prepReady()?'PREPARING':'VERIFYING';
+ el.textContent=pct>=100?'':(phase+' '+pct+'%');el.style.display=pct>=100?'none':'block';
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
   const ready=gateReady();
-  const anyway=Date.now()-pageLoadAt>60000;
+  const anyway=Date.now()-pageLoadAt>120000; // v170 PLAY ANYWAY only after 120s dead connection
   if(b){b.disabled=!ready&&!anyway;b.style.opacity=(ready||anyway)?'1':'.55';
    b.textContent=ready?'▶ PLAY':anyway?('▶ PLAY ANYWAY '+pct+'%'):('LOADING '+pct+'%')}}}
 setInterval(pumpLoads,500);
@@ -858,6 +914,11 @@ function startPrep(){if(_prepStarted)return;_prepStarted=true;
   const cw=img.naturalWidth/cols,ch=img.naturalHeight/rows;
   for(let k=0;k<cols*rows;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
    _og.drawImage(img,(k%cols)*cw,Math.floor(k/cols)*ch,cw,ch,0,0,192,192)})}
+ // v170 crawler + droid base sheets: every cell drawn once offscreen
+ for(const img of[...Object.values(CRAWLER_IMG),...Object.values(DROID_IMG)]){
+  if(!imgReady(img))continue;const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
+  for(let k=0;k<64;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
+   _og.drawImage(img,(k%8)*cw,Math.floor(k/8)*ch,cw,ch,0,0,192,192)})}
  // gun/user sheets: sub-frame ladders resolved + cells warmed (flat draw)
  for(const img of[GUN_STRAIGHT,GUN_RUNNING,GUN_RELOAD,GUN_FIRE,GUN_SLIDE,GUN_STRAFE])
   if(imgReady(img))jobs.push(()=>{subSeq(img);
@@ -3873,10 +3934,13 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   else if(r<.8)noise(rnd(1.0,2.0),{type:'bandpass',freq:rnd(210,380),freq2:rnd(120,220),q:.7,gain:.04,pan:rnd(-1,1),attack:.5,rate:.42}); // far debris/wind gust
   else{noise(rnd(.3,.7),{type:'lowpass',freq:rnd(260,480),freq2:90,gain:.05,pan:rnd(-1,1),echo:.55,attack:.05,rate:.5}); // distant collapse thud
    tone(rnd(.8,1.4),{type:'sine',freq:rnd(52,72),freq2:32,gain:.05,pan:rnd(-.7,.7),echo:.55,attack:.1})}}
- function loadSamples(){if(samplesTried||!ac)return;samplesTried=true; // optional Suno clips drop in as sample layers; missing file = procedural only, never blocks
-  ['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing'].forEach(name=>{
-   fetch('assets/sfx-'+name+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
-    .then(b=>ac.decodeAudioData(b)).then(buf=>{sampleBufs[name]=buf;if(name==='battle-ambience')startBattleBed()}).catch(()=>{})})}
+ function loadSamples(){if(samplesTried||!ac)return;samplesTried=true; // v170 clips already downloaded+decoded in loading screen; adopt buffers, no network at Play
+  SFX_NAMES.forEach(name=>{const pre=window.__sfxBufs&&window.__sfxBufs[name];
+   if(pre){sampleBufs[name]=pre;if(name==='battle-ambience')startBattleBed();return}
+   const q=SFXQ.find(x=>x.name===name);
+   const bytes=q&&q.bytes?Promise.resolve(q.bytes.slice(0))
+    :fetch('assets/sfx-'+name+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+   bytes.then(b=>ac.decodeAudioData(b)).then(buf=>{sampleBufs[name]=buf;if(name==='battle-ambience')startBattleBed()}).catch(()=>{})})}
  function playSample(name,gain=.8,pan=0,rate=1,lpFreq=0){const buf=sampleBufs[name];if(!buf||!ac)return false;
   const src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
   const g=ac.createGain();g.gain.value=gain;let head=src;
@@ -4101,7 +4165,7 @@ function goFullscreen(){try{const el=document.documentElement;
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
  }catch(e){}}
 document.getElementById('play').onclick=()=>{ // v135 Play can never stick: start the game FIRST, extras best-effort
- if(!gateReady()&&Date.now()-pageLoadAt<=60000){pumpLoads();return} // v146 everything downloaded + working set decoded; PLAY ANYWAY only after 60s dead connection
+ if(!gateReady()&&Date.now()-pageLoadAt<=120000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}
  playAt=Date.now();
