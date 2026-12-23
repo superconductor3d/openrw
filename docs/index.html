@@ -1267,7 +1267,8 @@ function makeMonster(i,type,lv,t){
  const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER'}[species];
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
- const hp=Math.round(T.hp*95*(1+1.1*(1-Math.exp(-(lv-1)/12)))); // v132 LONG LIFE at his direction (supersedes old 330 cap): L1 ~17.6k-30.4k by type, scaling to ~2.1x at high levels; armor phases on top, tuned vs auto-lock DPS so the fight lasts minutes
+ const rampMul=lv<=1?.32:lv===2?.55:lv===3?.75:lv===4?.9:lv<=7?1:Math.min(1.5,1.08+(lv-8)*.08+(lv>10?(lv-10)*-.02:0)); // v151 difficulty ramp at Jawanza's direction: L1 easy, giant life less in the beginning, L5-7 full curve, harder from level 8 but not too hard (L8 108%, L9 116%, L10 124%, then +6%/level to 1.5x ceiling)
+ const hp=Math.round(T.hp*95*(1+1.1*(1-Math.exp(-(lv-1)/12)))*rampMul);
  // Giant heights in metres at EVERY level: brute 32m, roarer 31m,
  // charger 29m, leaper/spitter 28m, stalker 26m -- all giants, always.
  const h=T.h;
