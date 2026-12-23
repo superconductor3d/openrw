@@ -3360,6 +3360,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 // --- OpenRW procedural audio: WebAudio synthesis only, no samples ---
 const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null,unlockEl=null;
  let volume=parseFloat(localStorage.getItem('openrw-volume')||'.85'),muted=localStorage.getItem('openrw-muted')==='1';
+ let sampleBufs={},samplesTried=false;
  let breathT=0,breathIn=true,stamina=1,stepAcc=0,stepSide=1,explodeT=7,ashT=0,lastGun=0,ambT=4,growlT=6,battleT=2.5,thunderT=14,heartT=0,rainGain=null,distNode=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
  function sessionPlayback(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
@@ -3431,7 +3432,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(.20,{type:'bandpass',freq:235,freq2:120,q:2.2,gain:.30*v,pan,echo:.22*v,when:when+.012}); // receiver resonance
   noise(.030,{type:'bandpass',freq:1250,q:5,gain:.20*v,pan,when:when+.055}); // bolt cycle
   noise(.024,{type:'bandpass',freq:760,q:6,gain:.14*v,pan,when:when+.105}); // action close
-  if(dist===0)noise(.04,{type:'bandpass',freq:2900,q:8,gain:.045,pan:rnd(-.14,.14),when:.16})} // spent case, quiet
+  if(dist===0){playSample('gunshot',.55,0,pitch);noise(.04,{type:'bandpass',freq:2900,q:8,gain:.045,pan:rnd(-.14,.14),when:.16})}} // Suno sample layer if present + spent case
  function dry(){noise(.05,{type:'bandpass',freq:1050,q:6,gain:.24});noise(.035,{type:'bandpass',freq:520,q:7,gain:.16,when:.03})}
  function reload(){if(!ensure())return;const click=(when,f,g)=>noise(.055,{type:'bandpass',freq:f,q:6,gain:g,when});
   click(0,850,.28);click(.16,480,.34);noise(.18,{type:'lowpass',freq:900,gain:.12,when:.28}); // mag out / handling
@@ -3501,7 +3502,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function shriek(){scream(rnd(18,42),.9)} // distant scary scream, loud in the mix
  function roar(big=1,species){if(!ensure())return;const v=big; // species-flavored roar: formant layers pitched by species
   const sp=(species||(typeof MON!=='undefined'&&MON?MON.species:''))||'';
-  const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88}[sp]||1;
+  const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88}[sp]||1;playSample('roar',.7*v,0,base);
   tone(1.2,{type:'sawtooth',freq:58*base,freq2:34*base,gain:.10*v,echo:.5,attack:.10}); // throat saw fundamental through the master saturation
   noise(1.05,{type:'bandpass',freq:900*base,freq2:300*base,q:2.6,gain:.16*v,echo:.5,attack:.09,rate:.7}); // formant band
   tone(1.15,{type:'triangle',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
@@ -3525,7 +3526,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(.9,{type:'lowpass',freq:420,freq2:900,gain:.10,echo:.45,attack:.25,rate:.5})} // respawn: low swell, no chime
  function scopeSnd(on){noise(.09,{type:'bandpass',freq:on?1400:950,q:6,gain:.20}); // scope click
   noise(.24,{type:'bandpass',freq:on?420:900,freq2:on?900:420,q:1.2,gain:.07,attack:.05,when:.03})} // zoom whoosh, no tone
- function monsterDeathRoar(big=1.2){if(!ensure())return;const v=big; // LOUD dying roar
+ function monsterDeathRoar(big=1.2){if(!ensure())return;const v=big;playSample('death',.8); // LOUD dying roar + Suno layer if present
   tone(2.1,{type:'triangle',freq:96,freq2:34,gain:.5*v,echo:.65,attack:.06});
   tone(1.9,{type:'triangle',freq:143,freq2:48,gain:.34*v,echo:.6,attack:.05,when:.04});
   tone(1.6,{type:'triangle',freq:64,freq2:27,gain:.30*v,echo:.55,attack:.04,when:.02});
@@ -3534,7 +3535,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(1.2,{type:'lowpass',freq:320,freq2:55,gain:.4*v,echo:.5,attack:.15,when:.25,rate:.5})}
  function projectileCharge(){scream(16,.75); // enemy screams as it charges -- NO buzzing laser charge
   noise(.65,{type:'bandpass',freq:520,freq2:240,q:1.4,gain:.20,echo:.45,attack:.10,rate:.65})}
- function projectileLaunch(){noise(.55,{type:'lowpass',freq:1100,freq2:65,gain:.65,echo:.55,rate:.55}); // LOUD boom, no laser zap
+ function projectileLaunch(){playSample('plasma',.65);noise(.55,{type:'lowpass',freq:1100,freq2:65,gain:.65,echo:.55,rate:.55}); // LOUD boom, no laser zap
   noise(.42,{type:'bandpass',freq:900,freq2:220,q:1,gain:.34,echo:.5,rate:.7});
   tone(.5,{freq:92,freq2:34,gain:.55,echo:.5})}
  function projectileImpact(dist=10){const v=clamp(22/(dist+7),.12,.8);
@@ -3554,6 +3555,13 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   else if(r<.8)noise(rnd(1.0,2.0),{type:'bandpass',freq:rnd(210,380),freq2:rnd(120,220),q:.7,gain:.04,pan:rnd(-1,1),attack:.5,rate:.42}); // far debris/wind gust
   else{noise(rnd(.3,.7),{type:'lowpass',freq:rnd(260,480),freq2:90,gain:.05,pan:rnd(-1,1),echo:.55,attack:.05,rate:.5}); // distant collapse thud
    tone(rnd(.8,1.4),{type:'sine',freq:rnd(52,72),freq2:32,gain:.05,pan:rnd(-.7,.7),echo:.55,attack:.1})}}
+ function loadSamples(){if(samplesTried||!ac)return;samplesTried=true; // optional Suno clips drop in as sample layers; missing file = procedural only, never blocks
+  ['gunshot','roar','footstep','plasma','death','rain','thunder'].forEach(name=>{
+   fetch('assets/sfx-'+name+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(b=>ac.decodeAudioData(b)).then(buf=>{sampleBufs[name]=buf}).catch(()=>{})})}
+ function playSample(name,gain=.8,pan=0,rate=1){const buf=sampleBufs[name];if(!buf||!ac)return false;
+  const src=ac.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;
+  const g=ac.createGain();g.gain.value=gain;src.connect(g);g.connect(out(pan,.18));src.start();return true}
  function shieldHit(dist=20){if(!ensure())return;const v=clamp(24/(dist+8),.1,.6); // shield absorbs a round: deep glassy thud, NO buzz
   tone(.42,{type:'sine',freq:392,freq2:118,gain:.30*v,echo:.45});
   tone(.3,{type:'triangle',freq:587,freq2:196,gain:.12*v,echo:.4,when:.015});
@@ -3571,13 +3579,13 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   if(muted||volume<.05){muted=false;if(volume<.05)volume=.85; // no mute UI exists: a stale saved mute must not trap the player silent
    localStorage.setItem('openrw-muted','0');localStorage.setItem('openrw-volume',String(volume));updateButton()}
   if(master)master.gain.setTargetAtTime(volume,ac.currentTime,.03);
-  silentLoop();
+  silentLoop();loadSamples();
   try{const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource(); // classic iOS unlock buffer
    src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}
   let p;try{p=ac.resume()}catch(e){}
   return Promise.resolve(p).then(()=>ac.state==='running').catch(()=>false)}
  function start(){tone(.55,{freq:72,freq2:38,gain:.34,echo:.5});noise(.5,{type:'lowpass',freq:600,freq2:120,gain:.16,echo:.45,rate:.55})}
- return{ensure,unlock,start,gun,zap,shriek,scream,roar,shieldHit,thunder,heartbeat,uiClick,iceCrackle,monsterDeathRoar,projectileCharge,projectileLaunch,projectileImpact,levelUp,trooperDown,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
+ return{ensure,unlock,start,loadSamples,playSample,gun,zap,shriek,scream,roar,shieldHit,thunder,heartbeat,uiClick,iceCrackle,monsterDeathRoar,projectileCharge,projectileLaunch,projectileImpact,levelUp,trooperDown,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
 // iOS standalone can leave the context suspended/interrupted after launch,
  // a call, or backgrounding — retry the unlock on EVERY gesture, not once.
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>Snd.unlock(),{passive:true}));
