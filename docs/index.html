@@ -194,7 +194,7 @@ function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.75,devicePixelRatio|
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true}
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';overlayDirty=true} // v171 cleaner edges
 function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
  requestAnimationFrame(()=>{resizeQueued=false;rs()});
  setTimeout(rs,280)} // iOS settles final size after the rotation animation
@@ -1112,7 +1112,8 @@ let weapon=0,stance=0,grenades=3,grenadeFx=[],fx3d=[],scopeOn=1,breathHeld=0,bre
 document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
 const PLAYER_MAX_HP=650; // v79 longer user lifespan: nearly double, always far above enemy cap 330
-let playerHP=PLAYER_MAX_HP,lastDamageT=-99,regenOn=false; // health regenerates while alive after avoiding damage
+let playerHP=PLAYER_MAX_HP,lastDamageT=-99,regenOn=false;
+const HITMARK={t:-9,kill:false},DMGDIR={t:-9,ang:0},SHELLS=[],GUNSMOKE=[]; // v171 CoD-style feedback (original) // health regenerates while alive after avoiding damage
 const DEATH={active:false,t0:0,respawnFade:0,killer:null,kneeFx:false,bodyFx:false}; // death scene: full-person trooper animation only, then respawn
 function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/3.3)):0}
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
@@ -2178,6 +2179,7 @@ function hurtPlayer(t,dmg,src){if(DEATH.active||levelNextAt)return false; // v15
  Snd.userHurt();
  if(t<DODGE.iframeUntil){msg('PERFECT DODGE — NO DAMAGE!');Snd.footstep(true,true);return false} // i-frames: hit passes through
  playerHP=Math.max(0,playerHP-dmg);lastDamageT=t;regenOn=false;
+ if(src&&src.x!=null)DMGDIR.t=t,DMGDIR.ang=Math.atan2(-(src.x-P.x),src.y-P.y)-P.yaw; // v171 damage direction arc
  if(dmg>=14||playerHP<PLAYER_MAX_HP*.3)KNEE={t,amt:Math.min(1,.45+dmg/46)}; // knees buckle under heavy hits / low health
  if(src){src.hurtT=t;src.lastHurtT=t}Snd.hurt();if(playerHP<=0)killPlayer(t,src);return true}
 function updateProjectiles(t,dt){ // SPITTER plasma bolts: visible, dodgeable
@@ -3196,10 +3198,14 @@ function drawYard(t){
 function buildOverlay(){overlayDirty=false;overlayCv=document.createElement('canvas');overlayCv.width=W;overlayCv.height=H;
  const c=overlayCv.getContext('2d');
  // v111 NO FOG in the baked overlay
- const caL=c.createLinearGradient(0,0,W*.16,0);caL.addColorStop(0,'rgba(255,0,70,.20)');caL.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caL;c.fillRect(0,0,W*.16,H);
- const caR=c.createLinearGradient(W,0,W*.84,0);caR.addColorStop(0,'rgba(0,220,255,.20)');caR.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caR;c.fillRect(W*.84,0,W*.16,H);
- const caT=c.createLinearGradient(0,0,0,H*.12);caT.addColorStop(0,'rgba(0,220,255,.13)');caT.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caT;c.fillRect(0,0,W,H*.12);
- const caB=c.createLinearGradient(0,H,0,H*.88);caB.addColorStop(0,'rgba(255,0,70,.13)');caB.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caB;c.fillRect(0,H*.88,W,H*.12);
+ const caL=c.createLinearGradient(0,0,W*.16,0);caL.addColorStop(0,'rgba(255,0,70,.07)');caL.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caL;c.fillRect(0,0,W*.16,H);
+ const caR=c.createLinearGradient(W,0,W*.84,0);caR.addColorStop(0,'rgba(0,220,255,.07)');caR.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caR;c.fillRect(W*.84,0,W*.16,H);
+ const caT=c.createLinearGradient(0,0,0,H*.12);caT.addColorStop(0,'rgba(0,220,255,.05)');caT.addColorStop(1,'rgba(0,220,255,0)');c.fillStyle=caT;c.fillRect(0,0,W,H*.12);
+ const caB=c.createLinearGradient(0,H,0,H*.88);caB.addColorStop(0,'rgba(255,0,70,.05)');caB.addColorStop(1,'rgba(255,0,70,0)');c.fillStyle=caB;c.fillRect(0,H*.88,W,H*.12);
+ // v171 clean grade: subtle warm top / cool bottom split-tone, no vignette
+ const gt=c.createLinearGradient(0,0,0,H);gt.addColorStop(0,'rgba(255,196,130,.045)');
+ gt.addColorStop(.5,'rgba(0,0,0,0)');gt.addColorStop(1,'rgba(38,78,138,.055)');
+ c.fillStyle=gt;c.fillRect(0,0,W,H);
  // v118 black circle/vignette removed: no radial darkening, no ellipse ring, no black edge bands
 }
 
@@ -3361,7 +3367,17 @@ function draw(){const t=performance.now()/1000;
    const col=Math.floor((t-DEATH.respawnFade)*7)%5,ts=Math.min(W*.30,H*.52);
    ctx.save();ctx.globalAlpha=Math.min(1,(t-DEATH.respawnFade)*2.4);
    ctx.drawImage(TROOPER360,col*cw,0,cw,ch,W/2-ts/2,H-ts,ts,ts);ctx.restore()}}
- // aids are invisible: no crosshair/bracket/arrow/hitmarker drawn
+ // aids invisible: no crosshair/bracket/lock text. v171 hitmarker X +
+ // damage-direction arc are hit feedback only (Jawanza CoD-style ask).
+ {const ha=t-HITMARK.t;if(ha<.22){const k=ha/.22,g2=7*DPR+k*5*DPR,l2=9*DPR;
+   ctx.save();ctx.strokeStyle=HITMARK.kill?'rgba(255,59,48,'+(1-k)+')':'rgba(255,255,255,'+(.92*(1-k))+')';
+   ctx.lineWidth=2.4*DPR;ctx.lineCap='round';ctx.beginPath();
+   for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1]]){ctx.moveTo(W/2+dx*g2,H/2+dy*g2);ctx.lineTo(W/2+dx*(g2+l2),H/2+dy*(g2+l2))}
+   ctx.stroke();ctx.restore()}
+  const da=t-DMGDIR.t;if(da<.85){const k=1-da/.85,R2=Math.min(W,H)*.20;
+   ctx.save();ctx.translate(W/2,H/2);ctx.rotate(DMGDIR.ang);
+   ctx.strokeStyle='rgba(255,59,48,'+(.75*k)+')';ctx.lineWidth=5*DPR;ctx.lineCap='round';
+   ctx.beginPath();ctx.arc(0,0,R2,-Math.PI/2-.42,-Math.PI/2+.42);ctx.stroke();ctx.restore()}}
  // dark staircase / basement: pistol + flashlight cone (bodycam reference)
  if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
   const cone=ctx.createRadialGradient(W/2,H*.46,H*.05,W/2,H*.46,H*.78);
@@ -3378,6 +3394,36 @@ function draw(){const t=performance.now()/1000;
   const pl=ctx.createRadialGradient(W/2,H*.38,10,W/2,H*.38,H*.85);
   pl.addColorStop(0,'rgba(255,196,120,.20)');pl.addColorStop(1,'rgba(255,180,100,0)');
   ctx.fillStyle=pl;ctx.fillRect(0,0,W,H)}
+ // v171 REFLECTIVE LIGHTING + BLOOM (CoD-style, original): wet-ground
+ // env sheen + quarter-res threshold bloom composite. Pseudo-3D canvas
+ // approximation -- no true PBR/raytraced reflections. PERF-gated.
+ if(PERF.level<3&&playing){const _wk=bgOf(LEVEL).kind;
+  const _sheen=(_wk==='station'||_wk==='space')?.16:_wk==='ice'?.14:.07; // deck/ice most reflective, rain-wet elsewhere
+  ctx.save();ctx.globalCompositeOperation='screen';
+  const _rg=ctx.createLinearGradient(0,H*.52,0,H);
+  _rg.addColorStop(0,'rgba(150,200,255,0)');
+  _rg.addColorStop(.55,'rgba(150,200,255,'+(_sheen*.55)+')');
+  _rg.addColorStop(1,'rgba(190,225,255,'+_sheen+')');
+  ctx.fillStyle=_rg;ctx.fillRect(0,H*.52,W,H*.48);
+  // specular streaks shimmering on the wet surface (move with player)
+  ctx.globalAlpha=.10+flash*.25;
+  for(let i=0;i<9;i++){const _sx2=((hash(i,31)*1.4-P.x*.012)%1.4)*W,_sy2=H*(.62+hash(i,37)*.34);
+   const _sg2=ctx.createRadialGradient(_sx2,_sy2,1,_sx2,_sy2,W*.07);
+   _sg2.addColorStop(0,'rgba(220,240,255,.8)');_sg2.addColorStop(1,'rgba(220,240,255,0)');
+   ctx.fillStyle=_sg2;ctx.beginPath();ctx.ellipse(_sx2,_sy2,W*.07,H*.012,0,0,7);ctx.fill()}
+  ctx.restore();
+  // bloom: downscale -> contrast-threshold brights -> screen composite up
+  if(!window.__bloomCv){window.__bloomCv=document.createElement('canvas')}
+  const bc=window.__bloomCv,bw=Math.max(2,W>>2),bh=Math.max(2,H>>2);
+  if(bc.width!==bw||bc.height!==bh){bc.width=bw;bc.height=bh}
+  const bg2=bc.getContext('2d');
+  try{bg2.filter='contrast(1.7) brightness(.82) saturate(1.25) blur(2px)'}catch(e){}
+  bg2.globalCompositeOperation='source-over';bg2.globalAlpha=1;
+  bg2.drawImage(cv,0,0,bw,bh);
+  try{bg2.filter='none'}catch(e){}
+  ctx.save();ctx.globalCompositeOperation='screen';
+  ctx.globalAlpha=PERF.level===0?.38:PERF.level===1?.30:.18;
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(bc,0,0,W,H);ctx.restore()}
  // RIFLE SCOPE overlay: circular lens, reticle, reflection (no sway)
  if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
   scopeSway.x=0;scopeSway.y=0; // scope locked centre, no sway
@@ -3387,10 +3433,10 @@ function draw(){const t=performance.now()/1000;
   const lens=ctx.createRadialGradient(cx2-R*.35,cy2-R*.4,R*.1,cx2,cy2,R);
   lens.addColorStop(0,'rgba(190,220,235,.20)');lens.addColorStop(.45,'rgba(120,160,180,.05)');lens.addColorStop(.85,'rgba(0,0,0,.12)');lens.addColorStop(1,'rgba(0,0,0,.55)');
   ctx.fillStyle=lens;ctx.beginPath();ctx.arc(cx2,cy2,R,0,7);ctx.fill();
-  ctx.strokeStyle='#0a0a0a';ctx.lineWidth=10*DPR;ctx.beginPath();ctx.arc(cx2,cy2,R,0,7);ctx.stroke();
+  ctx.strokeStyle='#0a0a0a';ctx.lineWidth=6*DPR;ctx.beginPath(); // v171 clean thin scope ringctx.arc(cx2,cy2,R,0,7);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2*DPR;
   ctx.beginPath();ctx.arc(cx2,cy2,R*.96,Math.PI*1.05,Math.PI*1.55);ctx.stroke(); // lens reflection arc
-  fxWrap(15,cx2-R*.38,cy2-R*.42,R*.85,R*.85,.30*a,0,'screen'); // v142 photo sheen on scope lens
+  fxWrap(15,cx2-R*.38,cy2-R*.42,R*.85,R*.85,.12*a,0,'screen'); // v171 cleaner scope lens, faint sheen only
   ctx.strokeStyle='rgba(10,10,10,.92)';ctx.lineWidth=2*DPR;
   ctx.beginPath();ctx.moveTo(cx2-R,cy2);ctx.lineTo(cx2+R,cy2);ctx.moveTo(cx2,cy2-R);ctx.lineTo(cx2,cy2+R);ctx.stroke();
   ctx.fillStyle='#0a0a0a';
@@ -3410,8 +3456,8 @@ function draw(){const t=performance.now()/1000;
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
   fxWrap(15,mx,my,H*.95,H*.95,.5*flash,0,'screen')} // v142 photo light pool in muzzle spill
  const gseed=(frameCount/3)|0; // grain updates at 20Hz seeded, not random every frame (flicker)
- ctx.fillStyle='rgba(255,255,255,.016)';for(let i=0;i<14*PERF.t.fx;i++)ctx.fillRect(hash(i,gseed)*W,hash(gseed,i+40)*H,1.2,1.2);
- ctx.fillStyle='rgba(0,0,0,.020)';for(let i=0;i<10*PERF.t.fx;i++)ctx.fillRect(hash(i+80,gseed)*W,hash(gseed+9,i)*H,1.2,1.2);
+ ctx.fillStyle='rgba(255,255,255,.008)';for(let i=0;i<7*PERF.t.fx;i++)ctx.fillRect(hash(i,gseed)*W,hash(gseed,i+40)*H,1.2,1.2);
+ ctx.fillStyle='rgba(0,0,0,.010)';for(let i=0;i<5*PERF.t.fx;i++)ctx.fillRect(hash(i+80,gseed)*W,hash(gseed+9,i)*H,1.2,1.2);
  // chromatic aberration only, NO vignette/black circle: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H)buildOverlay();
@@ -3556,8 +3602,13 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
   const strafeAmt=Math.max(-1,Math.min(1,TRACK.strafe/2.4))*(P.ads<.35&&!firing&&reloading<=0?1:0);
   const stepPhase=TRACK.strafeStride,stepSin=Math.sin(stepPhase),stepDip=Math.pow(Math.abs(stepSin),1.5);
-  const vx=W/2-vw/2+WM.lagX*W*.030+strafeAmt*W*.020+stepSin*strafeAmt*W*.030, // dramatic weight throw, springs back to centre
-        vy=H-vh*.94-WM.kick*H*.014+relDip*H*.04+P.ads*H*.26+WM.lagY*H*.020+stepDip*Math.abs(strafeAmt)*H*.038; // deep dip at each side-step plant
+  const _sprintK=(P.sprint&&sp>2.5&&P.ads<.35)?Math.min(1,sp/9):0; // v171 sprint lower+bob
+  const _adsCurve=P.ads*(1-P.ads)*4; // ADS raise/lower arc (peak mid-transition)
+  const vx=W/2-vw/2+WM.lagX*W*.030+strafeAmt*W*.020+stepSin*strafeAmt*W*.030
+        +Math.sin(TRACK.stride)*W*.012*_sprintK+relDip*W*.018, // weight throw + sprint sway + reload shift
+        vy=H-vh*.94-WM.kick*H*.016+relDip*H*.045+P.ads*H*.26-_adsCurve*H*.018+WM.lagY*H*.020
+        +stepDip*Math.abs(strafeAmt)*H*.038+_sprintK*(H*.035+Math.abs(Math.sin(TRACK.stride))*H*.022)
+        +P.land*H*.10; // recoil, reload dip, ADS arc, sprint bob/lower, land dip
   // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
   // Squash/stretch, shoulder roll, crouch/prone/jump/land body flex, breathing
   // scale -- all interpolated per frame, gun axis stays straight ahead.
@@ -3565,7 +3616,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
     +(P.z>FLOAT_Z+.08?.03:0)-P.land*.55+Math.sin(t*1.6)*.006*(1-run)-stepDip*Math.abs(strafeAmt)*.045;
   const flexX=1-Math.sin(P.bob*2)*.010*run+(stance===2?.04:0)+P.land*.30+stepDip*Math.abs(strafeAmt)*.030;
   const dipY=(stance===1?H*.045:stance===2?H*.10:0)+(P.z>FLOAT_Z+.08?-H*.02:0)+P.land*H*.35+SLIDE.amt*H*.05; // v131 gun drops with slide
-  const strafeRoll=strafeAmt*.052+stepSin*Math.abs(strafeAmt)*.030-SLIDE.amt*.085; // lean into step; v131 slide cant, recovers to level
+  const strafeRoll=strafeAmt*.052+stepSin*Math.abs(strafeAmt)*.030-SLIDE.amt*.085+relDip*.06+_sprintK*Math.sin(TRACK.stride)*.035; // v171 reload cant + sprint roll // lean into step; v131 slide cant, recovers to level
   ctx.save();ctx.translate(W/2,H+dipY);ctx.rotate(strafeRoll);
   const ws=1+WM.kick*.01;ctx.scale(ws*flexX,ws*flexY);ctx.translate(-W/2,-H);
   // corner shoulder masses removed (floating corner images)
@@ -3578,14 +3629,26 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
    AIAnim.sheet=sheet;AIAnim.pose=poseF;AIAnim.vel=0}
   const drawPose=AIAnim.blend(poseF,frameDt,(firing||flash>.05)?260:110);
   if(AIAnim.trans!=null&&AIAnim.trans<1&&AIAnim.prevSheet){
-   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.14); // v150 shorter sheet crossfade: less sight ghost
+   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.09); // v171 shorter crossfade: less ghosting/smear
    const e=AIAnim.trans*AIAnim.trans*(3-2*AIAnim.trans);
    drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,(1-e)*scopeAlpha,1);
    drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha,1);
    if(AIAnim.trans>=1)AIAnim.prevSheet=null;
   }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha,1);
   // corner sleeve/ghost-gun detail photos removed (floating corner images)
-  ctx.restore();ctx.restore();return}
+  ctx.restore();
+  // v171 shell ejection (brass arc right of receiver) + muzzle smoke wisps
+  for(let i=SHELLS.length-1;i>=0;i--){const sh=SHELLS[i],age=t-sh.t;if(age>.75){SHELLS.splice(i,1);continue}
+   const sx2=W*.585+sh.vx*age*W*.16,sy2=H*.66+sh.vy*age*H*.14+age*age*H*.55;
+   ctx.save();ctx.translate(sx2,sy2);ctx.rotate(sh.rot+age*22);ctx.globalAlpha=Math.min(1,(0.75-age)*3)*scopeAlpha;
+   ctx.fillStyle='#c9a24a';ctx.fillRect(-2.2*DPR,-4.5*DPR,4.4*DPR,9*DPR);
+   ctx.fillStyle='#8a6a24';ctx.fillRect(-2.2*DPR,2.5*DPR,4.4*DPR,2*DPR);ctx.restore()}
+  for(let i=GUNSMOKE.length-1;i>=0;i--){const sm=GUNSMOKE[i],age=t-sm.t;if(age>.9){GUNSMOKE.splice(i,1);continue}
+   const mx2=W*(.56+sm.x)+age*W*.012,my2=H*.60-age*H*.10,mr=(14+age*46)*DPR;
+   const mg2=ctx.createRadialGradient(mx2,my2,1,mx2,my2,mr);
+   mg2.addColorStop(0,'rgba(200,205,210,'+(.16*(1-age/.9)*scopeAlpha)+')');mg2.addColorStop(1,'rgba(200,205,210,0)');
+   ctx.fillStyle=mg2;ctx.beginPath();ctx.arc(mx2,my2,mr,0,7);ctx.fill()}
+  ctx.restore();return}
  if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
  // pistol (drawn)
  const cx=W/2+bobX*.25,cy=H*(.90-P.ads*.26)+bobY,s=H/1060*(1+P.ads*.3); // straight ahead, a little smaller
@@ -3808,11 +3871,14 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(.20,{type:'bandpass',freq:235,freq2:120,q:2.2,gain:.30*v,pan,echo:.22*v,when:when+.012}); // receiver resonance
   noise(.030,{type:'bandpass',freq:1250,q:5,gain:.20*v,pan,when:when+.055}); // bolt cycle
   noise(.024,{type:'bandpass',freq:760,q:6,gain:.14*v,pan,when:when+.105}); // action close
-  if(dist===0){playSample('gunshot',.55,0,pitch);noise(.04,{type:'bandpass',freq:2900,q:8,gain:.045,pan:rnd(-.14,.14),when:.16})}} // Suno sample layer if present + spent case
- function dry(){noise(.05,{type:'bandpass',freq:1050,q:6,gain:.24});noise(.035,{type:'bandpass',freq:520,q:7,gain:.16,when:.03})}
+  if(dist===0){playSample('gunshot',.55,0,pitch);noise(.04,{type:'bandpass',freq:2900,q:8,gain:.045,pan:rnd(-.14,.14),when:.16});
+   noise(.018,{type:'highpass',freq:5200,gain:.5*v,pan,attack:.0005,when}); // v171 punchy crack transient (original synth, CoD-style)
+   noise(.03,{type:'bandpass',freq:3800,q:9,gain:.07,pan:rnd(.1,.3),when:.19})}} // Suno layer + shell tink on ground
+ function dry(){noise(.035,{type:'bandpass',freq:2100,q:8,gain:.30});noise(.03,{type:'bandpass',freq:640,q:7,gain:.18,when:.035})} // v171 crisp dry click
+ function lowAmmo(){noise(.025,{type:'bandpass',freq:2600,q:9,gain:.13,when:.02});tone(.05,{freq:1900,freq2:1500,gain:.045,when:.02})} // v171 low-mag click layer
  function reload(){if(!ensure())return;playSample('reload',.8);playSample('user-reload',.85);const click=(when,f,g)=>noise(.055,{type:'bandpass',freq:f,q:6,gain:g,when});
-  click(0,850,.28);click(.16,480,.34);noise(.18,{type:'lowpass',freq:900,gain:.12,when:.28}); // mag out / handling
-  click(.72,620,.38);click(.86,1250,.30);noise(.12,{type:'bandpass',freq:1700,q:4,gain:.20,when:1.18});click(1.34,2300,.42);noise(.07,{type:'bandpass',freq:3400,q:7,gain:.10,when:1.52});click(1.66,980,.26)} // mag in / bolt / chamber check
+  click(.02,950,.30);click(.18,460,.36);noise(.16,{type:'lowpass',freq:850,gain:.12,when:.30}); // v171 mag release/out (timed to 1.15s reload)
+  click(.58,560,.34);click(.68,1350,.42);noise(.10,{type:'bandpass',freq:1800,q:4,gain:.20,when:.80});click(.94,2400,.44);noise(.06,{type:'bandpass',freq:3500,q:7,gain:.10,when:1.04});click(1.10,1050,.24)} // mag in clack / seat / charge / ready
  function breath(intensity){if(!ensure()||intensity<.08)return;const inh=breathIn;breathIn=!breathIn;
   const dur=inh?rnd(.42,.58):rnd(.55,.78),base=inh?rnd(620,820):rnd(430,590);
   // two formant bands over breath noise = throat/mouth character, not plain hiss
@@ -3821,14 +3887,17 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   if(intensity>.72)tone(dur*.7,{type:'triangle',freq:inh?118:92,freq2:inh?132:76,gain:.025*intensity,attack:dur*.3})}
  function footstep(run,slide=false){stepSide*=-1;const pan=stepSide*.16;
   if(slide){noise(.62,{type:'bandpass',freq:760,freq2:260,q:.8,gain:.30,pan,attack:.05});noise(.5,{type:'lowpass',freq:420,gain:.20,pan});return}
-  noise(.11,{type:'lowpass',freq:run?620:430,freq2:110,gain:run?.30:.18,pan,rate:rnd(.85,1.12)}); // boot thud
-  noise(.075,{type:'bandpass',freq:rnd(850,1500),q:1.1,gain:run?.10:.06,pan,when:.018})}          // grit / ash crunch
+  noise(.10,{type:'lowpass',freq:run?680:460,freq2:105,gain:run?.32:.19,pan,rate:rnd(.88,1.12)}); // v171 heel strike
+  noise(.07,{type:'bandpass',freq:rnd(900,1600),q:1.1,gain:run?.11:.06,pan,when:.045}); // toe grit
+  noise(.09,{type:'bandpass',freq:rnd(2400,3400),q:.8,gain:run?.035:.02,pan:-pan,when:.02})} // gear rustle
  function jump(){playSample('user-jumpland',.5);noise(.24,{type:'bandpass',freq:520,freq2:1050,q:1,gain:.13,attack:.05});footstep(false)}
  function land(hard=1){if(hard>1)playSample('user-jumpland',.65);noise(.18,{type:'lowpass',freq:360,freq2:70,gain:.38*hard});tone(.16,{freq:92,freq2:45,gain:.28*hard});
   noise(.14,{type:'bandpass',freq:1300,q:1,gain:.10*hard,when:.025})}
- function hit(kill=false){noise(.06,{type:'bandpass',freq:kill?420:640,freq2:210,q:2.4,gain:.20,echo:.15});
-  tone(.09,{freq:kill?118:158,freq2:64,gain:.16,echo:.12});
-  if(kill){tone(.34,{freq:74,freq2:34,gain:.30,echo:.4,when:.05});noise(.4,{type:'lowpass',freq:480,freq2:80,gain:.20,echo:.35,when:.04,rate:.6})}}
+ function hit(kill=false){noise(.035,{type:'bandpass',freq:2400,q:7,gain:.16}); // v171 hitmarker tick (original)
+  tone(.05,{freq:1750,freq2:1400,gain:.07});
+  noise(.06,{type:'bandpass',freq:kill?420:640,freq2:210,q:2.4,gain:.18,echo:.15,when:.015});
+  if(kill){tone(.16,{freq:1568,freq2:1568,gain:.10,when:.03});tone(.22,{freq:2093,freq2:2093,gain:.09,when:.10}); // kill-confirm ding
+   tone(.34,{freq:74,freq2:34,gain:.30,echo:.4,when:.05});noise(.4,{type:'lowpass',freq:480,freq2:80,gain:.20,echo:.35,when:.04,rate:.6})}}
  function hurt(){tone(.18,{freq:130,freq2:58,gain:.34});noise(.2,{type:'bandpass',freq:480,freq2:240,q:1.2,gain:.20})}
  function explosion(pan=rnd(-.8,.8),dist=rnd(120,260)){const v=clamp(90/dist,.18,.55);
   noise(2.6,{type:'lowpass',freq:430,freq2:38,gain:.95*v,pan,echo:.6,attack:.04,rate:.45});
@@ -3985,14 +4054,16 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   let p;try{p=ac.resume()}catch(e){}
   return Promise.resolve(p).then(()=>ac.state==='running').catch(()=>false)}
  function start(){tone(.55,{freq:72,freq2:38,gain:.34,echo:.5});noise(.5,{type:'lowpass',freq:600,freq2:120,gain:.16,echo:.45,rate:.55})}
- return{ensure,unlock,start,loadSamples,playSample,userHurt,userTaunt,userVictory,crawlerStep,gun,zap,shriek,scream,roar,shieldHit,thunder,heartbeat,uiClick,iceCrackle,monsterDeathRoar,projectileCharge,projectileLaunch,projectileImpact,levelUp,trooperDown,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
+ return{ensure,unlock,start,loadSamples,playSample,userHurt,userTaunt,userVictory,crawlerStep,gun,zap,shriek,scream,roar,shieldHit,thunder,heartbeat,uiClick,iceCrackle,monsterDeathRoar,projectileCharge,projectileLaunch,projectileImpact,levelUp,trooperDown,monsterStep,leapWhoosh,landSlam,swipe,deathSting,respawnChime,scopeSnd,dry,lowAmmo,reload,footstep,jump,land,hit,hurt,explosion,update,setVolume,toggle,get volume(){return volume},get muted(){return muted},get state(){return ac?ac.state:'none'}}})();
 // iOS standalone can leave the context suspended/interrupted after launch,
  // a call, or backgrounding — retry the unlock on EVERY gesture, not once.
 ['pointerdown','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>Snd.unlock(),{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.unlock()});
 addEventListener('pageshow',()=>Snd.unlock());addEventListener('focus',()=>Snd.unlock());
 
-function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gun();if(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
+function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gun();if(ammo<=5&&ammo>0)Snd.lowAmmo(); // v171 low-ammo click
+ SHELLS.push({t:performance.now()/1000,vx:.9+Math.random()*.5,vy:-1.6-Math.random()*.6,rot:Math.random()*6});if(SHELLS.length>14)SHELLS.shift();
+ GUNSMOKE.push({t:performance.now()/1000,x:(Math.random()-.5)*.02});if(GUNSMOKE.length>10)GUNSMOKE.shift(); // shell ejection + muzzle smokeif(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
  lookVY+=.16;lookVX+=(Math.random()-.5)*.05; // v141 control up: recoil halved, view stays on target
  const spread=(1-P.ads)*.0075*(AIM.locked?.3:1)*(P.ads>.55?.15:1); // v141 control up: spread halved; scoped near-zero
  const tx=W/2+(Math.random()-.5)*W*spread*4,ty=H/2+(Math.random()-.5)*H*spread*4;
@@ -4016,7 +4087,7 @@ function monsterShot(tx,ty,mul,side){ // one fork prong vs the giant bot trooper
  if(m.headshot)dmg*=2.2;if(m.giant)dmg*=(m.hp/m.max>.66?.62:m.hp/m.max>.33?.52:.42); // v132 armor phases: takes 62%/52%/42% damage by health phase
  if(m.shieldUntil&&m.shieldUntil>now){dmg*=.35;if(!side)Snd.shieldHit(m.dist)} // shield power/phase burst on top + shield-hit thud
  const gateBlocked=false; // v132 one giant, killable from the start (v126 gate superseded)
- m.hp-=dmg;m.hitT=now;m.hitmarkT=now;m.shakeT=now;
+ m.hp-=dmg;m.hitT=now;m.hitmarkT=now;m.shakeT=now;HITMARK.t=now;HITMARK.kill=m.hp<=0; // v171 hitmarker X
  {const kd=Math.max(1,m.dist),force=(side?3.4:4.8)*Math.max(.45,1.25-m.dist/90) // heavier rounds shove harder, even far*(m.headshot?1.5:1)*(m.fighter?1.7:1); // physical force, stronger up close / headshot; small bots shove further
   m.forceX=(m.forceX||0)+((m.x-P.x)/kd*force-(m.y-P.y)/kd*(side||0)*force*.45);
   m.forceY=(m.forceY||0)+((m.y-P.y)/kd*force+(m.x-P.x)/kd*(side||0)*force*.45);
