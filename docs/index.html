@@ -34,7 +34,11 @@
 <link rel="preload" as="image" href="assets/monster-leap-v4-r1-4k.webp">
 <link rel="preload" as="image" href="assets/monster-walk-v1-r1-4k.webp">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
+/* v175 no blue highlight/Copy menu on tap (Jawanza phone video): nothing selectable, no iOS callout */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+html,body,canvas,#wrap,#hud,#panel,#rotatePrompt{touch-action:none}
+::selection{background:transparent;color:inherit}::-moz-selection{background:transparent;color:inherit}
+input,textarea,select{-webkit-user-select:auto;user-select:auto;touch-action:auto}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
 #pano{position:absolute;inset:0;overflow:hidden;background:#05070d;pointer-events:none} /* v174 never grey underfill */
 #panoTrack{position:absolute;left:0;top:0;width:6400px;height:900px;will-change:transform;transform-origin:0 0}
@@ -4157,6 +4161,12 @@ addEventListener('mousemove',e=>{if(document.pointerLockElement===cv){
 cv.addEventListener('mousedown',e=>{if(e.button===0)fireBtnHeld=1;if(e.button===2)keys.mouse2=1});
 addEventListener('mouseup',e=>{if(e.button===0)fireBtnHeld=0;if(e.button===2)keys.mouse2=0});
 addEventListener('contextmenu',e=>e.preventDefault());
+/* v175 kill text selection/callout everywhere; Play onclick + sliders untouched (no global touchstart preventDefault) */
+addEventListener('selectstart',e=>e.preventDefault());
+addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('pointerdown',()=>{try{const sel=getSelection();if(sel&&!sel.isCollapsed)sel.removeAllRanges()}catch(e){}},{passive:true});
+document.querySelectorAll('img').forEach(im=>{im.draggable=false});
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');
 const pointers=new Map();
 function setStick(dx,dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
