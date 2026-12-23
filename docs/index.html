@@ -654,7 +654,7 @@ FACE_IMG.giant=lazyImg('assets/face-giant-v1.webp',2); // v164 close-up face she
 function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth fade by distance
  let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
  if(!best)return;const lim=best.giant?20:8;if(bd>lim)return;
- const key=best.crawler?('crawler-'+best.species):(best.botKind&&FACE_IMG['droid-'+best.botKind]?'droid-'+best.botKind:'giant');
+ const key=(best.botKind&&FACE_IMG['droid-'+best.botKind])?'droid-'+best.botKind:(best.crawler?'crawler-'+best.species:'giant');
  const img=FACE_IMG[key]||FACE_IMG.giant;ensureVariant(img);if(!imgReady(img))return;
  const close=1-bd/lim,alpha=Math.min(.92,close*1.6),size=Math.min(W,H)*(.45+.55*close);
  const fr=Math.floor(t*12)%16,cw=img.naturalWidth/4;
