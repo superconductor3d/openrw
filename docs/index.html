@@ -243,6 +243,7 @@ function wantResident(i){const u=i._url;
  // base sheets, current boss species main set, crawler+droid bases, current
  // bg/deck/ice, fx/scenery crit. Everything else decode-on-demand capped
  // (ensureVariant) from persistent cache, fallback frames meanwhile.
+ if(u.includes('/face-'))return false; // v164 4K face sheets decode-on-demand only (close range)
  if(u.includes('-var')&&u.endsWith('-4k.webp'))return false;
  if(u.includes('crawler-')&&u.includes('-tween-'))return false;
  if(u.includes('/gun-'))return /gun-(straight-v4|running-v4|fire-straight-v4|reload-v4|strafe-v4|slide-v1)-4k\.webp$/.test(u); // core gun bases only
@@ -647,6 +648,19 @@ const CRAWLER_IMG={},CRAWLER_TWEEN={};for(const _cn of['longarm','spider','black
 const DROID_IMG={},DROID_VAR={};
 for(const _dn of['flyer','spider','crab','roller']){DROID_IMG[_dn]=lazyImg('assets/droid-'+_dn+'-v1-4k.webp',1);
  DROID_VAR[_dn]=[1,2,3,4].map(v=>lazyImg('assets/droid-'+_dn+'-var'+v+'-4k.webp',1))} // v161 tons of variants: crimson/desert/arctic/damaged
+const FACE_IMG={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v1.webp',2);
+for(const _dn of['flyer','spider','crab','roller'])FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v1.webp',2);
+FACE_IMG.giant=lazyImg('assets/face-giant-v1.webp',2); // v164 close-up face sheets 4096x4096, 16 frames jaw/eye/lunge/tilt
+function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth fade by distance
+ let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
+ if(!best)return;const lim=best.giant?20:8;if(bd>lim)return;
+ const key=best.crawler?('crawler-'+best.species):(best.botKind&&FACE_IMG['droid-'+best.botKind]?'droid-'+best.botKind:'giant');
+ const img=FACE_IMG[key]||FACE_IMG.giant;ensureVariant(img);if(!imgReady(img))return;
+ const close=1-bd/lim,alpha=Math.min(.92,close*1.6),size=Math.min(W,H)*(.45+.55*close);
+ const fr=Math.floor(t*12)%16,cw=img.naturalWidth/4;
+ ctx.save();ctx.globalAlpha=alpha;
+ ctx.drawImage(img,(fr%4)*cw,Math.floor(fr/4)*cw,cw,cw,W/2-size/2,H*.52-size/2,size,size);
+ ctx.restore()}
 const CRAWLER_VAR={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])
  CRAWLER_VAR[_cn]=[1,2].map(v=>lazyImg('assets/crawler-'+_cn+'-var'+v+'-4k.webp',1)); // v161 obsidian/bone variants
 for(const sp of['giant','alien','robot','infected','trooper']){
@@ -3088,6 +3102,7 @@ function drawYard(t){
  if(hurtA>0){ctx.fillStyle='rgba(200,20,10,'+(hurtA*.30)+')';ctx.fillRect(0,0,W,H);
   fxWrap(12,W/2,H/2,W*.9,H*.9,hurtA*.35,0,'screen')} // v142 photo slash texture in hurt flash
  for(const m of [...MONS].sort((a,c)=>Math.hypot(c.x-P.x,c.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y)))drawMonster(t,m); // crawlers + boss, far to near
+ drawCloseFace(t); // v164 close-up enemy face
  drawPhaseBar(t); // v155 crawler count bar
  drawGiantTracers(t);drawProjectiles(t);drawLaserFx(t); // v123 photo laser impacts in the 3D world
  const slashA=Math.max(0,1-(t-HIT_FX.t)/.30); // claw marks across the bodycam at impact
