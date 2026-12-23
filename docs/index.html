@@ -221,7 +221,8 @@ function imgReady(i){return !!(i&&i._ready&&i.complete&&i.naturalWidth)}
 const _varDecoded=[];function ensureVariant(i){ // v161 decode-on-demand variant/tween sheets, cap 4 decoded, release oldest
  if(!i||i._ready||i._varStarted)return;i._varStarted=true;
  i.onload=()=>{i._ready=!!i.naturalWidth;_varDecoded.push(i);
-  while(_varDecoded.length>4){const o=_varDecoded.shift();o._ready=false;o._varStarted=false;try{o.removeAttribute('src')}catch(e){}}};
+  while(_varDecoded.length>6){const o=_varDecoded.shift(); // v182 cap 6
+o._ready=false;o._varStarted=false;try{o.removeAttribute('src')}catch(e){}}};
  i.onerror=()=>{i._varStarted=false};i.src=i._url}
 // v146 MEMORY-SAFE LOAD-EVERYTHING. Root cause of black rectangles: v145
 // decoded ALL 170 textures and kept them resident (~507MB decoded);
@@ -398,7 +399,7 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  if(!_prepStarted&&decReady()&&sfxReady()&&typeof startPrep==='function')startPrep();
  if(_prepStarted&&prepReady()&&!_verifyStarted&&typeof startVerify==='function')startVerify();
  const pct=LOADQ.length?Math.min(100,Math.round((done/Math.max(1,_gateQ.length))*34+(sfxDone/SFXQ.length)*6+(want.length?wantDone/want.length:1)*12+(_decTotal?_decDone/_decTotal:0)*22+(_prepTotal?_prepDone/_prepTotal:0)*16+(_verifyTotal?_verifyDone/_verifyTotal:0)*10)):100; // v170 phases download images/audio, resident decode, decode-verify ALL sheets, prepare, verify
- const phase=pct>=100?'':done<_gateQ.length?'DOWNLOADING':sfxDone<SFXQ.length?'LOADING AUDIO':wantDone<want.length?'DECODING':!decReady()?'DECODING ALL SHEETS':!prepReady()?'PREPARING':'VERIFYING';
+ const phase=pct>=100?'':done<_gateQ.length?'DOWNLOADING':sfxDone<SFXQ.length?'LOADING AUDIO':wantDone<want.length?'DECODING':!decReady()?'DECODING ALL SHEETS':!prepReady()?'PRE-RENDERING':'VERIFYING'; // v182 honest phase label
  el.textContent=pct>=100?'':(phase+' '+pct+'%');el.style.display=pct>=100?'none':'block';
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
@@ -774,7 +775,7 @@ window.__test3d=TEST3D;
 if(TEST3D){const b=document.createElement('div');b.textContent='';
  b.style.cssText='position:absolute;top:44px;right:14px;z-index:9;font:800 11px monospace;color:#8ef3ff;text-shadow:0 1px 3px #000;pointer-events:none';
  document.body.appendChild(b)}
-const _litCache=new Map();let SPRITE_TINT=null;const MASK_PX=144; // v150 soft overlay masks at 144px: caps hold the whole warmed set, evict-oldest never clear-all (clear-all forced mid-fight recompute)
+const _litCache=new Map();let SPRITE_TINT=null;const MASK_PX=96; // v182 masks pre-rendered for every fighter/giant cell in loading; 96px soft overlays, caps hold full set // v150 soft overlay masks at 144px: caps hold the whole warmed set, evict-oldest never clear-all (clear-all forced mid-fight recompute)
 function _maskPut(map,key,c,cap){map.set(key,c);while(map.size>cap)map.delete(map.keys().next().value);return c} // {color,alpha}: type/hit tint, silhouette-masked only
 const _tintCache=new Map();
 function tintMask(img,sx,sy,sw,sh,color){ // cached solid silhouette: tint can never paint the sprite rectangle
@@ -783,7 +784,7 @@ function tintMask(img,sx,sy,sw,sh,color){ // cached solid silhouette: tint can n
  const c=document.createElement('canvas');c.width=MASK_PX;c.height=MASK_PX;
  const g=c.getContext('2d');g.drawImage(img,sx,sy,sw,sh,0,0,MASK_PX,MASK_PX);
  g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,MASK_PX,MASK_PX);
- return _maskPut(_tintCache,key,c,96)}
+ return _maskPut(_tintCache,key,c,768)}
 function litMask(img,sx,sy,sw,sh){ // cached silhouette, sun gradient follows this level's sun (normal-light approx)
  const _w=bgOf(window.__level||1),_sb=Math.round((_w.sunAngle+1)*4)+'|'+Math.round(_w.sunWarm*4);
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+_sb;
@@ -797,7 +798,7 @@ function litMask(img,sx,sy,sw,sh){ // cached silhouette, sun gradient follows th
  gr.addColorStop(0,'rgba('+Math.round(210+45*_warm)+','+Math.round(190+30*_warm)+','+Math.round(235-85*_warm)+',.9)');
  gr.addColorStop(.42,'rgba(255,255,255,0)');gr.addColorStop(.78,'rgba(20,26,44,.35)');
  gr.addColorStop(1,'rgba(6,10,24,.95)');g.fillStyle=gr;g.fillRect(0,0,MASK_PX,MASK_PX);
- return _maskPut(_litCache,key,c,320)}
+ return _maskPut(_litCache,key,c,1024)}
 const _formCache=new Map();const _detailCache=new Map();
 function detailMask(img,sx,sy,sw,sh){ // generated creature-surface texture clipped to the sprite silhouette only
  if(!imgReady(TEX_DETAIL_CREATURE))return null;
@@ -807,7 +808,7 @@ function detailMask(img,sx,sy,sw,sh){ // generated creature-surface texture clip
  const ox=(Math.round(sx)*37)%256,oy=(Math.round(sy)*53)%256;
  g.drawImage(TEX_DETAIL_CREATURE,ox,oy,256,256,0,0,MASK_PX,MASK_PX);
  g.globalCompositeOperation='destination-in';g.drawImage(img,sx,sy,sw,sh,0,0,MASK_PX,MASK_PX);
- return _maskPut(_detailCache,key,c,320)}
+ return _maskPut(_detailCache,key,c,1024)}
 function formMask(img,sx,sy,sw,sh){ // silhouette-masked cylindrical wrap: dark curved edges, sun-offset lit core, ground AO -- photo reads as a rounded 3D body, never a rectangle
  const _w=bgOf(window.__level||1),_sb=Math.round((_w.sunAngle+1)*4);
  const key=img.src+'|'+Math.round(sx)+'|'+Math.round(sy)+'|'+_sb;
@@ -824,7 +825,7 @@ function formMask(img,sx,sy,sw,sh){ // silhouette-masked cylindrical wrap: dark 
  const gv=g.createLinearGradient(0,0,0,MASK_PX); // top light, feet AO
  gv.addColorStop(0,'rgba(255,250,238,.38)');gv.addColorStop(.55,'rgba(255,255,255,0)');gv.addColorStop(1,'rgba(2,4,10,.72)');
  g.fillStyle=gv;g.fillRect(0,0,MASK_PX,MASK_PX);
- return _maskPut(_formCache,key,c,320)}
+ return _maskPut(_formCache,key,c,1024)}
 function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth,wrap){
  if(!imgReady(img))return; // v146 non-resident/evicted bitmap: skip photo layer, never a black rectangle
  if(!TEST3D){ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
@@ -925,32 +926,47 @@ function startPrep(){if(_prepStarted)return;_prepStarted=true;
   const cw=img.naturalWidth/cols,ch=img.naturalHeight/rows;
   for(let k=0;k<cols*rows;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
    _og.drawImage(img,(k%cols)*cw,Math.floor(k/cols)*ch,cw,ch,0,0,192,192)})}
- // v170 crawler + droid base sheets: every cell drawn once offscreen
+ // v182 crawler + droid base sheets: EVERY cell lit/form/detail mask
+ // pre-rendered in loading (was: masks computed mid-fight + 320 cap thrash
+ // across 640 fighter cells). Giant crawler/droid boss forms reuse these.
  for(const img of[...Object.values(CRAWLER_IMG),...Object.values(DROID_IMG)]){
   if(!imgReady(img))continue;const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
-  for(let k=0;k<64;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
-   _og.drawImage(img,(k%8)*cw,Math.floor(k/8)*ch,cw,ch,0,0,192,192)})}
+  for(let k=0;k<64;k++)jobs.push(()=>{const sx=(k%8)*cw,sy=Math.floor(k/8)*ch;
+   litMask(img,sx,sy,cw,ch);formMask(img,sx,sy,cw,ch);detailMask(img,sx,sy,cw,ch);
+   tintMask(img,sx,sy,cw,ch,'rgb(255,64,40)')})}
  // gun/user sheets: sub-frame ladders resolved + cells warmed (flat draw)
  for(const img of[GUN_STRAIGHT,GUN_RUNNING,GUN_RELOAD,GUN_FIRE,GUN_SLIDE,GUN_STRAFE])
   if(imgReady(img))jobs.push(()=>{subSeq(img);
    _og.clearRect(0,0,192,192);_og.drawImage(img,0,0,192,192)});
  // 4. terrain/scenery cells: wide radius around spawn, current + next world
  for(const kind of[bgOf(lv).kind,bgOf(lv+1).kind])
-  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)
+  for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++) // v182 5x5 terrain
    jobs.push(()=>{const px=P.x,py=P.y;P.x=dx*72;P.y=-9.5+dy*72;
     try{worldBoxes(kind)}catch(e){}P.x=px;P.y=py});
  jobs.push(()=>{try{buildSkyStrip()}catch(e){}});
- jobs.push(()=>{try{groundPatterns()}catch(e){}});
+ jobs.push(()=>{try{const _sv=window.__level;window.__level=lv+1;buildSkyStrip();window.__level=_sv;skyKey='';buildSkyStrip()}catch(e){}}); // v182 next-world panorama bake warmed (decode/GPU), current strip restored resident
+ jobs.push(()=>{try{groundPatterns();groundPatterns('station');groundPatterns('ice')}catch(e){}}); // v182 all ground/deck/ice patterns created in loading, none mid-game
+ for(const _f of['contrast(1.16) saturate(1.14) brightness(1.05)','hue-rotate(40deg) saturate(1.12)','blur(6px) contrast(1.4)','none'])
+  jobs.push(()=>{try{_og.save();_og.filter=_f;_og.drawImage(_oc,0,0);_og.restore()}catch(e){}}); // v182 filter shader warmup (fighter clarity/hue/bloom blur compile in loading, not first frame)
+ for(const _op of['overlay','screen','soft-light','multiply','source-over'])
+  jobs.push(()=>{try{_og.save();_og.globalCompositeOperation=_op;_og.globalAlpha=.5;_og.fillStyle='#88aaff';_og.fillRect(0,0,192,192);_og.restore()}catch(e){}}); // v182 composite-op warmup
+ jobs.push(()=>{try{const bw=Math.max(2,(window.innerWidth||1280)>>2),bh=Math.max(2,(window.innerHeight||720)>>2);
+  if(!window.__bloomCv)window.__bloomCv=document.createElement('canvas');
+  window.__bloomCv.width=bw;window.__bloomCv.height=bh;
+  const _bg2=window.__bloomCv.getContext('2d');_bg2.filter='blur(6px) contrast(1.4)';_bg2.fillRect(0,0,bw,bh)}catch(e){}}); // v182 bloom canvas allocated+warmed at size
+ for(const img of LOADQ)if(img._want&&imgReady(img))jobs.push(()=>{try{subSeq(img)}catch(e){}}); // v182 every resident sheet sub-frame ladder resolved
+ jobs.push(()=>{try{for(const img of[...Object.values(CRAWLER_TWEEN),...Object.values(DROID_TWEEN)])ensureVariant(img)}catch(e){}}); // v182 fighter tween ladders pre-decoded from cache (cap 6 resident)
  jobs.push(()=>{try{if(imgReady(TEX_DETAIL_GROUND)&&!_detailPat)
   _detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')}catch(e){}});
  // 5. JIT warmup: hot math paths (project/hash/damp/subSeq/AIAnim blend)
- for(let r=0;r<6;r++)jobs.push(()=>{let acc=0;
-  for(let i=0;i<4000;i++){const q=project(i%97-48,(i%89)-20,(i%13)*.4);
+ for(let r=0;r<18;r++)jobs.push(()=>{let acc=0; // v182 deeper JIT warmup
+  for(let i=0;i<8000;i++){const q=project(i%97-48,(i%89)-20,(i%13)*.4);
    acc+=q?q.x+q.y:0;acc+=hash(i,i*1.7);acc+=damp(acc%10,5,8,.016)}
   return acc});
  _prepTotal=jobs.length;_prepDone=0;window.__prepJobs=_prepTotal;
  const step=()=>{const t0=performance.now();
-  while(_prepDone<jobs.length&&performance.now()-t0<24){try{jobs[_prepDone]()}catch(e){}_prepDone++}
+  while(_prepDone<jobs.length&&performance.now()-t0<40){try{ // v182 40ms budget
+jobs[_prepDone]()}catch(e){}_prepDone++}
   updLoad();if(_prepDone<jobs.length)setTimeout(step,0)};
  step()}
 // v149 VERIFY phase (Jawanza: load screen could still be a lot longer):
@@ -964,7 +980,7 @@ function startVerify(){if(_verifyStarted)return;_verifyStarted=true;
  const step=()=>{const t0=performance.now();
   while(_verifyDone<want.length&&performance.now()-t0<20){
    const i=want[_verifyDone];
-   try{g.clearRect(0,0,64,64);g.drawImage(i,0,0,64,64);g.getImageData(32,32,1,1)}catch(e){}
+   try{g.clearRect(0,0,64,64);g.drawImage(i,0,0,64,64);g.drawImage(i,0,0,32,32);g.getImageData(32,32,1,1)}catch(e){} // v182 two-scale resident verify
    _verifyDone++}
   updLoad();if(_verifyDone<want.length)setTimeout(step,0)};
  step()}
@@ -2535,7 +2551,7 @@ function worldBoxes(kind){
    if(!clearSpawn(x,y,16))continue;
    if(H(cx,cy,43+i*4)<.5)put(x,y,len,3.4,3.1,cx*47+cy*73+i*9+23,'ridge');
    else put(x,y,3.4,len,3.1,cx*47+cy*73+i*9+23,'ridge')}}
- if(Object.keys(_boxCache).length>24){const _ks=Object.keys(_boxCache);for(let i=0;i<_ks.length-12;i++)delete _boxCache[_ks[i]]} // v150 cap holds precomputed neighbourhood, evict oldest half
+ if(Object.keys(_boxCache).length>72){const _ks=Object.keys(_boxCache);for(let i=0;i<_ks.length-36;i++)delete _boxCache[_ks[i]]} // v182 cap holds 5x5 precomputed neighbourhoods current+next // v150 cap holds precomputed neighbourhood, evict oldest half
  _boxCache[_ck]=B;window.__terrainBoxes=B.length;return B}
 let _solidCache=null,_solidSrc=null;
 function solidBoxes(){const all=worldBoxes(bgOf(LEVEL).kind); // v150 cached: collides() runs 2x+/frame, filter alloc removed
