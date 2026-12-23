@@ -41,8 +41,8 @@ html,body,canvas,#wrap,#hud,#panel,#rotatePrompt{touch-action:none}
 input,textarea,select{-webkit-user-select:auto;user-select:auto;touch-action:auto}:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}html,body{margin:0;height:100%;background:#05070a;color:#e8eef4;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
 #pano{position:absolute;inset:0;overflow:hidden;background:#05070d;pointer-events:none} /* v174 never grey underfill */
-#panoTrack{position:absolute;left:0;top:0;width:6400px;height:900px;will-change:transform;transform-origin:0 0}
-#panoTrack canvas{position:absolute;top:0;width:3200px;height:900px}
+#panoTrack{position:absolute;left:0;top:0;width:5120px;height:720px;will-change:transform;transform-origin:0 0}
+#panoTrack canvas{position:absolute;top:0;width:2560px;height:720px}
 #game{position:absolute;inset:0}
 #hud{position:absolute;inset:0;pointer-events:none}
 #rec{position:absolute;top:calc(14px + var(--sat));left:calc(16px + var(--sal));font:700 15px monospace;text-shadow:0 1px 3px #000}
@@ -169,7 +169,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #ammo{font-size:19px!important;opacity:.72;background:rgba(8,12,16,.28)!important;padding:1px 7px 2px 9px!important}
 #ammo small{font-size:11px!important}
 </style></head><body><div id="wrap">
-<div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3198px"></canvas></div></div>
+<div id="pano"><div id="panoTrack"><canvas id="panoA" width="2560" height="720"></canvas><canvas id="panoB" width="2560" height="720" style="left:2558px"></canvas></div></div>
 <canvas id="game"></canvas>
 <div id="hud">
  <div id="rec"><b>● REC</b> SYFY SHOOTER</div><div id="stamp"></div>
@@ -1246,7 +1246,7 @@ function drawProps(list,t){
 // depth bands x 3 lateral segments of pattern fill (42 fills, mip-scaled
 // patterns far away). Same photos, same look, far less per-frame work.
 let skyKey='',groundPats=null,deckPats=null,icePats=null,panoTransform='',_detailPat=null; // v150 cached detail pattern
-const PANO_W=3200,PANO_H=900,panoTrack=document.getElementById('panoTrack');
+const PANO_W=2560,PANO_H=720,panoTrack=document.getElementById('panoTrack');
 function buildSkyStrip(){
  // Baked ONCE at fixed resolution (never on resize/DPR/rotation): gradient +
  // panorama photo + haze + spires into two identical side-by-side copies so
@@ -1305,10 +1305,8 @@ function groundPatterns(surface){ // v156/v157 station deck / ice-water photo gr
  if(surface){const img=surface==='ice'?ICE_IMG:DECK_IMG;
   if(surface==='ice'&&icePats)return icePats;
   if(surface==='station'&&deckPats)return deckPats;
-  if(!img.complete||!img.naturalWidth)return null;
-  const pats=[80,40,20].map(px=>{let src=img; // v179 exact v160 deck/ice pattern scale
-   if(px<80){src=document.createElement('canvas');src.width=src.height=px*12.8;
-    src.getContext('2d').drawImage(img,0,0,px*12.8,px*12.8)}
+  if(!imgReady(img))return null;
+  const pats=[80,40,20].map(px=>{const src=document.createElement('canvas');src.width=src.height=px*12.8;src.getContext('2d').drawImage(img,0,0,px*12.8,px*12.8); // v183 canvas copies: pattern never streaks from evicted bitmap
    return{pat:ctx.createPattern(src,'repeat'),px}});
   if(surface==='ice')icePats=pats;else deckPats=pats;
   return pats}
@@ -1983,7 +1981,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
   else ph=(((m.walkPhase*(_actRow===0?(m.cls==='zombie'?.6:m.cls==='runner'?2.0:1.65):m.cls==='flyer'?1.9:1.25))%1)+1)%1*5; // stride-matched: zombie slow, runner/flyer fast
   const fi=_actRow*5+Math.min(4,Math.floor(ph)),fr=smooth01(ph-Math.floor(ph));
   drawCellSeq(_actImg,fi,cyc?_actRow*5+(Math.floor(ph)+1)%5:Math.min(fi+1,_actRow*5+4),fr,alpha,objW,objH,dy);
-  if(m.shootWindup>0){const cg=1-m.shootWindup/.7,gr=objW*(.05+cg*.10),grd=ctx.createRadialGradient(0,-objH*.62+dy,1,0,-objH*.62+dy,gr*2.4);grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,m.species==='robot'?'rgba(255,120,40,.42)':'rgba(255,80,240,.40)');grd.addColorStop(1,'rgba(160,0,255,0)'); // v149 translucent orbctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.62+dy,gr*2.4,0,7);ctx.fill();
+  if(m.shootWindup>0){const cg=1-m.shootWindup/.7,gr=objW*(.05+cg*.10),grd=ctx.createRadialGradient(0,-objH*.62+dy,1,0,-objH*.62+dy,gr*2.4);grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,m.species==='robot'?'rgba(255,120,40,.42)':'rgba(255,80,240,.40)');grd.addColorStop(1,'rgba(160,0,255,0)'); ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.62+dy,gr*2.4,0,7);ctx.fill();
    fxWrap(6,0,-objH*.62+dy,gr*5.6,gr*5.6,.85,0,'screen'); // v142 photo charge orb over gradient
    const os=objW*(.3+cg*.45);laser2Cell(LASER2_ENEMY,1,Math.min(4,Math.floor(cg*5)),0,-objH*.62+dy,os,os*.8,.95,0)}} // v127 photo charge-orb growth frames
  else if(_360&&_360.complete&&_360.naturalWidth&&m.state==='alive'&&hitK<0&&!(m.shootWindup>0)&&leapFrame<0&&!(m.roarWindup>0)&&!(m.dist<17&&Math.abs(P.pitch)>.45)){
@@ -2236,11 +2234,11 @@ function drawProjectiles(t){for(const pr of PROJECTILES){const k=Math.min(1,(t-p
   for(let i=0;i<5;i++){const kk=Math.max(0,k-i*.035),e=kk;
    const x=pr.fx+(pr.tx-pr.fx)*e,y=pr.fy+(pr.ty-pr.fy)*e;
    const z=pr.fz+(0.8-pr.fz)*e+Math.sin(e*Math.PI)*2.2,pp=project(x,y,z);if(!pp)continue;
-   const r=Math.max(2,(i?9-i*1.5:15)*90/Math.max(4,pp.ry)*DPR*.14);
+   const r=Math.min(24*DPR,Math.max(2,(i?9-i*1.5:15)*90/Math.max(4,pp.ry)*DPR*.14))*(pp.ry<5?.45:1); // v183 cap: close plasma never fills screen solid
    const g=ctx.createRadialGradient(pp.x,pp.y,1,pp.x,pp.y,r*2.6);
    g.addColorStop(0,'rgba(255,255,255,'+(i?.22:.55)+')');g.addColorStop(.35,'rgba(255,80,240,'+(i?.16:.45)+')'); // v143 translucent fallback
    g.addColorStop(1,'rgba(150,0,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(pp.x,pp.y,r*2.6,0,7);ctx.fill();
-   if(i===0)fxWrap(6,pp.x,pp.y,r*6.4,r*6.4,.8,0,'screen'); // v142 photo plasma orb over gradient glow
+   if(i===0)fxWrap(6,pp.x,pp.y,r*4.2,r*4.2,.55,0,'screen'); // v142 photo plasma orb over gradient glow
     if(i===0){const _gp=project(x,y,0);if(_gp){const _rg=ctx.createRadialGradient(_gp.x,_gp.y,1,_gp.x,_gp.y,r*4.2);
      _rg.addColorStop(0,'rgba(255,120,245,.42)');_rg.addColorStop(1,'rgba(150,0,255,0)');
      ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=_rg;ctx.beginPath();
@@ -2248,7 +2246,7 @@ function drawProjectiles(t){for(const pr of PROJECTILES){const k=Math.min(1,(t-p
      fxWrap(5,_gp.x,_gp.y,r*8.6,r*2.4,.5,0,'screen'); // v142 photo ring in plasma ground reflection
      ctx.restore()}} // plasma reflection on wet ground
    if(i===0&&FX360.complete&&FX360.naturalWidth){ // generated plasma bolt animation over the glow
-    const cw=FX360.naturalWidth/5,ch=FX360.naturalHeight/5,col=Math.min(4,Math.floor(k*5)),ps=r*9;
+    const cw=FX360.naturalWidth/5,ch=FX360.naturalHeight/5,col=Math.min(4,Math.floor(k*5)),ps=r*5.5;
     ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.82;
     ctx.translate(pp.x,pp.y);ctx.rotate(Math.atan2(pr.ty-pr.fy,pr.tx-pr.fx)*.15);
     ctx.drawImage(FX360,col*cw,0,cw,ch,-ps/2,-ps/4,ps,ps/2);ctx.restore();
@@ -3151,7 +3149,7 @@ function bloomPass(){ // threshold bloom: downsample bright world, blur, screen 
  g.drawImage(cv,0,0,bw,bh);try{g.filter='none'}catch(e){}
  ctx.save();ctx.globalCompositeOperation='screen';ctx.imageSmoothingEnabled=true;
  const _bf=.72+.58*viewFx(bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
- ctx.globalAlpha=Math.min(.74,.58*_bf); // bright bloomctx.drawImage(_bloomCv,0,0,W,H);
+ ctx.globalAlpha=Math.min(.5,.4*_bf);ctx.drawImage(_bloomCv,0,0,W,H);
  ctx.globalAlpha=Math.min(.38,.28*_bf);ctx.drawImage(_bloomCv,-W*.014,-H*.014,W*1.028,H*1.028);
  if(PERF.level===0){ctx.globalAlpha=.15*_bf;ctx.drawImage(_bloomCv,-W*.035,-H*.035,W*1.07,H*1.07)} // wide halo
  ctx.restore()}
@@ -3472,7 +3470,7 @@ function draw(){const t=performance.now()/1000;
   const lens=ctx.createRadialGradient(cx2-R*.35,cy2-R*.4,R*.1,cx2,cy2,R);
   lens.addColorStop(0,'rgba(190,220,235,.20)');lens.addColorStop(.45,'rgba(120,160,180,.05)');lens.addColorStop(.85,'rgba(0,0,0,.12)');lens.addColorStop(1,'rgba(0,0,0,.55)');
   ctx.fillStyle=lens;ctx.beginPath();ctx.arc(cx2,cy2,R,0,7);ctx.fill();
-  ctx.strokeStyle='#0a0a0a';ctx.lineWidth=6*DPR;ctx.beginPath(); // v171 clean thin scope ringctx.arc(cx2,cy2,R,0,7);ctx.stroke();
+  ctx.strokeStyle='#0a0a0a';ctx.lineWidth=6*DPR;ctx.beginPath();ctx.arc(cx2,cy2,R,0,7);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2*DPR;
   ctx.beginPath();ctx.arc(cx2,cy2,R*.96,Math.PI*1.05,Math.PI*1.55);ctx.stroke(); // lens reflection arc
   fxWrap(15,cx2-R*.38,cy2-R*.42,R*.85,R*.85,.12*a,0,'screen'); // v171 cleaner scope lens, faint sheen only
@@ -4103,7 +4101,7 @@ addEventListener('pageshow',()=>Snd.unlock());addEventListener('focus',()=>Snd.u
 
 function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gun();if(ammo<=5&&ammo>0)Snd.lowAmmo(); // v171 low-ammo click
  SHELLS.push({t:performance.now()/1000,vx:.9+Math.random()*.5,vy:-1.6-Math.random()*.6,rot:Math.random()*6});if(SHELLS.length>14)SHELLS.shift();
- GUNSMOKE.push({t:performance.now()/1000,x:(Math.random()-.5)*.02});if(GUNSMOKE.length>10)GUNSMOKE.shift(); // shell ejection + muzzle smokeif(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
+ GUNSMOKE.push({t:performance.now()/1000,x:(Math.random()-.5)*.02});if(GUNSMOKE.length>10)GUNSMOKE.shift(); if(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
  lookVY+=.16;lookVX+=(Math.random()-.5)*.05; // v141 control up: recoil halved, view stays on target
  const spread=(1-P.ads)*.0075*(AIM.locked?.3:1)*(P.ads>.55?.15:1); // v141 control up: spread halved; scoped near-zero
  const tx=W/2+(Math.random()-.5)*W*spread*4,ty=H/2+(Math.random()-.5)*H*spread*4;
@@ -4131,7 +4129,8 @@ function monsterShot(tx,ty,mul,side){ // one fork prong vs the giant bot trooper
  {const kd=Math.max(1,m.dist),force=(side?3.4:4.8)*Math.max(.45,1.25-m.dist/90) // heavier rounds shove harder, even far*(m.headshot?1.5:1)*(m.fighter?1.7:1); // physical force, stronger up close / headshot; small bots shove further
   m.forceX=(m.forceX||0)+((m.x-P.x)/kd*force-(m.y-P.y)/kd*(side||0)*force*.45);
   m.forceY=(m.forceY||0)+((m.y-P.y)/kd*force+(m.x-P.x)/kd*(side||0)*force*.45);
-  if(m.dist<24)spawnImpact(m.x,m.y,.28+force*.07,now,gateBlocked?'120,230,255':'255,196,110');spawnLaserFx(m.x,m.y,(m.z||0)+m.h*(m.headshot?.82:.55),false,m.fighter?2.2:6.5)} // v123 cyan laser burst on the body, depth-scaledif(m.hp>0&&m.crawler){m.flinchT=now} // v155 crawler flinch anim
+  if(m.dist<24)spawnImpact(m.x,m.y,.28+force*.07,now,gateBlocked?'120,230,255':'255,196,110');spawnLaserFx(m.x,m.y,(m.z||0)+m.h*(m.headshot?.82:.55),false,m.fighter?2.2:6.5)} // v123 cyan laser burst on the body, depth-scaled
+  if(m.hp>0&&m.crawler){m.flinchT=now} // v155 crawler flinch anim
  if(m.hp>0&&!m.crawler&&(m.headshot||now-m.lastStagger>4)){m.act='stagger';m.actT=now;m.actDur=.35;m.lastStagger=now;Snd.scream(m.dist,.8)} // v132 hard to stagger: headshot or every 4s
  if(!m.roared){m.roared=true;Snd.roar(1)}
  for(let i=0;i<3;i++)fx3d.push({x:m.x+(Math.random()-.5)*(m.fighter?1.2:7),y:m.y,z:m.h*(.35+Math.random()*.55),
