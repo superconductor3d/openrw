@@ -281,7 +281,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4.webp',
-  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires'];
+  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires','deck-station'];
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
   if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
@@ -362,6 +362,7 @@ const GROUND=lazyImg('assets/ground-atlas3-r1.webp',0); // 25 colour-matched nat
 // The same photo that textures the ground is wrapped around every 3D
 // mountain/hill/boulder/ridge, matched to the world (see groundPhotoTile).
 const GROUND_PHOTO=lazyImg('assets/ground-photo-atlas-v1-r1.webp',1);
+const DECK_IMG=lazyImg('assets/deck-station-v1-r1.webp',1); // v156 station deck plates: ground IS the station, planet underneath in panorama
 function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='ALIEN PLAIN')return 3; // alien bedrock
  if(n==='CANYON CITY'||n==='SUNSET SPIRES'||n==='GOLD CITY')return 1; // canyon sandstone
@@ -388,8 +389,11 @@ const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(16
  {img:lazyImg('assets/bg-goldcity-v1-r1.webp',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
  {img:lazyImg('assets/bg-sunsetspire-v1-r1.webp',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
  {img:lazyImg('assets/bg-canyoncity-v1-r1.webp',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
- {img:lazyImg('assets/bg-station-ring-v1-r1.webp',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
- {img:lazyImg('assets/bg-discstation-v1-r1.webp',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']},
+ {img:lazyImg('assets/bg-station-ring-v2-r1.webp',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
+ {img:lazyImg('assets/bg-discstation-v2-r1.webp',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']},
+ {img:lazyImg('assets/bg-station-ringcity-v1-r1.webp',1),name:'RING CITY STATION',kind:'station',ground:'rgba(30,48,72,.80)',haze:'120,165,210',accent:'rgba(140,220,255,.8)',pal:['#1c2c42','#2c425e','#44648a','#e2f4ff','#8cdcff']},
+ {img:lazyImg('assets/bg-station-discdeck-v1-r1.webp',1),name:'DISC DECK STATION',kind:'station',ground:'rgba(24,44,70,.84)',haze:'110,160,205',accent:'rgba(255,205,130,.8)',pal:['#18283e','#263c58','#3c5c80','#ffe9c4','#ffc882']},
+ {img:lazyImg('assets/bg-station-orbitalring-v1-r1.webp',1),name:'ORBITAL RING DECK',kind:'station',ground:'rgba(16,40,64,.86)',haze:'100,170,215',accent:'rgba(120,235,255,.85)',pal:['#14263c','#203c5c','#33587e','#dcf6ff','#78ebff']}, // v156 station worlds: fight ON the deck, planet underneath
  // v133 TEN NEW WORLDS from Jawanza's 10 jungle/city references, locally
  // processed to 2560x720 mirror-tiled panoramas (seamless 360 wrap, credit
  // bars cropped; the watermarked data-tree reference was NOT shipped --
@@ -411,9 +415,9 @@ const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(16
  // The frozen-lake reference's standing figure was painted out.
  {img:lazyImg('assets/bg-icecave-v1-r1.webp',1),name:'ICE CAVE STARSHIP',kind:'canyon',night:true,ground:'rgba(150,190,220,.62)',haze:'150,200,235',accent:'rgba(110,225,255,.85)',pal:['#2a4258','#3f5f7c','#5f87a8','#eaf7ff','#6ee1ff']},
  {img:lazyImg('assets/bg-frozenlake-v1-r1.webp',1),name:'FROZEN MOON LAKE',kind:'canyon',ground:'rgba(168,205,228,.58)',haze:'185,220,240',accent:'rgba(130,240,255,.8)',pal:['#38506a','#52748f','#7ba3c0','#f2fbff','#82f0ff']},
- {img:lazyImg('assets/bg-glacierdisc-v1-r1.webp',1),name:'GLACIER DISC LAKE',kind:'canyon',ground:'rgba(140,185,218,.64)',haze:'160,210,240',accent:'rgba(100,230,255,.85)',pal:['#243c52','#395a76','#5b84a6','#e6f6ff','#64e6ff']}]; // v144: 23 worlds total; L1 fixed, rest shuffled deck (see bgOf)
+ {img:lazyImg('assets/bg-glacierdisc-v1-r1.webp',1),name:'GLACIER DISC LAKE',kind:'canyon',ground:'rgba(140,185,218,.64)',haze:'160,210,240',accent:'rgba(100,230,255,.85)',pal:['#243c52','#395a76','#5b84a6','#e6f6ff','#64e6ff']}]; // v144: 26 worlds total; L1 fixed, rest shuffled deck (see bgOf)
 function cycleOf(lv){return Math.floor((lv-1)/3)} // character/count cycle: restart doubling every 3 levels
-// INFINITE LEVELS (v57, 23 worlds since v144): the photo worlds repeat forever, but every
+// INFINITE LEVELS (v57, 26 worlds since v156): the photo worlds repeat forever, but every
 // deck-epoch is procedurally re-lit/re-graded/re-seeded -- new sun
 // angle + colour temperature, fog density, colour grade, building layout
 // seed + heights, monster variant -- so Level 11, 101 and 1001 are all
@@ -426,9 +430,14 @@ const _worldCache=new Map();
 // reshuffles for the next epoch, never dealing the same world twice in
 // a row across the reshuffle. New shuffle on every fresh Play.
 const _decks=[];
-function shuffledDeck(prevLast){const d=BGS.map((_,i)=>i).slice(1); // worlds 2..23
- for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
- if(d[0]===prevLast)[d[0],d[1]]=[d[1],d[0]]; // no same world twice in a row
+function shuffledDeck(prevLast){ // v156 order (Jawanza): L1 ALIEN PLAIN, then SPACE/STATION worlds, then ICE worlds, then the rest; shuffle within each group
+ const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const idx=BGS.map((b,i)=>i).slice(1);
+ const space=sh(idx.filter(i=>BGS[i].kind==='station'||BGS[i].kind==='space'));
+ const ice=sh(idx.filter(i=>/ICE|FROZEN|GLACIER/.test(BGS[i].name)));
+ const rest=sh(idx.filter(i=>!space.includes(i)&&!ice.includes(i)));
+ const d=[...space,...ice,...rest];
+ if(d[0]===prevLast&&d.length>1)[d[0],d[1]]=[d[1],d[0]];
  return d}
 function deckFor(epoch){while(_decks.length<=epoch)
   _decks.push(shuffledDeck(_decks.length?_decks[_decks.length-1][BGS.length-2]:-1));
@@ -1102,7 +1111,7 @@ function drawProps(list,t){
 // into a 360 strip and blitted as 1-2 slices, and the flat ground is 14
 // depth bands x 3 lateral segments of pattern fill (42 fills, mip-scaled
 // patterns far away). Same photos, same look, far less per-frame work.
-let skyKey='',groundPats=null,panoTransform='',_detailPat=null; // v150 cached detail pattern
+let skyKey='',groundPats=null,deckPats=null,panoTransform='',_detailPat=null; // v150 cached detail pattern
 const PANO_W=3200,PANO_H=900,panoTrack=document.getElementById('panoTrack');
 function buildSkyStrip(){
  // Baked ONCE at fixed resolution (never on resize/DPR/rotation): gradient +
@@ -1158,10 +1167,15 @@ function drawSky(fov,horizonY){
  if(panoTrack.style.visibility==='hidden')panoTrack.style.visibility='';
  const tr='translate3d('+(-sx*scaleX).toFixed(2)+'px,'+destY.toFixed(2)+'px,0) scale('+scaleX.toFixed(5)+','+scaleY.toFixed(5)+')';
  if(tr!==panoTransform){panoTransform=tr;panoTrack.style.transform=tr}} // offset only, no redraw
-function groundPatterns(){
+function groundPatterns(station){ // v156 station worlds: deck-plate photo ground (12.8m period)
+ if(station){if(deckPats||!DECK_IMG.complete||!DECK_IMG.naturalWidth)return deckPats;
+  deckPats=[80,40,20].map(px=>{let src=DECK_IMG;
+   if(px<80){src=document.createElement('canvas');src.width=src.height=px*12.8;
+    src.getContext('2d').drawImage(DECK_IMG,0,0,px*12.8,px*12.8)}
+   return{pat:ctx.createPattern(src,'repeat'),px}});
+  return deckPats}
  if(groundPats||!GROUND.complete||!GROUND.naturalWidth)return groundPats;
- // Condensed ground: 25 images in a 3.2m period (0.64m tiles, was 16 in 4m)
- groundPats=[312.5,156.25,78.125].map(px=>{ // pattern px per metre: near/mid/far mips
+ groundPats=[312.5,156.25,78.125].map(px=>{
   let src=GROUND;
   if(px<312.5){src=document.createElement('canvas');src.width=src.height=px*3.2;
    src.getContext('2d').drawImage(GROUND,0,0,px*3.2,px*3.2)}
@@ -1169,7 +1183,7 @@ function groundPatterns(){
  return groundPats}
 const GROUND_BANDS=[.55,.85,1.25,1.8,2.6,3.7,5.2,7.3,10,14,19,26,36,50,70];
 function drawGroundBands(fov){
- const pats=groundPatterns();if(!pats)return;
+ const _station=bgOf(window.__level||1).kind==='station';const pats=groundPatterns(_station);if(!pats)return;
  const tanH=Math.tan(fov*Math.PI/360),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
  const segs=[[-1,-.365],[-.395,.395],[.365,1]]; // lateral overlap: no vertical seam lines
  for(let bi=GROUND_BANDS.length-2;bi>=0;bi--){ // far-to-near so nearer band covers the overlap seam
@@ -1204,8 +1218,8 @@ function drawGroundBands(fov){
    ctx.beginPath(); // fill the quad polygon in pattern space, not its bbox
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
    ctx.closePath();ctx.fill();
-   const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
-    if(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2)&&ry1<=36){
+   const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=_station?.16:.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
+    if(!_station&&TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2)&&ry1<=36){
      ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.48; // cracked asphalt/rock micro-detail, world-locked pattern
      ctx.fillStyle=_detailPat||(_detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')||'#888');ctx.fill(); // v150 pattern cached, was rebuilt per band per frame
      ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.52;ctx.fill();
@@ -2311,7 +2325,7 @@ function worldBoxes(kind){
   taper:terrain==='mountain'?.16:terrain==='hill'?.34:.42,seed,rock:1,terrain,solid:1});
  for(let cx=pcx-2;cx<=pcx+2;cx++)for(let cy=pcy-2;cy<=pcy+2;cy++){
   const ox=cx*CELL,oy=cy*CELL,near=Math.abs(cx-pcx)<=1&&Math.abs(cy-pcy)<=1;
-  if(kind!=='space'){ // OUTER SPACE: no scenery -- empty space, no mountains/hills
+  if(kind!=='space'&&kind!=='station'){ // v156 station deck: no mountains/hills/boulders, ridge cover only. OUTER SPACE: no scenery -- empty space, no mountains/hills
    if(H(cx,cy,1)<.44){const x=ox+16+H(cx,cy,2)*40,y=oy+16+H(cx,cy,3)*40;
     if(clearSpawn(x,y,38))put(x,y,46+H(cx,cy,4)*18,36+H(cx,cy,5)*14,
      (42+H(cx,cy,6)*26)*_w.heightMul,cx*31+cy*57+11,'mountain')}
@@ -2682,7 +2696,10 @@ function drawWorld3D(t){
    const pts=[project(x,y,.025),project(x+pw,y,.025),project(x+pw,y+pd,.025),project(x,y+pd,.025)];
    if(!pts.every(Boolean))continue;
    const pd2=Math.hypot(x+pw/2-P.x,y+pd/2-P.y);
-   if(pd2<92&&((GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth)||(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth))){ // v148 land photo wrap at every perf tier
+   if(kind==='station'&&pd2<92&&DECK_IMG.complete&&DECK_IMG.naturalWidth){ // v156 deck plate slabs
+    texQuad(DECK_IMG,pts,hash(cx*7,cy*3)*700,hash(cy*5,cx*11)*700,300,300,.97);
+    quad(pts,pal[Math.abs(cx+cy)%2],.12)}
+   else if(pd2<92&&((GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth)||(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth))){ // v148 land photo wrap at every perf tier
     // v117 same generated ground photo on the floor as on the scenery:
     // world-matched tile, world-locked by cell, palette-tinted, soft edge
     const _gt=groundPhotoTile(bg);
@@ -2694,7 +2711,7 @@ function drawWorld3D(t){
     ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke();ctx.restore()}
    else groundStrip(x,y,pw,pd,pal[Math.abs(cx+cy)%2],.58)}
   // scattered near-field pebbles / scree stones with sun-side highlight
-  if(PERF.level<2)for(let gx=Math.floor(P.x/5)-6;gx<=Math.floor(P.x/5)+6;gx++)
+  if(kind!=='station'&&PERF.level<2)for(let gx=Math.floor(P.x/5)-6;gx<=Math.floor(P.x/5)+6;gx++)
    for(let gy=Math.floor(P.y/5)-6;gy<=Math.floor(P.y/5)+6;gy++){
    const i=gx*31+gy*17;if(hash(gx*3.7,gy*7.1)<.45)continue; // world-locked scree, never swims with the player
    const x=gx*5+hash(gx,gy*3)*4.4,y=gy*5+hash(gy,gx*5)*4.4;
@@ -2724,7 +2741,7 @@ function drawWorld3D(t){
  const boxes=[...worldBoxes(kind)].sort((a,b)=>
   Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));
  for(const b of boxes)drawBox3D(b,pal,t); // terrain only, no facade texture
- if(kind!=='space'){ // floating asteroid boulders over hills (not in space)
+ if(kind!=='space'&&kind!=='station'){ // floating asteroid boulders over hills (not in space)
   for(let i=0;i<6;i++){const a=t*.035+i*1.047;
    drawBox3D({x:P.x+Math.cos(a)*52,y:P.y+4+Math.sin(a)*52,w:3.4,d:3,h:2.8,taper:.42,
     seed:i+99,float:1,rock:1,terrain:'boulder'},pal,t)}}
@@ -2977,9 +2994,10 @@ function drawYard(t){
  if(!YARD_ESS){const ESS=new Set(['deadOak','willow','pine','tree','burntPickup','juniper','mossBoulder','stump','barrels','pallets','crates','sandbags']);
   YARD_ESS=YARD_PROPS.filter(p=>ESS.has(p[0])&&p[1]>YARD.x0&&p[1]<YARD.x1&&p[2]>YARD.y0&&p[2]<YARD.y1)}
  {const _k=bgOf(LEVEL).kind; // v106 nature scenery tiles endlessly around the player, none in space
-  if(_k!=='space'){const _tx=Math.round(P.x/96),_ty=Math.round(P.y/120),_tk=_tx+'|'+_ty;
+  if(_k!=='space'){const _tx=Math.round(P.x/96),_ty=Math.round(P.y/120),_tk=_tx+'|'+_ty+'|'+_k;
    if(_tk!==_propTileKey){_propTileKey=_tk;_propTileList=[];
-    const _nat=YARD_PROPS.filter(p=>SNAP_IMG[SNAP_DEF[p[0]][0]]); // v147 every prop whose atlas is loaded (nature/nature2/ruins2/landmarks/truck)
+    const _deckOK=new Set(['crates','sandbags','barrels','pallets','concreteBarrier','streetlight','scrapPile','tireStack','burntPickup','rustySedan','motorcycle','tractor']);
+    const _nat=YARD_PROPS.filter(p=>SNAP_IMG[SNAP_DEF[p[0]][0]]&&(_k!=='station'||_deckOK.has(p[0]))); // v156 no trees/rocks on station decks
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
      for(const p of _nat)_propTileList.push([p[0],p[1]+(_tx+i)*96,p[2]+(_ty+j)*120,p[3]])}
    drawProps(_propTileList,t)}}
