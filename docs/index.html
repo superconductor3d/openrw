@@ -363,7 +363,7 @@ const GROUND=lazyImg('assets/ground-atlas3-r1.webp',0); // 25 colour-matched nat
 // mountain/hill/boulder/ridge, matched to the world (see groundPhotoTile).
 const GROUND_PHOTO=lazyImg('assets/ground-photo-atlas-v1-r1.webp',1);
 const DECK_IMG=lazyImg('assets/deck-station-v2-r1.webp',1); // v158 transparent ring-deck landscape over panorama (planet shows through)
-const ICE_IMG=lazyImg('assets/icewater-v1-r1.webp',1); // v157 ice worlds: landscape IS the frozen water surface // v156 station deck plates: ground IS the station, planet underneath in panorama
+const ICE_IMG=lazyImg('assets/icewater-v2-r1.webp',1); // v160 transparent frozen-water landscape over panorama // v157 ice worlds: landscape IS the frozen water surface // v156 station deck plates: ground IS the station, planet underneath in panorama
 function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='ALIEN PLAIN')return 3; // alien bedrock
  if(n==='CANYON CITY'||n==='SUNSET SPIRES'||n==='GOLD CITY')return 1; // canyon sandstone
@@ -1151,7 +1151,7 @@ function drawSky(fov,horizonY){
  // Portrait is taller than the strip at angular scale: stretch Y only so
  // the sky always covers the screen at any pitch (no top gap, no redraw).
  const scaleY=Math.max(scaleX,(viewH*1.9)/PANO_H); // full-pitch panorama: sky covers looking fully up/down, no gaps
- const destY=horizonY/DPR-PANO_H*(_bg.kind==='station'?.55:.88)*scaleY; // v158 station: horizon raised so planet-underneath panorama fills below deck
+ const destY=horizonY/DPR-PANO_H*((_bg.kind==='station'||_bg.kind==='space'||_bg.kind==='ice')?.55:.88)*scaleY; // v158 station: horizon raised so planet-underneath panorama fills below deck
  const srcW=PANO_W*fov/360;
  const phase=((P.yaw/(Math.PI*2))%1+1)%1; // 0..1 around the full 360
  let sx=-PANO_W*phase-srcW/2; // yaw+ = look LEFT: ground+monster slide RIGHT, background turns WITH the ground (old % precedence pinned sx near 0: sky barely moved)
@@ -1188,7 +1188,7 @@ function groundPatterns(surface){ // v156/v157 station deck / ice-water photo gr
  return groundPats}
 const GROUND_BANDS=[.55,.85,1.25,1.8,2.6,3.7,5.2,7.3,10,14,19,26,36,50,70];
 function drawGroundBands(fov){
- const _kind=bgOf(window.__level||1).kind,_station=_kind==='station'||_kind==='ice',_ring=_kind==='station';const pats=groundPatterns(_station?_kind:null);if(!pats)return;
+ const _kind=bgOf(window.__level||1).kind,_station=_kind==='station'||_kind==='ice',_ring=_kind==='station'||_kind==='space'||_kind==='ice';const pats=groundPatterns(_kind==='space'?'station':_station?_kind:null);if(!pats)return; // v160 transparent landscape: ALL space + ice levels
  const tanH=Math.tan(fov*Math.PI/360),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
  const segs=_ring?[[-1,-.365],[-.365,.365],[.365,1]]:[[-1,-.365],[-.395,.395],[.365,1]]; // v158 ring deck transparent: no overlap (double-alpha seams); seams read as deck joints
  for(let bi=GROUND_BANDS.length-2;bi>=0;bi--){ // far-to-near so nearer band covers the overlap seam
@@ -1223,8 +1223,8 @@ function drawGroundBands(fov){
    ctx.beginPath(); // fill the quad polygon in pattern space, not its bbox
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
    ctx.closePath();if(_ring)ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1; // v158 transparent landscape over panorama: planet underneath shows through deck
-   const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=_ring?.07:_station?.16:.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
-    if(!_station&&TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2)&&ry1<=36){
+   const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=_ring?.07:.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
+    if(!_ring&&TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2)&&ry1<=36){
      ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.48; // cracked asphalt/rock micro-detail, world-locked pattern
      ctx.fillStyle=_detailPat||(_detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')||'#888');ctx.fill(); // v150 pattern cached, was rebuilt per band per frame
      ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.52;ctx.fill();
@@ -2702,7 +2702,7 @@ function drawWorld3D(t){
    if(!pts.every(Boolean))continue;
    const pd2=Math.hypot(x+pw/2-P.x,y+pd/2-P.y);
    if((kind==='station'||kind==='ice')&&pd2<92){const _surf=kind==='ice'?ICE_IMG:DECK_IMG; // v156 deck / v157 ice-water slabs
-    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,hash(cx*7,cy*3)*700,hash(cy*5,cx*11)*700,300,300,kind==='station'?.55:.97); // v158 transparent deck slabs
+    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,hash(cx*7,cy*3)*700,hash(cy*5,cx*11)*700,300,300,.55); // v158 transparent deck slabs
     quad(pts,pal[Math.abs(cx+cy)%2],.12)}
    else if(pd2<92&&((GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth)||(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth))){ // v148 land photo wrap at every perf tier
     // v117 same generated ground photo on the floor as on the scenery:
@@ -2731,7 +2731,7 @@ function drawWorld3D(t){
    ctx.fillStyle='rgba(255,244,220,.5)';ctx.beginPath();
    ctx.ellipse(pp.x-s2*.3,pp.y-s2*.28,s2*.45,s2*.24,-.5,0,7);ctx.fill();ctx.restore()}
  }
- if(kind==='station'){ // v158 actual RING landscape: inner+outer edge rails/skirts, planet underneath beyond edges
+ if(kind==='station'||kind==='space'){ // v158/v160 actual RING landscape, all space levels: inner+outer edge rails/skirts, planet underneath beyond edges
   for(const R of[34,62]){let prev=null,prevTop=null;
    for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,x=Math.cos(a)*R,y=Math.sin(a)*R;
     const base=project(x,y,0),top=project(x,y,1.1),low=project(x,y,-3.2);
