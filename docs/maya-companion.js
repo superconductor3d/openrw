@@ -33,13 +33,13 @@ var talking=false;
 function speak(t){talking=true;clip('talking');
  var done=false;function fallback(){if(done)return;done=true;speakLocal(t)}
  try{var ctl=new AbortController();setTimeout(function(){ctl.abort()},2600);
- fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({voice:true,text:t.slice(0,600)})})
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({voice:true,text:t})})
  .then(function(r){return r.json()}).then(function(d){var src=d&&(d.audioUrl||d.audio_url||(d.audioBase64?'data:audio/mpeg;base64,'+d.audioBase64:null));
   if(!src){fallback();return}done=true;var a=new Audio(src);a.onended=function(){talking=false;clip('idle')};a.onerror=fallback;a.play().catch(fallback)})
  .catch(fallback)}catch(e){fallback()}}
-function speakLocal(t){try{var u=new SpeechSynthesisUtterance(t.slice(0,600));u.rate=.97;u.pitch=1.08;u.lang='en-US';
+function speakLocal(t){try{var parts=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];var idx=0;function nextPart(){if(idx>=parts.length){talking=false;clip('idle');return}var u=new SpeechSynthesisUtterance(parts[idx++].trim());u.rate=.97;u.pitch=1.08;u.lang='en-US';
 var vs=speechSynthesis.getVoices();var pick=vs.filter(function(v){return /^en[-_]US/i.test(v.lang)&&/female|samantha|zira|aria|jenny|google us english/i.test(v.name)})[0];if(pick)u.voice=pick;
-u.onend=function(){talking=false;clip('idle')};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){talking=false}}
+u.onend=nextPart;u.onerror=nextPart;speechSynthesis.speak(u)}speechSynthesis.cancel();nextPart()}catch(e){talking=false}}
 function add(who,t){var d=document.createElement('div');d.innerHTML='<b>'+who+':</b> ';d.appendChild(document.createTextNode(t));log.appendChild(d);log.scrollTop=log.scrollHeight}
 var PROMPT='You are Maya, a sharp, warm, funny Black woman from Chicago, AI guide inside the Syfy Shooter game. English only, simple clear words, honest when unsure, never invent facts, never ask for passwords or codes, never promise earnings. Game help: crawler/droid wave first, then a rotating giant boss; kill the boss to advance; 26 worlds; slide, scope-and-shoot, invisible auto-target. Organizing logic: organize files, email, documents, data, and game loadout by plan first, action second; inventory before touching; one home per project; dated archive for old versions; move never delete; approval before any batch; legal/banking flagged; manifest for every move; email triage act-now vs label vs skip-inbox. Deep mode on hard questions or "Go deeper": plain answer, breakdown, numbers, pros/cons, risks, steps, bottom line; show math. You cannot directly move files or email; give the exact plan and checklist instead of pretending.';
 function send(text){text=(text||q.value).trim();if(!text)return;q.value='';add('You',text);
@@ -50,7 +50,7 @@ var msg=PROMPT+'\nMemories: '+(mem.join('; ')||'none')+'\nConversation:\n'+histo
 fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})})
 .then(function(r){return r.json()}).then(function(d){var reply=(d&&d.reply)||'I could not answer that. Try again.';history.push('Maya: '+reply);add('Maya',reply);speak(reply)})
 .catch(function(){add('Maya','I could not reach my brain. Check connection and try again.');clip('idle')})}
-btn.onclick=function(){panel.classList.toggle('open');if(panel.classList.contains('open')){clip('greeting');setTimeout(function(){if(!talking)clip('idle')},5000)}};
+btn.onclick=function(){try{var u0=new SpeechSynthesisUtterance(' ');u0.volume=0;speechSynthesis.speak(u0)}catch(e){}panel.classList.toggle('open');if(panel.classList.contains('open')){clip('greeting');setTimeout(function(){if(!talking)clip('idle')},5000)}};
 panel.querySelector('#mayaSend').onclick=function(){send()};
 q.addEventListener('keydown',function(e){if(e.key==='Enter')send();e.stopPropagation()});
 q.addEventListener('keyup',function(e){e.stopPropagation()});
