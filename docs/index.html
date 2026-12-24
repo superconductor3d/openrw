@@ -4300,4 +4300,4 @@ document.getElementById('play').onclick=()=>{ // v135 Play can never stick: star
 prioritizeLoads(LEVEL);pumpLoads(); // v143 critical first, tier1 streams during menu
 if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded||playing)return;swReloaded=true;location.reload()}); // new build takes over: reload once so phone never plays stale cached game (not mid-game)
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})} // register now, not on window load; updateViaCache none: sw.js never from HTTP cache
-</script><script src="maya-companion.js"></script></body></html>
+</script><script src="syfy-companion.js"></script></body></html>
