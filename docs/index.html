@@ -725,9 +725,12 @@ function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth 
  const key=(best.botKind&&FACE_IMG['droid-'+best.botKind])?'droid-'+best.botKind:(best.crawler?'crawler-'+best.species:'giant');
  const img=FACE_IMG[key]||FACE_IMG.giant;ensureVariant(img);if(!imgReady(img))return;
  const close=1-bd/lim,alpha=Math.min(.92,close*1.6),size=Math.min(W,H)*(.45+.55*close);
- const fr=Math.floor(t*12)%16,cw=img.naturalWidth/4;
- ctx.save();ctx.globalAlpha=alpha;
- ctx.drawImage(img,(fr%4)*cw,Math.floor(fr/4)*cw,cw,cw,W/2-size/2,H*.52-size/2,size,size);
+ const fp=(t*12)%16,fr=Math.floor(fp),fr2=(fr+1)%16,fx=fp-fr,cw=img.naturalWidth/4;
+ const px=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)):0)*size*.03;
+ const py=(typeof lookVY!=='undefined'?Math.max(-1,Math.min(1,lookVY)):0)*size*.02;
+ ctx.save();try{ctx.filter='contrast(1.12) saturate(1.08) brightness(1.03)'}catch(e){}
+ ctx.globalAlpha=alpha;ctx.drawImage(img,(fr2%4)*cw,Math.floor(fr2/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
+ ctx.globalAlpha=alpha*(1-fx);ctx.drawImage(img,(fr%4)*cw,Math.floor(fr/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
  ctx.restore()}
 const CRAWLER_VAR={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])
  CRAWLER_VAR[_cn]=[1,2].map(v=>lazyImg('assets/crawler-'+_cn+'-var'+v+'-4k.webp',1)); // v161 obsidian/bone variants
@@ -1981,7 +1984,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
   else ph=(((m.walkPhase*(_actRow===0?(m.cls==='zombie'?.6:m.cls==='runner'?2.0:1.65):m.cls==='flyer'?1.9:1.25))%1)+1)%1*5; // stride-matched: zombie slow, runner/flyer fast
   const fi=_actRow*5+Math.min(4,Math.floor(ph)),fr=smooth01(ph-Math.floor(ph));
   drawCellSeq(_actImg,fi,cyc?_actRow*5+(Math.floor(ph)+1)%5:Math.min(fi+1,_actRow*5+4),fr,alpha,objW,objH,dy);
-  if(m.shootWindup>0){const cg=1-m.shootWindup/.7,gr=objW*(.05+cg*.10),grd=ctx.createRadialGradient(0,-objH*.62+dy,1,0,-objH*.62+dy,gr*2.4);grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,m.species==='robot'?'rgba(255,120,40,.42)':'rgba(255,80,240,.40)');grd.addColorStop(1,'rgba(160,0,255,0)'); ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.62+dy,gr*2.4,0,7);ctx.fill();
+  if(m.shootWindup>0){const cg=1-m.shootWindup/.7,gr=Math.min(objW*.15,H*.16)*(0.34+cg*.66),grd=ctx.createRadialGradient(0,-objH*.62+dy,1,0,-objH*.62+dy,gr*2.4);grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,m.species==='robot'?'rgba(255,120,40,.42)':'rgba(255,80,240,.40)');grd.addColorStop(1,'rgba(160,0,255,0)'); ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.62+dy,gr*2.4,0,7);ctx.fill();
    fxWrap(6,0,-objH*.62+dy,gr*5.6,gr*5.6,.85,0,'screen'); // v142 photo charge orb over gradient
    const os=objW*(.3+cg*.45);laser2Cell(LASER2_ENEMY,1,Math.min(4,Math.floor(cg*5)),0,-objH*.62+dy,os,os*.8,.95,0)}} // v127 photo charge-orb growth frames
  else if(_360&&_360.complete&&_360.naturalWidth&&m.state==='alive'&&hitK<0&&!(m.shootWindup>0)&&leapFrame<0&&!(m.roarWindup>0)&&!(m.dist<17&&Math.abs(P.pitch)>.45)){
@@ -2000,7 +2003,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
   else{row=(m.moveMode===3)?3:0;ph=m.moving?(((m.walkPhase%1)+1)%1)*5:0}
   const fi=row*5+Math.min(4,Math.floor(ph)),fr=smooth01(ph-Math.floor(ph));
   drawCellSeq(_spImg,fi,cyc?row*5+(Math.floor(ph)+1)%5:Math.min(fi+1,row*5+4),fr,alpha,objW,objH,dy);
-  if(m.shootWindup>0){const cg=1-m.shootWindup/.7,gr=objW*(.05+cg*.10),grd=ctx.createRadialGradient(0,-objH*.62+dy,1,0,-objH*.62+dy,gr*2.4);grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,m.species==='robot'?'rgba(255,120,40,.40)':'rgba(80,200,255,.40)');grd.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.62+dy,gr*2.4,0,7);ctx.fill()}}
+  if(m.shootWindup>0){const cg=1-m.shootWindup/.7,gr=Math.min(objW*.15,H*.16)*(0.34+cg*.66),grd=ctx.createRadialGradient(0,-objH*.62+dy,1,0,-objH*.62+dy,gr*2.4);grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,m.species==='robot'?'rgba(255,120,40,.40)':'rgba(80,200,255,.40)');grd.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.62+dy,gr*2.4,0,7);ctx.fill()}}
  else if(m.state==='dying'&&MONSTER_DEATH.complete&&MONSTER_DEATH.naturalWidth){
   const dp=Math.min(.999,(t-m.deadT)/3.6)*24.999,fi=Math.floor(dp),fr=dp-fi;
   drawCellSeq(MONSTER_DEATH,fi,Math.min(24,fi+1),fi<24?fr:0,alpha,objW,objH,dy)}
@@ -2014,7 +2017,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  else if(m.shootWindup>0&&ltReady){ // SPITTER shooting animation: rears + roars while plasma charges
   const wp=Math.min(.999,1-m.shootWindup/.7)*4.999,fi=10+Math.floor(wp),fr=smooth01(wp-Math.floor(wp));
   drawCellSeq(MONSTER_LEAPTURN,fi,Math.min(14,fi+1),fi<14?fr:0,alpha,objW,objH,dy);
-  const cg=1-m.shootWindup/.7,gr=objW*(.05+cg*.10); // charging plasma orb at its mouth
+  const cg=1-m.shootWindup/.7,gr=Math.min(objW*.15,H*.16)*(0.34+cg*.66); // charging plasma orb at its mouth
   const grd=ctx.createRadialGradient(0,-objH*.86+dy,1,0,-objH*.86+dy,gr*2.4);
   grd.addColorStop(0,'rgba(255,255,255,.55)');grd.addColorStop(.35,'rgba(255,80,240,.42)');grd.addColorStop(1,'rgba(160,0,255,0)'); // v143 translucent fallback, no solid disc
   ctx.fillStyle=grd;ctx.beginPath();ctx.arc(0,-objH*.86+dy,gr*2.4,0,7);ctx.fill()}
@@ -3099,6 +3102,9 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
    ctx.fillStyle=g;if(_ringW)ctx.fillRect(0,H*.4,W,H*.6);else{ctx.beginPath();ctx.ellipse(cx,cy,W*.30,W*.30*.42,0,0,7);ctx.fill()}
    fxWrap(1,cx,cy,W*.62,W*.30,.16,0)} // v142 photo cloud texture in drifting cloud shadows
   ctx.restore()}
+ if(!_ringW&&PERF.level<2){ctx.save();const _hz=ctx.createLinearGradient(0,H*.34,0,H*.62);
+  _hz.addColorStop(0,'rgba(180,200,225,0)');_hz.addColorStop(.72,'rgba(180,200,225,.13)');_hz.addColorStop(1,'rgba(180,200,225,0)');
+  ctx.fillStyle=_hz;ctx.fillRect(0,H*.34,W,H*.28);ctx.restore()}
  // sun glare when facing the sun
  const rel=Math.atan2(Math.sin(w.sunAngle+P.yaw),Math.cos(w.sunAngle+P.yaw));
  if(Math.abs(rel)<1.15&&PERF.level<3){const gx=W/2-Math.tan(rel)*W*.42-Math.sin(P.x*.08)*W*.015-vf.strafe*W*.004,gy=H*(.42-w.sunElev*.30)+P.pitch*H*.5; // glare parallaxes as you walk
