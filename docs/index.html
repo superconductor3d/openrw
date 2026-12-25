@@ -258,7 +258,7 @@ function wantResident(i){const u=i._url;
  if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
  return false}
 function syncResident(){
- const want=LOADQ.filter(i=>i._want);
+ const want=LOADQ.filter(i=>i._want).sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
  // decode wanted textures (from cache after download phase; src set once)
  for(const i of want){if(_resActive>=4)break;
   if(i._ready||i._resStarted)continue;
@@ -279,7 +279,7 @@ function syncResident(){
    try{i.removeAttribute('src')}catch(e){}}}}
  updLoad()}
 function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
- for(const i of LOADQ){if(loadActive>=8)break;
+ for(const i of LOADQ){if(loadActive>=(playing?3:8))break;
   if(i._dl||i._dlStarted)continue;
   i._dlStarted=true;loadActive++;
   const retry=()=>{loadActive--;i._dlStarted=false;i._tried++;
@@ -309,7 +309,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
-  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires','rock-mountain','deck-station','icewater'];
+  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires','rock-mountain','deck-station','icewater','syfy-intro','-v3-clear-'];
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
   if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
@@ -388,23 +388,20 @@ function prepReady(){return _prepTotal>0&&_prepDone>=_prepTotal}
 function verifyReady(){return _verifyTotal>0&&_verifyDone>=_verifyTotal}
 function sfxReady(){return SFXQ.every(q=>q.dl&&q.dec)}
 function isBgUrl(u){return u.includes('/bg-')||u.includes('/panorama-')} // v181 Jawanza load EVERYTHING before gameplay: backgrounds (original sizes, no 4K requirement) also download+decode-verify in loading screen
-function gateReady(){return LOADQ.length&&LOADQ.every(i=>i._dl)&&sfxReady()&&LOADQ.filter(i=>i._want).every(i=>i._ready)&&decReady()&&prepReady()&&verifyReady()}
+// v187 fast loading revert (Jawanza: loading very slow): Play gates ONLY on critical L1/current assets downloaded+decoded; all other sheets/audio stream into cache in background during menu/play, imgReady gates prevent black boxes. Newer settings kept.
+function critList(){return LOADQ.filter(i=>i._crit)}
+function gateReady(){const c=critList();return c.length>0&&c.every(i=>i._dl&&i._ready)}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
- const _gateQ=LOADQ;const done=_gateQ.filter(i=>i._dl).length; // v181 gate counts every queued image
-
- const want=LOADQ.filter(i=>i._want),wantDone=want.filter(i=>i._ready).length;
- const sfxDone=SFXQ.filter(q=>q.dl&&q.dec).length;
- pumpSfx();
- if(!_decStarted&&done>=_gateQ.length&&wantDone>=want.length)startDecodeAll();
- if(!_prepStarted&&decReady()&&sfxReady()&&typeof startPrep==='function')startPrep();
- if(_prepStarted&&prepReady()&&!_verifyStarted&&typeof startVerify==='function')startVerify();
- const pct=LOADQ.length?Math.min(100,Math.round((done/Math.max(1,_gateQ.length))*34+(sfxDone/SFXQ.length)*6+(want.length?wantDone/want.length:1)*12+(_decTotal?_decDone/_decTotal:0)*22+(_prepTotal?_prepDone/_prepTotal:0)*16+(_verifyTotal?_verifyDone/_verifyTotal:0)*10)):100; // v170 phases download images/audio, resident decode, decode-verify ALL sheets, prepare, verify
- const phase=pct>=100?'':done<_gateQ.length?'DOWNLOADING':sfxDone<SFXQ.length?'LOADING AUDIO':wantDone<want.length?'DECODING':!decReady()?'DECODING ALL SHEETS':!prepReady()?'PRE-RENDERING':'VERIFYING'; // v182 honest phase label
- el.textContent=pct>=100?'':(phase+' '+pct+'%');el.style.display=pct>=100?'none':'block';
+ const crit=critList();
+ const critDone=crit.filter(i=>i._dl&&i._ready).length;
+ const pct=crit.length?Math.min(100,Math.round(critDone/crit.length*100)):0;
+ window.__critDone=critDone;window.__critTotal=crit.length;
+ if(pct>=100)pumpSfx();
+ el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block';
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
   const ready=gateReady();
-  const anyway=Date.now()-pageLoadAt>600000; // v181 PLAY ANYWAY only after 10min dead connection: L1 must finish loading first (120s fired mid-load on phone)
+  const anyway=Date.now()-pageLoadAt>60000;
   if(b){b.disabled=!ready&&!anyway;b.style.opacity=(ready||anyway)?'1':'.55';
    b.textContent=ready?'▶ PLAY':anyway?('▶ PLAY ANYWAY '+pct+'%'):('LOADING '+pct+'%')}}}
 setInterval(pumpLoads,500);
@@ -4287,7 +4284,7 @@ function goFullscreen(){try{const el=document.documentElement;
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
  }catch(e){}}
 document.getElementById('play').onclick=()=>{ // v135 Play can never stick: start the game FIRST, extras best-effort
- if(!gateReady()&&Date.now()-pageLoadAt<=600000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
+ if(!gateReady()&&Date.now()-pageLoadAt<=60000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}
  playAt=Date.now();
