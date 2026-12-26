@@ -1398,7 +1398,7 @@ function makeMonster(i,type,lv,t){
  const hp=Math.round(T.hp*95*(1+1.1*(1-Math.exp(-(lv-1)/12)))*rampMul*1.5); // v219 giants even harder, longer lifespan (1.5x life, not too hard)
  // Giant heights in metres at EVERY level: brute 32m, roarer 31m,
  // charger 29m, leaper/spitter 28m, stalker 26m -- all giants, always.
- const h=T.h*1.31; // v161 giants bigger 34-42m (was 26-32), speed unchanged/fast
+ const h=T.h*1.65; // v220 huge giant bigger 43-53m (was 34-42), speed unchanged/fast
  const sizeMul=1; // impact/collision scaling at full giant size
  const range=type==='spitter'?30:type==='brute'?22:type==='roarer'?23:type==='leaper'?21:type==='stalker'?20:19; // v161 scaled with giant size // bot firing range; melee strike only inside 7.5m
  return{type,T,species,speciesName,x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,h,sizeMul,range,giant:true,leapH:16,hp,max:hp,state:'alive',
@@ -1545,10 +1545,10 @@ function powerDownFighters(t){let i=0; // v114 AFTER KILLING THE GIANT THEY ALL 
   m.hitAnimT=-9;m.deathImpact=false;m.kneeImpact=false;m.forceX=0;m.forceY=0;i++;
   spawnImpact(m.x,m.y,.7,t,'255,170,90')} // cascade death burst per bot
  if(i){PROJECTILES=[];GIANT_TRACERS=[];Snd.monsterDeathRoar(.8)}} // stray shots die with them
-function updateFighterSpawner(t){ // v218 2 droid bots first, giant gate opens when both dead
+function updateFighterSpawner(t){ // v220 2 flying drones + 2 crawlers first, giant gate opens when all 4 dead
  const left=MONS.filter(m=>m.fighter&&m.state==='alive').length;
- window.__fighterBots=left;window.__otherBots=left;window.__fighterSpawned=2;window.__nextFighterAt=0;
- window.__giantGateOpen=left<=0;window.__giantProtected=false;window.__fighterCap=2;window.__fighterClasses=MONS.filter(m=>m.fighter).map(m=>m.botKind);return}
+ window.__fighterBots=left;window.__otherBots=left;window.__fighterSpawned=4;window.__nextFighterAt=0;
+ window.__giantGateOpen=left<=0;window.__giantProtected=false;window.__fighterCap=4;window.__fighterClasses=MONS.filter(m=>m.fighter).map(m=>m.botKind);return}
 
 // ===== v155 CRAWLER WAVE -> BOSS ROUND STRUCTURE (Jawanza 2026-12-23) =====
 // Phase 1: a bunch of quadruped crawler bots run/crawl at you; kill them
@@ -1558,12 +1558,12 @@ let PHASE='crawlers',CRAWL_TOTAL=0,CRAWL_QUEUE=0,CRAWL_SEQ=0,bossIntroT=-9;
 const CRAWLER_SPECIES=['longarm','spider','blackquad','greylong','whitebeast','blackbeast'];
 function crawlerCount(lv){return Math.min(20,6+(lv-1)*2)} // L1 6, +2/level, cap 20
 function rampMulOf(lv){return lv<=1?.32:lv===2?.55:lv===3?.75:lv===4?.9:lv<=7?1:Math.min(1.5,1.08+(lv-8)*.08+(lv>10?(lv-10)*-.02:0))} // v151 curve
-function makeCrawler(i,lv,t){
- const botKind=['flyer','spider','crab','roller'][(i+(lv-1)*2)%4]; // v218 fighter bots are the 4 real-video droids, pair rotates each level
+function makeCrawler(i,lv,t,kind){
+ const botKind=kind||['flyer','spider','crab','roller'][(i+(lv-1)*2)%4]; // v220 explicit kind: 2 flyers + 2 ground crawlers (ground droid videos until real crawler videos land)
  const sp=botKind;
  const variantIdx=(i+lv)%5;const crawlVar=(i+lv)%3;
- const ang=-P.yaw+(i?0.55:-0.55)+(Math.random()-.5)*.3,dist=48+i*9+Math.random()*5; // v218 bots spawn far, not close up, then run/fly up to you
- const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*2); // v219 droids harder to kill, double life (not too hard)
+ const ang=-P.yaw+[-0.85,-0.3,0.3,0.85][i%4]+(Math.random()-.5)*.25,dist=48+(i%4)*7+Math.random()*5; // v220 4 bots spawn far spread out, not close up, then run/fly up to you
+ const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*3); // v220 drones even harder, triple life (1.5x v219)
  return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID'}[botKind],
   T:{name:'CRAWLER',armor:1.05,dmg:.8,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
   x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,
@@ -1718,10 +1718,11 @@ function drawPhaseBar(t){ // icons/numbers only, no words
  ctx.restore()}
 
 function spawnLevel(lv,t){const mix=mixOf(lv);
- // v218 kill 2 droid fighter bots first, then the one giant per level
- PHASE='bots';CRAWL_TOTAL=2;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
- for(let i=0;i<2;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0));
- MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=2;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=2;window.__fighterBots=2;window.__fighterSpawned=2;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=2;window.__crawlerTotal=2;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
+ // v220 kill 2 flying drones + 2 crawlers first, then one huge giant per level
+ PHASE='bots';CRAWL_TOTAL=4;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
+ const _ground=['spider','crab','roller'];const _kinds=['flyer','flyer',_ground[(lv-1)%3],_ground[lv%3]]; // v220 ground pair rotates spider/crab/roller until real crawler videos
+ for(let i=0;i<4;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0,_kinds[i]));
+ MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
 function aliveMonsters(){return MONS.filter(m=>m.state==='alive')}
@@ -1813,7 +1814,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  const ltReady=MONSTER_LEAPTURN&&MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(MONSTER_WALK&&MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=Math.min(Math.max(4,ground.y-top.y),H*.88),objW=objH*({giant:.84,alien:.74,infected:.68,robot:.80,trooper:.72}[m.species]||.72); // v218 close to face but capped so full body stays formed on screen
+ const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({giant:.84,alien:.74,infected:.68,robot:.80,trooper:.72}[m.species]||.72); // v220 huge giant cap .94, full body still formed on screen
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
