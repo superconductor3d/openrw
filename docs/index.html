@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/anim206-giant-giant.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/anim207-giant-giant.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-v204.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
@@ -256,7 +256,7 @@ function wantResident(i){const u=i._url;
  if((u.includes('crawler-')||u.includes('droid-'))&&(u.includes('-tween-')||u.includes('-tween2-')))return false; // v180 tween ladders decode-on-demand
  if(u.includes('/gun-'))return /gun-(straight-v4|running-v4|fire-straight-v4|reload-v4|strafe-v4|slide-v1)-4k\.webp$/.test(u); // core gun bases only
  if(i._crit)return true;
- if(i._prio===10&&u.includes('anim206-'))return true; // v200 only new animation sheets resident
+ if(i._prio===10&&u.includes('anim207-'))return true; // v200 only new animation sheets resident
  if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
  return false}
 function syncResident(){
@@ -298,8 +298,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 function prioritizeLoads(lv){try{
  const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
  const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
- const mainOf=sp=>['anim206-']; // v205 ALL monster sheets critical: Play waits, monsters never invisible
- const restOf=sp=>['anim206-'];
+ const mainOf=sp=>['anim207-']; // v205 ALL monster sheets critical: Play waits, monsters never invisible
+ const restOf=sp=>['anim207-'];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
@@ -312,7 +312,7 @@ function prioritizeLoads(lv){try{
   else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-')
     ||u.includes('drone360')||u.includes('fxwrap-')
     ||u.includes('fx-laser')||u.includes('fx360-')||u.includes('ground-photo')
-    ||u.includes('/gun-')||u.includes('anim206-'))pr=10;
+    ||u.includes('/gun-')||u.includes('anim207-'))pr=10;
   else if(u===nextBgUrl||(!_variant&&mainOf(nextSpecies).some(c=>u.includes(c))))pr=20;
   const _lk=typeof bgOf==='function'?bgOf(lv).kind:'';if(u.includes('deck-station')&&_lk!=='station'&&_lk!=='space'){pr=50;crit=false}if(u.includes('icewater')&&_lk!=='ice'){pr=50;crit=false} // v161 2048 landscape resident only on its worlds
   i._prio=pr;i._crit=crit;i._want=wantResident(i);
@@ -555,7 +555,7 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
 // v200 ONLY NEW GENERATIONS: 15 creatures x 64-frame layered-2D timeline sheets
 // rows: front/front-quarter/side/back-quarter/back run, lunge-attack, cast-flinch, death; cols: 8 timed phases
-const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim206-'+_k+'.webp',_k==='giant-giant'?0:1);
+const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim207-'+_k+'.webp',_k==='giant-giant'?0:1);
 const GIANT360=ANIM200['giant-giant'],ALIEN360=ANIM200['giant-alien'],ROBOT360=ANIM200['giant-robot'],INFECTED360=ANIM200['giant-infected'],TROOPER360=ANIM200['giant-trooper'];
 const MONSTER_IMG=GIANT360,MONSTER_LEAP=GIANT360,MONSTER_WALK=GIANT360,MONSTER_WALK25=GIANT360,MONSTER_LEAPTURN=GIANT360,MONSTER_DEATH=GIANT360,MONSTER_HIT=GIANT360,MONSTER_MOVE2=GIANT360,MONSTER_FACING=GIANT360,MONSTER_UNDER=GIANT360;
 const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TROOPER360;
@@ -653,9 +653,9 @@ const CRAWLER_IMG={},CRAWLER_TWEEN={},CRAWLER_TWEEN2={};for(const _cn of['longar
 const DROID_IMG={},DROID_VAR={},DROID_TWEEN={},DROID_TWEEN2={};
 for(const _dn of['flyer','spider','crab','roller'])DROID_IMG[_dn]=ANIM200['droid-'+_dn];
 const FACE_IMG={},FACE_TWEEN={}; // v198 exact-monster faces: 15 monsters x16 frames + tween sheet =64 effective, 1280px faster decode
-for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast']){FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v206.webp',2);FACE_TWEEN['crawler-'+_cn]=FACE_IMG['crawler-'+_cn]}
-for(const _dn of['flyer','spider','crab','roller']){FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v206.webp',2);FACE_TWEEN['droid-'+_dn]=FACE_IMG['droid-'+_dn]}
-for(const _gs of['giant','alien','robot','infected','trooper']){FACE_IMG['giant-'+_gs]=lazyImg('assets/face-giant-'+_gs+'-v206.webp',2);FACE_TWEEN['giant-'+_gs]=FACE_IMG['giant-'+_gs]}
+for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast']){FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v207.webp',2);FACE_TWEEN['crawler-'+_cn]=FACE_IMG['crawler-'+_cn]}
+for(const _dn of['flyer','spider','crab','roller']){FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v207.webp',2);FACE_TWEEN['droid-'+_dn]=FACE_IMG['droid-'+_dn]}
+for(const _gs of['giant','alien','robot','infected','trooper']){FACE_IMG['giant-'+_gs]=lazyImg('assets/face-giant-'+_gs+'-v207.webp',2);FACE_TWEEN['giant-'+_gs]=FACE_IMG['giant-'+_gs]}
 function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline phases, 360
  const vd=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
  const row=Math.round((((vd*180/Math.PI)%360)+360)%360/36)%10;
@@ -680,7 +680,7 @@ function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth 
  if(!best)return;const lim=best.giant?20:8;if(bd>lim)return;
  const key=best.bossForm==='giantcrawler'?'crawler-'+(best.crawlSpecies||'longarm'):best.bossForm==='giantdroid'?'droid-spider':best.bossForm==='giantcrab'?'droid-crab':(best.botKind&&best.botKind!=='crawler')?'droid-'+best.botKind:best.crawler?'crawler-'+best.species:'giant-'+(best.species||'giant'); // v198 face = exact monster fighting, incl boss form/species
  const img=FACE_IMG[key];if(!img)return;ensureVariant(img);if(!imgReady(img))return;const tw=FACE_TWEEN[key];if(tw)ensureVariant(tw);
- const close=1-bd/lim,alpha=Math.min(.92,close*1.6),size=Math.min(W,H)*(.45+.55*close);
+ const close=1-bd/lim,alpha=Math.min(1,.35+close*1.3),size=Math.min(W,H)*(.55+.65*close);
  const fp=(t*16)%32,fr=Math.floor(fp),fx=fp-fr,cw=img.naturalWidth/4; // v198 32-step ladder main/tween alternating
  const seqIm=k=>(k%2&&tw&&imgReady(tw))?tw:img,seqFr=k=>Math.floor(k/2)%16;
  const px=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)):0)*size*.03;
@@ -1586,7 +1586,7 @@ function updateCrawler(t,dt,m){
  const lunging=t-m.lungeT<.62;
  if(flinching){m.anim='flinch';m.moving=0;m.spd=damp(m.spd||0,0,7,dt);m.curSpeed=m.spd;return}
  if(lunging){m.anim='lunge';const k=(t-m.lungeT)/.62;
-  const sp2=9*Math.sin(Math.min(1,k)*Math.PI);m.curSpeed=sp2;m.moving=1; // v161 lunge slower 13->9
+  const sp2=14*Math.sin(Math.min(1,k)*Math.PI);m.curSpeed=sp2;m.moving=1; // v161 lunge slower 13->9
   m.x+=Math.cos(m.faceAng)*sp2*dt;m.y+=Math.sin(m.faceAng)*sp2*dt;resolveMonsterCollision(m);
   m.walkPhase+=sp2*dt/1.15;
   if(!m.lungeHit&&k>.45){m.lungeHit=true;
@@ -1600,13 +1600,13 @@ function updateCrawler(t,dt,m){
   const weave2=Math.sin(t*2.1+m.seed*6)*.22;
   let vx=dx/Math.max(.01,d)-dy/Math.max(.01,d)*side*weave2;
   let vy=dy/Math.max(.01,d)+dx/Math.max(.01,d)*side*weave2;
-  const vl2=Math.hypot(vx,vy)||1;const fsp=d>14?9.6:8.0; // v180 purposeful charge at player
+  const vl2=Math.hypot(vx,vy)||1;const fsp=d>14?12.5:10.5; // v180 purposeful charge at player
   m.x+=vx/vl2*fsp*dt;m.y+=vy/vl2*fsp*dt;m.faceTarget=Math.atan2(vy,vx);m.curSpeed=fsp;
   const prev2=m.walkPhase;m.walkPhase+=fsp*dt/2.4;
   if(t>=m.plasmaNext&&d<46&&d>7){m.plasmaNext=t+2.6+Math.random()*1.8;m.anim='lunge';
    PROJECTILES.push({fx:m.x,fy:m.y,fz:m.z+m.h*.55,tx:P.x+(P.vx||0)*.35,ty:P.y+(P.vy||0)*.35,t0:t,dur:Math.max(.55,d/23),src:m,done:false,colRGB:'255,80,240',dmgMul:.72});
    Snd.projectileLaunch()}
-  if(d<15&&t>=m.atkT){m.diveT=t;m.atkT=t+3.4+Math.random()*1.6;m.flyZ=Math.max(2.6,m.flyZ-3.4);
+  if(d<15&&t>=m.atkT){m.diveT=t;m.atkT=t+3.4+Math.random()*1.6;m.flyZ=Math.max(1.8,m.flyZ-4.6);
    setTimeout(()=>{if(m.state==='alive')m.flyZ=6.5+Math.random()*4.5},900)}
   return}
  if(d<7.6&&t>=m.atkT){m.lungeT=t;m.lungeHit=false;m.hitSide*=-1; // v180 lunge from farther
@@ -1614,7 +1614,7 @@ function updateCrawler(t,dt,m){
  // run on all fours: sprint far, crawl-stalk near, erratic strafe weave
  const sprint=d>8.5; // v180 fighter bots run towards user most of the approach
  m.anim=d<3.4?'idle':sprint?'sprint':(Math.abs(m.turnVel||0)>1.5?'strafe':'crawl'); // v180 turn state
- const top=(sprint?7.4:4.8)*(1+Math.min(.45,(LEVEL-1)*.03))*(m.hp/m.max<.35?1.18:1); // v161 crawlers slower: sprint 7.6->4.9, crawl 4.6->3.0 (player+giant stay fast)
+ const top=(sprint?9.4:6.2)*(1+Math.min(.45,(LEVEL-1)*.03))*(m.hp/m.max<.35?1.18:1); // v161 crawlers slower: sprint 7.6->4.9, crawl 4.6->3.0 (player+giant stay fast)
  const weave=Math.sin(t*2.3+m.seed*5)*.18; // v180 direct charge, slight weave only
  m.strafeAmt=weave;
  let vx=dx/Math.max(.01,d)-dy/Math.max(.01,d)*weave;
