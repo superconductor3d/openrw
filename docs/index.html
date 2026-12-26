@@ -696,20 +696,21 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(v.paused&&m.state!=='dead'){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
  const dur=v.duration||3,ph=((v.currentTime%dur)+dur)%dur/dur;
  const D=objH; // v211 stable: no baked-approach blow-up, never in your face
- const ts=Math.max(48,Math.min(m.giant?384:224,Math.round(D)));
+ const ts=Math.max(48,Math.min(m.giant?480:224,Math.round(D)));
  if(_vidTmp.width!==ts||_vidTmp.height!==ts*2){_vidTmp.width=ts;_vidTmp.height=ts*2}
  const tc=_vidTmp.getContext('2d');tc.clearRect(0,0,ts,ts);
  tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,960,0,0,ts,ts*2);
  const _id=tc.getImageData(0,0,ts,ts),_px=_id.data;
  const _al=tc.getImageData(0,ts,ts,ts).data;
- for(let i=0;i<_px.length;i+=4){const a=Math.min(255,Math.max(0,(_al[i]-14)*1.8)); // v214 solid alpha, body never fades/vanishes
+ for(let i=0;i<_px.length;i+=4){const a=Math.min(255,Math.max(0,(_al[i]-22)*2.3)); // v214 solid alpha, body never fades/vanishes
   _px[i+3]=a;
-  if(a>8){const _br=m.species==='robot'?1.25:2.1,_bo=m.species==='robot'?8:22;_px[i]=Math.min(255,_px[i]*_br+_bo);_px[i+1]=Math.min(255,_px[i+1]*_br+_bo);_px[i+2]=Math.min(255,_px[i+2]*_br+_bo+4)}} // v212 robot daylight
+  if(a>8){const _br=m.species==='robot'?1.12:1.55,_bo=m.species==='robot'?4:10;for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}} // v216 realistic clear contrast, no blown brightening
  tc.putImageData(_id,0,0);
  const dying=m.state==='dying'?Math.min(1,(t-m.deadT)/(m.giant?3.6:1.15)):0;
  const lunge=m.anim==='lunge'?Math.sin(Math.min(1,(t-(m.lungeT||t))/.62)*Math.PI):0;
- ctx.save();ctx.translate(0,dying*objH*.16);ctx.rotate(dying*.85);
- ctx.scale(1,1-dying*.22);ctx.globalAlpha=Math.min(1,alpha);
+ const _crouch=m.leap==='warn'?Math.min(1,(t-m.leapT)/.55)*.07:m.leap==='land'?Math.max(0,1-(t-m.landT)/.45)*.10:0;const _lean=m.leap==='air'?.06:m.moving?Math.max(-.05,Math.min(.05,(m.strafeAmt||0)*.05)):0; // v216 weight crouch/compress/lean, feet pinned
+ ctx.save();ctx.translate(0,dying*objH*.16);ctx.rotate(dying*.85+_lean);
+ ctx.scale(1+_crouch*.5,1-dying*.22-_crouch);ctx.globalAlpha=Math.min(1,alpha);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(_vidTmp,0,0,ts,ts,-D/2,-D,D,D);ctx.restore(); // v211 feet pinned to ground anchor
  ctx.globalAlpha=alpha;return true}
@@ -2201,8 +2202,8 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
  else if(m.leap==='warn'){m.moving=0;
   if(t-m.leapT>=.55){m.leap='air';m.leapT=t;m.fx=m.x;m.fy=m.y;Snd.leapWhoosh();Snd.roar(.9)}}
  else if(m.leap==='air'){m.moving=0; // JUMP FAST, walk slow (leaper jumps oftener)
-  const k=Math.min(1,(t-m.leapT)/1.2),e=k*k*(3-2*k); // v215 fast high leap, lands back 25m ground
-  m.x=m.fx+(m.tx-m.fx)*e;m.y=m.fy+(m.ty-m.fy)*e;m.z=Math.sin(k*Math.PI)*(m.leapH||14); // every giant leaps 14m
+  const k=Math.min(1,(t-m.leapT)/1.2),e=k; // v216 realistic parabolic physics // v215 fast high leap, lands back 25m ground
+  m.x=m.fx+(m.tx-m.fx)*e;m.y=m.fy+(m.ty-m.fy)*e;m.z=4*k*(1-k)*(m.leapH||16); // every giant leaps 14m
   if(k>=1){m.leap='land';m.landT=t;m.z=0;m.shakeT=t;m.moving=0;
    for(let i=0;i<95;i++){const a=Math.random()*6.283,sp=3+Math.random()*11;
     m.dust.push({x:m.x,y:m.y,z:.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:1.5+Math.random()*5,t,life:1+Math.random()*1.1,r:.6+Math.random()*1.3})}
