@@ -199,7 +199,7 @@ function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
  // 142deg horizontal is right in landscape but absurd in portrait (162deg
  // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
  const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
-function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.25,devicePixelRatio||1);
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.15,devicePixelRatio||1); // v198 faster
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
@@ -721,21 +721,24 @@ const DROID_IMG={},DROID_VAR={},DROID_TWEEN={},DROID_TWEEN2={};
 for(const _dn of['flyer','spider','crab','roller']){DROID_IMG[_dn]=lazyImg('assets/droid-'+_dn+'-v4-clear.webp',1); // v180 clearer droids
  DROID_TWEEN[_dn]=lazyImg('assets/droid-'+_dn+'-v4-tween.webp',1);DROID_TWEEN2[_dn]=lazyImg('assets/droid-'+_dn+'-v4-tween2.webp',1); // v180 droid tween ladder 64->256
  DROID_VAR[_dn]=[1,2,3,4].map(v=>lazyImg('assets/droid-'+_dn+'-var'+v+'-v4.webp',1))} // v161 tons of variants: crimson/desert/arctic/damaged
-const FACE_IMG={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v4.webp',2); // v188 2048px faces
-for(const _dn of['flyer','spider','crab','roller'])FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v4.webp',2);
-FACE_IMG.giant=lazyImg('assets/face-giant-v4.webp',2); // v188 close-up faces 2048px (was 4096, 67MB decoded each)
+const FACE_IMG={},FACE_TWEEN={}; // v198 exact-monster faces: 15 monsters x16 frames + tween sheet =64 effective, 1280px faster decode
+for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast']){FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v198.webp',2);FACE_TWEEN['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v198-tween.webp',2)}
+for(const _dn of['flyer','spider','crab','roller']){FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v198.webp',2);FACE_TWEEN['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v198-tween.webp',2)}
+for(const _gs of['giant','alien','robot','infected','trooper']){FACE_IMG['giant-'+_gs]=lazyImg('assets/face-giant-'+_gs+'-v198.webp',2);FACE_TWEEN['giant-'+_gs]=lazyImg('assets/face-giant-'+_gs+'-v198-tween.webp',2)}
 function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth fade by distance
  let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
  if(!best)return;const lim=best.giant?20:8;if(bd>lim)return;
- const key=(best.botKind&&FACE_IMG['droid-'+best.botKind])?'droid-'+best.botKind:(best.crawler?'crawler-'+best.species:'giant');
- const img=FACE_IMG[key]||FACE_IMG.giant;ensureVariant(img);if(!imgReady(img))return;
+ const key=best.bossForm==='giantcrawler'?'crawler-'+(best.crawlSpecies||'longarm'):best.bossForm==='giantdroid'?'droid-spider':best.bossForm==='giantcrab'?'droid-crab':(best.botKind&&best.botKind!=='crawler')?'droid-'+best.botKind:best.crawler?'crawler-'+best.species:'giant-'+(best.species||'giant'); // v198 face = exact monster fighting, incl boss form/species
+ const img=FACE_IMG[key];if(!img)return;ensureVariant(img);if(!imgReady(img))return;const tw=FACE_TWEEN[key];if(tw)ensureVariant(tw);
  const close=1-bd/lim,alpha=Math.min(.92,close*1.6),size=Math.min(W,H)*(.45+.55*close);
- const fp=(t*12)%16,fr=Math.floor(fp),fr2=(fr+1)%16,fx=fp-fr,cw=img.naturalWidth/4;
+ const fp=(t*16)%32,fr=Math.floor(fp),fx=fp-fr,cw=img.naturalWidth/4; // v198 32-step ladder main/tween alternating
+ const seqIm=k=>(k%2&&tw&&imgReady(tw))?tw:img,seqFr=k=>Math.floor(k/2)%16;
  const px=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)):0)*size*.03;
  const py=(typeof lookVY!=='undefined'?Math.max(-1,Math.min(1,lookVY)):0)*size*.02;
  ctx.save(); // v188 no per-frame filter (baked clarity)
- ctx.globalAlpha=alpha;ctx.drawImage(img,(fr2%4)*cw,Math.floor(fr2/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
- ctx.globalAlpha=alpha*(1-fx);ctx.drawImage(img,(fr%4)*cw,Math.floor(fr/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
+ const _n=(fr+1)%32,_i2=seqIm(_n),_f2=seqFr(_n),_i1=seqIm(fr),_f1=seqFr(fr);
+ ctx.globalAlpha=alpha;ctx.drawImage(_i2,(_f2%4)*cw,Math.floor(_f2/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
+ ctx.globalAlpha=alpha*(1-fx);ctx.drawImage(_i1,(_f1%4)*cw,Math.floor(_f1/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
  ctx.restore()}
 const CRAWLER_VAR={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])
  CRAWLER_VAR[_cn]=[1,2].map(v=>lazyImg('assets/crawler-'+_cn+'-var'+v+'-v4.webp',1)); // v161 obsidian/bone variants
@@ -3747,7 +3750,7 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:1.25,detail:1,prop:64,fx:1,real:1},{dpr:1.15,detail:.7,prop:54,fx:.6,real:.75},
+ tiers:[{dpr:1.15,detail:1,prop:58,fx:.85,real:.9},{dpr:1.05,detail:.7,prop:50,fx:.55,real:.7},
         {dpr:1,detail:.45,prop:44,fx:.3,real:.45},{dpr:.9,detail:.25,prop:34,fx:0,real:.2}],
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
