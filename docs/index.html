@@ -194,7 +194,7 @@ function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
  // 142deg horizontal is right in landscape but absurd in portrait (162deg
  // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
  const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
-function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.4,devicePixelRatio||1);
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.25,devicePixelRatio||1);
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
@@ -309,7 +309,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
-  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','panorama-spires','deck-station','icewater','syfy-intro','-v4-clear-'];
+  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','panorama-spires','deck-station','icewater','syfy-intro','-v4-clear'];
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
   if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
@@ -470,13 +470,13 @@ const ROCK_MTN=lazyImg('assets/rock-mountain-v1-4k.webp',1); // v172 realistic r
 // plain -> L2 city -> L3 outer space -> L4 domed city -> L5 dark capital
 // -> L6 ring station -> repeat. Ground colour matches each background.
 const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(168,108,52,.42)',haze:'176,168,148',accent:'rgba(255,190,110,.5)',pal:['#6e5136','#86643f','#a37c4c','#ffd9a0','#ffb35c']},
- {img:lazyImg('assets/bg-city-neon-v2-4k-r1.webp',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
+ {img:lazyImg('assets/bg-city-neon-v3-r1.webp',1),name:'NEON CITY',kind:'city',ground:'rgba(16,42,86,.84)',haze:'90,140,190',accent:'rgba(0,229,255,.75)',pal:['#12263f','#1b3a5e','#2a5a8c','#bffbff','#00e5ff']},
  {img:lazyImg('assets/bg-space-v1-r1.webp',1),name:'OUTER SPACE',kind:'space',ground:'rgba(4,8,30,.92)',haze:'70,110,190',accent:'rgba(110,190,255,.8)',pal:['#141c30','#202e4c','#33497a','#cfe8ff','#6ec3ff']},
- {img:lazyImg('assets/bg-city-domed-v2-4k-r1.webp',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
- {img:lazyImg('assets/bg-city-dark-v2-4k-r1.webp',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
- {img:lazyImg('assets/bg-goldcity-v2-4k-r1.webp',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
- {img:lazyImg('assets/bg-sunsetspire-v2-4k-r1.webp',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
- {img:lazyImg('assets/bg-canyoncity-v2-4k-r1.webp',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
+ {img:lazyImg('assets/bg-city-domed-v3-r1.webp',1),name:'DOMED CITY',kind:'city',ground:'rgba(88,118,142,.72)',haze:'170,195,215',accent:'rgba(190,235,255,.7)',pal:['#5d7488','#7d97ab','#a8c2d4','#ffffff','#bfe9ff']},
+ {img:lazyImg('assets/bg-city-dark-v3-r1.webp',1),name:'DARK CAPITAL',kind:'city',ground:'rgba(12,13,20,.88)',haze:'95,100,115',accent:'rgba(255,170,60,.65)',pal:['#171a22','#232833','#39414f','#ffd9a0','#ffaa3c']},
+ {img:lazyImg('assets/bg-goldcity-v3-r1.webp',1),name:'GOLD CITY',kind:'city',ground:'rgba(112,80,30,.76)',haze:'205,180,130',accent:'rgba(255,215,120,.75)',pal:['#6e5326','#8f6d33','#bb9248','#fff3c4','#ffd76e']},
+ {img:lazyImg('assets/bg-sunsetspire-v3-r1.webp',1),name:'SUNSET SPIRES',kind:'spire',ground:'rgba(92,48,30,.78)',haze:'215,165,105',accent:'rgba(255,160,90,.7)',pal:['#4e3428','#6b4634','#8f5f45','#ffe2b8','#ff9a5c']},
+ {img:lazyImg('assets/bg-canyoncity-v3-r1.webp',1),name:'CANYON CITY',kind:'canyon',ground:'rgba(110,62,38,.80)',haze:'200,150,120',accent:'rgba(255,190,130,.6)',pal:['#6b3d28','#875434','#a96f47','#ffe0bb','#ffb37a']},
  {img:lazyImg('assets/bg-station-ring-v2-r1.webp',1),name:'RING STATION',kind:'station',ground:'rgba(14,28,58,.86)',haze:'110,150,205',accent:'rgba(120,210,255,.8)',pal:['#1a2a44','#283e63','#3d5c8f','#d8f2ff','#78d2ff']},
  {img:lazyImg('assets/bg-discstation-v2-r1.webp',1),name:'DISC STATION',kind:'station',ground:'rgba(70,92,116,.74)',haze:'175,200,225',accent:'rgba(200,240,255,.75)',pal:['#46586c','#5f768e','#86a3ba','#ffffff','#c8f0ff']},
  {img:lazyImg('assets/bg-station-ringcity-v2-r1.webp',1),name:'RING CITY STATION',kind:'station',ground:'rgba(30,48,72,.80)',haze:'120,165,210',accent:'rgba(140,220,255,.8)',pal:['#1c2c42','#2c425e','#44648a','#e2f4ff','#8cdcff']},
@@ -486,16 +486,16 @@ const BGS=[{img:PANO,name:'ALIEN PLAIN',spires:true,kind:'plain',ground:'rgba(16
  // processed to 2560x720 mirror-tiled panoramas (seamless 360 wrap, credit
  // bars cropped; the watermarked data-tree reference was NOT shipped --
  // that world is a local composite inspired by it, no watermark/figures).
- {img:lazyImg('assets/bg-emeraldmoon-v2-4k-r1.webp',1),name:'EMERALD MOON JUNGLE',kind:'jungle',ground:'rgba(24,64,34,.82)',haze:'120,190,160',accent:'rgba(90,255,190,.7)',pal:['#14301e','#1e4a2a','#2e6b3a','#c8ffd9','#5cffb0']},
- {img:lazyImg('assets/bg-riverspire-v2-4k-r1.webp',1),name:'RIVER SPIRE VALLEY',kind:'jungle',ground:'rgba(28,72,40,.82)',haze:'140,200,180',accent:'rgba(120,255,210,.7)',pal:['#16341f','#21512e','#337544','#d2ffe0','#6fffc0']},
- {img:lazyImg('assets/bg-threemoonlake-v2-4k-r1.webp',1),name:'THREE MOON LAKE',kind:'jungle',night:true,ground:'rgba(16,44,52,.86)',haze:'110,160,180',accent:'rgba(150,230,255,.75)',pal:['#10242e','#183a44','#24525e','#d8f4ff','#7fe0ff']},
- {img:lazyImg('assets/bg-vineruin-v2-4k-r1.webp',1),name:'VINE RUIN CITY',kind:'city',ground:'rgba(40,72,44,.82)',haze:'170,200,190',accent:'rgba(170,255,200,.65)',pal:['#24382a','#33513a','#4a7050','#e2ffe8','#8fffc0']},
- {img:lazyImg('assets/bg-bridgetower-v2-4k-r1.webp',1),name:'BRIDGE TOWER JUNGLE',kind:'city',ground:'rgba(34,58,48,.84)',haze:'150,180,190',accent:'rgba(160,230,255,.65)',pal:['#1c2e2a','#2a443c','#3e6054','#dcfff2','#7fe8d0']},
- {img:lazyImg('assets/bg-canopydome-v2-4k-r1.webp',1),name:'CANOPY DOME CITY',kind:'city',ground:'rgba(52,74,34,.82)',haze:'210,190,140',accent:'rgba(255,210,120,.75)',pal:['#2e3a1c','#44542a','#5f753c','#fff2cc','#ffd76e']},
- {img:lazyImg('assets/bg-pillarmist-v2-4k-r1.webp',1),name:'PILLAR MOUNTAIN MIST',kind:'jungle',ground:'rgba(36,64,44,.84)',haze:'180,200,190',accent:'rgba(200,255,220,.6)',pal:['#20342a','#2e4c3a','#426850','#e4fff0','#9fffc8']},
- {img:lazyImg('assets/bg-datatree-v2-4k-r1.webp',1),name:'DATA TREE FOREST',kind:'jungle',ground:'rgba(10,48,26,.86)',haze:'90,200,130',accent:'rgba(60,255,140,.8)',pal:['#0c2a16','#14401f','#1f5c2e','#ccffd9','#3cff8c']},
- {img:lazyImg('assets/bg-disccanopy-v2-4k-r1.webp',1),name:'DISC CANOPY CITY',kind:'city',ground:'rgba(44,70,52,.82)',haze:'190,205,190',accent:'rgba(255,230,170,.7)',pal:['#26382e','#38503f','#52755a','#f2ffe4','#c8ffb0']},
- {img:lazyImg('assets/bg-midnightswamp-v2-4k-r1.webp',1),name:'MIDNIGHT PLANET SWAMP',kind:'jungle',night:true,ground:'rgba(8,36,40,.88)',haze:'70,170,180',accent:'rgba(90,255,230,.8)',pal:['#08222a','#0e363e','#17525a','#d2fff6','#4fffe0']},
+ {img:lazyImg('assets/bg-emeraldmoon-v3-r1.webp',1),name:'EMERALD MOON JUNGLE',kind:'jungle',ground:'rgba(24,64,34,.82)',haze:'120,190,160',accent:'rgba(90,255,190,.7)',pal:['#14301e','#1e4a2a','#2e6b3a','#c8ffd9','#5cffb0']},
+ {img:lazyImg('assets/bg-riverspire-v3-r1.webp',1),name:'RIVER SPIRE VALLEY',kind:'jungle',ground:'rgba(28,72,40,.82)',haze:'140,200,180',accent:'rgba(120,255,210,.7)',pal:['#16341f','#21512e','#337544','#d2ffe0','#6fffc0']},
+ {img:lazyImg('assets/bg-threemoonlake-v3-r1.webp',1),name:'THREE MOON LAKE',kind:'jungle',night:true,ground:'rgba(16,44,52,.86)',haze:'110,160,180',accent:'rgba(150,230,255,.75)',pal:['#10242e','#183a44','#24525e','#d8f4ff','#7fe0ff']},
+ {img:lazyImg('assets/bg-vineruin-v3-r1.webp',1),name:'VINE RUIN CITY',kind:'city',ground:'rgba(40,72,44,.82)',haze:'170,200,190',accent:'rgba(170,255,200,.65)',pal:['#24382a','#33513a','#4a7050','#e2ffe8','#8fffc0']},
+ {img:lazyImg('assets/bg-bridgetower-v3-r1.webp',1),name:'BRIDGE TOWER JUNGLE',kind:'city',ground:'rgba(34,58,48,.84)',haze:'150,180,190',accent:'rgba(160,230,255,.65)',pal:['#1c2e2a','#2a443c','#3e6054','#dcfff2','#7fe8d0']},
+ {img:lazyImg('assets/bg-canopydome-v3-r1.webp',1),name:'CANOPY DOME CITY',kind:'city',ground:'rgba(52,74,34,.82)',haze:'210,190,140',accent:'rgba(255,210,120,.75)',pal:['#2e3a1c','#44542a','#5f753c','#fff2cc','#ffd76e']},
+ {img:lazyImg('assets/bg-pillarmist-v3-r1.webp',1),name:'PILLAR MOUNTAIN MIST',kind:'jungle',ground:'rgba(36,64,44,.84)',haze:'180,200,190',accent:'rgba(200,255,220,.6)',pal:['#20342a','#2e4c3a','#426850','#e4fff0','#9fffc8']},
+ {img:lazyImg('assets/bg-datatree-v3-r1.webp',1),name:'DATA TREE FOREST',kind:'jungle',ground:'rgba(10,48,26,.86)',haze:'90,200,130',accent:'rgba(60,255,140,.8)',pal:['#0c2a16','#14401f','#1f5c2e','#ccffd9','#3cff8c']},
+ {img:lazyImg('assets/bg-disccanopy-v3-r1.webp',1),name:'DISC CANOPY CITY',kind:'city',ground:'rgba(44,70,52,.82)',haze:'190,205,190',accent:'rgba(255,230,170,.7)',pal:['#26382e','#38503f','#52755a','#f2ffe4','#c8ffb0']},
+ {img:lazyImg('assets/bg-midnightswamp-v3-r1.webp',1),name:'MIDNIGHT PLANET SWAMP',kind:'jungle',night:true,ground:'rgba(8,36,40,.88)',haze:'70,170,180',accent:'rgba(90,255,230,.8)',pal:['#08222a','#0e363e','#17525a','#d2fff6','#4fffe0']},
  // v144 THREE ICE WORLDS from Jawanza's ice references, same mirror-tiled
  // panorama process. The glacier-disc reference had a Dreamstime watermark:
  // NOT shipped and watermark NOT erased -- that world is a local composite
@@ -706,16 +706,16 @@ const GIANT_RUN={},GIANT_CAST={};
 // flinch x4, idle/head-track x4, death x8.
 const CRAWLER_IMG={},CRAWLER_TWEEN={},CRAWLER_TWEEN2={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast']){
  CRAWLER_IMG[_cn]=lazyImg('assets/crawler-'+_cn+'-v4-clear.webp',1); // v188 1536px q82 speed sheets, same art/frames
- CRAWLER_TWEEN[_cn]=lazyImg('assets/crawler-'+_cn+'-v3-tween-4k.webp',1);
- CRAWLER_TWEEN2[_cn]=lazyImg('assets/crawler-'+_cn+'-v3-tween2-4k.webp',1)} // v180 quarter in-betweens: 64->256 effective frames/species
+ CRAWLER_TWEEN[_cn]=lazyImg('assets/crawler-'+_cn+'-v4-tween.webp',1);
+ CRAWLER_TWEEN2[_cn]=lazyImg('assets/crawler-'+_cn+'-v4-tween2.webp',1)} // v180 quarter in-betweens: 64->256 effective frames/species
 // v161 DROID BOTS from Jawanza refs (spider walker/crab/roller/vulture flyer, locally keyed/warped sheets 8x8x64)
 const DROID_IMG={},DROID_VAR={},DROID_TWEEN={},DROID_TWEEN2={};
-for(const _dn of['flyer','spider','crab','roller']){DROID_IMG[_dn]=lazyImg('assets/droid-'+_dn+'-v2-clear-4k.webp',1); // v180 clearer droids
- DROID_TWEEN[_dn]=lazyImg('assets/droid-'+_dn+'-v2-tween-4k.webp',1);DROID_TWEEN2[_dn]=lazyImg('assets/droid-'+_dn+'-v2-tween2-4k.webp',1); // v180 droid tween ladder 64->256
- DROID_VAR[_dn]=[1,2,3,4].map(v=>lazyImg('assets/droid-'+_dn+'-var'+v+'-4k.webp',1))} // v161 tons of variants: crimson/desert/arctic/damaged
-const FACE_IMG={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v3.webp',2); // v188 2048px faces
-for(const _dn of['flyer','spider','crab','roller'])FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v3.webp',2);
-FACE_IMG.giant=lazyImg('assets/face-giant-v3.webp',2); // v188 close-up faces 2048px (was 4096, 67MB decoded each)
+for(const _dn of['flyer','spider','crab','roller']){DROID_IMG[_dn]=lazyImg('assets/droid-'+_dn+'-v4-clear.webp',1); // v180 clearer droids
+ DROID_TWEEN[_dn]=lazyImg('assets/droid-'+_dn+'-v4-tween.webp',1);DROID_TWEEN2[_dn]=lazyImg('assets/droid-'+_dn+'-v4-tween2.webp',1); // v180 droid tween ladder 64->256
+ DROID_VAR[_dn]=[1,2,3,4].map(v=>lazyImg('assets/droid-'+_dn+'-var'+v+'-v4.webp',1))} // v161 tons of variants: crimson/desert/arctic/damaged
+const FACE_IMG={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v4.webp',2); // v188 2048px faces
+for(const _dn of['flyer','spider','crab','roller'])FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v4.webp',2);
+FACE_IMG.giant=lazyImg('assets/face-giant-v4.webp',2); // v188 close-up faces 2048px (was 4096, 67MB decoded each)
 function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth fade by distance
  let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
  if(!best)return;const lim=best.giant?20:8;if(bd>lim)return;
@@ -730,7 +730,7 @@ function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth 
  ctx.globalAlpha=alpha*(1-fx);ctx.drawImage(img,(fr%4)*cw,Math.floor(fr/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
  ctx.restore()}
 const CRAWLER_VAR={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])
- CRAWLER_VAR[_cn]=[1,2].map(v=>lazyImg('assets/crawler-'+_cn+'-var'+v+'-4k.webp',1)); // v161 obsidian/bone variants
+ CRAWLER_VAR[_cn]=[1,2].map(v=>lazyImg('assets/crawler-'+_cn+'-var'+v+'-v4.webp',1)); // v161 obsidian/bone variants
 for(const sp of['giant','alien','robot','infected','trooper']){
  GIANT_RUN[sp]=lazyImg('assets/giant-run-'+sp+'-v1-r1-4k.webp',1); // v132 sprint cycle, lean/blur/bob variants
  GIANT_CAST[sp]=lazyImg('assets/giant-cast-'+sp+'-v2-r1-4k.webp',1)} // v143 cell-border fade // v132 cast rows: slam/volley-laser/shockwave/shield/blink-roar
@@ -1691,6 +1691,19 @@ function updateCrawler(t,dt,m){
  const prev=m.walkPhase;
  m.walkPhase+=step/(sprint?1.65:1.25); // v180 faster run cycle // v161 bigger stride // stride rate matched to ground speed
  if(Math.floor(prev*2)!==Math.floor(m.walkPhase*2)&&d<22)Snd.crawlerStep(d)}
+function monsterAnim(t,m){ // v189 VoiceForge procedural code adapted (game-animation state machine + realistic-animation spring/breath; no skeletal pipeline there, generated here in-engine, zero extra sheets)
+ const seed=m.seed||0,ph=(m.walkPhase||0)*Math.PI*2;
+ const st=m.state==='dying'?'death':(m.anim||(m.act||m.shootWindup>0?'cast':m.moving?'run':'idle'));
+ const breath=Math.sin(t*2.1+seed*7)*.5+.5;
+ let sx=1+breath*.012,sy=1-breath*.010,tilt=Math.sin(t*1.7+seed*5)*.012,dy=0,lean=0;
+ if(st==='run'||st==='sprint'){const k=st==='sprint'?1:.7;sx+=Math.sin(ph)*.020*k;sy-=Math.sin(ph)*.016*k;tilt+=Math.sin(ph)*.022*k;lean=.030*k;dy=-Math.abs(Math.sin(ph))*.012*k}
+ else if(st==='strafe'){tilt+=.05*(m.strafeAmt||1);sx+=.015}
+ else if(st==='lunge'){const q=Math.min(1,Math.max(0,(t-(m.lungeT||t))/.62));const e=Math.sin(q*Math.PI);sx+=e*.10;sy-=e*.06;lean+=e*.08;dy-=e*.03}
+ else if(st==='flinch'){const q=Math.min(1,Math.max(0,(t-(m.flinchT||m.hitT||t))/.38));const e=Math.sin(q*Math.PI);sx-=e*.05;sy+=e*.04;tilt+=e*.06;dy+=e*.01}
+ else if(st==='cast'){const e=.5+.5*Math.sin(t*9+seed);sx+=e*.035;sy+=e*.028;tilt+=Math.sin(t*7+seed)*.02}
+ else if(st==='death'){const q=Math.min(1,Math.max(0,(t-(m.deadT||t))/1.4));sx+=q*.12;sy-=q*.22;tilt+=q*.10}
+ else{tilt+=Math.sin(t*.9+seed*9)*.020;dy+=Math.sin(t*1.4+seed)*.004}
+ return{sx:sx,sy:sy,tilt:tilt,dy:dy,lean:lean,state:st}}
 function drawCrawler(t,m){
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
  if(m.state==='dead'){m.rect=null;return}
@@ -1720,18 +1733,19 @@ function drawCrawler(t,m){
  const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
  let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/1.15-.7)/.3):1;
  if(t-m.bornT<.8)alpha*=Math.max(0,(t-m.bornT)/.8);
- const bob=m.moving?-Math.abs(Math.sin(m.walkPhase*Math.PI*2))*objH*.035:Math.sin(t*2.2+m.seed)*objH*.008;
- const roll=(m.strafeAmt||0)*.06+Math.sin(m.walkPhase*Math.PI*2)*.02*(m.moving?1:0);
+ const _pa=monsterAnim(t,m);
+ const bob=(m.moving?-Math.abs(Math.sin(m.walkPhase*Math.PI*2))*objH*.035:Math.sin(t*2.2+m.seed)*objH*.008)+_pa.dy*objH;
+ const roll=(m.strafeAmt||0)*.06+Math.sin(m.walkPhase*Math.PI*2)*.02*(m.moving?1:0)+_pa.tilt+_pa.lean;
  const facing=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
  ctx.save();ctx.globalAlpha=alpha;
- ctx.translate(base.x,base.y+bob);ctx.rotate(roll);
+ ctx.translate(base.x,base.y+bob);ctx.rotate(roll);ctx.scale(_pa.sx,_pa.sy);
  if(Math.abs(facing)>1.9)ctx.scale(-1,1); // running away: mirrored rear read
  // v188 fighter clarity baked in v4 sheets, no per-frame filter
  const _isD=m.botKind&&m.botKind!=='crawler';
  const tw=_isD?DROID_TWEEN[m.botKind]:(!m.crawlVar?CRAWLER_TWEEN[m.species]:null);if(tw)ensureVariant(tw);
  const tw2=_isD?DROID_TWEEN2[m.botKind]:(!m.crawlVar?CRAWLER_TWEEN2[m.species]:null);if(tw2)ensureVariant(tw2);
  const drawF=(idx,a,im)=>{if(a<=.01)return;ctx.globalAlpha=alpha*a;const _i=im||img,_w=_i.naturalWidth/8,_h=_i.naturalHeight/8;
-  ctx.drawImage(_i,(idx%8)*_w,Math.floor(idx/8)*_h,_w,_h,-objW/2,-objH,objW,objH)};
+  const _sub=Math.sin(fr*Math.PI*8)*objH*.004;ctx.drawImage(_i,(idx%8)*_w,Math.floor(idx/8)*_h,_w,_h,-objW/2,-objH+_sub,objW,objH)};
  if(tw&&imgReady(tw)&&tw2&&imgReady(tw2)){ // v180 quarter ladder: frame->tween2->tween->tween2->next (256 eff.)
   if(fr<.25){drawF(fi,1-fr*3.4);drawF(fi,fr*3.4,tw2)}
   else if(fr<.5){drawF(fi,(.5-fr)*3.4,tw2);drawF(fi,(fr-.25)*3.4,tw)}
@@ -1842,9 +1856,10 @@ function drawBossSheet(t,m){ // v161 giant crawler / giant droid walker / giant 
  const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
  let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/3.6-.75)/.25):1;
  if(t-m.bornT<1.2)alpha*=Math.max(0,(t-m.bornT)/1.2);
- const bob=m.moving?-Math.abs(Math.sin(m.walkPhase*Math.PI*2))*objH*.02:0;
+ const _pa=monsterAnim(t,m);
+ const bob=(m.moving?-Math.abs(Math.sin(m.walkPhase*Math.PI*2))*objH*.02:0)+_pa.dy*objH;
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
- ctx.translate(base.x,base.y+bob);
+ ctx.translate(base.x,base.y+bob);ctx.rotate(_pa.tilt+_pa.lean);ctx.scale(_pa.sx,_pa.sy);
  const facing=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
  if(Math.abs(facing)>1.9)ctx.scale(-1,1);
  const drawF=(idx,a)=>{if(a<=.01)return;ctx.globalAlpha=alpha*a;
@@ -1910,9 +1925,10 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
   sink=kneeK*objH*.055;tilt+=kneeK*.035;
   alpha*=k>.82?Math.max(0,1-(k-.82)/.18):1} // death sheet: roar, knees, fall, settle, fade
  else if(t-m.bornT<1.2)alpha*=Math.max(0,(t-m.bornT)/1.2); // respawn fade-in
- const breathe=1+Math.sin(t*1.1)*.008; // slow giant breathing, feet anchored
+ const _pa=monsterAnim(t,m);
+ const breathe=(1+Math.sin(t*1.1)*.008)*_pa.sy;tilt+=_pa.tilt+_pa.lean;
  const flinch=Math.max(0,1-(t-m.hitT)/.25);
- let dx=flinch*objW*.018,dy=-flinch*objH*.006;
+ let dx=flinch*objW*.018,dy=-flinch*objH*.006+_pa.dy*objH;
  if(m.moving&&m.state==='alive'){const step=Math.sin(m.walkPhase*Math.PI*4); // stride locked to distance walked, feet don't skate
   dy-=Math.abs(step)*objH*.010;tilt+=step*.010}
  if(m.leap==='warn')dy+=objH*.03; // crouch dip before launch
@@ -3021,7 +3037,7 @@ function drawSunMoon(t,w,vf,rel){ // v111 BRIGHT SUNSHINE by day, bright moon at
   ctx.restore()}}
 function drawRain3D(t){ // v108 ALWAYS RAINING every level: drops fall through world space around the player
  const w=bgOf(LEVEL);if(!w.rain)return;
- const N=PERF.level===0?260:PERF.level===1?170:PERF.level===2?95:50; // rain never switches off, just fewer drops on slow frames
+ const N=PERF.level===0?190:PERF.level===1?130:PERF.level===2?75:40; // rain never switches off, just fewer drops on slow frames
  const windX=-2.6,windY=1.1; // slanted fall
  ctx.save();ctx.lineCap='round';
  for(let i=0;i<N;i++){
@@ -3144,7 +3160,7 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
 let _bloomCv=null;
 function bloomPass(){ // threshold bloom: downsample bright world, blur, screen back over
  if(!TEST3D||PERF.level>=2)return;
- const scale=PERF.level===0?.18:.14,bw=Math.max(80,Math.round(W*scale)),bh=Math.max(45,Math.round(H*scale));
+ const scale=PERF.level===0?.14:.11,bw=Math.max(80,Math.round(W*scale)),bh=Math.max(45,Math.round(H*scale));
  if(!_bloomCv)_bloomCv=document.createElement('canvas');
  if(_bloomCv.width!==bw||_bloomCv.height!==bh){_bloomCv.width=bw;_bloomCv.height=bh}
  const g=_bloomCv.getContext('2d');g.clearRect(0,0,bw,bh);
@@ -3723,8 +3739,8 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:1.4,detail:1,prop:72,fx:1,real:1},{dpr:1.25,detail:.7,prop:60,fx:.6,real:.75},
-        {dpr:1.1,detail:.45,prop:48,fx:.3,real:.45},{dpr:1,detail:.25,prop:38,fx:0,real:.2}],
+ tiers:[{dpr:1.25,detail:1,prop:64,fx:1,real:1},{dpr:1.15,detail:.7,prop:54,fx:.6,real:.75},
+        {dpr:1,detail:.45,prop:44,fx:.3,real:.45},{dpr:.9,detail:.25,prop:34,fx:0,real:.2}],
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
@@ -3735,7 +3751,7 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   else if(load<16.5&&this.level>0&&this.cool===0){this.level--;this.cool=240;this.apply()}}, // recover slow
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
-   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality=this.level===0?'high':this.level===3?'low':'medium';overlayDirty=true}}};
+   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality=this.level===0?'medium':this.level===3?'low':'medium';overlayDirty=true}}};
 window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
