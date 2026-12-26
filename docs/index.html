@@ -665,7 +665,7 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','trooper'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
 function vid209Key(m){return m.giant?'giant-'+(m.species||'giant'):'droid-'+m.botKind} // v218 species/droid video
-const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid221-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4'}; // v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v221 infected full-body legs+red fill
+const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid222-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4'}; // v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -1563,7 +1563,7 @@ function makeCrawler(i,lv,t,kind){
  const sp=botKind;
  const variantIdx=(i+lv)%5;const crawlVar=(i+lv)%3;
  const ang=-P.yaw+[-0.85,-0.3,0.3,0.85][i%4]+(Math.random()-.5)*.25,dist=48+(i%4)*7+Math.random()*5; // v220 4 bots spawn far spread out, not close up, then run/fly up to you
- const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*3); // v220 drones even harder, triple life (1.5x v219)
+ const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*4.5); // v222 droids lifespan longer (1.5x v220 triple life)
  return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID'}[botKind],
   T:{name:'CRAWLER',armor:1.05,dmg:.8,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
   x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,
@@ -1814,7 +1814,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  const ltReady=MONSTER_LEAPTURN&&MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(MONSTER_WALK&&MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({giant:.84,alien:.74,infected:.68,robot:.80,trooper:.72}[m.species]||.72); // v220 huge giant cap .94, full body still formed on screen
+ const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({giant:.84,alien:.74,infected:.80,robot:.80,trooper:.72}[m.species]||.72); // v220 huge giant cap .94, full body still formed on screen
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
