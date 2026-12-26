@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Syfy Shooter — 3D Monsters Test</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05070d;font-family:system-ui,sans-serif;touch-action:none}
+#bg{position:fixed;inset:0;background:url(../assets/panorama-sky3-r1.webp) center 38%/cover no-repeat}
+#ground{position:fixed;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(20,26,34,0),rgba(24,30,38,.55) 30%,rgba(12,16,22,.92))}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000;pointer-events:none}
+#msg{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);text-align:center;color:rgba(255,255,255,.85);font-size:14px;text-shadow:0 1px 4px #000;pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);pointer-events:none;opacity:.8}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #000}
+#cross:before{left:10px;top:0;width:2px;height:22px}
+#cross:after{left:0;top:10px;width:22px;height:2px}
+</style></head><body>
+<div id="bg"></div><div id="ground"></div><canvas id="gl"></canvas>
+<div id="cross"></div>
+<div id="hud"><span id="hp">♥ 650</span><span>3D TEST</span><span id="score">☠ 0</span></div>
+<div id="msg">Tap / click to shoot · drag to look · 3D monsters test, photo world</div>
+<script>
+'use strict';
+// Syfy Shooter 3D-monsters-only TEST (separate copy, live 2D game untouched).
+// Hybrid: photo panorama + ground, real low-poly 3D monsters in raw WebGL
+// (no library download), capped pixels, max 8 monsters on screen.
+var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true});
+var W=0,H=0;
+function rs(){var d=Math.min(1.25,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*d);H=cv.height=Math.round(innerHeight*d);gl.viewport(0,0,W,H)}
+addEventListener('resize',rs);rs();
+var VS='attribute vec3 p;attribute vec3 c;varying vec3 v;uniform mat4 m;void main(){v=c;gl_Position=m*vec4(p,1.0);}';
+var FS='precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}';
+function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+var aP=gl.getAttribLocation(pr,'p'),aC=gl.getAttribLocation(pr,'c'),uM=gl.getUniformLocation(pr,'m');
+gl.enable(gl.DEPTH_TEST);
+// unit box + cone geometry, colored per-part at build time via uniform-ish vertex colors
+function boxVerts(){var f=[[.5,.5,.5],[-.5,.5,.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,-.5],[.5,-.5,-.5]];
+ var idx=[0,1,2,0,2,3,4,6,5,4,7,6,0,3,7,0,7,4,1,5,6,1,6,2,0,4,5,0,5,1,3,2,6,3,6,7],out=[];
+ for(var i=0;i<idx.length;i++)out.push(f[idx[i]][0],f[idx[i]][1],f[idx[i]][2]);return out}
+function coneVerts(){var out=[],N=7;for(var i=0;i<N;i++){var a=i/N*6.283,b=(i+1)/N*6.283;
+ out.push(0,.5,0,Math.cos(a)*.5,-.5,Math.sin(a)*.5,Math.cos(b)*.5,-.5,Math.sin(b)*.5)}return out}
+var BOX=boxVerts(),CONE=coneVerts();
+var buf=gl.createBuffer();
+// tiny mat4 helpers
+function ident(){return[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}
+function mul(a,b){var o=new Array(16);for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
+function persp(f,asp,n,fa){var t=1/Math.tan(f/2);return[t/asp,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]}
+function tr(x,y,z){var m=ident();m[12]=x;m[13]=y;m[14]=z;return m}
+function sc(x,y,z){var m=ident();m[0]=x;m[5]=y;m[10]=z;return m}
+function rx(a){var m=ident(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m}
+function ry(a){var m=ident(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m}
+function rz(a){var m=ident(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m}
+function part(verts,base,local,col,shade){
+ var m=mul(base,local),data=new Float32Array(verts.length*2);
+ for(var i=0;i<verts.length;i+=3){data[i*2]=verts[i];data[i*2+1]=verts[i+1];data[i*2+2]=verts[i+2];
+  var s=shade*(0.82+0.18*((i/3)%3)/2);data[i*2+3]=col[0]*s;data[i*2+4]=col[1]*s;data[i*2+5]=col[2]*s}
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aC);
+ gl.vertexAttribPointer(aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aC,3,gl.FLOAT,false,24,12);
+ gl.uniformMatrix4fv(uM,false,m);gl.drawArrays(gl.TRIANGLES,0,verts.length/3)}
+// monsters: 3 kinds, procedural leg/head/jaw animation (VoiceForge-style states)
+var KINDS=[
+ {body:[.16,.14,.18],head:[.22,.18,.24],leg:[.10,.09,.12],eye:[1,.25,.15],h:1.7,w:1.5,legs:4,speed:2.6,hp:3},
+ {body:[.35,.12,.10],head:[.45,.16,.12],leg:[.22,.08,.07],eye:[1,.8,.2],h:2.1,w:1.2,legs:2,speed:2.1,hp:5},
+ {body:[.12,.22,.26],head:[.16,.30,.34],leg:[.08,.14,.16],eye:[.3,.95,1],h:1.4,w:1.9,legs:6,speed:3.1,hp:2}];
+var mons=[],score=0,hp=650,yaw=0,pitch=0,last=performance.now(),spawnT=0;
+function spawn(){var k=KINDS[Math.floor(Math.random()*3)],a=(Math.random()-.5)*1.1,d=42+Math.random()*14;
+ mons.push({k:k,x:Math.sin(a)*d,z:-Math.cos(a)*d,ph:Math.random()*9,hp:k.hp,state:'run',deadT:0,hitT:-9,seed:Math.random()*9})}
+for(var i=0;i<5;i++)spawn();
+function drawMonster(m,t,view){
+ var k=m.k,dead=m.state==='dead',q=dead?Math.min(1,(t-m.deadT)/1.1):0;
+ var bob=dead?0:Math.abs(Math.sin(m.ph))*0.14*k.h,breath=1+Math.sin(t*2.1+m.seed)*0.02;
+ var face=Math.atan2(-m.x,-m.z);
+ var base=mul(view,mul(tr(m.x,bob-q*k.h*.55,m.z),mul(ry(face),rz(q*1.25))));
+ var flash=(t-m.hitT<.14)?1.9:1;
+ // body + head + jaw + eyes + spikes + legs (all real 3D parts)
+ part(BOX,base,mul(tr(0,k.h*.62,0),sc(k.w,k.h*.62,k.w*1.25*breath)),k.body,flash);
+ part(BOX,base,mul(tr(0,k.h*.95,k.w*.62),mul(rx(Math.sin(m.ph*2)*.08),sc(k.w*.62,k.h*.42,k.w*.6))),k.head,flash);
+ var jaw=dead?0:(0.5+0.5*Math.sin(t*7+m.seed))*0.35;
+ part(BOX,base,mul(tr(0,k.h*.78,k.w*.78),mul(rx(jaw),sc(k.w*.5,k.h*.12,k.w*.55))),k.head,flash*.8);
+ part(BOX,base,mul(tr(-k.w*.18,k.h*1.02,k.w*.94),sc(.13,.13,.06)),k.eye,1.6);
+ part(BOX,base,mul(tr(k.w*.18,k.h*1.02,k.w*.94),sc(.13,.13,.06)),k.eye,1.6);
+ for(var s2=0;s2<3;s2++)part(CONE,base,mul(tr(0,k.h*(1.02-s2*.12),k.w*(.25-s2*.38)),sc(.34,.62,.34)),k.leg,flash);
+ for(var l=0;l<k.legs;l++){var side=l%2?1:-1,row=Math.floor(l/2),rows=Math.ceil(k.legs/2);
+  var swing=dead?0:Math.sin(m.ph*2+(l%2?Math.PI:0)+row*1.4)*.75;
+  var hip=mul(tr(side*k.w*.48,k.h*.42,k.w*(.42-row*(rows>1?.84/(rows-1):0))),rx(swing));
+  part(BOX,base,mul(hip,mul(tr(0,-k.h*.24,0),sc(.20,k.h*.5,.20))),k.leg,flash);
+  part(BOX,base,mul(hip,mul(tr(0,-k.h*.48,0),mul(rx(-swing*.7),mul(tr(0,-k.h*.16,0),sc(.16,k.h*.34,.16))))),k.leg,flash*.85);
+ }
+}
+function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;var t=now/1000;
+ spawnT-=dt;if(mons.filter(function(m){return m.state==='run'}).length<8&&spawnT<=0){spawn();spawnT=1.6}
+ for(var i=mons.length-1;i>=0;i--){var m=mons[i];
+  if(m.state==='run'){var d=Math.hypot(m.x,m.z);m.ph+=dt*m.k.speed*1.9;
+   if(d>3.2){m.x-=m.x/d*m.k.speed*dt;m.z-=m.z/d*m.k.speed*dt}
+   else if(Math.random()<dt*1.4){hp=Math.max(0,hp-9);document.getElementById('hp').textContent='♥ '+hp}}
+  else if(t-m.deadT>1.3)mons.splice(i,1)}
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ var view=mul(persp(1.15,W/H,.1,120),mul(rx(pitch),ry(yaw)));
+ view=mul(view,tr(0,-1.7,0));
+ mons.slice().sort(function(a,b){return(b.x*b.x+b.z*b.z)-(a.x*a.x+a.z*a.z)}).forEach(function(m){drawMonster(m,t,view)});
+}
+requestAnimationFrame(frame);
+// drag look + tap shoot nearest-centre monster
+var drag=null,moved=0;
+addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};moved=0});
+addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);
+ yaw-=dx*.004;pitch=Math.max(-.5,Math.min(.5,pitch-dy*.003));drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',function(e){if(moved>14){drag=null;return}drag=null;
+ var best=null,bd=1e9;mons.forEach(function(m){if(m.state!=='run')return;
+  var d=Math.hypot(m.x,m.z),ang=Math.abs(Math.atan2(m.x,-m.z)+yaw);var s=ang*40+d*.02;
+  if(s<bd){bd=s;best=m}});
+ if(best&&bd<14){best.hp--;best.hitT=performance.now()/1000;
+  if(best.hp<=0){best.state='dead';best.deadT=performance.now()/1000;score++;
+   document.getElementById('score').textContent='☠ '+score}}});
+</script></body></html>
