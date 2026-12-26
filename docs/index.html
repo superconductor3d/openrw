@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Syfy Shooter — Bodycam FPS</title>
-<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. A different giant species hunts you every level through infinite levels, one giant bot each round — super fast, really hard to beat, long life, different powers by species and health phase. Slide, dodge and jump its shockwaves and laser sweeps to bring it down.">
+<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. A different giant species hunts you every level through infinite levels, one giant bot each round — super fast, really hard to beat, long life, physical slam, charge, leap and roar attacks. Fighter bots keep their lasers; smoke and explosions stay.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Syfy Shooter">
 <meta property="og:title" content="Syfy Shooter">
-<meta property="og:description" content="Bodycam sci-fi FPS. Rotating giant species. Runners, flyers, shooters, zombies. Giant gains powers each round. Infinite levels.">
+<meta property="og:description" content="Bodycam sci-fi FPS. Rotating giant species. Runners, flyers, shooters, zombies. Giant gets faster each round. Infinite levels.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
 <meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-space-og-v191.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -183,7 +183,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump" aria-label="Jump or air dodge"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Syfy Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>ONE GAME · ROTATING GIANT SPECIES · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Different giant species each level · Runners · flyers · shooters · zombies · Giant gains powers each round · Infinite levels · iPhone silent switch OFF</div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Different giant species each level · Runners · flyers · shooters · zombies · Giant gets faster each round · Infinite levels · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -198,7 +198,7 @@ function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
  // 142deg horizontal is right in landscape but absurd in portrait (162deg
  // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
  const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
-function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.15,devicePixelRatio||1); // v198 faster
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1,devicePixelRatio||1); // v227 much faster pixel cap
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
@@ -1827,18 +1827,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
    ctx.save();ctx.globalAlpha=Math.min(.48,.30*_vf.shadow)*shScale*_adsFade;ctx.fillStyle='#05060a';ctx.beginPath();
    ctx.moveTo(ground.x-objW*.30,ground.y);ctx.lineTo(ground.x+objW*.30,ground.y);
    ctx.lineTo(_ex+objW*.16,_ey);ctx.lineTo(_ex-objW*.16,_ey);ctx.closePath();ctx.fill();ctx.restore()}
-  {const _refl=ctx.createLinearGradient(0,ground.y,0,ground.y+objH*.34); // wet-ground reflection streak under the enemy
-   _refl.addColorStop(0,m.T.color);_refl.addColorStop(1,'rgba(0,0,0,0)');
-   ctx.save();ctx.globalCompositeOperation='screen';
-   const _rsh=-_vf.strafe*objW*.03-(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)):0)*objW*.05; // reflection slides as you move/turn
-   ctx.globalAlpha=Math.min(.4,(.13+.05*Math.sin(t*(7+_vf.sp*1.6)+m.seed*9))*_vf.refl)*shScale*_adsFade;ctx.fillStyle=_refl;
-   ctx.beginPath();ctx.moveTo(ground.x+_rsh-objW*.34,ground.y);ctx.lineTo(ground.x+_rsh+objW*.34,ground.y);
-   ctx.lineTo(ground.x+_rsh*1.7+objW*.20,ground.y+objH*.34);ctx.lineTo(ground.x+_rsh*1.7-objW*.20,ground.y+objH*.34);ctx.closePath();ctx.fill();
-   ctx.globalAlpha=Math.min(.07,.03*_vf.refl)*shScale*_adsFade;ctx.fillStyle='#ffffff'; // v150 faint glint only, no white ellipse disc
-   ctx.beginPath();ctx.ellipse(ground.x,ground.y+objH*.012,objW*.30,objW*.035,0,0,7);ctx.fill();
-   fxWrap(15,ground.x+_rsh,ground.y+objH*.05,objW*1.15,objW*.30,Math.min(.4,.2*_vf.refl)*shScale*_adsFade,0,'screen'); // v142 photo light pool in wet reflection
-   fxWrap(3,ground.x+_shx*.8,ground.y+objH*.008,objW*1.5*shScale,objW*.34*shScale,.30*_vf.shadow*shScale*_adsFade,0); // v142 photo ground-contact shadow texture
-   ctx.restore()}}
+  {fxWrap(3,ground.x+_shx*.8,ground.y+objH*.008,objW*1.5*shScale,objW*.34*shScale,.30*_vf.shadow*shScale*_adsFade,0)}}
  // landing dust ring (world particles, capped, cheap ellipses)
  for(const d of m.dust){const age=t-d.t;if(age>d.life)continue;
   const pp=project(d.x+d.vx*age,d.y+d.vy*age,Math.max(.1,d.z+d.vz*age-2.2*age*age));
@@ -1857,35 +1846,11 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  ctx.save();ctx.globalAlpha=alpha;ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
  ctx.translate(base.x+dx,(feet?feet.y:base.y)+sink);ctx.rotate(tilt);ctx.scale(killScale,breathe*killScale);
  const _flashA=Math.max(0,1-(t-m.hitT)/.16);
- SPRITE_TINT=m.state!=='alive'?null:(_flashA>0?{color:'rgb(255,64,40)',alpha:.55*_flashA}:{color:m.T.color,alpha:.15});
+ SPRITE_TINT=(m.state==='alive'&&_flashA>0)?{color:'rgb(255,64,40)',alpha:.55*_flashA}:null; // v227 no constant fake tint on giants, hit flash only
  if(!drawAnim200(_species360,m,t,alpha,objW,objH,dy))vid210Fallback(objW,objH,alpha);
- if(m.botBurst>0||m.shootWindup>0){const gx2=objW*.20,gy2=-objH*.68+dy;laser2Cell(LASER2_ENEMY,m.shootWindup>0?1:0,m.shootWindup>0?Math.min(4,Math.floor((1-m.shootWindup/.7)*5)):Math.floor(t*18)%5,gx2,gy2,objW*.52,objW*.34,.95,0);fxWrap(14,gx2,gy2,objW*.47,objW*.47,.85,0,'screen')}
  SPRITE_TINT=null; // tint was silhouette-masked per frame in drawSprite3D
  ctx.restore();
- if(m.giant&&m.state==='alive'&&(m.powerWindup>0||m.roarWindup>0||(m.shieldUntil&&m.shieldUntil>t)||giantProtected(m))){ // power charge / shield ring / v126 bot-gate shield
-  const gateSh=giantProtected(m),sh=gateSh||(m.shieldUntil&&m.shieldUntil>t),pk=gateSh?.78+.22*Math.sin(t*4):sh?1:1-m.powerWindup/.75;
-  ctx.save();ctx.globalCompositeOperation='screen';
-  ctx.strokeStyle=sh?'rgba(90,220,255,.72)':'rgba(255,120,240,'+(.30+.52*pk)+')';
-  ctx.lineWidth=(sh?3:2+4*pk)*DPR;ctx.beginPath();
-  ctx.ellipse(base.x,base.y,objW*(.62+.25*pk),objW*.16*(.62+.25*pk),0,0,7);ctx.stroke();
-  // v129 layered 3D power rings rising around the giant, counter-rotating dashes
-  for(let ri=1;ri<=2;ri++){const ry2=base.y-objH*(.34*ri),rw=objW*(.62+.25*pk)*(1-ri*.14);
-   ctx.save();ctx.setLineDash([14*DPR,10*DPR]);ctx.lineDashOffset=(ri%2?-1:1)*t*46*DPR;
-   ctx.strokeStyle=sh?'rgba(90,220,255,'+(.42-ri*.12)+')':'rgba(255,120,240,'+((.30+.4*pk)-ri*.1)+')';
-   ctx.lineWidth=Math.max(1,(2.4-ri*.6)*DPR);ctx.beginPath();
-   ctx.ellipse(base.x,ry2,rw,rw*.17,0,0,7);ctx.stroke();ctx.restore()}
-  laser2Cell(LASER2_ENEMY,2,Math.floor(t*9)%5,base.x,base.y,objW*(1.25+.5*pk),objW*(.42+.17*pk),.55,0); // photo shockwave ring at the base
-  // v142 photo ring band over the dashed power rings + shield bubble wrap
-  fxWrap(sh?4:5,base.x,base.y-objH*.34,objW*(1.35+.5*pk),objW*.46*(1+.35*pk),sh?.38:.30,0,'screen'); // v150 translucent photo rings only
-  fxWrap(sh?4:5,base.x,base.y-objH*.68,objW*(1.1+.42*pk),objW*.38*(1+.35*pk),sh?.28:.22,0,'screen');
-  if(sh)fxWrap(13,base.x,base.y-objH*.52,objW*1.5,objH*1.06,.34,0,'screen');
-  const grd=ctx.createRadialGradient(base.x,base.y-objH*.62,1,base.x,base.y-objH*.62,objW*.5);
-  grd.addColorStop(0,sh?'rgba(120,230,255,.10)':'rgba(255,140,250,'+(.13*pk)+')');grd.addColorStop(.55,sh?'rgba(120,230,255,.03)':'rgba(255,140,250,'+(.05*pk)+')'); // v150 translucent orb, rings carry itgrd.addColorStop(1,'rgba(0,0,0,0)'); // v149 end stop restored (was comment-swallowed = solid pink disc)
-  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(base.x,base.y-objH*.62,objW*.5,0,7);ctx.fill();
-  fxWrap(sh?15:6,base.x,base.y-objH*.62,objW*1.05,objW*1.05,sh?.4:.55*pk,0,'screen'); // v142 photo glow over gradient orb
-  ctx.restore();
-  if(m.powerWindup>0||m.roarWindup>0){const cp=m.powerWindup>0?1-m.powerWindup/.75:1-m.roarWindup/.8,os=objW*(.45+cp*.65);
-   laser2Cell(LASER2_ENEMY,1,Math.min(4,Math.floor(cp*5)),base.x,base.y-objH*.62,os,os*.8,.95,0)}} // v127 giant power/roar photo charge orb
+ // v227 fake giant effects removed: no power rings/shield bubble/charge orb
  // landing screen shake (CSS transform on canvas: ground+gun shake, sky layer stable)
  const shakeAge=t-m.shakeT;
  if(shakeAge<.8){const amp=(1-shakeAge/.8)*26;
@@ -1899,7 +1864,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  if(m.state==='alive'&&m.giant&&m===TARGET_MON){const bw=Math.min(W*(H>W?.44:.32),300*DPR),bh=4*DPR,bx=W/2-bw/2,by=(H>W?152:58)*DPR;
   ctx.save();ctx.font='700 '+10*DPR+'px system-ui';ctx.textAlign='center';
   ctx.fillStyle='rgba(255,255,255,.72)';ctx.shadowColor='#000';ctx.shadowBlur=3*DPR;
-  ctx.fillText((m.leap?'⚠ ':'')+((m.shieldUntil&&m.shieldUntil>t)?'🛡 ':'')+'∞ '+LEVEL+' · '+Math.ceil(m.hp)+' · '+Math.round(m.dist)+'m',W/2,by-6*DPR); // shield icon while fighter bots remain
+  ctx.fillText((m.leap?'⚠ ':'')+'∞ '+LEVEL+' · '+Math.ceil(m.hp)+' · '+Math.round(m.dist)+'m',W/2,by-6*DPR); // shield icon while fighter bots remain
   ctx.shadowBlur=0;ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);
   ctx.fillStyle='rgba(58,13,13,.55)';ctx.fillRect(bx,by,bw,bh);
   ctx.fillStyle=m.hp/m.max>.35?'rgba(255,59,48,.78)':'rgba(255,122,26,.78)';
@@ -1960,7 +1925,7 @@ function spawnImpact(x,y,power,t,col){
  if(dist<46){const amp=power*Math.max(0,1-dist/46)*16; // camera shake by distance
   cv.style.transform='translate('+((Math.random()-.5)*amp).toFixed(1)+'px,'+((Math.random()-.5)*amp).toFixed(1)+'px)'}
  return dist}
-function drawImpacts(t){drawShockwaves(t); // v132 power rings + impact rings/cracks, projected flat
+function drawImpacts(t){ // v227 explosions/dust/cracks kept, no shockwave rings
  for(let i=IMPACTS.length-1;i>=0;i--){const im=IMPACTS[i],age=t-im.t;
   if(age>2.6){IMPACTS.splice(i,1);continue}
   const c=project(im.x,im.y,.04);if(!c)continue;
@@ -1972,10 +1937,7 @@ function drawImpacts(t){drawShockwaves(t); // v132 power rings + impact rings/cr
    ctx.drawImage(FX360,col*cw,2*ch,cw,ch,c.x-ps*.68,c.y-ps*.92,ps*1.36,ps*1.36); // v129 halo depth layer
    ctx.globalAlpha=.72*(1-age/.9);
    ctx.drawImage(FX360,col*cw,2*ch,cw,ch,c.x-ps/2,c.y-ps*.72,ps,ps);
-   ctx.drawImage(FX360,col*cw,3*ch,cw,ch,c.x-ps*.75,c.y-ps*.30,ps*1.5,ps*.6);ctx.restore()}
-  if(rp&&age<.9){ctx.save();ctx.globalAlpha=.5*(1-age/.9);ctx.strokeStyle=bgOf(LEVEL).accent;
-   ctx.lineWidth=Math.max(1.5,3.2*DPR*(1-age/.9));ctx.beginPath();
-   ctx.ellipse(c.x,c.y,Math.abs(rp.x-c.x),Math.abs(rp.x-c.x)*.30,0,0,7);ctx.stroke();ctx.restore()}
+   ctx.restore()} // v227 explosion only, shockwave frame row removed
   // crack decal: jagged radial lines that linger, then fade
   ctx.save();ctx.globalAlpha=.55*Math.max(0,1-age/2.6);ctx.strokeStyle='#0a0806';ctx.lineCap='round';
   for(let j=0;j<7;j++){const a=j/7*6.283+hash(j,im.t)*.7;let px=im.x,py=im.y;
@@ -2087,57 +2049,31 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
  // dash, shield, blink), cooldown shrinks and damage scales (capped).
  if(m.giant){
   // v132 health phases: armor shield burst + aggression at 66% / 33%
-  if(m.hp/m.max<=.66&&!m.phase2){m.phase2=true;m.shieldUntil=t+3;m.powerNext=Math.min(m.powerNext,t+1.2);
+  if(m.hp/m.max<=.66&&!m.phase2){m.phase2=true;m.powerNext=Math.min(m.powerNext,t+1.2);
    spawnImpact(m.x,m.y,1.6,t,'120,230,255');Snd.monsterDeathRoar(.9);msg('⚠ ARMOR PHASE — IT IS FASTER NOW!')}
-  if(m.hp/m.max<=.33&&!m.phase3){m.phase3=true;m.shieldUntil=t+3;m.dashUntil=t+.8;m.powerNext=Math.min(m.powerNext,t+1.0);
+  if(m.hp/m.max<=.33&&!m.phase3){m.phase3=true;m.dashUntil=t+.8;m.powerNext=Math.min(m.powerNext,t+1.0);
    spawnImpact(m.x,m.y,1.9,t,'255,150,80');Snd.monsterDeathRoar(1.1);msg('⚠ FINAL PHASE — FULL SPEED!')}
-  if(t<m.laserUntil){m.moving=0;m.curSpeed=0;m.spd=0; // v132 laser sweep: plants and sweeps, slide/dodge/jump the beam
-   const k=1-(m.laserUntil-t)/1.7,ang=m.laserAng0+m.laserDir*k*1.15;
-   if(t>=m.laserFxT){m.laserFxT=t+.045;
-    GIANT_TRACERS.push({x1:m.x,y1:m.y,z1:m.h*.68,x2:m.x+Math.cos(ang)*56,y2:m.y+Math.sin(ang)*56,z2:1.2,t});
-    spawnLaserFx(m.x+Math.cos(ang)*Math.min(d,30),m.y+Math.sin(ang)*Math.min(d,30),1.0,true,3.2)}
-   if(t>=m.laserHitT){m.laserHitT=t+.28;
-    let da=Math.atan2(P.y-m.y,P.x-m.x)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));
-    if(Math.abs(da)<.14&&d<58&&airHeight()<1.6&&SLIDE.amt<=.25&&t>=DODGE.iframeUntil){
-     hurtPlayer(t,Math.round(17*Math.min(1.9,levelDmgMul(LEVEL))),m);
-     if(!DEATH.active)msg('LASER SWEEP — SLIDE OR DODGE IT!')}}
-   return}
   if(m.powerWindup>0){m.moving=0;m.curSpeed=0;m.spd=damp(m.spd||0,0,6,dt);m.powerWindup-=dt;
    if(m.powerWindup<=0){const kind=m.powerKind,dm=Math.min(1.9,levelDmgMul(LEVEL));
     if(kind==='slam'){m.shakeT=t;spawnImpact(m.x,m.y,2.0,t,'255,150,80');Snd.landSlam();
      if(d<22&&airHeight()<=1.3)hurtPlayer(t,Math.round((14+27*(1-d/22))*dm),m)}
-    else if(kind==='shockwave'){SHOCKWAVES.push({x:m.x,y:m.y,t0:t,hit:false,src:m});
-     m.shakeT=t;spawnImpact(m.x,m.y,1.7,t,'110,225,255');Snd.landSlam();msg('⚠ SHOCKWAVE — JUMP OR SLIDE!')}
-    else if(kind==='laser'){m.laserUntil=t+1.7;m.laserDir=m.powerIdx%2?1:-1;
-     m.laserAng0=Math.atan2(P.y-m.y,P.x-m.x)-m.laserDir*.58;m.laserFxT=0;m.laserHitT=t+.3;
-     Snd.projectileLaunch();msg('⚠ LASER SWEEP — SLIDE OR DODGE!')}
-    else if(kind==='volley'){for(let q=-2;q<=2;q++){const lead=.45+Math.abs(q)*.12;
-      PROJECTILES.push({fx:m.x,fy:m.y,fz:m.h*.8,tx:P.x+P.vx*lead-q*3.4,ty:P.y+P.vy*lead+q*3.4,t0:t,dur:Math.max(.55,d/24),src:m,done:false,colRGB:'255,80,240',dmgMul:.95})}
-     Snd.projectileLaunch()}
     else if(kind==='leapslam'&&m.leap===''){m.leap='warn';m.leapT=t;const _px=P.x+P.vx*1.45,_py=P.y+P.vy*1.45,_pd=Math.max(1,Math.hypot(_px-m.x,_py-m.y));m.tx=_px-(_px-m.x)/_pd*7.5;m.ty=_py-(_py-m.y)/_pd*7.5;Snd.roar(1)} // v218 tracks your run, lands close to your face on the ground
     else if(kind==='roar'){m.shakeT=t;spawnImpact(m.x,m.y,1.1,t);Snd.monsterDeathRoar(.9);
      if(d<32&&airHeight()<=1.25)hurtPlayer(t,Math.round((12+25*(1-d/32))*dm),m)}
     else if(kind==='dash'){m.dashUntil=t+1.05;Snd.leapWhoosh();Snd.roar(.85);msg('⚠ CHARGE — DODGE SIDEWAYS!')}
-    else if(kind==='shield'){m.shieldUntil=t+3.6;Snd.scream(d,.8);msg('⚠ ARMOR SHIELD UP!')}
-    else if(kind==='blink'){spawnImpact(m.x,m.y,1.2,t,'150,120,255');
-     const ba=Math.atan2(P.y-m.y,P.x-m.x)+(m.powerIdx%2?2.2:-2.2);
-     m.x=P.x+Math.cos(ba)*13;m.y=P.y+Math.sin(ba)*13;m.z=0;resolveMonsterCollision(m); // v218 blink in close, grounded, then charge
-     m.dashUntil=t+.85; // blink straight into a charge
-     spawnImpact(m.x,m.y,1.2,t,'150,120,255');Snd.scream(16,1)}
     m.act='';m.powerKind=''}return}
   // v132 different powers by species; more unlock by level + health phase.
   // Readable .75s wind-up (cast animation + charge orb), staggered starts.
-  const POWERS={giant:['slam','shockwave','dash','volley','shield','leapslam','roar','laser'],
-   alien:['blink','volley','laser','shockwave','dash','shield','leapslam','roar'],
-   infected:['dash','roar','leapslam','slam','shockwave','volley','shield','blink'],
-   robot:['laser','volley','shield','shockwave','blink','dash','slam','roar'],
-   trooper:['volley','dash','laser','shield','leapslam','shockwave','blink','roar']}[m.species]||['slam','volley','dash','shield'];
-  const powers=POWERS.slice(0,Math.min(8,3+LEVEL+(m.phase2?2:0)+(m.phase3?2:0)));
+  const POWERS={giant:['slam','dash','leapslam','roar'],alien:['dash','leapslam','roar','slam'],
+   infected:['dash','roar','leapslam','slam'],robot:['slam','leapslam','dash','roar'],
+   trooper:['dash','slam','roar','leapslam'],longarm:['leapslam','slam','dash','roar'],
+   whitebeast:['roar','dash','slam','leapslam']}[m.species]||['slam','dash','leapslam','roar']; // v227 physical only, no laser/plasma/shield/blink/shockwave
+  const powers=POWERS; // v227 all physical moves available
   if(t>=m.powerNext&&m.leap===''&&!m.act&&t-m.hitAnimT>=m.hitAnimDur&&d<62&&claimPower(t,1.6)){
    m.powerKind=powers[m.powerIdx%powers.length];m.castKind=m.powerKind;m.powerIdx++;
    m.powerWindup=.75;m.act='taunt';m.actT=t;m.actDur=.75;m.moving=0;m.curSpeed=0; // telegraphed cast
    m.powerNext=t+Math.max(4.2,8.5-LEVEL*.35)*(m.phase3?.72:m.phase2?.85:1)*(0.9+Math.random()*.3);
-   Snd.scream(d,.9);Snd.projectileCharge();return}}
+   Snd.scream(d,.9);return}} // v227 no charge-orb sound
  // v114 SHOOTER / FLYER sci-fi plasma gun: charge orb, then a glowing bolt
  if(m.fighter&&(m.cls==='shooter'||m.cls==='flyer')){
   if(m.shootWindup>0){m.moving=0;m.shootWindup-=dt;
@@ -2149,26 +2085,10 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
    m.plasmaNext=t+Math.max(4.2,6.8-LEVEL*.18)*(0.9+Math.random()*.4);Snd.projectileCharge();return} // v124 plasma much less frequent
   if(m.cls==='flyer'&&!m.act&&d>5&&d<27&&t>=m.diveNext&&claimPower(t,1.9)){m.act='dive';m.actT=t;m.actDur=1.15;
    m.fx=m.x;m.fy=m.y;m.tx=P.x+P.vx*.5;m.ty=P.y+P.vy*.5;m.diveNext=t+8+Math.random()*4;Snd.scream(d,.85)}} // v124 dives far less often
- // SPITTER: charge + fire plasma, keeps its distance
- if(m.type==='spitter'){
-  if(m.shootWindup>0){m.moving=0;m.shootWindup-=dt;
-   if(m.shootWindup<=0){const lead=.55,tx=P.x+P.vx*lead,ty=P.y+P.vy*lead;
-    PROJECTILES.push({fx:m.x,fy:m.y,fz:m.h*.86,tx,ty,t0:t,dur:Math.max(.55,d/19),src:m,done:false});
-    Snd.projectileLaunch();m.shootT=t+Math.max(3.6,(6.2-LEVEL*.3))*(0.9+Math.random()*.4)}return}
-  if(d<42&&d>10&&t>=m.shootT&&claimPower(t,1.9)){m.shootWindup=.7;m.moving=0;Snd.projectileCharge();return}
- }
- // ROARER: telegraphed shockwave roar
- if(m.type==='roarer'){
-  if(m.roarWindup>0){m.moving=0;m.roarWindup-=dt;
-   if(m.roarWindup<=0){Snd.monsterDeathRoar(.85);m.shakeT=t;spawnImpact(m.x,m.y,.8,t);m.roarT=t+Math.max(7,11-LEVEL*.4);
-    if(d<27&&airHeight()<=1.25)hurtPlayer(t,Math.round((8+18*(1-d/27))*levelDmgMul(LEVEL)),m);
-    if(!DEATH.active)msg(d<27&&airHeight()>1.25?'HIGH JUMP — SHOCKWAVE PASSED UNDER YOU!':'ROARER SHOCKWAVE!')}return}
-  if(d<34&&t>=m.roarT&&claimPower(t,2.0)){m.roarWindup=.8;m.moving=0;msg('⚠ ROARER INHALING — BACK UP!');return}
- }
  // BOT TROOPER RIFLE: burst fire like a Strike bot, strafing at range.
  // Accuracy/damage scale with infinite level but cap, so it stays fair
  // against the user's longer 650 HP lifespan. Dodge i-frames negate hits.
- if(m.type!=='spitter'&&(!m.fighter||m.cls==='shooter'||m.cls==='flyer')&&m.leap===''&&t-m.hitAnimT>=m.hitAnimDur){
+ if(m.fighter&&(m.cls==='shooter'||m.cls==='flyer')&&m.leap===''&&t-m.hitAnimT>=m.hitAnimDur){
   if(m.botBurst>0){m.botBurst-=dt;m.botShotT-=dt;
    if(m.botShotT<=0){m.botShotT=m.type==='brute'?.20:.15;
     const spread=2.8,tx=P.x+(Math.random()-.5)*spread,ty=P.y+(Math.random()-.5)*spread;
@@ -2211,7 +2131,7 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
   if(k>=1){m.leap='land';m.landT=t;m.z=0;m.shakeT=t;m.moving=0;
    for(let i=0;i<95;i++){const a=Math.random()*6.283,sp=3+Math.random()*11;
     m.dust.push({x:m.x,y:m.y,z:.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:1.5+Math.random()*5,t,life:1+Math.random()*1.1,r:.6+Math.random()*1.3})}
-   Snd.landSlam();Snd.landSlam();spawnImpact(m.x,m.y,2.2,t);SHOCKWAVES.push({x:m.x,y:m.y,t0:t,hit:false,src:m});const ld=Math.hypot(P.x-m.x,P.y-m.y);m.dist=ld;
+   Snd.landSlam();Snd.landSlam();spawnImpact(m.x,m.y,2.2,t);const ld=Math.hypot(P.x-m.x,P.y-m.y);m.dist=ld;
    const landR=m.fighter?3.4:14;if(ld<landR&&airHeight()>1.55){msg('HIGH JUMP — LANDING SHOCK MISSED UNDER YOU!')}
    else if(ld<landR){hurtPlayer(t,Math.round((m.fighter?5+10*(1-ld/landR):6+22*(1-ld/landR))*m.T.dmg*levelDmgMul(LEVEL)*(1-Math.min(.65,airHeight()/1.55*.65))),m);
     if(!DEATH.active)msg(m.T.name+' LANDED ON YOU — RUN AND SHOOT!')}
@@ -2787,51 +2707,6 @@ function drawWorld3D(t){
  // v106 near boulders/spires come from the endless chunked terrain above
 }
 let YARD_ESS=null,_propTileKey='',_propTileList=[]; // computed once, not filtered from 100+ props every frame
-function drawSunMoon(t,w,vf,rel){ // v111 BRIGHT SUNSHINE by day, bright moon at night, NO FOG
- const night=w.night;let sunFx=null;
- const ang=night?Math.atan2(Math.sin(w.sunAngle+2.35+P.yaw),Math.cos(w.sunAngle+2.35+P.yaw)):rel;
- if(Math.abs(ang)<1.45&&PERF.level<3){
-  const gx=W/2-Math.tan(ang)*W*.42-Math.sin(P.x*.08)*W*.015-vf.strafe*W*.004;
-  const gy=H*(night?.20:.42-w.sunElev*.30)+P.pitch*H*.5;
-  const fade=1-Math.abs(ang)/1.45;if(!night)sunFx={x:0,y:0,fade};
-  ctx.save();ctx.globalCompositeOperation='screen';
-  const R=H*(night?.62:1.38); // bright sunshine: huge warm glow
-  const g=ctx.createRadialGradient(gx,gy,2,gx,gy,R);
-  if(night){g.addColorStop(0,'rgba(235,244,255,'+(.85*fade).toFixed(3)+')');
-   g.addColorStop(.16,'rgba(190,215,255,'+(.42*fade).toFixed(3)+')');
-   g.addColorStop(.45,'rgba(140,175,235,'+(.16*fade).toFixed(3)+')')}
-  else{g.addColorStop(0,'rgba(255,255,248,'+Math.min(1,1.05*fade).toFixed(3)+')');
-   g.addColorStop(.14,'rgba(255,'+Math.round(232+23*w.sunWarm)+',185,'+(.82*fade).toFixed(3)+')');
-   g.addColorStop(.42,'rgba(255,212,140,'+(.44*fade).toFixed(3)+')');
-   g.addColorStop(.72,'rgba(255,196,120,'+(.18*fade).toFixed(3)+')')}
-  g.addColorStop(1,'rgba(255,240,210,0)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  // bright disc: white-hot sun core / pale cratered moon
-  const dr=H*(night?.052:.064)*(1+.06*Math.sin(t*2.2)); // bigger bright sun disc
-  if(sunFx){sunFx.x=gx;sunFx.y=gy}
-  const dg=ctx.createRadialGradient(gx-dr*.3,gy-dr*.3,1,gx,gy,dr);
-  if(night){dg.addColorStop(0,'rgba(255,255,255,1)');dg.addColorStop(.75,'rgba(232,240,252,1)');dg.addColorStop(1,'rgba(190,205,228,.92)')}
-  else{dg.addColorStop(0,'rgba(255,255,255,1)');dg.addColorStop(.7,'rgba(255,246,214,1)');dg.addColorStop(1,'rgba(255,214,150,.95)')}
-  ctx.globalAlpha=Math.min(1,.35+.85*fade);ctx.fillStyle=dg;
-  ctx.beginPath();ctx.arc(gx,gy,dr,0,7);ctx.fill();
-  fxWrap(night?9:8,gx,gy,dr*(night?3.4:4.6),dr*(night?3.4:4.6),Math.min(1,.9*fade),0,'screen'); // v142 photo sun/moon disc+glow over gradient
-  if(night){ctx.globalAlpha=.20*fade;ctx.fillStyle='#9fb4d4'; // moon craters
-   for(const[ox,oy,or2]of[[-.34,-.18,.20],[.22,.30,.26],[.42,-.36,.14],[-.08,.48,.12]]){
-    ctx.beginPath();ctx.arc(gx+ox*dr,gy+oy*dr,or2*dr,0,7);ctx.fill()}}
-  ctx.restore()}
- // BRIGHT SUNSHINE through the rain: warm wash + flare + lens streak, day levels
- if(sunFx&&sunFx.fade>0){ctx.save();ctx.globalCompositeOperation='screen';
-  const sg=ctx.createRadialGradient(sunFx.x,sunFx.y,2,sunFx.x,sunFx.y,H*1.15);
-  sg.addColorStop(0,'rgba(255,250,230,'+(.55*sunFx.fade).toFixed(3)+')');
-  sg.addColorStop(.25,'rgba(255,226,170,'+(.30*sunFx.fade).toFixed(3)+')');
-  sg.addColorStop(1,'rgba(255,210,150,0)');
-  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
-  const streak=ctx.createLinearGradient(sunFx.x-W*.42,0,sunFx.x+W*.42,0);
-  streak.addColorStop(0,'rgba(255,240,210,0)');
-  streak.addColorStop(.5,'rgba(255,248,232,'+(.34*sunFx.fade).toFixed(3)+')');
-  streak.addColorStop(1,'rgba(255,240,210,0)');
-  ctx.fillStyle=streak;ctx.fillRect(sunFx.x-W*.42,sunFx.y-H*.012,W*.84,H*.024);
-  ctx.restore()}}
 function drawRain3D(t){ // v108 ALWAYS RAINING every level: drops fall through world space around the player
  const w=bgOf(LEVEL);if(!w.rain)return;
  const N=PERF.level===0?190:PERF.level===1?130:PERF.level===2?75:40; // rain never switches off, just fewer drops on slow frames
@@ -2905,33 +2780,17 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
  // moving cloud shadows drifting over the ground
  const _ringW=w.kind==='station'||w.kind==='space'||w.kind==='ice'; // v179 ring=v160 cloud shadows
  if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=_ringW?.72+.38*(1-vf.face):.40+.22*(1-vf.face);
-  for(let i=0;i<7;i++){const cx=((hash(i,w.seed)*1.6+t*.008*(i+1))%1.6-.3)*W,cy=H*(.50+i*.075)+Math.sin(t*.11+i*2)*H*.02;
+  for(let i=0;i<3;i++){const cx=((hash(i,w.seed)*1.6+t*.008*(i+1))%1.6-.3)*W,cy=H*(.50+i*.16)+Math.sin(t*.11+i*2)*H*.02;
    const g=ctx.createRadialGradient(cx,cy,10,cx,cy,W*(_ringW?.34:.30));
    if(_ringW){g.addColorStop(0,'rgba(105,114,132,.68)');g.addColorStop(1,'rgba(255,255,255,0)')}
    else{g.addColorStop(0,'rgba(120,128,145,.45)');g.addColorStop(.7,'rgba(160,166,180,.12)');g.addColorStop(1,'rgba(255,255,255,0)')}
    ctx.fillStyle=g;if(_ringW)ctx.fillRect(0,H*.4,W,H*.6);else{ctx.beginPath();ctx.ellipse(cx,cy,W*.30,W*.30*.42,0,0,7);ctx.fill()}
-   fxWrap(1,cx,cy,W*.62,W*.30,.16,0)} // v142 photo cloud texture in drifting cloud shadows
+   } // v227 cloud fxWrap dropped for speed
   ctx.restore()}
  if(!_ringW&&PERF.level<2){ctx.save();const _hz=ctx.createLinearGradient(0,H*.34,0,H*.62);
   _hz.addColorStop(0,'rgba(180,200,225,0)');_hz.addColorStop(.72,'rgba(180,200,225,.13)');_hz.addColorStop(1,'rgba(180,200,225,0)');
   ctx.fillStyle=_hz;ctx.fillRect(0,H*.34,W,H*.28);ctx.restore()}
- // sun glare when facing the sun
- const rel=Math.atan2(Math.sin(w.sunAngle+P.yaw),Math.cos(w.sunAngle+P.yaw));
- if(Math.abs(rel)<1.15&&PERF.level<3){const gx=W/2-Math.tan(rel)*W*.42-Math.sin(P.x*.08)*W*.015-vf.strafe*W*.004,gy=H*(.42-w.sunElev*.30)+P.pitch*H*.5; // glare parallaxes as you walk
-  const g=ctx.createRadialGradient(gx,gy,4,gx,gy,H*.85);
-  g.addColorStop(0,'rgba(255,'+Math.round(215+30*w.sunWarm)+',190,'+(.28*vf.light*(1-Math.abs(rel)/1.15)).toFixed(3)+')');
-  g.addColorStop(1,'rgba(255,220,180,0)');ctx.save();ctx.globalCompositeOperation='screen';
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
  // v111 NO FOG: no horizon depth haze
- if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='screen'; // cheap bloom: horizon glow band + sun rays
-  const _bg2=ctx.createLinearGradient(0,H*.30,0,H*.62);
-  _bg2.addColorStop(0,'rgba(255,230,190,0)');_bg2.addColorStop(.72,'rgba(255,226,180,.16)');_bg2.addColorStop(1,'rgba(255,226,180,0)'); // v179 exact v160 horizon glow all worlds
-  ctx.fillStyle=_bg2;ctx.fillRect(0,H*.30,W,H*.32);
-  if(Math.abs(rel)<1.3){const _gx=W/2-Math.tan(rel)*W*.42,_gy=H*(.42-w.sunElev*.30)+P.pitch*H*.5;
-   for(let i=0;i<7;i++){const _ra=rel+(i-3)*.13; // fan of light shafts from the sun
-   ctx.globalAlpha=.08*vf.light*(1-Math.abs(rel)/1.3);ctx.fillStyle='#ffe6b8';ctx.beginPath();
-   ctx.moveTo(_gx,_gy);ctx.lineTo(_gx-Math.tan(_ra)*W*.5-W*.05,H);ctx.lineTo(_gx-Math.tan(_ra)*W*.5+W*.05,H);ctx.closePath();ctx.fill()}}
-  ctx.restore()}
  // per-map graphics grade (urban neutral / desert warm / neon cyan), original
  {const _mg=strikeMapOf(LEVEL).grade;ctx.save();ctx.globalCompositeOperation='overlay';
   ctx.fillStyle='rgba('+_mg[0]+','+_mg[1]+','+_mg[2]+','+_mg[3]+')';ctx.fillRect(0,0,W,H);ctx.restore()}
@@ -2942,31 +2801,20 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
   if(PERF.level<3){ // v118 NO black circle/vignette around screen (ground AO only)
    const _sg=ctx.createLinearGradient(0,H*.55,0,H);_sg.addColorStop(0,'rgba(0,0,0,0)');_sg.addColorStop(1,'rgba(0,0,0,.34)');
    ctx.fillStyle=_sg;ctx.fillRect(0,H*.55,W,H*.45)}
-  if(Math.abs(rel)<1.05&&PERF.level<3){const _sx=W/2-Math.tan(rel)*W*.42-Math.sin(P.x*.07)*W*.02-vf.strafe*W*.006,_hy=H*(.46+P.pitch*.5); // sun reflection path slides/shimmers as you move
-   ctx.save();ctx.globalCompositeOperation='screen';
-   for(let i=0;i<9;i++){const v=i/9,_yy=_hy+(H-_hy)*v,_ww=W*(.018+v*.11)*(.75+.25*Math.sin(t*(6+vf.sp*1.8)+i*2.4));
-    ctx.globalAlpha=Math.min(.42,.22*vf.refl)*(1-v)*(1-Math.abs(rel)/1.05);ctx.fillStyle='rgb(255,'+Math.round(205+35*w.sunWarm)+',170)';
-    ctx.beginPath();ctx.ellipse(_sx+Math.sin(t*(3.1+vf.sp)+i*1.7)*W*.012*v,_yy,_ww,Math.max(1.2,H*.006*(1+v*2)),0,0,7);ctx.fill()}
-   ctx.restore()}
-  if(PERF.level<2){const _shx=((P.x*.9+P.y*.6)%1+1)%1; // specular sheen band sweeps the wet ground as you walk
-   const _shg=ctx.createLinearGradient(W*(_shx-.35),H*.55,W*(_shx+.35),H);
-   _shg.addColorStop(0,'rgba(255,240,210,0)');_shg.addColorStop(.5,'rgba(255,240,210,'+(.035+.075*vf.face).toFixed(3)+')');_shg.addColorStop(1,'rgba(255,240,210,0)');
-   ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=_shg;ctx.fillRect(0,H*.5,W,H*.5);ctx.restore()}
-  drawSunMoon(t,w,vf,rel); // bright sun/moon, no fog, bloomed below
+  // v227 sun/moon removed, bloom only
   bloomPass()} // world-only bloom (gun drawn after, untouched)
 let _bloomCv=null;
-function bloomPass(){ // threshold bloom: downsample bright world, blur, screen back over
- if(!TEST3D||PERF.level>=2)return;
- const scale=PERF.level===0?.14:.11,bw=Math.max(80,Math.round(W*scale)),bh=Math.max(45,Math.round(H*scale));
+function bloomPass(){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one screen pass)
+ if(!TEST3D||PERF.level>=3)return;
+ const scale=PERF.level===0?.09:.07,bw=Math.max(64,Math.round(W*scale)),bh=Math.max(36,Math.round(H*scale));
  if(!_bloomCv)_bloomCv=document.createElement('canvas');
  if(_bloomCv.width!==bw||_bloomCv.height!==bh){_bloomCv.width=bw;_bloomCv.height=bh}
  const g=_bloomCv.getContext('2d');g.clearRect(0,0,bw,bh);
- try{g.filter='brightness(1.18) contrast(1.62) saturate(1.5) blur(3px)'}catch(e){}
+ try{g.filter='brightness(1.22) contrast(1.85) saturate(1.65)'}catch(e){} // v227 no blur filter (slow on iPhone), tiny buffer blur is free
  g.drawImage(cv,0,0,bw,bh);try{g.filter='none'}catch(e){}
  ctx.save();ctx.globalCompositeOperation='screen';ctx.imageSmoothingEnabled=true;
- const _bf=.72+.58*viewFx(bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
- ctx.globalAlpha=Math.min(.5,.4*_bf);ctx.drawImage(_bloomCv,0,0,W,H);
- ctx.globalAlpha=Math.min(.38,.28*_bf);ctx.drawImage(_bloomCv,-W*.014,-H*.014,W*1.028,H*1.028);
+ const _bf=.85+.65*viewFx(bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
+ ctx.globalAlpha=Math.min(.62,.52*_bf);ctx.drawImage(_bloomCv,-W*.012,-H*.012,W*1.024,H*1.024); // v227 one strong bloom pass
  ctx.restore()}
 function drawWorldAnim(t){ // drones / searchlights / hologram rings, perf-guarded
  if(PERF.level>=3)return;const w=bgOf(LEVEL),kind=w.kind;
@@ -3539,14 +3387,14 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:1.15,detail:1,prop:58,fx:.85,real:.9},{dpr:1.05,detail:.7,prop:50,fx:.55,real:.7},
-        {dpr:1,detail:.45,prop:44,fx:.3,real:.45},{dpr:.9,detail:.25,prop:34,fx:0,real:.2}],
+ tiers:[{dpr:1,detail:1,prop:52,fx:.7,real:.8},{dpr:.95,detail:.65,prop:46,fx:.45,real:.6},
+        {dpr:.9,detail:.4,prop:40,fx:.25,real:.4},{dpr:.8,detail:.2,prop:32,fx:0,real:.15}], // v227 much faster: lower pixel ceiling every tier
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
   if(this.cool>0)this.cool--;
   const load=Math.max(this.ema,this.spike*.8);
-  if(load>19&&this.level<3&&this.cool===0){this.level+=load>34?2:1;if(this.level>3)this.level=3;
+  if(load>17.5&&this.level<3&&this.cool===0){this.level+=load>30?2:1;if(this.level>3)this.level=3;
    this.cool=18;this.apply()} // drop fast (was 90-frame cooldown: ~3s to bottom tier)
   else if(load<16.5&&this.level>0&&this.cool===0){this.level--;this.cool=240;this.apply()}}, // recover slow
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
@@ -3931,13 +3779,12 @@ function monsterShot(tx,ty,mul,side){ // one fork prong vs the giant bot trooper
  let dmg=2*Math.max(46,Math.min(98,132-m.dist*.62))*m.T.armor*(mul||1); // v141 gun damage DOUBLED at Jawanza's ask (v115 base): fork prong share, all 3 landing = 1.58x + force
  if(_scoped)dmg*=1.65; // far-scope rounds hit hardest
  if(m.headshot)dmg*=2.2;if(m.giant)dmg*=(m.hp/m.max>.66?.62:m.hp/m.max>.33?.52:.42); // v132 armor phases: takes 62%/52%/42% damage by health phase
- if(m.shieldUntil&&m.shieldUntil>now){dmg*=.35;if(!side)Snd.shieldHit(m.dist)} // shield power/phase burst on top + shield-hit thud
  const gateBlocked=false; // v132 one giant, killable from the start (v126 gate superseded)
  m.hp-=dmg;m.hitT=now;m.hitmarkT=now;m.shakeT=now;HITMARK.t=now;HITMARK.kill=m.hp<=0; // v171 hitmarker X
  {const kd=Math.max(1,m.dist),force=(side?3.4:4.8)*Math.max(.45,1.25-m.dist/90) // heavier rounds shove harder, even far*(m.headshot?1.5:1)*(m.fighter?1.7:1); // physical force, stronger up close / headshot; small bots shove further
   m.forceX=(m.forceX||0)+((m.x-P.x)/kd*force-(m.y-P.y)/kd*(side||0)*force*.45);
   m.forceY=(m.forceY||0)+((m.y-P.y)/kd*force+(m.x-P.x)/kd*(side||0)*force*.45);
-  if(m.dist<24)spawnImpact(m.x,m.y,.28+force*.07,now,gateBlocked?'120,230,255':'255,196,110');spawnLaserFx(m.x,m.y,(m.z||0)+m.h*(m.headshot?.82:.55),false,m.fighter?2.2:6.5)} // v123 cyan laser burst on the body, depth-scaled
+  if(m.dist<24)spawnImpact(m.x,m.y,.28+force*.07,now,'255,196,110');if(m.fighter)spawnLaserFx(m.x,m.y,(m.z||0)+m.h*(m.headshot?.82:.55),false,2.2)}
   if(m.hp>0&&m.crawler){m.flinchT=now} // v155 crawler flinch anim
  if(m.hp>0&&!m.crawler&&(m.headshot||now-m.lastStagger>4)){m.act='stagger';m.actT=now;m.actDur=.35;m.lastStagger=now;Snd.scream(m.dist,.8)} // v132 hard to stagger: headshot or every 4s
  if(!m.roared){m.roared=true;Snd.roar(1)}
