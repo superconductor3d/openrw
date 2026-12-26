@@ -32,9 +32,9 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/anim203-giant-giant.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/anim204-giant-giant.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/fxwrap-v3-s3.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/fxwrap-v3-s3-v204.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
 <style>
 /* v175 no blue highlight/Copy menu on tap (Jawanza phone video): nothing selectable, no iOS callout */
@@ -256,7 +256,7 @@ function wantResident(i){const u=i._url;
  if((u.includes('crawler-')||u.includes('droid-'))&&(u.includes('-tween-')||u.includes('-tween2-')))return false; // v180 tween ladders decode-on-demand
  if(u.includes('/gun-'))return /gun-(straight-v4|running-v4|fire-straight-v4|reload-v4|strafe-v4|slide-v1)-4k\.webp$/.test(u); // core gun bases only
  if(i._crit)return true;
- if(i._prio===10&&u.includes('anim203-'))return true; // v200 only new animation sheets resident
+ if(i._prio===10&&u.includes('anim204-'))return true; // v200 only new animation sheets resident
  if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
  return false}
 function syncResident(){
@@ -298,8 +298,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 function prioritizeLoads(lv){try{
  const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
  const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
- const mainOf=sp=>['anim203-giant-'+sp];
- const restOf=sp=>['anim203-'];
+ const mainOf=sp=>['anim204-giant-'+sp];
+ const restOf=sp=>['anim204-'];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
@@ -312,7 +312,7 @@ function prioritizeLoads(lv){try{
   else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-')
     ||u.includes('drone360')||u.includes('fxwrap-')
     ||u.includes('fx-laser')||u.includes('fx360-')||u.includes('ground-photo')
-    ||u.includes('/gun-')||u.includes('anim203-'))pr=10;
+    ||u.includes('/gun-')||u.includes('anim204-'))pr=10;
   else if(u===nextBgUrl||(!_variant&&mainOf(nextSpecies).some(c=>u.includes(c))))pr=20;
   const _lk=typeof bgOf==='function'?bgOf(lv).kind:'';if(u.includes('deck-station')&&_lk!=='station'&&_lk!=='space'){pr=50;crit=false}if(u.includes('icewater')&&_lk!=='ice'){pr=50;crit=false} // v161 2048 landscape resident only on its worlds
   i._prio=pr;i._crit=crit;i._want=wantResident(i);
@@ -555,25 +555,25 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
 // v200 ONLY NEW GENERATIONS: 15 creatures x 64-frame layered-2D timeline sheets
 // rows: front/front-quarter/side/back-quarter/back run, lunge-attack, cast-flinch, death; cols: 8 timed phases
-const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim203-'+_k+'.webp',_k==='giant-giant'?0:1);
+const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim204-'+_k+'.webp',_k==='giant-giant'?0:1);
 const GIANT360=ANIM200['giant-giant'],ALIEN360=ANIM200['giant-alien'],ROBOT360=ANIM200['giant-robot'],INFECTED360=ANIM200['giant-infected'],TROOPER360=ANIM200['giant-trooper'];
 const MONSTER_IMG=GIANT360,MONSTER_LEAP=GIANT360,MONSTER_WALK=GIANT360,MONSTER_WALK25=GIANT360,MONSTER_LEAPTURN=GIANT360,MONSTER_DEATH=GIANT360,MONSTER_HIT=GIANT360,MONSTER_MOVE2=GIANT360,MONSTER_FACING=GIANT360,MONSTER_UNDER=GIANT360;
 const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TROOPER360;
 const ENEMY_BEHIND=TROOPER360,ALIEN_BEHIND=ALIEN360,ROBOT_BEHIND=ROBOT360,INFECTED_BEHIND=INFECTED360;
 const DRONE360=lazyImg('assets/drone360-v1-s3.webp',1);
-const FX360=lazyImg('assets/fx360-v3-s3.webp',1); // rows plasma/portal/explosion/shockwave/flare
+const FX360=lazyImg('assets/fx360-v3-s3-v204.webp',1); // rows plasma/portal/explosion/shockwave/flare
 // v123 GENERATED PHOTO LASER FX (5x2 each); v129 black background
 // alpha-keyed OUT (real transparency, 88% max alpha = slight transparency):
 // row 0 laser bolt frames, row 1 impact burst frames. User = cyan,
 // enemy = magenta bolt + orange impact. Combined with 3D projection below.
-const LASER_USER=lazyImg('assets/fx-laser-user-v3-s3.webp',1);
-const LASER_ENEMY=lazyImg('assets/fx-laser-enemy-v3-s3.webp',1);
+const LASER_USER=lazyImg('assets/fx-laser-user-v3-s3-v204.webp',1);
+const LASER_ENEMY=lazyImg('assets/fx-laser-enemy-v3-s3-v204.webp',1);
 // v127 MORE generated photo laser animations (5x4 each); v129 transparent:
 // row0 muzzle-flash frames, row1 charge-orb frames, row2 shockwave-ring
 // frames, row3 ground scorch/light-pool frames. User cyan, enemy
 // magenta/orange. Combined with the 3D beam projection below.
-const LASER2_USER=lazyImg('assets/fx-laser2-user-v3-s3.webp',1);
-const LASER2_ENEMY=lazyImg('assets/fx-laser2-enemy-v3-s3.webp',1);
+const LASER2_USER=lazyImg('assets/fx-laser2-user-v3-s3-v204.webp',1);
+const LASER2_ENEMY=lazyImg('assets/fx-laser2-enemy-v3-s3-v204.webp',1);
 // v142 PHOTO-WRAP ATLAS (4x4): photo textures derived locally from existing
 // game photos (fx sheets, bg panoramas, ground atlas) wrapped over every
 // effect that was still drawn purely procedurally. Cells: 0 dust puff,
@@ -582,7 +582,7 @@ const LASER2_ENEMY=lazyImg('assets/fx-laser2-enemy-v3-s3.webp',1);
 // 11 flat splash ring, 12 claw slash, 13 shield bubble, 14 muzzle star,
 // 15 light pool. Transparent, slight transparency, procedural layer stays
 // underneath as fallback while it streams in (tier 1).
-const FXWRAP=lazyImg('assets/fxwrap-v3-s3.webp',1); // v143 cell-border fade
+const FXWRAP=lazyImg('assets/fxwrap-v3-s3-v204.webp',1); // v143 cell-border fade
 function fxWrap(idx,cx,cy,w,h,alpha,ang,comp){
  if(!imgReady(FXWRAP)||alpha<=0||w<1||h<1)return false;
  const cw=FXWRAP.naturalWidth/4,ch=FXWRAP.naturalHeight/4;
@@ -792,7 +792,7 @@ function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth,wrap){
   if(SPRITE_TINT){const a0=ctx.globalAlpha;ctx.globalCompositeOperation='overlay';
    ctx.globalAlpha=a0*SPRITE_TINT.alpha;ctx.drawImage(tintMask(img,sx,sy,sw,sh,SPRITE_TINT.color),x,y,w,h);
    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a0}return}
- const strips=(typeof PERF!=='undefined')?[26,18,12,8][PERF.level]:18; // perf guard tiers
+ const strips=(typeof PERF!=='undefined')?[20,14,10,7][PERF.level]:18; // perf guard tiers
  ctx.save();ctx.beginPath();ctx.rect(x-w*.08,y-h*.02,w*1.16,h*1.04);ctx.clip(); // v147 no strip/mask spill past sprite bounds
  const par=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)) :0)*w*.016*depth;
  const parY=(typeof lookVY!=='undefined'?Math.max(-1,Math.min(1,lookVY)) :0)*h*.006*depth;
@@ -3101,7 +3101,7 @@ function draw(){const t=performance.now()/1000;
   ctx.fillStyle='rgba(255,150,50,.75)';ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
   ctx.fillStyle='rgba(255,230,170,.9)';ctx.beginPath();ctx.arc(p.x,p.y,r*.45,0,7);ctx.fill();
   const _ga=Math.max(0,1-(t-g.t)/.7); // v142 photo fireball + ring over flat grenade blast
-  fxWrap(7,p.x,p.y,r*2.7,r*2.7,_ga*.95,0,'screen');
+  fxWrap(7,p.x,p.y,r*3.6,r*3.6,_ga,0,'screen');fxWrap(6,p.x,p.y-r*.3,r*2.2,r*2.2,_ga*.9,0,'screen');fxWrap(15,p.x,p.y,r*5,r*5,_ga*.55,0,'screen');
   fxWrap(11,p.x,p.y,r*3.4,r*1.15,_ga*.7,0,'screen');
   fxWrap(0,p.x,p.y-r*.5,r*2.2,r*1.6,_ga*.5,0)}}
  // tracers
