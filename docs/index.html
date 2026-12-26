@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="video" href="assets/vid214-giant-giant.mp4" fetchpriority="high">
+<link rel="preload" as="video" href="assets/vid217-giant-giant.mp4" fetchpriority="high">
 <link rel="preload" as="video" href="assets/vid214-giant-robot.mp4">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-vid208.webp" fetchpriority="high">
@@ -338,7 +338,7 @@ let _verifyDone=0,_verifyTotal=0,_verifyStarted=false; // v149 verify phase
 // cache at level/close-range need (iPhone residency: decoding all 409
 // sheets resident = eviction/black rectangles, v146). Failures retry
 // forever and never count as done.
-const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing'];
+const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid217-giant-giant','vid217-giant-robot','vid217-giant-alien','vid217-giant-infected','vid217-giant-trooper'];
 const SFXQ=SFX_NAMES.map(name=>({name,url:'assets/sfx-'+name+'.mp3',dl:false,dec:false,buf:null,bytes:null,tried:0,started:false}));
 window.__sfxBufs={};let _sfxActive=0;
 function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
@@ -663,9 +663,9 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[row,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
  if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
-function vid211Real(m){return !!(m&&m.giant&&!m.crawler&&!m.bossForm&&(m.species==='giant'||m.species==='robot'))} // v212 rock+robot real videos only; fake/other monster videos removed until real ones are done
-function vid209Key(m){return m.species==='robot'?'giant-robot':'giant-giant'}
-const VID_FILE={'giant-giant':'vid214-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4'}; // v214 full-formed normalized frames, feet pinned, ping-pong loop, no vanish
+function vid211Real(m){return !!(m&&m.giant&&!m.crawler&&!m.bossForm&&['giant','robot','alien','infected','trooper'].includes(m.species))} // v217 all 5 giants real videos only, no fake/other monster videos
+function vid209Key(m){return 'giant-'+(m.species||'giant')} // v217 species video
+const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid217-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4'}; // v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -685,7 +685,7 @@ function vid210PlayAll(){for(const k in _vidPool)vid210Play(_vidPool[k])}
 function vid209For(m){return vid209El(vid209Key(m),m.giant?0:((m.seed*7)|0)%2)}
 function vid209Ready(m){if(!vid211Real(m))return false;const v=vid209For(m);return v.readyState>=2&&v.videoWidth>=480}
 // warm every species video during loading so Play starts with monsters ready
-vid209El('giant-giant',0);vid209El('giant-robot',0); // v212 warm the two real videos
+for(const _vk of Object.keys(VID_FILE))vid209El(_vk,0); // v217 warm all 5 real giant videos, no red fallback
 function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(!vid211Real(m))return false; // v211 no fake videos for other monsters
  const v=vid209For(m);
@@ -704,7 +704,7 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  const _al=tc.getImageData(0,ts,ts,ts).data;
  for(let i=0;i<_px.length;i+=4){const a=Math.min(255,Math.max(0,(_al[i]-22)*2.3)); // v214 solid alpha, body never fades/vanishes
   _px[i+3]=a;
-  if(a>8){const _br=m.species==='robot'?1.12:1.55,_bo=m.species==='robot'?4:10;for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}} // v216 realistic clear contrast, no blown brightening
+  if(a>8){const _br=m.species==='giant'?1.55:1.12,_bo=m.species==='giant'?10:4;for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}} // v216 realistic clear contrast, no blown brightening
  tc.putImageData(_id,0,0);
  const dying=m.state==='dying'?Math.min(1,(t-m.deadT)/(m.giant?3.6:1.15)):0;
  const lunge=m.anim==='lunge'?Math.sin(Math.min(1,(t-(m.lungeT||t))/.62)*Math.PI):0;
@@ -1390,7 +1390,7 @@ function makeMonster(i,type,lv,t){
  // height, trooper armour/rifle, bot behaviour (burst fire, strafe at
  // firing range, dodge, leap/dash/shockwave by class). NO other bots.
  // Infinite levels: class rotates, speed/HP/damage scale forever (capped).
- const species=['giant','robot'][(lv-1)%2]; // v213 only real-video giants until other real videos are done, no red fallback giant
+ const species=['giant','robot','alien','infected','trooper'][(lv-1)%5]; // v217 one giant per level, rotation all 5 real-video giants
  const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER'}[species];
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
@@ -1590,7 +1590,7 @@ function spawnBoss(lv,t){
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];
  const boss=makeMonster(0,solo,lv,t);boss.bornT=t;
  const _ba=-P.yaw;boss.x=P.x+Math.sin(_ba)*78;boss.y=P.y+Math.cos(_ba)*78;boss.z=0;boss.leap=''; // v211 way back, starts on the ground
- boss.bossForm=(boss.species==='giant'||boss.species==='robot')?'':['','giantcrawler','giantdroid','giantcrab'][(lv-1)%4]; // v212 real-video giants stay themselves, one giant per level
+ boss.bossForm=''; // v217 all 5 real-video giants stay themselves, one giant per level, no boss-form override
  if(boss.bossForm==='giantcrawler'){boss.speciesName='GIANT CRAWLER';boss.crawlSpecies=CRAWLER_SPECIES[(lv-1)%6]}
  if(boss.bossForm==='giantdroid')boss.speciesName='GIANT DROID WALKER';
  if(boss.bossForm==='giantcrab')boss.speciesName='GIANT CRAWLING ROBOT';
@@ -3790,7 +3790,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function roar(big=1,species){if(!ensure())return;const v=big; // species-flavored roar: formant layers pitched by species
   const sp=(species||(typeof MON!=='undefined'&&MON?MON.species:''))||'';
   const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88}[sp]||1;
-  if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base);
+  const _orig=sp?playSample('vid217-giant-'+sp,.95*v):false;if(!_orig){if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base)}
   tone(1.2,{type:'sawtooth',freq:58*base,freq2:34*base,gain:.10*v,echo:.5,attack:.10}); // throat saw fundamental through the master saturation
   noise(1.05,{type:'bandpass',freq:900*base,freq2:300*base,q:2.6,gain:.16*v,echo:.5,attack:.09,rate:.7}); // formant band
   tone(1.15,{type:'triangle',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
