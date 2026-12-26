@@ -521,9 +521,8 @@ function shuffledDeck(prevLast){
  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const idx=BGS.map((b,i)=>i).filter(i=>i!==FIRST_IDX);
  const space=sh(idx.filter(i=>BGS[i].kind==='station'||BGS[i].kind==='space'));
- const ice=sh(idx.filter(i=>/ICE|FROZEN|GLACIER/.test(BGS[i].name)));
- const rest=sh(idx.filter(i=>!space.includes(i)&&!ice.includes(i)));
- const d=[...space,...ice,...rest];
+ const rest=sh(idx.filter(i=>!space.includes(i)));
+ const d=[...space,...rest]; // v226 random space worlds then rest, same order every cycle
  if(d[0]===prevLast&&d.length>1)[d[0],d[1]]=[d[1],d[0]];
  return d}
 function deckFor(epoch){while(_decks.length<=epoch)
@@ -1391,7 +1390,7 @@ function makeMonster(i,type,lv,t){
  // height, trooper armour/rifle, bot behaviour (burst fire, strafe at
  // firing range, dodge, leap/dash/shockwave by class). NO other bots.
  // Infinite levels: class rotates, speed/HP/damage scale forever (capped).
- const _wk=(typeof bgOf==='function'?bgOf(lv).kind:'');const species=(_wk==='ice'||_wk==='jungle')?'whitebeast':giantLineup(lv); // v225 giant lineup red(infected) first, rock(giant) second, rest after, random after first cycle; v223 one giant/level: longarm in rotation, whitebeast giant ONLY ice/forest(jungle) worlds
+ const _wk=(typeof bgOf==='function'?bgOf(lv).kind:'');const species=(_wk==='ice')?'whitebeast':giantLineup(lv); // v226 bear whitebeast ice only // v225 giant lineup red(infected) first, rock(giant) second, rest after, random after first cycle; v223 one giant/level: longarm in rotation, whitebeast giant ONLY ice/forest(jungle) worlds
  const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER',longarm:'GIANT LONGARM',whitebeast:'GIANT WHITEBEAST'}[species];
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
@@ -1721,7 +1720,7 @@ function drawPhaseBar(t){ // icons/numbers only, no words
 function spawnLevel(lv,t){const mix=mixOf(lv);
  // v220 kill 2 flying drones + 2 crawlers first, then one huge giant per level
  PHASE='bots';CRAWL_TOTAL=4;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
- const _ground=['spider','crab','roller','greylong','blackspider'];const _kinds=['flyer','flyer',_ground[(lv-1)%5],_ground[(lv+1)%5]]; // v223 settings: 2 flying droids + 2 crawlers first, then giant; crawler3/6 real videos in ground rotation
+ const _ground=['spider','crab','roller','greylong','blackspider'];for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['flyer','flyer',_ground[0],_ground[1]]; // v226 random fighter bots: 2 flying droids + 2 random crawlers first, then giant
  for(let i=0;i<4;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0,_kinds[i]));
  MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
