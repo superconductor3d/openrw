@@ -407,38 +407,6 @@ const TEX={};// atlas-s3.webp dropped: nothing drew it (143KB dead load)
 for(const n of['arms','avatar']){TEX[n]=lazyImg('assets/'+n+'-s1.webp',1)}
 lazyImg('assets/syfy-space-loading-v191.webp',0); // v191 space-world gameplay screenshot is loading screen photo
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
-// --- PHOTOREAL SNAPSHOT BILLBOARDS ---
-// Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
-// placing them where needed while you play. Each snapshot is a flat photo
-// cutout (transparent WebP atlas) stood upright in the world and always turned
-// to face the camera ("billboard" — the technique classic games used for
-// trees/props). Copies stream in procedurally around the player as they move,
-// with scale, mirror-flip, tint, fog fade and a ground shadow varied per copy
-// so repetition is hard to spot. Limits: a snapshot has one fixed angle, so
-// walking right up to it or seeing it from the side reveals it is flat —
-// collision keeps you from walking through solid ones, and fog/ash hide edges.
-const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
-for(const n of['nature','nature2','ruins2','landmarks']){
- SNAP_IMG[n]=lazyImg('assets/snap-'+n+(n==='nature2'?'-v6-s3.webp':'-v5-s3.webp'),n==='nature'?0:1)} // v143 v5 edges; v144 nature2 v6: willow canopy un-flattened, pink chroma keyed out, stray fragments removed
-// object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
-const SNAP_BOX={
-ruins:[[.0,.156,.997,.956],[.0,.06,.997,.997],[.0,.167,.997,.956],[.031,.323,.982,.828],[.039,.02,.979,.812],[.018,.234,.979,.854],[.042,.284,.979,.799],[.013,.208,.987,.862],[.003,.112,.997,.945]],
-nature:[[.18,.073,.815,.995],[.047,.049,.964,.995],[.102,.281,.878,.831],[.016,.297,.995,.776],[.07,.182,.945,.857],[.026,.31,.961,.781],[.19,.031,.81,.969],[.065,.336,.984,.773],[.151,.036,.888,.969]],
-soldiers:[[.273,.018,.763,.982],[.104,.086,.948,.935],[.156,.031,.857,.987],[.073,.078,.953,.94],[.297,.018,.729,.997],[.091,.047,.906,.995],[.255,.023,.87,.987],[.156,.01,.911,.99],[.198,.018,.802,.979]],
-landmarks:[[.302,.062,.763,.997],[.211,.055,.833,.997],[.195,.078,.76,.997],[.047,.02,.951,.815],[.031,.02,.964,.81],[.039,.02,.966,.935],[.0,.284,.997,.721],[.0,.284,.997,.763],[.0,.195,.997,.802]]};
-// [atlas, cell, world height m, collision radius m]
-const SNAP_DEF={
- ruinWall:['ruins',0,7,4.5],church:['ruins',1,11,6],ruinHouse:['ruins',2,7,4.5],
- truck:['ruins',3,2.3,3],car:['ruins',4,1.9,2.6],rubble:['ruins',5,2.6,3],
- barriers:['ruins',6,1.7,2.6],shack:['ruins',7,4.2,3.5],chimney:['ruins',8,7.5,3.5],
- deadTree:['nature',0,8.5,.8],tree:['nature',1,9,.8],boulders:['nature',2,3.2,2.6],
- hillSnap:['nature',3,4.5,6],bush:['nature',4,1.7,0],log:['nature',5,1.5,1.6],
- cliff:['nature',6,11,4],grassTuft:['nature',7,1.1,0],pine:['nature',8,9.5,.8],
- tower:['landmarks',0,17,3],windmill:['landmarks',1,14,3.5],pylon:['landmarks',2,19,2.5],
- crates:['landmarks',3,2.3,2.2],sandbags:['landmarks',4,1.9,2.6],arch:['landmarks',5,7.5,4],
- ridge:['landmarks',6,34,0],bus:['landmarks',7,3.7,4.5],tent:['landmarks',8,3.6,3.5]};
-
-const SNAP_COLS={ruins:3,nature:3,soldiers:3,landmarks:3,nature2:5,ruins2:5,landmarks2:5,interior:5,'soldier-angles':2,'truck-angles':2,house2:5,interior2:5,scenery3:5,detail2:5};
 const GROUND=lazyImg('assets/ground-atlas3-r1.webp',0); // 25 colour-matched natural ground photos (5x5), seamless, condensed flat, 199KB < old 218KB
 // v117 GENERATED REALISTIC GROUND-TEXTURE PHOTOS (2x2 atlas, 512px tiles):
 // dark wet basalt / canyon sandstone / blue-grey granite / alien bedrock.
@@ -888,14 +856,6 @@ function startPrep(){if(_prepStarted)return;_prepStarted=true;
  if(imgReady(sheet360[sp])){const img=sheet360[sp],cw=img.naturalWidth/8,ch=img.naturalHeight/8;
   for(const col of['#ff3b30','#ffffff'])for(let k=0;k<64;k++)
    jobs.push(()=>tintMask(img,(k%8)*cw,Math.floor(k/8)*ch,cw,ch,col))}
- // 2. scenery atlas cells drawn once offscreen (bitmap + GPU upload warm)
- const _oc=document.createElement('canvas');_oc.width=192;_oc.height=192;
- const _og=_oc.getContext('2d');
- for(const name of Object.keys(SNAP_IMG)){const img=SNAP_IMG[name];
-  if(!imgReady(img))continue;const cols=SNAP_COLS[name]||3,cp=img.naturalWidth/cols;
-  const rows=Math.max(1,Math.round(img.naturalHeight/cp));
-  for(let k=0;k<cols*rows;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
-   _og.drawImage(img,(k%cols)*cp,Math.floor(k/cols)*cp,cp,cp,0,0,192,192)})}
  // 3. every fx cell: fxwrap 16, fx360 grid, laser/laser2 rows x cols
  const fxSheets=[[FXWRAP,4,4],[FX360,5,5],[LASER_USER,5,5],[LASER_ENEMY,5,5],
   [LASER2_USER,5,5],[LASER2_ENEMY,5,5]];
@@ -961,151 +921,6 @@ function startVerify(){if(_verifyStarted)return;_verifyStarted=true;
    _verifyDone++}
   updLoad();if(_verifyDone<want.length)setTimeout(step,0)};
  step()}
-// 75 new scenery snapshots (3 generated 5x5 sheets) + 25 interior snapshots.
-// Library total: 27 original scenery + 75 new scenery = 102 scenery, +25 interior = 127.
-Object.assign(SNAP_DEF,{
- deadOak:['nature2',0,8,.9],birches:['nature2',1,10,.9],willow:['nature2',2,9,.9],deadPalm:['nature2',3,8,.7],pineSnag:['nature2',4,7,.7],
- juniper:['nature2',5,2.2,1.2],reeds:['nature2',6,2.4,0],wildflowers:['nature2',7,1.4,0],ferns:['nature2',8,1.5,0],cactus:['nature2',9,2.6,.8],
- mossBoulder:['nature2',10,2.8,2.2],splitBoulder:['nature2',11,3,2.4],rockSpire:['nature2',12,6,1.8],cairn:['nature2',13,2.6,1.4],hollowLog:['nature2',14,1.8,2],
- stump:['nature2',15,1.8,1.5],mushroomLog:['nature2',16,1.4,1.6],dryGrassMound:['nature2',17,1.5,0],ivyMound:['nature2',18,2.2,2],thornThicket:['nature2',19,2.4,1.8],
- waterfall:['nature2',20,4.5,3],pondEdge:['nature2',21,2,0],creekBed:['nature2',22,1.2,0],cliffFace:['nature2',23,7,4],hillock:['nature2',24,2.4,3],
- barn:['ruins2',0,7,5],gasCanopy:['ruins2',1,6,5],silo:['ruins2',2,11,4],cottage:['ruins2',3,6.5,5],warehouseWall:['ruins2',4,6,5],
- burntPickup:['ruins2',5,2.2,3],rustySedan:['ruins2',6,1.8,2.6],overturnedVan:['ruins2',7,2.6,3.2],motorcycle:['ruins2',8,1.4,1.4],tractor:['ruins2',9,2.6,2.6],
- tanker:['ruins2',10,3.4,4.5],billboard:['ruins2',11,8,3],streetlight:['ruins2',12,7,.6],trafficLight:['ruins2',13,6.5,.6],roadSigns:['ruins2',14,4,1.5],
- concreteBarrier:['ruins2',15,1.4,2.6],barbedFence:['ruins2',16,2.2,3],chainGate:['ruins2',17,2.4,3],pallets:['ruins2',18,1.8,2],barrels:['ruins2',19,1.6,1.8],
- scrapPile:['ruins2',20,2,2.6],tireStack:['ruins2',21,1.8,2],helicopter:['ruins2',22,3.2,4.5],bridgeChunk:['ruins2',23,3.5,4],watchtower:['ruins2',24,9,3],
- lighthouse:['landmarks2',0,14,4],clockTower:['landmarks2',1,13,4.5],stoneBridge:['landmarks2',2,8,6],castleTurret:['landmarks2',3,12,5],factoryChimney:['landmarks2',4,13,5],
- radioMast:['landmarks2',5,18,2.5],satelliteDish:['landmarks2',6,7,3.5],solarArray:['landmarks2',7,4,4],windTurbine:['landmarks2',8,18,2.5],crane:['landmarks2',9,16,4],
- ferrisWheel:['landmarks2',10,18,6],locomotive:['landmarks2',11,4.5,5],railCrossing:['landmarks2',12,4.5,1],containerStack:['landmarks2',13,6,5],containerOpen:['landmarks2',14,3.2,4],
- marketStall:['landmarks2',15,3.4,3],swingSet:['landmarks2',16,3.2,3],brokenStatue:['landmarks2',17,4.5,1.8],dryFountain:['landmarks2',18,3,3.2],cemeteryGate:['landmarks2',19,4.5,3.5],
- campfire:['landmarks2',20,1.1,1.4],dockPosts:['landmarks2',21,2.4,2.4],boatWreck:['landmarks2',22,2.2,3],caveEntrance:['landmarks2',23,6,4.5],rockArch:['landmarks2',24,7,4.5],
- bedFrame:['interior',0,1.25,1.5],mattress:['interior',1,.55,1.4],dresser:['interior',2,1.15,1.1],armchair:['interior',3,1.05,.8],diningTable:['interior',4,.95,1.2],
- sofa:['interior',5,1,1.5],crtTv:['interior',6,.75,.7],fridge:['interior',7,1.8,.8],stove:['interior',8,1.15,.8],bathtub:['interior',9,.85,1.2],
- toilet:['interior',10,.85,.6],sink:['interior',11,1,.6],wardrobe:['interior',12,2,1],bookshelf:['interior',13,1.8,.9],floorLamp:['interior',14,1.3,.5],
- rolledRug:['interior',15,.5,1.2],cardboardBoxes:['interior',16,1.1,1],bottles:['interior',17,.6,.8],plasterDebris:['interior',18,.7,1.1],leaningDoor:['interior',19,2.1,.8],
- windowFrame:['interior',20,1.1,1],radiator:['interior',21,.95,.8],fireplace:['interior',22,1.35,1.2],staircase:['interior',23,2.4,1.4],crib:['interior',24,1.15,1.1]});
-Object.assign(SNAP_DEF,{
- porchRail2:['house2',0,1.1,0.75],
- porchSteps2:['house2',1,0.8,0.75],
- frontDoor2:['house2',2,2.3,0.75],
- shatteredWindow:['house2',3,1.6,0.75],
- porchSwing:['house2',4,1.8,0.75],
- clapboardPatch:['house2',5,2.4,0],
- roofShingles:['house2',6,1.6,0],
- chimneyPatch:['house2',7,2.6,0.75],
- screenDoor:['house2',8,2.3,0.75],
- fenceGate2:['house2',9,1.7,0.75],
- mudPuddlePatch:['house2',10,0.7,0],
- gravelPatch:['house2',11,0.7,0],
- grassClump2:['house2',12,1.1,0],
- deadShrub:['house2',13,1.2,0.75],
- branchPile:['house2',14,0.9,0.75],
- wheelbarrow:['house2',15,1,0.75],
- lawnChair:['house2',16,1.1,0.75],
- waterPump:['house2',17,1.4,0.75],
- toolBucket:['house2',18,1,0.75],
- firewood:['house2',19,1.2,0.75],
- mailbox:['house2',20,1.5,0.75],
- clothesline:['house2',21,2.2,0.75],
- doghouse:['house2',22,1.3,0.75],
- birdbath:['house2',23,1.2,0.75],
- trellis:['house2',24,2.2,0.75],
- wallpaperPatch:['interior2',0,2.6,0],
- graffitiPatch:['interior2',1,2.6,0],
- ceilingPatch:['interior2',2,2.2,0],
- floorboardsPatch:['interior2',3,1.2,0],
- curtainWindow:['interior2',4,2.2,0],
- bedFrame2:['interior2',5,1.25,0.75],
- mattress2:['interior2',6,0.6,0.75],
- dresser2:['interior2',7,1.15,0.75],
- wardrobe2:['interior2',8,2,0.75],
- rockingChair:['interior2',9,1.15,0.75],
- sofa2:['interior2',10,1,0.75],
- armchair2:['interior2',11,1.05,0.75],
- crtTv2:['interior2',12,0.8,0.75],
- floorLamp2:['interior2',13,1.4,0.75],
- bookshelf2:['interior2',14,1.8,0.75],
- stove2:['interior2',15,1.15,0.75],
- fridge2:['interior2',16,1.8,0.75],
- farmSink:['interior2',17,1.05,0.75],
- diningSet:['interior2',18,1.1,0.75],
- hangingPots:['interior2',19,1.2,0.75],
- clawTub:['interior2',20,0.85,0.75],
- toilet2:['interior2',21,0.85,0.75],
- pedestalSink:['interior2',22,1,0.75],
- mirrorCabinet:['interior2',23,1.3,0.75],
- radiator2:['interior2',24,0.95,0.75],
- deadOak2:['scenery3',0,8,0.8],
- pine2:['scenery3',1,9,0.8],
- willow2:['scenery3',2,8.5,0.8],
- birches2:['scenery3',3,9,0.8],
- thorn2:['scenery3',4,2.4,0.75],
- mossBoulder2:['scenery3',5,2.4,0.75],
- splitRock2:['scenery3',6,2.6,0.75],
- stoneWall2:['scenery3',7,1.8,0.75],
- hollowLog2:['scenery3',8,1.7,0.75],
- stump2:['scenery3',9,1.5,0.75],
- burntPickup2:['scenery3',10,2.2,2.3],
- rustySedan2:['scenery3',11,1.8,2.3],
- overturnedVan2:['scenery3',12,2.5,2.3],
- tractor2:['scenery3',13,2.6,2.3],
- motorcycle2:['scenery3',14,1.4,0.75],
- crates2:['scenery3',15,1.8,0.75],
- barrels2:['scenery3',16,1.5,0.75],
- sandbags2:['scenery3',17,1.6,0.75],
- concreteBarrier2:['scenery3',18,1.3,0.75],
- chainGate2:['scenery3',19,2.3,0.75],
- waterTower2:['scenery3',20,13,0.8],
- windmill2:['scenery3',21,11,0.8],
- utilityPole:['scenery3',22,9,0.8],
- streetlight2:['scenery3',23,7,0.8],
- roadSigns2:['scenery3',24,3.6,0.75],
- ivyCorner:['detail2',0,2.8,0],
- stoneFoundation:['detail2',1,1.4,0.75],
- concreteSlab:['detail2',2,0.8,0],
- debrisPile2:['detail2',3,1.2,0.75],
- plasterRubble:['detail2',4,0.9,0],
- cardboardBoxes2:['detail2',5,1.1,0.75],
- bottles2:['detail2',6,0.7,0.75],
- suitcase:['detail2',7,0.8,0.75],
- rolledRug2:['detail2',8,0.6,0.75],
- leaningDoor2:['detail2',9,2.1,0.75],
- fireplace2:['detail2',10,1.5,0.75],
- staircase2:['detail2',11,2.4,0.75],
- crib2:['detail2',12,1.15,0.75],
- highChair:['detail2',13,1.15,0.75],
- grandfatherClock:['detail2',14,2.1,0.75],
- tireStack2:['detail2',15,1.7,0.75],
- scrapPile2:['detail2',16,1.8,0.75],
- pallets2:['detail2',17,1.5,0.75],
- ladder:['detail2',18,2.8,0.75],
- gardenTools:['detail2',19,1.4,0.75],
- campfire2:['detail2',20,1,0.75],
- cairn2:['detail2',21,2.2,0.75],
- dryFountain2:['detail2',22,2.4,0.75],
- cemeteryGate2:['detail2',23,3.4,0.75],
- swingSet2:['detail2',24,3,0.75]});
-function drawBillboard(atlas,idx,x,y,hgt,flip,bright,sat,alphaMul,sway){
- const img=SNAP_IMG[atlas];if(!imgReady(img))return false;
- const base=project(x,y,0),top=project(x,y,hgt);if(!base||!top)return false;
- const cols=SNAP_COLS[atlas]||3,cellPx=img.naturalWidth/cols;const box=(SNAP_BOX[atlas]&&SNAP_BOX[atlas][idx])||[.02,.02,.98,.98],bw=box[2]-box[0],bh=box[3]-box[1];
- const objH=Math.max(1,base.y-top.y),objW=objH*(bw/bh);
- if(objH<3||base.x<-objW||base.x>W+objW)return false; // off-screen / too small
- const cellW=objW/bw,cellH=objH/bh;
- const d=base.ry,fogA=1; // v111 NO FOG: sprites stay fully visible at distance
- // ground shadow / contact darkening, offset away from sun
- {const _w=bgOf(window.__level||1),_shx=-Math.sin(_w.sunAngle)*objW*.30*(1.25-_w.sunElev);
-  for(const[_r,_a]of[[.62,.15],[.46,.26]]){ctx.save();
-   ctx.globalAlpha=_a*fogA*(alphaMul==null?1:alphaMul)*Math.max(0,1-P.ads*2.5);
-   ctx.fillStyle='#0d0a07';ctx.beginPath();
-   ctx.ellipse(base.x+_shx,base.y,objW*_r,Math.max(1.5,objW*.055*_r/.46),_w.sunAngle*.15,0,7);ctx.fill();ctx.restore()}}
- ctx.save();ctx.globalAlpha=fogA*(alphaMul==null?1:alphaMul);
- // no per-sprite filter (lag fix)
- ctx.translate(base.x,base.y);if(flip) // no sway: props stay planted
- ctx.scale(-1,1);
- ctx.drawImage(img,(idx%cols)*cellPx+cellPx*.015,Math.floor(idx/cols)*cellPx+cellPx*.015,cellPx*.97,cellPx*.97,
-  -cellW/2,-cellH*(box[3]),cellW,cellH);
- ctx.restore();return true}
 const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 const P={x:0,y:-9.5,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
@@ -1122,27 +937,6 @@ const DEATH={active:false,t0:0,respawnFade:0,killer:null,kneeFx:false,bodyFx:fal
 function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/3.3)):0}
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
 const CELL=28,items=new Map();
-// --- AI scenery generation hooks ---
-// Deterministic seeded generator: same place always generates same detail.
-// Register custom generators via window.OpenRWGen.register(fn) where
-// fn(seed,x,y) returns [snapType,x,y,scale] or null. Built-in hook scatters
-// small ground detail (grass/rubble/puddles detail) around the player.
-const OpenRWGen={hooks:[],cache:new Map(),
- register(fn){this.hooks.push(fn)},
- seed(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)},
- around(px,py){const key=Math.round(px/6)+','+Math.round(py/6);
-  if(this.cache.has(key))return this.cache.get(key);
-  const out=[],types=['grassClump2','debrisPile2','gravelPatch','mudPuddlePatch','deadShrub','branchPile'];
-  for(let i=0;i<14;i++){const gx=Math.round(px/6)*6+(this.seed(px+i,py)-.5)*16,gy=Math.round(py/6)*6+(this.seed(px,py+i)-.5)*16;
-   if(Math.abs(gx)<11&&gy>4)continue; // keep house/porch clear
-   if(Math.abs(gx)<2.2)continue;     // keep path clear
-   if(gx<-24||gx>24||gy<-28||gy>28)continue;
-   let item=[types[Math.floor(this.seed(gx,gy)*types.length)],gx,gy,.55+this.seed(gy,gx)*.5];
-   for(const h of this.hooks){const r=h(this.seed(gx,gy),gx,gy);if(r)item=r}
-   if(item&&SNAP_DEF[item[0]])out.push(item)}
-  this.cache.set(key,out);if(this.cache.size>40)this.cache.delete(this.cache.keys().next().value);
-  return out}};
-window.OpenRWGen=OpenRWGen;
 let curFov=142;function fovNow(){return curFov*fovScale} // smoothed dynamic FOV, aspect-scaled for portrait
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
  const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
@@ -1182,32 +976,6 @@ function texTri(img,p,u,alpha){ // affine photo triangle (clipped ground pieces)
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
 const YARD={x0:-48,x1:48,y0:-60,y1:60}; // v82 MORE LAND: 96x120m playing space (was 68x84m)
 const inHouse=()=>false; // v106 infinite open world: no house/interior zones anywhere
-// fixed yard snapshot placements [type,x,y,scale] — selected from 102 scenery library
-const YARD_PROPS=[
- ['deadOak',-22,4,1.15],['willow',24,2,1.1],['birches',-27,-14,1],['deadTree',28,-18,1.1],['pine',-18,22,1.1],['tree',20,24,1],
- ['juniper',-12,5,1],['juniper',13,4.5,.9],['thornThicket',-15,-2,1],['ivyMound',15,-4,1],['wildflowers',-8,-12,1.2],['ferns',9,-10,1.1],
- ['reeds',-24,-26,1.2],['pondEdge',-25,-28,1.4],['mossBoulder',18,-14,1],['splitBoulder',-19,-20,.9],['stump',12,-22,1],['hollowLog',-13,-27,1],
- ['burntPickup',17,-27,1.05],['rustySedan',-20,-32,1],['motorcycle',7,-33,.9],['tractor',26,-6,.95],['tireStack',-11,-6,1],['barrels',11.5,7,1],
- ['pallets',-11.5,7,1],['scrapPile',23,12,.9],['concreteBarrier',-6,-35,1],['roadSigns',6,-35,.9],['streetlight',-28,-34,1],
- ['campfire',-16,-10,.9],['cairn',21,-21,.8],['dryGrassMound',-5,-18,1.3],['dryGrassMound',5,-15,1.1],['grassTuft',-3,-8,1.4],['grassTuft',4,-20,1.4],
- ['bush',-14,12,1],['bush',14,14,1],['crates',12,9,.9],['sandbags',-13,9,.9],['swingSet',25,-28,.9],['cemeteryGate',-29,18,.8],
- ['rockSpire',30,20,.8],['hillock',-26,26,1.2],['cliffFace',0,40,1.6],['deadOak',-38,-6,1.3],['deadTree',38,-2,1.3],['pine',-36,28,1.2],['pine',36,28,1.2]];
-// --- many rooms: ground floor (500) + basement (800) + upstairs (1100) ---
-const zoneOf=()=>P.x>1000?'up':P.x>650?'base':'ground';
-const _propsVis=[];
-function drawProps(list,t){
- // rotation culling: drop behind/off-axis props before sorting or drawing
- const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),vis=_propsVis;vis.length=0; // v150 reused scratch, no per-frame array alloc
- for(const p of list){const dx=p[1]-P.x,dy=p[2]-P.y,d2=dx*dx+dy*dy;
-  if(d2>PERF.t.prop*PERF.t.prop)continue;
-  const ry=-dx*sy+dy*cy,rx=dx*cy+dy*sy; // camera space
-  if(ry<-3||Math.abs(rx)>ry*3.6+8)continue; // outside 142deg view + margin
-  vis.push([Math.sqrt(d2),p])}
- const sorted=vis.sort((a,b)=>b[0]-a[0]);
- for(const[d,p]of sorted){if(d>PERF.t.prop)continue; // scaler prop distance
-  const def=SNAP_DEF[p[0]];if(!def)continue;
-  const sway=0; // no sway
-  drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),sway)}} // fade in at draw distance, no pop
 // --- Rotation-lag fix: pre-rendered sky strip + ground depth bands ---
 // Before: every frame redrew sky gradient + panorama + haze + spires + haze
 // (5 large passes) and ~414 ground cells, each cell a colour fill plus two
@@ -1563,9 +1331,9 @@ function makeCrawler(i,lv,t,kind){
  const sp=botKind;
  const variantIdx=(i+lv)%5;const crawlVar=(i+lv)%3;
  const ang=-P.yaw+[-0.85,-0.3,0.3,0.85][i%4]+(Math.random()-.5)*.25,dist=48+(i%4)*7+Math.random()*5; // v220 4 bots spawn far spread out, not close up, then run/fly up to you
- const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*4.5); // v222 droids lifespan longer (1.5x v220 triple life)
+ const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*8); // v228 round1 bots much longer life (was 4.5x, now 8x)
  return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID',blackspider:'BLACK SPIDER CRAWLER',greylong:'GREYLONG CRAWLER'}[botKind],
-  T:{name:'CRAWLER',armor:1.05,dmg:.8,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
+  T:{name:'CRAWLER',armor:1.05,dmg:1.2,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
   x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,
   h:botKind==='flyer'?4.4:3.7+((i*29)%40)/100,sizeMul:.55,range:3.6,leapH:3.0,hp:botKind==='flyer'?Math.round(hp*1.25):hp,max:botKind==='flyer'?Math.round(hp*1.25):hp,state:'alive',flyZ:botKind==='flyer'?4.6+((i*37)%20)/10:1.5+((i*37)%10)/10,plasmaNext:(t||0)+2.5+Math.random()*2,diveT:-9, // v161 bigger bots; flyers hover 6.5-11m
   hitAnimT:-9,hitAnimDur:.5,hitSide:1,hitImpactDone:true,hitDmg:0,hitT:-9,hitmarkT:-9,
@@ -1623,7 +1391,7 @@ function updateCrawler(t,dt,m){
   m.walkPhase+=sp2*dt/1.15;
   if(!m.lungeHit&&k>.45){m.lungeHit=true;
    if(d<4.6&&airHeight()<=1.3){HIT_FX={t,side:m.hitSide};Snd.swipe();
-    hurtPlayer(t,Math.round((11+Math.random()*6)*Math.min(1.7,levelDmgMul(LEVEL))),m)} // v161 bigger crawler hit
+    hurtPlayer(t,Math.round((17+Math.random()*8)*Math.min(1.7,levelDmgMul(LEVEL))),m)} // v228 round1 bot lunge stronger
    else Snd.swipe()}
   return}
  m.z=m.botKind==='flyer'?m.z:0; // v218 ground droids stay on the ground, only flyer flies
@@ -1644,7 +1412,7 @@ function updateCrawler(t,dt,m){
   m.x+=dirx/dl*spd2*dt;m.y+=diry/dl*spd2*dt;m.faceTarget=Math.atan2(diry,dirx);m.curSpeed=spd2;
   const prev2=m.walkPhase;m.walkPhase+=fsp*dt/2.4;
   if(t>=m.plasmaNext&&d<46&&d>7){m.plasmaNext=t+2.6+Math.random()*1.8;m.anim='lunge';
-   PROJECTILES.push({fx:m.x,fy:m.y,fz:m.z+m.h*.55,tx:P.x+(P.vx||0)*.35,ty:P.y+(P.vy||0)*.35,t0:t,dur:Math.max(.55,d/23),src:m,done:false,colRGB:'255,80,240',dmgMul:.72});
+   PROJECTILES.push({fx:m.x,fy:m.y,fz:m.z+m.h*.55,tx:P.x+(P.vx||0)*.35,ty:P.y+(P.vy||0)*.35,t0:t,dur:Math.max(.55,d/23),src:m,done:false,colRGB:'255,80,240',dmgMul:1.05}); // v228 round1 flyer laser stronger
    Snd.projectileLaunch()}
   if(d<16&&d>7&&t>=m.atkT){m.diveT=t;m.atkT=t+3.4+Math.random()*1.6;m.flyZ=Math.max(1.8,m.flyZ-4.6);
    setTimeout(()=>{if(m.state==='alive')m.flyZ=4.6+Math.random()*2},900)}
@@ -1675,6 +1443,25 @@ function updateCrawler(t,dt,m){
  m.walkPhase+=step/(sprint?1.65:1.25); // v180 faster run cycle // v161 bigger stride // stride rate matched to ground speed
  if(Math.floor(prev*2)!==Math.floor(m.walkPhase*2)&&d<22)Snd.crawlerStep(d)}
 function monsterAnim(t,m){return{sx:1,sy:1,tilt:0,dy:0,lean:0,state:'grounded'}} // v211 stable, no float/bob // v208 only floating-video timeline, old procedural animations removed
+function reflectiveShadow(t,m,gx,gy,objW,objH,scale){ // v228 reflective shadow moves naturally: stride sway, velocity lag, player-strafe parallax, leap shrink; wet sheen feeds bloom
+ const vf=viewFx(bgOf(LEVEL)),ads=Math.max(0,1-P.ads*2.5);
+ const stride=m.moving?Math.sin((m.walkPhase||0)*6.283)*objW*.045:0;
+ const velX=((m.svx||0)*Math.cos(P.yaw)+(m.svy||0)*Math.sin(P.yaw))*objW*.010;
+ const par=Math.max(-objW*.09,Math.min(objW*.09,-vf.strafe*objW*.012));
+ const sway=stride+par-Math.max(-objW*.07,Math.min(objW*.07,velX))+(m.strafeAmt||0)*objW*.02;
+ const breathe=1+.03*Math.sin(t*1.7+(m.seed||0)*7),w=objW*scale*breathe;
+ for(const[r,a]of[[1.02,.05],[.72,.11],[.44,.20]]){
+  ctx.save();ctx.globalAlpha=Math.min(.55,a*vf.shadow)*scale*ads;ctx.fillStyle='#06080e';ctx.beginPath();
+  ctx.ellipse(gx+sway*(1.4-r),gy+objH*.006,w*r,Math.max(1.2,w*.065*r),sway/objW*.35,0,7);ctx.fill();ctx.restore()}
+ fxWrap(3,gx+sway*.8,gy+objH*.008,w*1.45,w*.32,.28*vf.shadow*scale*ads,sway/objW*.2);
+ const shx=gx+sway*1.7+Math.sin(t*2.3+(m.seed||0)*9)*objW*.012,shy=gy+objH*.035;
+ const g=ctx.createLinearGradient(0,gy,0,gy+objH*.30);
+ g.addColorStop(0,'rgba(210,230,255,'+(.13*vf.refl*scale*ads).toFixed(3)+')');
+ g.addColorStop(1,'rgba(210,230,255,0)');
+ ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.beginPath();
+ ctx.moveTo(shx-w*.30,gy);ctx.lineTo(shx+w*.30,gy);
+ ctx.lineTo(shx+sway*.6+w*.17,gy+objH*.30);ctx.lineTo(shx+sway*.6-w*.17,gy+objH*.30);
+ ctx.closePath();ctx.fill();ctx.restore()}
 function drawCrawler(t,m){
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
  if(m.state==='dead'){m.rect=null;return}
@@ -1685,8 +1472,7 @@ function drawCrawler(t,m){
  m.rect={x:base.x,y:base.y-objH,w:objW*.8,h:objH,baseY:base.y};
  let img=(m.botKind&&m.botKind!=='crawler')?DROID_IMG[m.botKind]:CRAWLER_IMG[m.species];
  // soft ground shadow, no disc
- if(gnd){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#07080d';ctx.beginPath();
- ctx.ellipse(gnd.x,gnd.y,objW*.34,Math.max(1.2,objW*.05),0,0,7);ctx.fill();ctx.restore()} // detached float shadow
+ if(gnd)reflectiveShadow(t,m,gnd.x,gnd.y,objW*.62,objH,Math.max(.35,1-_hz/14)); // v228 natural reflective shadow, fighter bots too
  if(!vid209Ready(m)){ // plain dark silhouette until real video resident, no red circle
   ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#14181f';ctx.beginPath();ctx.ellipse(base.x,base.y-objH*.42,objW*.34,objH*.42,0,0,7);ctx.fill();ctx.restore();return}
  let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/1.15-.7)/.3):1;
@@ -1819,15 +1605,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
  const shScale=Math.max(.35,1-m.z/26); // shadow shrinks as it rises
- {const _sw=bgOf(LEVEL),_vf=viewFx(_sw),_shOk=true,_shx=-Math.sin(_sw.sunAngle)*objW*.34*(1.25-_sw.sunElev)*(.85+.35*_vf.face),_adsFade=Math.max(0,1-P.ads*2.5);
-  for(const[_r,_a]of(_shOk?[[1.05,.03],[.82,.06],[.60,.11],[.42,.19],[.26,.28]]:[])){ // v150 softer shadow stack, no grey disc
-   ctx.save();ctx.globalAlpha=Math.min(.7,_a*_vf.shadow)*shScale*_adsFade;ctx.fillStyle='#07080d';ctx.beginPath();
-   ctx.ellipse(ground.x+_shx*(1.5-_r),ground.y+objH*.006,objW*_r*shScale,Math.max(1.5,objW*.07*_r*shScale),_sw.sunAngle*.22,0,7);ctx.fill();ctx.restore()}
-  if(_shOk){const _len=objH*(1.05-_sw.sunElev)*.42,_ex=ground.x-Math.sin(_sw.sunAngle)*_len,_ey=ground.y+_len*.16; // long body shadow on the ground
-   ctx.save();ctx.globalAlpha=Math.min(.48,.30*_vf.shadow)*shScale*_adsFade;ctx.fillStyle='#05060a';ctx.beginPath();
-   ctx.moveTo(ground.x-objW*.30,ground.y);ctx.lineTo(ground.x+objW*.30,ground.y);
-   ctx.lineTo(_ex+objW*.16,_ey);ctx.lineTo(_ex-objW*.16,_ey);ctx.closePath();ctx.fill();ctx.restore()}
-  {fxWrap(3,ground.x+_shx*.8,ground.y+objH*.008,objW*1.5*shScale,objW*.34*shScale,.30*_vf.shadow*shScale*_adsFade,0)}}
+ reflectiveShadow(t,m,ground.x,ground.y,objW,objH,shScale); // v228 bloom reflective shadow moves naturally
  // landing dust ring (world particles, capped, cheap ellipses)
  for(const d of m.dust){const age=t-d.t;if(age>d.life)continue;
   const pp=project(d.x+d.vx*age,d.y+d.vy*age,Math.max(.1,d.z+d.vz*age-2.2*age*age));
@@ -2653,21 +2431,6 @@ function drawWorld3D(t){
     ctx.save();ctx.strokeStyle='rgba(0,0,0,.30)';ctx.lineWidth=Math.max(.7,30/Math.max(9,pd2)*DPR);
     ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke();ctx.restore()}
    else groundStrip(x,y,pw,pd,pal[Math.abs(cx+cy)%2],.58)} // v179 exact v160 far-slab fallback incl station/ice
-  // scattered near-field pebbles / scree stones with sun-side highlight
-  if(kind!=='station'&&kind!=='ice'&&PERF.level<2)for(let gx=Math.floor(P.x/5)-6;gx<=Math.floor(P.x/5)+6;gx++)
-   for(let gy=Math.floor(P.y/5)-6;gy<=Math.floor(P.y/5)+6;gy++){
-   const i=gx*31+gy*17;if(hash(gx*3.7,gy*7.1)<.45)continue; // world-locked scree, never swims with the player
-   const x=gx*5+hash(gx,gy*3)*4.4,y=gy*5+hash(gy,gx*5)*4.4;
-   const rr=Math.hypot(x-P.x,y-P.y);if(rr>32||rr<2.5)continue;
-   const pp=project(x,y,.06);
-   if(!pp||pp.ry<2)continue;
-   const s2=Math.max(1,(2.2+hash(i,9)*3.4)*22/pp.ry*DPR);
-   ctx.save();ctx.globalAlpha=Math.min(.85,1.15-rr/38);
-   ctx.fillStyle='rgba(5,6,10,.55)';ctx.beginPath();
-   ctx.ellipse(pp.x+s2*.35,pp.y+s2*.22,s2*1.15,s2*.42,0,0,7);ctx.fill(); // contact shadow
-   ctx.fillStyle=pal[1];ctx.beginPath();ctx.ellipse(pp.x,pp.y,s2,s2*.62,hash(i,4)*3,0,7);ctx.fill();
-   ctx.fillStyle='rgba(255,244,220,.5)';ctx.beginPath();
-   ctx.ellipse(pp.x-s2*.3,pp.y-s2*.28,s2*.45,s2*.24,-.5,0,7);ctx.fill();ctx.restore()}
  }
  if(kind==='station'||kind==='space'){ // v158/v160 actual RING landscape, all space levels: inner+outer edge rails/skirts, planet underneath beyond edges
   for(const R of[34,62]){let prev=null,prevTop=null;
@@ -2684,29 +2447,12 @@ function drawWorld3D(t){
      ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y);ctx.stroke();ctx.restore()}
     prev=base;prevTop=top;var prevLow=low}}
  }
- // v106: NO arena perimeter -- infinite playing space, no boundary glow
- // v179 space/ice back to v160: painted lane dashes, trim, centre ring,
- // corner markers, spawn pads restored on ring worlds ONLY; v176 street
- // line removal stays on every other world.
- if(kind==='station'||kind==='space'||kind==='ice'){const _map=strikeMapOf(LEVEL);
-  groundStrip(-8,-20,16,13,'rgba(35,120,220,1)',.16);
-  groundStrip(-8,48,16,9,'rgba(220,55,45,1)',.20);
-  for(let y=-58;y<60;y+=4)groundStrip(-.16,y,.32,2.2,_map.lane,.55);
-  for(let x=-46;x<48;x+=4)groundStrip(x,-.16,2.2,.32,_map.lane,.38);
-  for(const sx of[-1,1])for(let y=-58;y<60;y+=8)groundStrip(sx*22-.12,y,.24,3.4,_map.trim,.42);
-  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;groundStrip(Math.cos(a)*10-1.4,Math.sin(a)*10-1.4,2.8,2.8,_map.trim,.6)}
-  for(const[cx,cy]of[[-43,-54],[43,-54],[-43,54],[43,54]])groundStrip(cx-2.2,cy-2.2,4.4,4.4,_map.trim,.5)}
  // --- mountains / hills / boulders, far to near (parallax) ---
  const boxes=[...worldBoxes(kind)].sort((a,b)=>
   Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));
  for(const b of boxes)drawBox3D(b,pal,t); // terrain only, no facade texture
- if(kind!=='space'&&kind!=='station'){ // floating asteroid boulders over hills (not in space)
-  for(let i=0;i<6;i++){const a=t*.035+i*1.047;
-   drawBox3D({x:P.x+Math.cos(a)*52,y:P.y+4+Math.sin(a)*52,w:3.4,d:3,h:2.8,taper:.42,
-    seed:i+99,float:1,rock:1,terrain:'boulder'},pal,t)}}
  // v106 near boulders/spires come from the endless chunked terrain above
 }
-let YARD_ESS=null,_propTileKey='',_propTileList=[]; // computed once, not filtered from 100+ props every frame
 function drawRain3D(t){ // v108 ALWAYS RAINING every level: drops fall through world space around the player
  const w=bgOf(LEVEL);if(!w.rain)return;
  const N=PERF.level===0?190:PERF.level===1?130:PERF.level===2?75:40; // rain never switches off, just fewer drops on slow frames
@@ -2816,38 +2562,6 @@ function bloomPass(){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one sc
  const _bf=.85+.65*viewFx(bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
  ctx.globalAlpha=Math.min(.62,.52*_bf);ctx.drawImage(_bloomCv,-W*.012,-H*.012,W*1.024,H*1.024); // v227 one strong bloom pass
  ctx.restore()}
-function drawWorldAnim(t){ // drones / searchlights / hologram rings, perf-guarded
- if(PERF.level>=3)return;const w=bgOf(LEVEL),kind=w.kind;
- const n=PERF.level===0?9:PERF.level===1?6:3; // fewer buildings frees budget for animated environment
- for(let i=0;i<n;i++){ // patrol drones with blinking lights + trails
-  const a=t*(.05+hash(i,w.seed)*.05)+i*2.4+w.anim,r=42+hash(i*3,w.seed)*22;
-  const p=project(P.x+Math.cos(a)*r,P.y+4+Math.sin(a)*r,13+Math.sin(t*.6+i*2)*2.4+hash(i,w.seed)*7);
-  if(!p||p.ry>95)continue;const s=Math.max(2,150/p.ry*DPR);
-  ctx.save();
-  if(DRONE360.complete&&DRONE360.naturalWidth){ // generated drone: view row by heading, blink-cycle columns
-   const cw=DRONE360.naturalWidth/5,ch=DRONE360.naturalHeight/5;
-   const row=Math.abs(Math.sin(a+P.yaw))>.7?1:Math.cos(a+P.yaw)>0?2:0;
-   const col=Math.floor(t*6+i*1.7)%5,ds=s*7;
-   ctx.globalAlpha=.92;ctx.drawImage(DRONE360,col*cw,row*ch,cw,ch,p.x-ds/2,p.y-ds/4,ds,ds/2)}
-  else{ctx.globalAlpha=.75;ctx.fillStyle='#0c1018';
-   ctx.beginPath();ctx.ellipse(p.x,p.y,s*1.7,s*.55,Math.sin(a)*.3,0,7);ctx.fill()}
-  ctx.globalAlpha=.35+.65*Math.max(0,Math.sin(t*4+i*2.7));ctx.fillStyle=w.pal[4];
-  ctx.beginPath();ctx.arc(p.x,p.y+s*.3,Math.max(1,s*.32),0,7);ctx.fill();
-  ctx.globalAlpha=.16;ctx.strokeStyle=w.pal[4];ctx.lineWidth=Math.max(1,s*.22);
-  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-Math.cos(a)*s*7,p.y+Math.sin(a)*s*2.2);ctx.stroke();ctx.restore()}
- if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='screen'; // drifting dust/ash motes in the air (depth cue)
-  for(let i=0;i<40;i++){const mx2=((hash(i,w.seed)*1.3+t*.012*(1+hash(i,3)))%1.3-.15)*W,
-   my2=H*(.34+hash(i,7)*.6)+Math.sin(t*.7+i*2.3)*9*DPR,ms=(.8+hash(i,11)*2.2)*DPR;
-   ctx.globalAlpha=.10+hash(i,13)*.22;ctx.fillStyle='#ffe9c4';ctx.beginPath();ctx.arc(mx2,my2,ms,0,7);ctx.fill();
-   if(i%4===0)fxWrap(15,mx2,my2,ms*9,ms*9,.20,0,'screen')} // v142 photo glow on near dust motes
-  ctx.restore()}
- if(levelNextAt&&FX360.complete&&FX360.naturalWidth){ // generated portal ring opens for the next world
-  const pp=project(MON?MON.x:P.x,MON?MON.y:P.y+32,6);
-  if(pp){const cw=FX360.naturalWidth/5,ch=FX360.naturalHeight/5;
-   const col=Math.min(4,Math.floor(Math.max(0,2.6-(levelNextAt-t))/2.6*5)),ps=Math.min(W,H)*.42;
-   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.9;
-   ctx.drawImage(FX360,col*cw,ch,cw,ch,pp.x-ps/2,pp.y-ps/2,ps,ps);ctx.restore()}}
-}
 function drawYard(t){
  const fov=fovNow();
  const f=(W/2)/Math.tan(fov*Math.PI/360);
@@ -2862,7 +2576,6 @@ function drawYard(t){
    destX+=take*(W/srcW2);rem-=take;sx2=0}ctx.restore()}
  drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
  drawWorld3D(t); // 3D buildings/props/streets per world, parallax, solid arena structures
- drawWorldAnim(t); // drones/searchlights/hologram rings
  drawImpacts(t); // shockwave rings + ground cracks from falls/landings
  MON=nearestMonster();TARGET_MON=targetMonster();
  const hurtA=Math.max(0,1-(t-Math.max(...MONS.map(m=>m.hurtT),-9))/.45);
@@ -2883,20 +2596,6 @@ function drawYard(t){
    ctx.quadraticCurveTo(W/2,H/2+off*.4+H*.015,W/2+sw*W*.22,H/2+H*.195+off);ctx.stroke()}
   fxWrap(12,W/2,H/2,W*.72,H*.86,slashA*.9,HIT_FX.side>0?0:Math.PI,'screen'); // v142 photo claw slash over drawn claw lines
   ctx.restore()}
- if(!YARD_ESS){const ESS=new Set(['deadOak','willow','pine','tree','burntPickup','juniper','mossBoulder','stump','barrels','pallets','crates','sandbags']);
-  YARD_ESS=YARD_PROPS.filter(p=>ESS.has(p[0])&&p[1]>YARD.x0&&p[1]<YARD.x1&&p[2]>YARD.y0&&p[2]<YARD.y1)}
- {const _k=bgOf(LEVEL).kind; // v106 nature scenery tiles endlessly around the player, none in space
-  if(_k!=='space'){const _tx=Math.round(P.x/96),_ty=Math.round(P.y/120),_tk=_tx+'|'+_ty+'|'+_k;
-   if(_tk!==_propTileKey){_propTileKey=_tk;_propTileList=[];
-    const _deckOK=new Set(['crates','barrels','pallets','concreteBarrier']); // v200 station: deck cargo only, no trucks/vehicles/trees
-    const _iceOK=new Set(['pine','deadTree','deadOak','mossBoulder','splitBoulder','rockSpire','crates','barrels']); // v200 ice: frozen nature/cargo only
-    const _cityOK=new Set(['crates','sandbags','barrels','pallets','concreteBarrier','streetlight','scrapPile','cairn','rockSpire','mossBoulder','splitBoulder','deadTree','pine','tree','bush','grassTuft']);
-    const _natOK=new Set(['deadOak','willow','birches','deadTree','pine','tree','juniper','thornThicket','ivyMound','wildflowers','ferns','reeds','pondEdge','mossBoulder','splitBoulder','stump','hollowLog','cairn','dryGrassMound','grassTuft','bush','rockSpire','hillock','cliffFace']);
-    const _ok=_k==='station'?_deckOK:_k==='ice'?_iceOK:_k==='city'?_cityOK:_natOK; // v200 no random trucks/vehicles/off-theme props in any world
-    const _nat=YARD_PROPS.filter(p=>SNAP_IMG[SNAP_DEF[p[0]][0]]&&_ok.has(p[0]));
-    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
-     for(const p of _nat)_propTileList.push([p[0],p[1]+(_tx+i)*96,p[2]+(_ty+j)*120,p[3]])}
-   drawProps(_propTileList,t)}}
 }
 let _overlayRing=null;function buildOverlay(){overlayDirty=false;const _rk=bgOf(LEVEL).kind;_overlayRing=_rk==='station'||_rk==='space'||_rk==='ice';overlayCv=document.createElement('canvas');overlayCv.width=W;overlayCv.height=H;
  const c=overlayCv.getContext('2d');
