@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="video" href="assets/vid224-giant-giant.mp4" fetchpriority="high">
+<link rel="preload" as="video" href="assets/vid224-giant-infected.mp4" fetchpriority="high">
 <link rel="preload" as="video" href="assets/vid214-giant-robot.mp4">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-vid208.webp" fetchpriority="high">
@@ -297,8 +297,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 // scenery + gun actions > 20 next level bg/species > 50 rest. v146:
 // _want (resident working set) = priority<=20 + gun base sheets.
 function prioritizeLoads(lv){try{
- const species=['giant','robot','alien','infected','trooper','longarm'][(Math.max(1,lv)-1)%6];
- const nextSpecies=['giant','robot','alien','infected','trooper','longarm'][Math.max(1,lv)%6];
+ const species=['infected','giant','robot','alien','trooper','longarm'][(Math.max(1,lv)-1)%6];
+ const nextSpecies=['infected','giant','robot','alien','trooper','longarm'][Math.max(1,lv)%6];
  const mainOf=sp=>[]; // v209 videos stream via <video>, not image gate
  const restOf=sp=>[];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
@@ -875,8 +875,8 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha,flat){ // 5x5 sheet, densest
 // warmup of the hot math paths. Nothing recomputes mid-fight.
 function startPrep(){if(_prepStarted)return;_prepStarted=true;
  const lv=window.__level||1;
- const sp=['giant','robot','alien','infected','trooper','longarm'][(Math.max(1,lv)-1)%6];
- const nsp=['giant','robot','alien','infected','trooper','longarm'][Math.max(1,lv)%6];
+ const sp=['infected','giant','robot','alien','trooper','longarm'][(Math.max(1,lv)-1)%6];
+ const nsp=['infected','giant','robot','alien','trooper','longarm'][Math.max(1,lv)%6];
  const sheet360={giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360};
  const sheets=[sheet360[sp],sheet360[nsp]].filter(i=>i&&imgReady(i));
  const jobs=[];
@@ -1390,7 +1390,7 @@ function makeMonster(i,type,lv,t){
  // height, trooper armour/rifle, bot behaviour (burst fire, strafe at
  // firing range, dodge, leap/dash/shockwave by class). NO other bots.
  // Infinite levels: class rotates, speed/HP/damage scale forever (capped).
- const _wk=(typeof bgOf==='function'?bgOf(lv).kind:'');const species=(_wk==='ice'||_wk==='jungle')?'whitebeast':['giant','robot','alien','infected','trooper','longarm'][(lv-1)%6]; // v223 one giant/level: longarm in rotation, whitebeast giant ONLY ice/forest(jungle) worlds
+ const _wk=(typeof bgOf==='function'?bgOf(lv).kind:'');const species=(_wk==='ice'||_wk==='jungle')?'whitebeast':['infected','giant','robot','alien','trooper','longarm'][(lv-1)%6]; // v225 giant lineup red(infected) first, rock(giant) second, rest after; v223 one giant/level: longarm in rotation, whitebeast giant ONLY ice/forest(jungle) worlds
  const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER',longarm:'GIANT LONGARM',whitebeast:'GIANT WHITEBEAST'}[species];
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
