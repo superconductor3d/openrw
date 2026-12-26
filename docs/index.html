@@ -338,7 +338,7 @@ let _verifyDone=0,_verifyTotal=0,_verifyStarted=false; // v149 verify phase
 // cache at level/close-range need (iPhone residency: decoding all 409
 // sheets resident = eviction/black rectangles, v146). Failures retry
 // forever and never count as done.
-const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid217-giant-giant','vid217-giant-robot','vid217-giant-alien','vid217-giant-infected','vid217-giant-trooper'];
+const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid217-giant-giant','vid217-giant-robot','vid217-giant-alien','vid217-giant-infected','vid217-giant-trooper','vid218-droid-flyer','vid218-droid-spider','vid218-droid-crab','vid218-droid-roller'];
 const SFXQ=SFX_NAMES.map(name=>({name,url:'assets/sfx-'+name+'.mp3',dl:false,dec:false,buf:null,bytes:null,tried:0,started:false}));
 window.__sfxBufs={};let _sfxActive=0;
 function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
@@ -663,9 +663,9 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[row,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
  if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
-function vid211Real(m){return !!(m&&m.giant&&!m.crawler&&!m.bossForm&&['giant','robot','alien','infected','trooper'].includes(m.species))} // v217 all 5 giants real videos only, no fake/other monster videos
-function vid209Key(m){return 'giant-'+(m.species||'giant')} // v217 species video
-const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid217-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4'}; // v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish
+function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','trooper'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
+function vid209Key(m){return m.giant?'giant-'+(m.species||'giant'):'droid-'+m.botKind} // v218 species/droid video
+const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid217-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4'}; // v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -682,20 +682,20 @@ function vid209El(key,slot){const id=key+'#'+slot;let v=_vidPool[id];
   _vidPool[id]=v;vid210Play(v)}return v}
 function vid210Play(v){try{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 function vid210PlayAll(){for(const k in _vidPool)vid210Play(_vidPool[k])}
-function vid209For(m){return vid209El(vid209Key(m),m.giant?0:((m.seed*7)|0)%2)}
+function vid209For(m){return vid209El(vid209Key(m),0)}
 function vid209Ready(m){if(!vid211Real(m))return false;const v=vid209For(m);return v.readyState>=2&&v.videoWidth>=480}
 // warm every species video during loading so Play starts with monsters ready
-for(const _vk of Object.keys(VID_FILE))vid209El(_vk,0); // v217 warm all 5 real giant videos, no red fallback
+for(const _vk of Object.keys(VID_FILE))vid209El(_vk,0); // v218 warm all 5 giant + 4 droid real videos, no red fallback
 function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(!vid211Real(m))return false; // v211 no fake videos for other monsters
  const v=vid209For(m);
  if(v.paused)vid210Play(v);
  if(!(v.readyState>=2&&v.videoWidth>=480))return false;
- const rate=m.state==='dying'?.3:m.leap==='air'?1.15:m.moving?1.05:.6; // v215 faster run/jump video, still stable
+ const rate=m.state==='dying'?.3:m.leap==='air'?1.45:m.moving?(m.giant?1.65:1.35):.7; // v218 super-fast chase legs, full-formed video
  if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate; // bot code controls the video
  if(v.paused&&m.state!=='dead'){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
  const dur=v.duration||3,ph=((v.currentTime%dur)+dur)%dur/dur;
- const D=objH; // v211 stable: no baked-approach blow-up, never in your face
+ const D=objH; // v218 close-face by real ground position, no baked blow-up, body stays full-formed
  const ts=Math.max(48,Math.min(m.giant?480:224,Math.round(D)));
  if(_vidTmp.width!==ts||_vidTmp.height!==ts*2){_vidTmp.width=ts;_vidTmp.height=ts*2}
  const tc=_vidTmp.getContext('2d');tc.clearRect(0,0,ts,ts);
@@ -1405,8 +1405,8 @@ function makeMonster(i,type,lv,t){
   hitAnimT:-9,hitAnimDur:.72,hitSide:1,hitImpactDone:true,hitDmg:0,
   hitT:-9,hitmarkT:-9,headshot:false,deadT:0,bornT:t||0,roared:false,rect:null,dist:999,farMsgT:-9,
   atkT:(t||0)+2+i*.7,hurtT:-9,lastHurtT:-9,moving:0,walkPhase:Math.random(),stepSide:1,turnAmt:0,turnDir:1,
-  killT:-9,leap:'',leapT:0,leapNext:(t||0)+4+i*1.7,fx:0,fy:46,tx:0,ty:46,z:0,landT:-9,shakeT:-9,dust:[],
-  seed:i*2.39+lv,variant,moveMode:-1,botCool:(t||0)+4.5,botBurst:0,botShotT:0,botStrafe:i%2?1:-1,botStrafeT:0,faceAng:-Math.PI/2,faceTarget:-Math.PI/2,shootT:(t||0)+6+i*1.3,shootWindup:0,dashT:(t||0)+7+i,dashUntil:0,roarT:(t||0)+9+i*1.9,roarWindup:0,deathImpact:false,kneeImpact:false,act:'',actT:-9,actDur:0,actSide:1,powerNext:(t||0)+5,powerIdx:0,powerWindup:0,powerKind:'',castKind:'',shieldUntil:0,phase2:false,phase3:false,backoffUntil:0,laserUntil:0,laserAng0:0,laserDir:1,laserFxT:0,laserHitT:0,curSpeed:0,nextTaunt:(t||0)+5+i*2.3,nextDodge:(t||0)+5+i*1.1,lastStagger:-9,strafeAmt:0,enraged:false,dashing:false}}
+  killT:-9,leap:'',leapT:0,leapNext:(t||0)+2.2+i*1.7,fx:0,fy:46,tx:0,ty:46,z:0,landT:-9,shakeT:-9,dust:[],
+  seed:i*2.39+lv,variant,moveMode:-1,botCool:(t||0)+4.5,botBurst:0,botShotT:0,botStrafe:i%2?1:-1,botStrafeT:0,faceAng:-Math.PI/2,faceTarget:-Math.PI/2,shootT:(t||0)+6+i*1.3,shootWindup:0,dashT:(t||0)+3.5+i,dashUntil:0,roarT:(t||0)+9+i*1.9,roarWindup:0,deathImpact:false,kneeImpact:false,act:'',actT:-9,actDur:0,actSide:1,powerNext:(t||0)+5,powerIdx:0,powerWindup:0,powerKind:'',castKind:'',shieldUntil:0,phase2:false,phase3:false,backoffUntil:0,laserUntil:0,laserAng0:0,laserDir:1,laserFxT:0,laserHitT:0,curSpeed:0,nextTaunt:(t||0)+5+i*2.3,nextDodge:(t||0)+5+i*1.1,lastStagger:-9,strafeAmt:0,enraged:false,dashing:false}}
 
 // ===== v79 ONE GAME: giant bot trooper + Strike maps, NO other bots =====
 // The 9 Strike bots are gone. The giant itself is the bot: a giant trooper
@@ -1545,9 +1545,10 @@ function powerDownFighters(t){let i=0; // v114 AFTER KILLING THE GIANT THEY ALL 
   m.hitAnimT=-9;m.deathImpact=false;m.kneeImpact=false;m.forceX=0;m.forceY=0;i++;
   spawnImpact(m.x,m.y,.7,t,'255,170,90')} // cascade death burst per bot
  if(i){PROJECTILES=[];GIANT_TRACERS=[];Snd.monsterDeathRoar(.8)}} // stray shots die with them
-function updateFighterSpawner(t){ // v132 DORMANT: one giant only, no fighter bots spawn
- window.__fighterBots=0;window.__otherBots=0;window.__fighterSpawned=0;window.__nextFighterAt=0;
- window.__giantGateOpen=true;window.__giantProtected=false;window.__fighterCap=0;window.__fighterClasses=[];return}
+function updateFighterSpawner(t){ // v218 2 droid bots first, giant gate opens when both dead
+ const left=MONS.filter(m=>m.fighter&&m.state==='alive').length;
+ window.__fighterBots=left;window.__otherBots=left;window.__fighterSpawned=2;window.__nextFighterAt=0;
+ window.__giantGateOpen=left<=0;window.__giantProtected=false;window.__fighterCap=2;window.__fighterClasses=MONS.filter(m=>m.fighter).map(m=>m.botKind);return}
 
 // ===== v155 CRAWLER WAVE -> BOSS ROUND STRUCTURE (Jawanza 2026-12-23) =====
 // Phase 1: a bunch of quadruped crawler bots run/crawl at you; kill them
@@ -1558,15 +1559,15 @@ const CRAWLER_SPECIES=['longarm','spider','blackquad','greylong','whitebeast','b
 function crawlerCount(lv){return Math.min(20,6+(lv-1)*2)} // L1 6, +2/level, cap 20
 function rampMulOf(lv){return lv<=1?.32:lv===2?.55:lv===3?.75:lv===4?.9:lv<=7?1:Math.min(1.5,1.08+(lv-8)*.08+(lv>10?(lv-10)*-.02:0))} // v151 curve
 function makeCrawler(i,lv,t){
- const sp=CRAWLER_SPECIES[(i+lv-1)%CRAWLER_SPECIES.length];
- const botKind=i%4===3?'flyer':i%4===2?['spider','crab','roller'][(i+lv)%3]:'crawler'; // v161 wave: crawlers + ground droids + flying droid fighters
+ const botKind=['flyer','spider','crab','roller'][(i+(lv-1)*2)%4]; // v218 fighter bots are the 4 real-video droids, pair rotates each level
+ const sp=botKind;
  const variantIdx=(i+lv)%5;const crawlVar=(i+lv)%3;
- const ang=-P.yaw+(((i*2.39996+lv*0.7)%2.6)-1.3),dist=19+(i%4)*4+Math.random()*4; // v208 spawn closer, front hemisphere, visible medium size
+ const ang=-P.yaw+(i?0.55:-0.55)+(Math.random()-.5)*.3,dist=48+i*9+Math.random()*5; // v218 bots spawn far, not close up, then run/fly up to you
  const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05)));
- return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:botKind==='flyer'?'FLYING DROID':botKind==='crawler'?'CRAWLER':'DROID',
+ return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID'}[botKind],
   T:{name:'CRAWLER',armor:1.05,dmg:.8,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
   x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,
-  h:botKind==='flyer'?3.8+((i*29)%70)/100:2.85+((i*29)%75)/100,sizeMul:.55,range:3.6,leapH:3.0,hp:botKind==='flyer'?Math.round(hp*1.25):hp,max:botKind==='flyer'?Math.round(hp*1.25):hp,state:'alive',flyZ:botKind==='flyer'?4.6+((i*37)%20)/10:1.5+((i*37)%10)/10,plasmaNext:(t||0)+2.5+Math.random()*2,diveT:-9, // v161 bigger bots; flyers hover 6.5-11m
+  h:botKind==='flyer'?4.4:3.7+((i*29)%40)/100,sizeMul:.55,range:3.6,leapH:3.0,hp:botKind==='flyer'?Math.round(hp*1.25):hp,max:botKind==='flyer'?Math.round(hp*1.25):hp,state:'alive',flyZ:botKind==='flyer'?4.6+((i*37)%20)/10:1.5+((i*37)%10)/10,plasmaNext:(t||0)+2.5+Math.random()*2,diveT:-9, // v161 bigger bots; flyers hover 6.5-11m
   hitAnimT:-9,hitAnimDur:.5,hitSide:1,hitImpactDone:true,hitDmg:0,hitT:-9,hitmarkT:-9,
   headshot:false,deadT:0,bornT:t||0,roared:false,rect:null,dist:999,farMsgT:-9,
   atkT:(t||0)+1+Math.random(),hurtT:-9,lastHurtT:-9,moving:0,walkPhase:Math.random(),
@@ -1625,7 +1626,8 @@ function updateCrawler(t,dt,m){
     hurtPlayer(t,Math.round((11+Math.random()*6)*Math.min(1.7,levelDmgMul(LEVEL))),m)} // v161 bigger crawler hit
    else Snd.swipe()}
   return}
- m.z=(m.flyZ||1.8)+Math.sin(t*1.9+m.seed*6)*.35; // v208 all bots float, generated-video creatures
+ m.z=m.botKind==='flyer'?m.z:0; // v218 ground droids stay on the ground, only flyer flies
+ if(!m.sndPlayed&&d<42){m.sndPlayed=true;try{Snd.playSample('vid218-droid-'+m.botKind,.85)}catch(e){}} // v218 original video sound
  if(m.botKind==='flyer'){ // v161 flying droid fighter: orbit/strafe, plasma bolts, dive attacks
   m.z=m.flyZ+Math.sin(t*1.7+m.seed*7)*.55;m.anim='sprint';m.moving=1;
   const side=m.botStrafe||1; // v180 flyers RUN at user: direct dive-charge, slight weave only
@@ -1633,9 +1635,9 @@ function updateCrawler(t,dt,m){
   let vx=dx/Math.max(.01,d)-dy/Math.max(.01,d)*side*weave2;
   let vy=dy/Math.max(.01,d)+dx/Math.max(.01,d)*side*weave2;
   const vl2=Math.hypot(vx,vy)||1;
-  const diving=(t-(m.diveT||-9))<.9;const want=diving?6:11.5; // v208 hold sane range, brief dive only, never ram/screen-fill
+  const diving=(t-(m.diveT||-9))<.9;const want=diving?5:8; // v218 flyer flies right up to you
   const radial=Math.max(-1,Math.min(1,(d-want)/6));
-  const fsp=(d>16?12.5:9.5)*Math.abs(radial);
+  const fsp=(d>16?16:11)*Math.abs(radial); // v218 fly up fast from far spawn
   const dirx=vx/vl2*Math.sign(radial||1)-dy/Math.max(.01,d)*side*(1-Math.abs(radial))*.8;
   const diry=vy/vl2*Math.sign(radial||1)+dx/Math.max(.01,d)*side*(1-Math.abs(radial))*.8;
   const dl=Math.hypot(dirx,diry)||1;const spd2=Math.max(fsp,(1-Math.abs(radial))*5.5);
@@ -1652,7 +1654,8 @@ function updateCrawler(t,dt,m){
  // run on all fours: sprint far, crawl-stalk near, erratic strafe weave
  const sprint=d>8.5; // v180 fighter bots run towards user most of the approach
  m.anim=d<3.4?'idle':sprint?'sprint':(Math.abs(m.turnVel||0)>1.5?'strafe':'crawl'); // v180 turn state
- const top=(sprint?9.4:6.2)*(1+Math.min(.45,(LEVEL-1)*.03))*(m.hp/m.max<.35?1.18:1); // v161 crawlers slower: sprint 7.6->4.9, crawl 4.6->3.0 (player+giant stay fast)
+ const top=(sprint?12.8:7.5)* // v218 ground droids run up fast from far spawn
+  (1+Math.min(.45,(LEVEL-1)*.03))*(m.hp/m.max<.35?1.18:1); // v161 crawlers slower: sprint 7.6->4.9, crawl 4.6->3.0 (player+giant stay fast)
  const weave=Math.sin(t*2.3+m.seed*5)*.18; // v180 direct charge, slight weave only
  m.strafeAmt=weave;
  let vx=dx/Math.max(.01,d)-dy/Math.max(.01,d)*weave;
@@ -1684,10 +1687,9 @@ function drawCrawler(t,m){
  // soft ground shadow, no disc
  if(gnd){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#07080d';ctx.beginPath();
  ctx.ellipse(gnd.x,gnd.y,objW*.34,Math.max(1.2,objW*.05),0,0,7);ctx.fill();ctx.restore()} // detached float shadow
- if(!vid209Ready(m)){ // fallback silhouette until video resident
-  ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#3a0d12';ctx.beginPath();ctx.ellipse(base.x,base.y-objH*.42,objW*.4,objH*.4,0,0,7);ctx.fill();ctx.fillStyle='#ff2a1a';ctx.beginPath();ctx.arc(base.x-objW*.12,base.y-objH*.62,Math.max(2,objW*.035),0,7);ctx.arc(base.x+objW*.12,base.y-objH*.62,Math.max(2,objW*.035),0,7);ctx.fill();ctx.restore();return} // v205 scary visible fallback, never invisible
+ if(!vid209Ready(m)){ // plain dark silhouette until real video resident, no red circle
+  ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#14181f';ctx.beginPath();ctx.ellipse(base.x,base.y-objH*.42,objW*.34,objH*.42,0,0,7);ctx.fill();ctx.restore();return}
  let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/1.15-.7)/.3):1;
- if(t-m.bornT<.8)alpha*=Math.max(0,(t-m.bornT)/.8);
  const _pa=monsterAnim(t,m);
  const bob=m.botKind==='flyer'?Math.sin(t*2.2+m.seed)*objH*.008:0;
  const roll=(m.strafeAmt||0)*.06+Math.sin(m.walkPhase*Math.PI*2)*.02*(m.moving?1:0)+_pa.tilt+_pa.lean;
@@ -1716,9 +1718,10 @@ function drawPhaseBar(t){ // icons/numbers only, no words
  ctx.restore()}
 
 function spawnLevel(lv,t){const mix=mixOf(lv);
- // v213 red-circle bots removed: no crawler/droid wave at all, only the one real-video giant per level
- PHASE='boss';CRAWL_TOTAL=0;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];spawnBoss(lv,t);
- MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=0;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'GIANT';window.__otherBots=0;window.__fighterBots=0;window.__fighterSpawned=0;window.__giantGateOpen=true;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=0;window.__crawlerTotal=0;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
+ // v218 kill 2 droid fighter bots first, then the one giant per level
+ PHASE='bots';CRAWL_TOTAL=2;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
+ for(let i=0;i<2;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0));
+ MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=2;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=2;window.__fighterBots=2;window.__fighterSpawned=2;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=2;window.__crawlerTotal=2;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
 function aliveMonsters(){return MONS.filter(m=>m.state==='alive')}
@@ -1810,7 +1813,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  const ltReady=MONSTER_LEAPTURN&&MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(MONSTER_WALK&&MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=Math.min(Math.max(4,ground.y-top.y),H*.62),objW=objH*({giant:.84,alien:.74,infected:.68,robot:.80,trooper:.72}[m.species]||.72); // v208 giant capped under full screen
+ const objH=Math.min(Math.max(4,ground.y-top.y),H*.88),objW=objH*({giant:.84,alien:.74,infected:.68,robot:.80,trooper:.72}[m.species]||.72); // v218 close to face but capped so full body stays formed on screen
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
@@ -2075,7 +2078,7 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
   m.faceAng+=m.turnVel*dt;m.faceTarget=Math.atan2(dy,dx)} // default: face the player
  if(m.giant&&m.leap!=='air')m.z=0; // v211 grounded unless actually leaping, lands back to 0
  const spdMul=m.fighter?Math.min(1.45,1+LEVEL*.012):levelSpeedMul(LEVEL),enraged=m.hp/m.max<=.35;m.enraged=enraged;m.dashing=t<m.dashUntil;
- const RANGE=m.giant?(m.type==='spitter'?32:27):(m.range||m.T.range); // v211 giant holds way back, not in your face
+ const RANGE=m.giant?(m.type==='spitter'?10:8):(m.range||m.T.range); // v218 giant runs right up close to your face and keeps following
  // v114 FLYER: hover altitude with bob; dive handled in the act branch
  if(m.cls==='flyer'&&m.act!=='dive')m.z=(m.flyZ||6)+Math.sin(t*2.1+m.seed*7)*.55;
  // v114 GIANT POWERS: way more actions/powers EACH ROUND. Unlocks grow
@@ -2110,14 +2113,14 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
     else if(kind==='volley'){for(let q=-2;q<=2;q++){const lead=.45+Math.abs(q)*.12;
       PROJECTILES.push({fx:m.x,fy:m.y,fz:m.h*.8,tx:P.x+P.vx*lead-q*3.4,ty:P.y+P.vy*lead+q*3.4,t0:t,dur:Math.max(.55,d/24),src:m,done:false,colRGB:'255,80,240',dmgMul:.95})}
      Snd.projectileLaunch()}
-    else if(kind==='leapslam'&&m.leap===''){m.leap='warn';m.leapT=t;m.tx=P.x-dx/Math.max(1,d)*25;m.ty=P.y-dy/Math.max(1,d)*25;Snd.roar(1)} // v211 lands way back
+    else if(kind==='leapslam'&&m.leap===''){m.leap='warn';m.leapT=t;const _px=P.x+P.vx*1.45,_py=P.y+P.vy*1.45,_pd=Math.max(1,Math.hypot(_px-m.x,_py-m.y));m.tx=_px-(_px-m.x)/_pd*7.5;m.ty=_py-(_py-m.y)/_pd*7.5;Snd.roar(1)} // v218 tracks your run, lands close to your face on the ground
     else if(kind==='roar'){m.shakeT=t;spawnImpact(m.x,m.y,1.1,t);Snd.monsterDeathRoar(.9);
      if(d<32&&airHeight()<=1.25)hurtPlayer(t,Math.round((12+25*(1-d/32))*dm),m)}
     else if(kind==='dash'){m.dashUntil=t+1.05;Snd.leapWhoosh();Snd.roar(.85);msg('⚠ CHARGE — DODGE SIDEWAYS!')}
     else if(kind==='shield'){m.shieldUntil=t+3.6;Snd.scream(d,.8);msg('⚠ ARMOR SHIELD UP!')}
     else if(kind==='blink'){spawnImpact(m.x,m.y,1.2,t,'150,120,255');
      const ba=Math.atan2(P.y-m.y,P.x-m.x)+(m.powerIdx%2?2.2:-2.2);
-     m.x=P.x+Math.cos(ba)*36;m.y=P.y+Math.sin(ba)*36;m.z=0;resolveMonsterCollision(m); // v211 blink way back grounded
+     m.x=P.x+Math.cos(ba)*13;m.y=P.y+Math.sin(ba)*13;m.z=0;resolveMonsterCollision(m); // v218 blink in close, grounded, then charge
      m.dashUntil=t+.85; // blink straight into a charge
      spawnImpact(m.x,m.y,1.2,t,'150,120,255');Snd.scream(16,1)}
     m.act='';m.powerKind=''}return}
@@ -2178,7 +2181,7 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
    Snd.gun(d)}}
  if(m.state==='alive'&&!m.act&&m.leap===''&&t-m.hitAnimT>=m.hitAnimDur&&!(m.shootWindup>0)&&!(m.roarWindup>0)){
   if(firing&&d<24&&t>=m.nextDodge&&(TARGET_MON===m||d<16)){m.act='dodge';m.actT=t;m.actDur=.5;m.actSide*=-1;m.nextDodge=t+(m.giant?3.2:5.5)+Math.random()*(m.giant?2:3.5);Snd.scream(d,.55)}
-  else if(!m.fighter&&d>5&&d<28&&t>=m.nextTaunt){m.act='taunt';m.actT=t;m.actDur=.95;m.nextTaunt=t+8+Math.random()*5;Snd.scream(d,1);if(d<18)msg('⚠ '+m.speciesName+' SCREAMING — IT IS COMING!')}}
+  else if(!m.fighter&&d>5&&d<28&&t>=m.nextTaunt){m.act='taunt';m.actT=t;m.actDur=.5;m.nextTaunt=t+8+Math.random()*5;Snd.scream(d,1);if(d<18)msg('⚠ '+m.speciesName+' SCREAMING — IT IS COMING!')}}
  if(m.act&&t-m.actT<m.actDur){m.moving=(m.act==='dodge'||m.act==='dive')?1:0;
   if(m.act==='dive'){const k=Math.min(1,(t-m.actT)/m.actDur),e=k*k*(3-2*k);
    m.x=m.fx+(m.tx-m.fx)*e;m.y=m.fy+(m.ty-m.fy)*e;
@@ -2186,7 +2189,7 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
    m.walkPhase+=dt*3.2;m.faceTarget=Math.atan2(m.ty-m.fy,m.tx-m.fx);
    if(k>.52&&!m.diveHit){m.diveHit=true;const dd=Math.hypot(P.x-m.x,P.y-m.y);
     if(dd<3.6&&airHeight()<2.2){HIT_FX={t,side:m.actSide};hurtPlayer(t,Math.round(11*Math.min(1.7,levelDmgMul(LEVEL))),m);Snd.swipe()}}}
-  else if(m.act==='dodge'){const px2=-(P.y-m.y)/Math.max(1,d)*m.actSide,py2=(P.x-m.x)/Math.max(1,d)*m.actSide;const _dk2=Math.min(1,(t-m.actT)/m.actDur),sp2=(m.fighter?4.4:4.0)*(0.35+0.65*Math.sin(_dk2*Math.PI));m.curSpeed=sp2; // v149 dodge ease in/out
+  else if(m.act==='dodge'){const px2=-(P.y-m.y)/Math.max(1,d)*m.actSide,py2=(P.x-m.x)/Math.max(1,d)*m.actSide;const _dk2=Math.min(1,(t-m.actT)/m.actDur),sp2=(m.fighter?4.4:7.5)*(0.35+0.65*Math.sin(_dk2*Math.PI));m.curSpeed=sp2; // v149 dodge ease in/out
    m.x+=px2*sp2*dt;m.y+=py2*sp2*dt;resolveMonsterCollision(m);m.walkPhase+=sp2*dt/4.8*((m.variant&&m.variant.stride)||1);m.faceTarget=Math.atan2(py2,px2)}} // stride-synced
  else if(m.act){if(m.act==='dive'){m.diveHit=false;m.z=m.flyZ||6}m.act=''}
  if(t-m.hitAnimT<m.hitAnimDur){m.moving=0; // melee hit animation: damage lands at the claw-impact frame, dodgeable in windup
@@ -2200,9 +2203,9 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
     if(!DEATH.active)msg(m.speciesName+' '+m.T.name+' HIT YOU — RUN')}
    else msg('YOU DODGED THE '+m.T.name+'!')}}
  else if(m.leap==='warn'){m.moving=0;
-  if(t-m.leapT>=.55){m.leap='air';m.leapT=t;m.fx=m.x;m.fy=m.y;Snd.leapWhoosh();Snd.roar(.9)}}
- else if(m.leap==='air'){m.moving=0; // JUMP FAST, walk slow (leaper jumps oftener)
-  const k=Math.min(1,(t-m.leapT)/1.2),e=k; // v216 realistic parabolic physics // v215 fast high leap, lands back 25m ground
+  if(t-m.leapT>=.38){m.leap='air';m.leapT=t;m.fx=m.x;m.fy=m.y;Snd.leapWhoosh();Snd.roar(.9)}}
+ else if(m.leap==='air'){m.moving=1; // v218 jump fast toward you, full-formed in the air
+  const k=Math.min(1,(t-m.leapT)/.95),e=k; // v218 realistic parabolic physics, fast leap landing close to your face
   m.x=m.fx+(m.tx-m.fx)*e;m.y=m.fy+(m.ty-m.fy)*e;m.z=4*k*(1-k)*(m.leapH||16); // every giant leaps 14m
   if(k>=1){m.leap='land';m.landT=t;m.z=0;m.shakeT=t;m.moving=0;
    for(let i=0;i<95;i++){const a=Math.random()*6.283,sp=3+Math.random()*11;
@@ -2213,39 +2216,41 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
     if(!DEATH.active)msg(m.T.name+' LANDED ON YOU — RUN AND SHOOT!')}
    else msg(m.T.name+' LANDED — RUN AND SHOOT!')}}
  else if(m.leap==='land'){m.moving=0;
-  if(t-m.landT>=.8){m.leap='';m.atkT=t+1;
-   const iv=m.T.leap;m.leapNext=t+Math.max(m.fighter?4.5:2.6,(iv[0]+Math.random()*(iv[1]-iv[0]))/spdMul*(enraged?.8:1)*(m.fighter?1:.8))}} // v132 giant leaps oftener
- else if(!m.act&&m.type!=='spitter'&&t>=m.leapNext&&d>=(m.fighter?9:11)&&d<=(m.fighter?25:46)&&claimPower(t,m.fighter?1.8:2.0)){ // v124 leaps take turns too
+  if(t-m.landT>=.45){m.leap='';m.atkT=t+1;
+   const iv=m.T.leap;m.leapNext=t+Math.max(m.fighter?4.5:1.6,(iv[0]+Math.random()*(iv[1]-iv[0]))/spdMul*(enraged?.7:1)*(m.fighter?1:.5))}} // v132 giant leaps oftener
+ else if(!m.act&&t>=m.leapNext&&d>=(m.fighter?9:10)&&d<=(m.fighter?25:72)&&claimPower(t,m.fighter?1.8:2.0)){ // v218 every giant leaps in close
   m.leap='warn';m.leapT=t;m.moving=0;
-  const landD=m.fighter?3.2:25; // v211 giant lands way back on the ground, never in your face
-  m.tx=P.x-dx/d*landD;m.ty=P.y-dy/d*landD;
+  const landD=m.fighter?3.2:7.5; // v218 lands close to your face, feet on the ground
+  const _px=P.x+P.vx*1.45,_py=P.y+P.vy*1.45,_pd=Math.max(1,Math.hypot(_px-m.x,_py-m.y)); // track where you are running to
+  m.tx=_px-(_px-m.x)/_pd*landD;m.ty=_py-(_py-m.y)/_pd*landD;
   msg('⚠ '+(m.speciesName||m.T.name)+' JUMPING — RUN!');Snd.roar(1)}
  else if(!m.act&&m.giant&&t<m.backoffUntil&&d<36&&t-m.hitAnimT>=m.hitAnimDur){
-  // v132 after a strike it backs off and circles instead of camping on you
+  // v218 after a strike it keeps following you, never backs off
   const px2=-dy/Math.max(1,d)*m.botStrafe,py2=dx/Math.max(1,d)*m.botStrafe;
-  let vx=-dx/d*.82+px2*.57,vy=-dy/d*.82+py2*.57;const vl=Math.hypot(vx,vy);vx/=vl;vy/=vl;
-  m.spd=damp(m.spd||0,6.0,3.2,dt);const sp2=Math.max(.8,m.spd);m.curSpeed=sp2;m.x+=vx*sp2*dt;m.y+=vy*sp2*dt;resolveMonsterCollision(m);m.moving=1; // v149 eased backoff
+  let vx=dx/d*.94+px2*.34,vy=dy/d*.94+py2*.34;if(d<=7.4){vx=px2;vy=py2}const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl; // v218 close to face, never inside you
+  m.spd=damp(m.spd||0,13.5,4.5,dt);const sp2=Math.max(.8,m.spd);m.curSpeed=sp2;const _fst=d<=7.4?sp2*dt:Math.min(sp2*dt,Math.max(0,(d-7.2)/.94));m.x+=vx*_fst;m.y+=vy*_fst;resolveMonsterCollision(m);m.moving=1; // v149 eased backoff
   m.strafeAmt=m.botStrafe;m.faceTarget=Math.atan2(dy,dx);
   m.walkPhase+=sp2*dt/4.8*((m.variant&&m.variant.stride)||1)}
  else if(!m.act&&(d>RANGE||(m.type==='spitter'&&d<11))){
   // v132 SUPER FAST giant run (was ~0.8-1.55 m/s): 6.4-9.2 m/s by type at
   // L1, +55% cap by level, enraged +22%, far sprint +30%, charge 15.5 m/s.
-  const _lvlSp=1+.55*(1-Math.exp(-(LEVEL-1)/14));
-  let sp=m.giant?({brute:6.6,stalker:8.6,leaper:7.8,charger:8.2,spitter:6.8,roarer:7.2}[m.type]||6.4)*_lvlSp*(enraged?1.1:1)
+  const _lvlSp=1+.25*(1-Math.exp(-(LEVEL-1)/14)); // v218 already super fast at L1
+  let sp=m.giant?({brute:13.2,stalker:16.4,leaper:15.0,charger:15.8,spitter:13.4,roarer:14.0}[m.type]||13.5)*_lvlSp*(enraged?1.12:1) // v218 super fast, faster than your run, follows you
    :(enraged?m.T.enraged:m.T.speed)*spdMul*(d>25?1+Math.min(1.25,(d-25)/28):1);
-  let tang=m.giant?Math.sin(t*.9+m.seed)*.5:(d>18?Math.sin(t*.11+m.seed)*.38:Math.sin(t*.11+m.seed)*.15); // fast circling approach
-  if(m.type==='stalker')tang=Math.sin(t*2.1+m.seed)*.95; // zigzag stalking, quick direction changes
+  let tang=m.giant?Math.sin(t*.9+m.seed)*.18:(d>18?Math.sin(t*.11+m.seed)*.38:Math.sin(t*.11+m.seed)*.15); // fast circling approach
+  if(m.type==='stalker'&&!m.giant)tang=Math.sin(t*2.1+m.seed)*.95;else if(m.type==='stalker')tang=Math.sin(t*2.1+m.seed)*.35; // zigzag stalking, quick direction changes
   if(m.cls==='runner'){tang=Math.sin(t*1.3+m.seed)*.18;if(d>7)sp*=1.18} // runners charge straight at the user
   if(m.cls==='zombie'){tang=Math.sin(t*2.2+m.seed)*.55;sp*=.8+.45*Math.max(0,Math.sin(t*2.2+m.seed))} // zombie lurch: shamble, surge, shamble
   if(m.type==='charger'||m.cls==='runner'||m.giant){ // ground dash bursts
-   if(t<m.dashUntil){sp=m.giant?12.5*_lvlSp:(m.cls==='runner'?6.4:3.4)*spdMul;tang=0} // v132 charge dash
+   if(t<m.dashUntil){sp=m.giant?20*_lvlSp:(m.cls==='runner'?6.4:3.4)*spdMul;tang=0} // v132 charge dash
    else if(m.type==='charger'&&d>15&&d<32&&t>=m.dashT&&claimPower(t,1.6)){m.dashUntil=t+.8;m.dashT=t+(m.fighter?Math.max(6,9-LEVEL*.3):Math.max(4,7-LEVEL*.3)); // v124 dash bursts rarer, staggered
     Snd.leapWhoosh();Snd.roar(.8);msg('⚠ CHARGER DASHING!')}}
   m.turnAmt=Math.abs(tang);m.turnDir=tang<0?-1:1;m.strafeAmt=tang;
   const dashing=t<m.dashUntil;
   m.moveMode=(m.type==='spitter'&&d<11)?4:(dashing||enraged&&d>14)?3:(m.type==='stalker'&&Math.abs(tang)>.38)?(tang<0?1:2):(m.type==='stalker'||m.type==='leaper'||Math.floor(m.walkPhase)%2===0)?0:-1; // prowl/side/charge/retreat, else classic walk
   const dir=m.type==='spitter'&&d<11?-1:1; // spitter only backs off point-blank
-  let vx=(dx/d-dy/d*tang)*dir,vy=(dy/d+dx/d*tang)*dir;const vl=Math.hypot(vx,vy);vx/=vl;vy/=vl;
+  const _lead=m.giant?Math.min(1.1,d/16):0,_qx=P.x+P.vx*_lead-m.x,_qy=P.y+P.vy*_lead-m.y,_qd=Math.max(1,Math.hypot(_qx,_qy)); // v218 pursuit: run to where you are heading
+  let vx=(_qx/_qd-_qy/_qd*tang)*dir,vy=(_qy/_qd+_qx/_qd*tang)*dir;const vl=Math.hypot(vx,vy);vx/=vl;vy/=vl;
   // separation so doubled monsters don't stack into one sprite
   for(const o of MONS){if(o!==m&&o.state==='alive'){const ox=m.x-o.x,oy=m.y-o.y,od=Math.hypot(ox,oy);
    const sepR=o.giant?7.5:m.fighter?2.4:6;if(od>0&&od<sepR){vx+=ox/od*.55;vy+=oy/od*.55}}}
@@ -2255,9 +2260,9 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
   const _turnL=m.giant?11:7;m.svx=damp(m.svx==null?vx:m.svx,vx,_turnL,dt);m.svy=damp(m.svy==null?vy:m.svy,vy,_turnL,dt);
   const _svl=Math.hypot(m.svx,m.svy)||1;vx=m.svx/_svl;vy=m.svy/_svl;
   m.faceTarget=dir<0?Math.atan2(dy,dx):Math.atan2(vy,vx); // retreat keeps facing you; otherwise face travel direction
-  const _stopAt=RANGE; // v211 charge also stops way back // charge ends inside strike range
-  const _nearStop=dir>0?Math.max(.25,Math.min(1,(d-_stopAt)/7)):1; // v149 decelerate into range
-  const _spTgt=sp*_nearStop,_accL=(t<m.dashUntil)?4.6:(_spTgt>(m.spd||0)?1.9:3.2); // giant mass accel
+  const _stopAt=RANGE; // v218 charge ends close to your face
+  const _nearStop=dir>0?Math.max(.35,Math.min(1,(d-_stopAt)/4)):1; // v149 decelerate into range
+  const _spTgt=sp*_nearStop,_accL=(t<m.dashUntil)?7:(_spTgt>(m.spd||0)?4.2:5); // v218 explosive giant accel
   m.spd=damp(m.spd||0,_spTgt,_accL,dt);sp=Math.max(sp*.18,m.spd);
   const step=Math.min(sp*dt,dir>0?Math.max(0,d-_stopAt):sp*dt);m.curSpeed=dt>0?step/dt:sp;m.x+=vx*step;m.y+=vy*step;resolveMonsterCollision(m);m.moving=1;
   const prev=m.walkPhase;m.walkPhase+=step/(m.fighter?.85:4.8)*((m.variant&&m.variant.stride)||1); // stride length matches body size
@@ -2268,9 +2273,9 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
     vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,vz:.6+Math.random()*1.1,t,life:.7+Math.random()*.6,r:.7+Math.random()*.8})}}
  else if(!m.act&&d>(m.fighter?3.4:7.5)){ // BOT STRAFE: hold firing range, sidestep, face you, keep shooting
   if(t>=m.botStrafeT){m.botStrafeT=t+(m.giant?.9:1.6)+Math.random()*(m.giant?1.1:1.8);if(Math.random()<.8)m.botStrafe*=-1}
-  let px2=-dy/Math.max(1,d)*m.botStrafe,py2=dx/Math.max(1,d)*m.botStrafe;
-  // v211 no lunge-in: giant stays way back
-  const _spT2=m.fighter?(enraged?2.7:2.25):(enraged?5.2:4.4)*(1+.4*(1-Math.exp(-(LEVEL-1)/14)));
+  let px2=dx/Math.max(1,d)*.72-dy/Math.max(1,d)*m.botStrafe*.45,py2=dy/Math.max(1,d)*.72+dx/Math.max(1,d)*m.botStrafe*.45;if(m.giant&&d<=7.6){px2=-dy/Math.max(1,d)*m.botStrafe;py2=dx/Math.max(1,d)*m.botStrafe}const _pl=Math.hypot(px2,py2)||1;px2/=_pl;py2/=_pl; // v218 at face: circle, do not clip inside
+  // v218 close in and follow as you run away, strafing while closing
+  const _spT2=m.fighter?(enraged?2.7:2.25):(enraged?12:10.5)*(1+.25*(1-Math.exp(-(LEVEL-1)/14)));
   m.spd=damp(m.spd||0,_spT2,3.0,dt);const sp2=Math.max(1.2,m.spd);m.curSpeed=sp2; // v149 eased strafe, same top speed
   m.x+=px2*sp2*dt;m.y+=py2*sp2*dt;resolveMonsterCollision(m);m.moving=1;
   m.strafeAmt=m.botStrafe;m.faceTarget=Math.atan2(dy,dx);
