@@ -7,22 +7,26 @@
 <meta property="og:title" content="Syfy Shooter">
 <meta property="og:description" content="Bodycam sci-fi FPS. Rotating giant species. Runners, flyers, shooters, zombies. Giant gains powers each round. Infinite levels.">
 <meta property="og:url" content="https://superconductor3d.github.io/openrw/">
-<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
+<meta property="og:image" content="https://superconductor3d.github.io/openrw/assets/syfy-space-og-v191.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Syfy Shooter — plasma rifle aimed at a giant enemy on an alien horizon">
+<meta property="og:image:alt" content="Syfy Shooter — rifle aimed at crawler bots on the ring station space world, planet underneath">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Syfy Shooter">
 <meta name="twitter:description" content="Bodycam sci-fi FPS. The giant chases you. Shoot it.">
-<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-shooter-og.jpg">
+<meta name="twitter:image" content="https://superconductor3d.github.io/openrw/assets/syfy-space-og-v191.jpg">
 <meta name="theme-color" content="#05070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Syfy Shooter">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/syfy-icon-512.png">
+<link rel="icon" href="favicon.ico" sizes="64x64 32x32 16x16">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/syfy-space-favicon-64-v191.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/syfy-space-favicon-32-v191.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/syfy-space-icon-180-v191.png">
 <!-- Preload critical tier0 photos: download starts in <head>, in parallel,
      before the inline game script at the end of <body> is parsed. -->
+<link rel="preload" as="image" href="assets/syfy-space-loading-v191.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/gun-straight-v4-4k.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/bg-station-ring-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
@@ -79,7 +83,7 @@ input,textarea,select{-webkit-user-select:auto;user-select:auto;touch-action:aut
 #stick{position:absolute;left:calc(20px + var(--sal));bottom:calc(20px + var(--sab));z-index:3;width:104px;height:104px;border:1.5px solid rgba(255,255,255,.30);border-radius:50%;background:rgba(0,0,0,.18);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.42);pointer-events:none}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;background:#05070a;pointer-events:auto;padding:18px 18px 7vh;z-index:5;overflow:hidden}
-#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-intro-s1.webp') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
+#panel::before{content:'';position:absolute;inset:-4%;background:url('assets/syfy-space-loading-v191.webp') center/cover no-repeat;animation:introZoom 14s ease-out forwards}
 #panel::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.05) 40%,rgba(5,7,10,.72) 88%);pointer-events:none}
 @keyframes introZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
 #introScan{position:absolute;left:0;right:0;top:-12%;height:12%;background:linear-gradient(180deg,transparent,rgba(110,230,255,.16),transparent);animation:introScan 3.2s linear infinite;pointer-events:none;z-index:1}
@@ -310,7 +314,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
-  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','deck-station','icewater','syfy-intro','-v4-clear'];
+  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','deck-station','icewater','syfy-space-loading-v191','-v4-clear'];
  if(typeof bgOf==='function'&&bgOf(lv).spires)critUrls.push('panorama-spires'); // v190 rocky ALIEN PLAIN later: spires crit only on its level, not L1
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
@@ -410,7 +414,7 @@ setInterval(pumpLoads,500);
 // generated realistic texture images (original, in assets/)
 const TEX={};// atlas-s3.webp dropped: nothing drew it (143KB dead load)
 for(const n of['arms','avatar']){TEX[n]=lazyImg('assets/'+n+'-s1.webp',1)}
-lazyImg('assets/syfy-intro-s1.webp',0); // v181 menu/intro art gated in loading too
+lazyImg('assets/syfy-space-loading-v191.webp',0); // v191 space-world gameplay screenshot is loading screen photo
 function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
 // --- PHOTOREAL SNAPSHOT BILLBOARDS ---
 // Idea (Jawanza): generate photorealistic snapshots once, then keep copying /
