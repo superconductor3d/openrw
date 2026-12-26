@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="video" href="assets/vid217-giant-giant.mp4" fetchpriority="high">
+<link rel="preload" as="video" href="assets/vid224-giant-giant.mp4" fetchpriority="high">
 <link rel="preload" as="video" href="assets/vid214-giant-robot.mp4">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-vid208.webp" fetchpriority="high">
@@ -338,7 +338,7 @@ let _verifyDone=0,_verifyTotal=0,_verifyStarted=false; // v149 verify phase
 // cache at level/close-range need (iPhone residency: decoding all 409
 // sheets resident = eviction/black rectangles, v146). Failures retry
 // forever and never count as done.
-const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid217-giant-giant','vid217-giant-robot','vid217-giant-alien','vid217-giant-infected','vid217-giant-trooper','vid218-droid-flyer','vid218-droid-spider','vid218-droid-crab','vid218-droid-roller','vid223-giant-longarm','vid223-giant-whitebeast','vid223-droid-blackspider','vid223-droid-greylong'];
+const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid224-giant-giant','vid217-giant-robot','vid217-giant-alien','vid224-giant-infected','vid217-giant-trooper','vid218-droid-flyer','vid218-droid-spider','vid218-droid-crab','vid218-droid-roller','vid223-giant-longarm','vid223-giant-whitebeast','vid223-droid-blackspider','vid223-droid-greylong'];
 const SFXQ=SFX_NAMES.map(name=>({name,url:'assets/sfx-'+name+'.mp3',dl:false,dec:false,buf:null,bytes:null,tried:0,started:false}));
 window.__sfxBufs={};let _sfxActive=0;
 function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
@@ -665,7 +665,7 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','trooper','longarm','whitebeast'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller','blackspider','greylong'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
 function vid209Key(m){return m.giant?'giant-'+(m.species||'giant'):'droid-'+m.botKind} // v218 species/droid video
-const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid222-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4','droid-greylong':'vid223-droid-greylong.mp4'} // v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler3 greylong + crawler6 blackspider crawlers, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
+const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid224-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4','droid-greylong':'vid223-droid-greylong.mp4'} // v224 red+rock giant remakes replace old, full body nothing cut, original sounds; v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler3 greylong + crawler6 blackspider crawlers, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -3796,7 +3796,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function roar(big=1,species){if(!ensure())return;const v=big; // species-flavored roar: formant layers pitched by species
   const sp=(species||(typeof MON!=='undefined'&&MON?MON.species:''))||'';
   const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88,longarm:.8,whitebeast:.95}[sp]||1;
-  const _orig=sp?playSample(((sp==='longarm'||sp==='whitebeast')?'vid223-giant-':'vid217-giant-')+sp,.95*v):false;if(!_orig){if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base)}
+  const _orig=sp?playSample(((sp==='longarm'||sp==='whitebeast')?'vid223-giant-':(sp==='giant'||sp==='infected')?'vid224-giant-':'vid217-giant-')+sp,.95*v):false;if(!_orig){if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base)}
   tone(1.2,{type:'sawtooth',freq:58*base,freq2:34*base,gain:.10*v,echo:.5,attack:.10}); // throat saw fundamental through the master saturation
   noise(1.05,{type:'bandpass',freq:900*base,freq2:300*base,q:2.6,gain:.16*v,echo:.5,attack:.09,rate:.7}); // formant band
   tone(1.15,{type:'triangle',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
