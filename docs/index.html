@@ -297,8 +297,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 // scenery + gun actions > 20 next level bg/species > 50 rest. v146:
 // _want (resident working set) = priority<=20 + gun base sheets.
 function prioritizeLoads(lv){try{
- const species=['giant','robot','alien','infected','trooper'][(Math.max(1,lv)-1)%5];
- const nextSpecies=['giant','robot','alien','infected','trooper'][Math.max(1,lv)%5];
+ const species=['giant','robot','alien','infected','trooper','longarm'][(Math.max(1,lv)-1)%6];
+ const nextSpecies=['giant','robot','alien','infected','trooper','longarm'][Math.max(1,lv)%6];
  const mainOf=sp=>[]; // v209 videos stream via <video>, not image gate
  const restOf=sp=>[];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
@@ -338,7 +338,7 @@ let _verifyDone=0,_verifyTotal=0,_verifyStarted=false; // v149 verify phase
 // cache at level/close-range need (iPhone residency: decoding all 409
 // sheets resident = eviction/black rectangles, v146). Failures retry
 // forever and never count as done.
-const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid217-giant-giant','vid217-giant-robot','vid217-giant-alien','vid217-giant-infected','vid217-giant-trooper','vid218-droid-flyer','vid218-droid-spider','vid218-droid-crab','vid218-droid-roller'];
+const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid217-giant-giant','vid217-giant-robot','vid217-giant-alien','vid217-giant-infected','vid217-giant-trooper','vid218-droid-flyer','vid218-droid-spider','vid218-droid-crab','vid218-droid-roller','vid223-giant-longarm','vid223-giant-whitebeast','vid223-droid-blackspider','vid223-droid-greylong'];
 const SFXQ=SFX_NAMES.map(name=>({name,url:'assets/sfx-'+name+'.mp3',dl:false,dec:false,buf:null,bytes:null,tried:0,started:false}));
 window.__sfxBufs={};let _sfxActive=0;
 function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
@@ -663,9 +663,9 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[row,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
  if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
-function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','trooper'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
+function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','trooper','longarm','whitebeast'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller','blackspider','greylong'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
 function vid209Key(m){return m.giant?'giant-'+(m.species||'giant'):'droid-'+m.botKind} // v218 species/droid video
-const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid222-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4'}; // v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
+const VID_FILE={'giant-giant':'vid217-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid222-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4','droid-greylong':'vid223-droid-greylong.mp4'} // v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler3 greylong + crawler6 blackspider crawlers, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -875,8 +875,8 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha,flat){ // 5x5 sheet, densest
 // warmup of the hot math paths. Nothing recomputes mid-fight.
 function startPrep(){if(_prepStarted)return;_prepStarted=true;
  const lv=window.__level||1;
- const sp=['giant','robot','alien','infected','trooper'][(Math.max(1,lv)-1)%5];
- const nsp=['giant','robot','alien','infected','trooper'][Math.max(1,lv)%5];
+ const sp=['giant','robot','alien','infected','trooper','longarm'][(Math.max(1,lv)-1)%6];
+ const nsp=['giant','robot','alien','infected','trooper','longarm'][Math.max(1,lv)%6];
  const sheet360={giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360};
  const sheets=[sheet360[sp],sheet360[nsp]].filter(i=>i&&imgReady(i));
  const jobs=[];
@@ -1390,8 +1390,8 @@ function makeMonster(i,type,lv,t){
  // height, trooper armour/rifle, bot behaviour (burst fire, strafe at
  // firing range, dodge, leap/dash/shockwave by class). NO other bots.
  // Infinite levels: class rotates, speed/HP/damage scale forever (capped).
- const species=['giant','robot','alien','infected','trooper'][(lv-1)%5]; // v217 one giant per level, rotation all 5 real-video giants
- const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER'}[species];
+ const _wk=(typeof bgOf==='function'?bgOf(lv).kind:'');const species=(_wk==='ice'||_wk==='jungle')?'whitebeast':['giant','robot','alien','infected','trooper','longarm'][(lv-1)%6]; // v223 one giant/level: longarm in rotation, whitebeast giant ONLY ice/forest(jungle) worlds
+ const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER',longarm:'GIANT LONGARM',whitebeast:'GIANT WHITEBEAST'}[species];
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
  const rampMul=lv<=1?.32:lv===2?.55:lv===3?.75:lv===4?.9:lv<=7?1:Math.min(1.5,1.08+(lv-8)*.08+(lv>10?(lv-10)*-.02:0)); // v151 difficulty ramp at Jawanza's direction: L1 easy, giant life less in the beginning, L5-7 full curve, harder from level 8 but not too hard (L8 108%, L9 116%, L10 124%, then +6%/level to 1.5x ceiling)
@@ -1564,7 +1564,7 @@ function makeCrawler(i,lv,t,kind){
  const variantIdx=(i+lv)%5;const crawlVar=(i+lv)%3;
  const ang=-P.yaw+[-0.85,-0.3,0.3,0.85][i%4]+(Math.random()-.5)*.25,dist=48+(i%4)*7+Math.random()*5; // v220 4 bots spawn far spread out, not close up, then run/fly up to you
  const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*4.5); // v222 droids lifespan longer (1.5x v220 triple life)
- return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID'}[botKind],
+ return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID',blackspider:'BLACK SPIDER CRAWLER',greylong:'GREYLONG CRAWLER'}[botKind],
   T:{name:'CRAWLER',armor:1.05,dmg:.8,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
   x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,
   h:botKind==='flyer'?4.4:3.7+((i*29)%40)/100,sizeMul:.55,range:3.6,leapH:3.0,hp:botKind==='flyer'?Math.round(hp*1.25):hp,max:botKind==='flyer'?Math.round(hp*1.25):hp,state:'alive',flyZ:botKind==='flyer'?4.6+((i*37)%20)/10:1.5+((i*37)%10)/10,plasmaNext:(t||0)+2.5+Math.random()*2,diveT:-9, // v161 bigger bots; flyers hover 6.5-11m
@@ -1627,7 +1627,7 @@ function updateCrawler(t,dt,m){
    else Snd.swipe()}
   return}
  m.z=m.botKind==='flyer'?m.z:0; // v218 ground droids stay on the ground, only flyer flies
- if(!m.sndPlayed&&d<42){m.sndPlayed=true;try{Snd.playSample('vid218-droid-'+m.botKind,.85)}catch(e){}} // v218 original video sound
+ if(!m.sndPlayed&&d<42){m.sndPlayed=true;try{Snd.playSample(((m.botKind==='blackspider'||m.botKind==='greylong')?'vid223-droid-':'vid218-droid-')+m.botKind,.85)}catch(e){}} // v218 original video sound
  if(m.botKind==='flyer'){ // v161 flying droid fighter: orbit/strafe, plasma bolts, dive attacks
   m.z=m.flyZ+Math.sin(t*1.7+m.seed*7)*.55;m.anim='sprint';m.moving=1;
   const side=m.botStrafe||1; // v180 flyers RUN at user: direct dive-charge, slight weave only
@@ -1720,7 +1720,7 @@ function drawPhaseBar(t){ // icons/numbers only, no words
 function spawnLevel(lv,t){const mix=mixOf(lv);
  // v220 kill 2 flying drones + 2 crawlers first, then one huge giant per level
  PHASE='bots';CRAWL_TOTAL=4;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
- const _ground=['spider','crab','roller'];const _kinds=['flyer','flyer',_ground[(lv-1)%3],_ground[lv%3]]; // v220 ground pair rotates spider/crab/roller until real crawler videos
+ const _ground=['spider','crab','roller','greylong','blackspider'];const _kinds=['flyer','flyer',_ground[(lv-1)%5],_ground[(lv+1)%5]]; // v223 settings: 2 flying droids + 2 crawlers first, then giant; crawler3/6 real videos in ground rotation
  for(let i=0;i<4;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0,_kinds[i]));
  MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
@@ -1814,7 +1814,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  const ltReady=MONSTER_LEAPTURN&&MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(MONSTER_WALK&&MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({giant:.84,alien:.74,infected:.80,robot:.80,trooper:.72}[m.species]||.72); // v220 huge giant cap .94, full body still formed on screen
+ const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({giant:.84,alien:.74,infected:.80,robot:.80,trooper:.72,longarm:.92,whitebeast:.88}[m.species]||.72); // v220 huge giant cap .94, full body still formed on screen
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
@@ -3795,8 +3795,8 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function shriek(){scream(rnd(18,42),.9)} // distant scary scream, loud in the mix
  function roar(big=1,species){if(!ensure())return;const v=big; // species-flavored roar: formant layers pitched by species
   const sp=(species||(typeof MON!=='undefined'&&MON?MON.species:''))||'';
-  const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88}[sp]||1;
-  const _orig=sp?playSample('vid217-giant-'+sp,.95*v):false;if(!_orig){if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base)}
+  const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88,longarm:.8,whitebeast:.95}[sp]||1;
+  const _orig=sp?playSample(((sp==='longarm'||sp==='whitebeast')?'vid223-giant-':'vid217-giant-')+sp,.95*v):false;if(!_orig){if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base)}
   tone(1.2,{type:'sawtooth',freq:58*base,freq2:34*base,gain:.10*v,echo:.5,attack:.10}); // throat saw fundamental through the master saturation
   noise(1.05,{type:'bandpass',freq:900*base,freq2:300*base,q:2.6,gain:.16*v,echo:.5,attack:.09,rate:.7}); // formant band
   tone(1.15,{type:'triangle',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
