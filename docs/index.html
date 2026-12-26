@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/anim204-giant-giant.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/anim205-giant-giant.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-v204.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
@@ -256,7 +256,7 @@ function wantResident(i){const u=i._url;
  if((u.includes('crawler-')||u.includes('droid-'))&&(u.includes('-tween-')||u.includes('-tween2-')))return false; // v180 tween ladders decode-on-demand
  if(u.includes('/gun-'))return /gun-(straight-v4|running-v4|fire-straight-v4|reload-v4|strafe-v4|slide-v1)-4k\.webp$/.test(u); // core gun bases only
  if(i._crit)return true;
- if(i._prio===10&&u.includes('anim204-'))return true; // v200 only new animation sheets resident
+ if(i._prio===10&&u.includes('anim205-'))return true; // v200 only new animation sheets resident
  if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
  return false}
 function syncResident(){
@@ -298,8 +298,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 function prioritizeLoads(lv){try{
  const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
  const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
- const mainOf=sp=>['anim204-giant-'+sp];
- const restOf=sp=>['anim204-'];
+ const mainOf=sp=>['anim205-']; // v205 ALL monster sheets critical: Play waits, monsters never invisible
+ const restOf=sp=>['anim205-'];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
@@ -312,7 +312,7 @@ function prioritizeLoads(lv){try{
   else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-')
     ||u.includes('drone360')||u.includes('fxwrap-')
     ||u.includes('fx-laser')||u.includes('fx360-')||u.includes('ground-photo')
-    ||u.includes('/gun-')||u.includes('anim204-'))pr=10;
+    ||u.includes('/gun-')||u.includes('anim205-'))pr=10;
   else if(u===nextBgUrl||(!_variant&&mainOf(nextSpecies).some(c=>u.includes(c))))pr=20;
   const _lk=typeof bgOf==='function'?bgOf(lv).kind:'';if(u.includes('deck-station')&&_lk!=='station'&&_lk!=='space'){pr=50;crit=false}if(u.includes('icewater')&&_lk!=='ice'){pr=50;crit=false} // v161 2048 landscape resident only on its worlds
   i._prio=pr;i._crit=crit;i._want=wantResident(i);
@@ -555,7 +555,7 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
 // v200 ONLY NEW GENERATIONS: 15 creatures x 64-frame layered-2D timeline sheets
 // rows: front/front-quarter/side/back-quarter/back run, lunge-attack, cast-flinch, death; cols: 8 timed phases
-const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim204-'+_k+'.webp',_k==='giant-giant'?0:1);
+const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim205-'+_k+'.webp',_k==='giant-giant'?0:1);
 const GIANT360=ANIM200['giant-giant'],ALIEN360=ANIM200['giant-alien'],ROBOT360=ANIM200['giant-robot'],INFECTED360=ANIM200['giant-infected'],TROOPER360=ANIM200['giant-trooper'];
 const MONSTER_IMG=GIANT360,MONSTER_LEAP=GIANT360,MONSTER_WALK=GIANT360,MONSTER_WALK25=GIANT360,MONSTER_LEAPTURN=GIANT360,MONSTER_DEATH=GIANT360,MONSTER_HIT=GIANT360,MONSTER_MOVE2=GIANT360,MONSTER_FACING=GIANT360,MONSTER_UNDER=GIANT360;
 const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TROOPER360;
@@ -656,34 +656,29 @@ const FACE_IMG={},FACE_TWEEN={}; // v198 exact-monster faces: 15 monsters x16 fr
 for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast']){FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v200.webp',2);FACE_TWEEN['crawler-'+_cn]=FACE_IMG['crawler-'+_cn]}
 for(const _dn of['flyer','spider','crab','roller']){FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v200.webp',2);FACE_TWEEN['droid-'+_dn]=FACE_IMG['droid-'+_dn]}
 for(const _gs of['giant','alien','robot','infected','trooper']){FACE_IMG['giant-'+_gs]=lazyImg('assets/face-giant-'+_gs+'-v200.webp',2);FACE_TWEEN['giant-'+_gs]=FACE_IMG['giant-'+_gs]}
-function anim200Row(m,t){ // v200 animation timeline: run/turn by angle -> lunge -> cast/flinch -> death
- if(m.state==='dying')return[7,Math.min(.999,(t-m.deadT)/(m.giant?3.6:1.15))];
- if(m.anim==='lunge'||(m.hitAnimT&&t-m.hitAnimT<(m.hitAnimDur||.5)))return[5,Math.min(.999,(t-(m.lungeT||m.hitAnimT||t))/.62)];
- if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[6,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
- if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[6,((t*1.6+(m.seed||0))%1)];
+function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline phases, 360
  const vd=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
- const av=Math.abs(vd),row=av<.45?0:av<1.15?1:av<1.95?2:av<2.65?3:4; // front, quarter, side, back-quarter, back (mirrored in draw)
- return[row,(((m.walkPhase||0)*2.2)%1+1)%1]} // super-fast stride timeline
+ const row=Math.round((((vd*180/Math.PI)%360)+360)%360/36)%10;
+ if(m.state==='dying')return[row,Math.min(.999,(t-m.deadT)/(m.giant?3.6:1.15))];
+ if(m.anim==='lunge'||(m.hitAnimT&&t-m.hitAnimT<(m.hitAnimDur||.5)))return[row,Math.min(.999,(t-(m.lungeT||m.hitAnimT||t))/.62)];
+ if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[row,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
+ if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
+ return[row,(((m.walkPhase||0)*2.2)%1+1)%1]}
 function drawAnim200(img,m,t,alpha,objW,objH,dy){if(!img||!imgReady(img))return false;
- const[row,phase]=anim200Row(m,t),fp=phase*8,fi=Math.floor(fp)%8,fr=smooth01(fp-Math.floor(fp)),fi2=(fi+1)%8;
- const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
- const vd=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
+ const[row,phase]=anim200Row(m,t),fp=phase*10,fi=Math.floor(fp)%10,fr=smooth01(fp-Math.floor(fp)),fi2=(fi+1)%10;
+ const cw=img.naturalWidth/10,ch=img.naturalHeight/10;
  const stride=Math.sin(phase*Math.PI*2),bobY=-Math.abs(Math.cos(phase*Math.PI*2))*objH*.045,lean=stride*.055;
- const squash=1-Math.min(.28,Math.abs(Math.sin(vd))*.30);
- const cell=(rw,col,a,ox,oy,sc)=>{if(a<=.01)return;ctx.save();ctx.translate(ox,oy+bobY);ctx.rotate(lean);ctx.scale(sc*squash,sc);
-  if(vd<0&&rw>0&&rw<4)ctx.scale(-1,1);ctx.globalAlpha=alpha*a;
-  drawSprite3D(img,col*cw,rw*ch,cw,ch,-objW/2,-objH+(dy||0),objW,objH,1.35,1);ctx.restore()};
- const rows=[[row,1]];
+ const dying=m.state==='dying'?phase:0,lunge=(m.anim==='lunge')?Math.sin(phase*Math.PI):0;
+ const cell=(col,a,ox,oy,sc)=>{if(a<=.01)return;ctx.save();ctx.translate(ox,oy+bobY+dying*objH*.18);ctx.rotate(lean+dying*.9);ctx.scale(sc*(1+lunge*.18),sc*(1-dying*.25));
+  ctx.globalAlpha=Math.min(1,alpha*a); // v205 solid main layer
+  drawSprite3D(img,col*cw,row*ch,cw,ch,-objW/2,-objH+(dy||0),objW,objH,1.35,1);ctx.restore()};
  ctx.save();ctx.globalCompositeOperation='screen';
  const _g=ctx.createRadialGradient(0,-objH*.55,0,0,-objH*.55,objW*.85);
- _g.addColorStop(0,'rgba(255,170,80,'+(.20*alpha)+')');_g.addColorStop(.6,'rgba(80,200,255,'+(.10*alpha)+')');_g.addColorStop(1,'rgba(0,0,0,0)');
+ _g.addColorStop(0,'rgba(255,90,50,'+(.22*alpha)+')');_g.addColorStop(.6,'rgba(80,200,255,'+(.10*alpha)+')');_g.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=_g;ctx.beginPath();ctx.ellipse(0,-objH*.55,objW*.85,objH*.62,0,0,7);ctx.fill();ctx.restore();
- for(const[rw,ra]of rows){
-  cell(rw,fi2,ra*fr*.55,objW*.035,objH*.012,1.045);
-  cell(rw,fi,ra*(1-fr)*.55,objW*.035,objH*.012,1.045);
-  cell(rw,fi2,ra*fr,0,0,1);cell(rw,fi,ra*(1-fr),0,0,1);
-  cell(rw,fi2,ra*fr*.30,-objW*.022,-objH*.014,.985);
-  cell(rw,fi,ra*(1-fr)*.30,-objW*.022,-objH*.014,.985)}
+ cell(fi2,fr*.45,objW*.03,objH*.01,1.04);cell(fi,(1-fr)*.45,objW*.03,objH*.01,1.04);
+ cell(fi,1,0,0,1); // solid photoreal monster, never invisible
+ if(fr>.02)cell(fi2,fr*.85,0,0,1);
  ctx.globalAlpha=alpha;return true}
 function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth fade by distance
  let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
@@ -1669,8 +1664,7 @@ function drawCrawler(t,m){
  ctx.save();ctx.globalAlpha=.30;ctx.fillStyle='#07080d';ctx.beginPath();
  ctx.ellipse(base.x,base.y+objH*.02,objW*.42,Math.max(1.2,objW*.07),0,0,7);ctx.fill();ctx.restore();
  if(!img||!imgReady(img)){ // fallback silhouette until sheet resident
-  ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#14161c';ctx.beginPath();
-  ctx.ellipse(base.x,base.y-objH*.42,objW*.4,objH*.4,0,0,7);ctx.fill();ctx.restore();return}
+  ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#3a0d12';ctx.beginPath();ctx.ellipse(base.x,base.y-objH*.42,objW*.4,objH*.4,0,0,7);ctx.fill();ctx.fillStyle='#ff2a1a';ctx.beginPath();ctx.arc(base.x-objW*.12,base.y-objH*.62,Math.max(2,objW*.035),0,7);ctx.arc(base.x+objW*.12,base.y-objH*.62,Math.max(2,objW*.035),0,7);ctx.fill();ctx.restore();return} // v205 scary visible fallback, never invisible
  let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/1.15-.7)/.3):1;
  if(t-m.bornT<.8)alpha*=Math.max(0,(t-m.bornT)/.8);
  const _pa=monsterAnim(t,m);
