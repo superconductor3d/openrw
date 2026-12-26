@@ -179,7 +179,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump" aria-label="Jump or air dodge"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Syfy Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">SYFY SHOOTER<small>ONE GAME · ROTATING GIANT SPECIES · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading every texture once — then it stays stored on your phone, no pop-in mid-fight · 🔊 Sound starts on PLAY · Different giant species each level · Runners · flyers · shooters · zombies · Giant gains powers each round · Infinite levels · iPhone silent switch OFF</div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Different giant species each level · Runners · flyers · shooters · zombies · Giant gains powers each round · Infinite levels · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -194,11 +194,11 @@ function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
  // 142deg horizontal is right in landscape but absurd in portrait (162deg
  // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
  const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
-function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.75,devicePixelRatio||1);
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1.4,devicePixelRatio||1);
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';overlayDirty=true} // v171 cleaner edges
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true} // v171 cleaner edges
 function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
  requestAnimationFrame(()=>{resizeQueued=false;rs()});
  setTimeout(rs,280)} // iOS settles final size after the rotation animation
@@ -260,7 +260,7 @@ function wantResident(i){const u=i._url;
 function syncResident(){
  const want=LOADQ.filter(i=>i._want).sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
  // decode wanted textures (from cache after download phase; src set once)
- for(const i of want){if(_resActive>=4)break;
+ for(const i of want){if(_resActive>=3)break; // v188
   if(i._ready||i._resStarted)continue;
   i._resStarted=true;_resActive++;
   const done=ok=>{_resActive--;i._resStarted=false;
@@ -279,7 +279,7 @@ function syncResident(){
    try{i.removeAttribute('src')}catch(e){}}}}
  updLoad()}
 function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
- for(const i of LOADQ){if(loadActive>=(playing?3:8))break;
+ for(const i of LOADQ){if(loadActive>=(playing?2:6))break;
   if(i._dl||i._dlStarted)continue;
   i._dlStarted=true;loadActive++;
   const retry=()=>{loadActive--;i._dlStarted=false;i._tried++;
@@ -309,7 +309,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['panorama-sky3','ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
-  'fxwrap-','fx-laser-','fx-laser2-','fx360-','snap-nature-v5','snap-nature2-v6','panorama-spires','rock-mountain','deck-station','icewater','syfy-intro','-v3-clear-'];
+  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','panorama-spires','deck-station','icewater','syfy-intro','-v4-clear-'];
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
   if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
@@ -705,7 +705,7 @@ const GIANT_RUN={},GIANT_CAST={};
 // locally keyed/warped: crawl x16, sprint x16, strafe x8, lunge x8,
 // flinch x4, idle/head-track x4, death x8.
 const CRAWLER_IMG={},CRAWLER_TWEEN={},CRAWLER_TWEEN2={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast']){
- CRAWLER_IMG[_cn]=lazyImg('assets/crawler-'+_cn+'-v3-clear-4k.webp',1); // v180 clearer/sharper fighter-bot sheets
+ CRAWLER_IMG[_cn]=lazyImg('assets/crawler-'+_cn+'-v4-clear.webp',1); // v188 1536px q82 speed sheets, same art/frames
  CRAWLER_TWEEN[_cn]=lazyImg('assets/crawler-'+_cn+'-v3-tween-4k.webp',1);
  CRAWLER_TWEEN2[_cn]=lazyImg('assets/crawler-'+_cn+'-v3-tween2-4k.webp',1)} // v180 quarter in-betweens: 64->256 effective frames/species
 // v161 DROID BOTS from Jawanza refs (spider walker/crab/roller/vulture flyer, locally keyed/warped sheets 8x8x64)
@@ -713,9 +713,9 @@ const DROID_IMG={},DROID_VAR={},DROID_TWEEN={},DROID_TWEEN2={};
 for(const _dn of['flyer','spider','crab','roller']){DROID_IMG[_dn]=lazyImg('assets/droid-'+_dn+'-v2-clear-4k.webp',1); // v180 clearer droids
  DROID_TWEEN[_dn]=lazyImg('assets/droid-'+_dn+'-v2-tween-4k.webp',1);DROID_TWEEN2[_dn]=lazyImg('assets/droid-'+_dn+'-v2-tween2-4k.webp',1); // v180 droid tween ladder 64->256
  DROID_VAR[_dn]=[1,2,3,4].map(v=>lazyImg('assets/droid-'+_dn+'-var'+v+'-4k.webp',1))} // v161 tons of variants: crimson/desert/arctic/damaged
-const FACE_IMG={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v2.webp',2);
-for(const _dn of['flyer','spider','crab','roller'])FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v2.webp',2);
-FACE_IMG.giant=lazyImg('assets/face-giant-v2.webp',2); // v164 close-up face sheets 4096x4096, 16 frames jaw/eye/lunge/tilt
+const FACE_IMG={};for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast'])FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v3.webp',2); // v188 2048px faces
+for(const _dn of['flyer','spider','crab','roller'])FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v3.webp',2);
+FACE_IMG.giant=lazyImg('assets/face-giant-v3.webp',2); // v188 close-up faces 2048px (was 4096, 67MB decoded each)
 function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth fade by distance
  let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
  if(!best)return;const lim=best.giant?20:8;if(bd>lim)return;
@@ -725,7 +725,7 @@ function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth 
  const fp=(t*12)%16,fr=Math.floor(fp),fr2=(fr+1)%16,fx=fp-fr,cw=img.naturalWidth/4;
  const px=(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)):0)*size*.03;
  const py=(typeof lookVY!=='undefined'?Math.max(-1,Math.min(1,lookVY)):0)*size*.02;
- ctx.save();try{ctx.filter='contrast(1.12) saturate(1.08) brightness(1.03)'}catch(e){}
+ ctx.save(); // v188 no per-frame filter (baked clarity)
  ctx.globalAlpha=alpha;ctx.drawImage(img,(fr2%4)*cw,Math.floor(fr2/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
  ctx.globalAlpha=alpha*(1-fx);ctx.drawImage(img,(fr%4)*cw,Math.floor(fr/4)*cw,cw,cw,W/2-size/2+px,H*.52-size/2+py,size,size);
  ctx.restore()}
@@ -1726,7 +1726,7 @@ function drawCrawler(t,m){
  ctx.save();ctx.globalAlpha=alpha;
  ctx.translate(base.x,base.y+bob);ctx.rotate(roll);
  if(Math.abs(facing)>1.9)ctx.scale(-1,1); // running away: mirrored rear read
- ctx.filter='contrast(1.16) saturate(1.14) brightness(1.05)'+(m.variant&&m.variant.hue?' hue-rotate('+m.variant.hue+'deg)':''); // v180 clearer fighter bots
+ // v188 fighter clarity baked in v4 sheets, no per-frame filter
  const _isD=m.botKind&&m.botKind!=='crawler';
  const tw=_isD?DROID_TWEEN[m.botKind]:(!m.crawlVar?CRAWLER_TWEEN[m.species]:null);if(tw)ensureVariant(tw);
  const tw2=_isD?DROID_TWEEN2[m.botKind]:(!m.crawlVar?CRAWLER_TWEEN2[m.species]:null);if(tw2)ensureVariant(tw2);
@@ -3144,7 +3144,7 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
 let _bloomCv=null;
 function bloomPass(){ // threshold bloom: downsample bright world, blur, screen back over
  if(!TEST3D||PERF.level>=2)return;
- const scale=PERF.level===0?.25:.16,bw=Math.max(80,Math.round(W*scale)),bh=Math.max(45,Math.round(H*scale));
+ const scale=PERF.level===0?.18:.14,bw=Math.max(80,Math.round(W*scale)),bh=Math.max(45,Math.round(H*scale));
  if(!_bloomCv)_bloomCv=document.createElement('canvas');
  if(_bloomCv.width!==bw||_bloomCv.height!==bh){_bloomCv.width=bw;_bloomCv.height=bh}
  const g=_bloomCv.getContext('2d');g.clearRect(0,0,bw,bh);
@@ -3154,7 +3154,6 @@ function bloomPass(){ // threshold bloom: downsample bright world, blur, screen 
  const _bf=.72+.58*viewFx(bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
  ctx.globalAlpha=Math.min(.5,.4*_bf);ctx.drawImage(_bloomCv,0,0,W,H);
  ctx.globalAlpha=Math.min(.38,.28*_bf);ctx.drawImage(_bloomCv,-W*.014,-H*.014,W*1.028,H*1.028);
- if(PERF.level===0){ctx.globalAlpha=.15*_bf;ctx.drawImage(_bloomCv,-W*.035,-H*.035,W*1.07,H*1.07)} // wide halo
  ctx.restore()}
 function drawWorldAnim(t){ // drones / searchlights / hologram rings, perf-guarded
  if(PERF.level>=3)return;const w=bgOf(LEVEL),kind=w.kind;
@@ -3452,18 +3451,8 @@ function draw(){const t=performance.now()/1000;
    _sg2.addColorStop(0,'rgba(220,240,255,.8)');_sg2.addColorStop(1,'rgba(220,240,255,0)');
    ctx.fillStyle=_sg2;ctx.beginPath();ctx.ellipse(_sx2,_sy2,W*.07,H*.012,0,0,7);ctx.fill()}
   ctx.restore();
-  // bloom: downscale -> contrast-threshold brights -> screen composite up
-  if(!window.__bloomCv){window.__bloomCv=document.createElement('canvas')}
-  const bc=window.__bloomCv,bw=Math.max(2,W>>2),bh=Math.max(2,H>>2);
-  if(bc.width!==bw||bc.height!==bh){bc.width=bw;bc.height=bh}
-  const bg2=bc.getContext('2d');
-  try{bg2.filter='contrast(1.7) brightness(.82) saturate(1.25) blur(2px)'}catch(e){}
-  bg2.globalCompositeOperation='source-over';bg2.globalAlpha=1;
-  bg2.drawImage(cv,0,0,bw,bh);
-  try{bg2.filter='none'}catch(e){}
-  ctx.save();ctx.globalCompositeOperation='screen';
-  ctx.globalAlpha=PERF.level===0?.38:PERF.level===1?.30:.18;
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(bc,0,0,W,H);ctx.restore()}
+  // v188 second bloom pass removed (bloomPass already runs in world draw)
+  }
  // RIFLE SCOPE overlay: circular lens, reticle, reflection (no sway)
  if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
   scopeSway.x=0;scopeSway.y=0; // scope locked centre, no sway
@@ -3734,14 +3723,14 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:1.75,detail:1,prop:72,fx:1,real:1},{dpr:1.5,detail:.7,prop:60,fx:.6,real:.75},
-        {dpr:1.25,detail:.45,prop:48,fx:.3,real:.45},{dpr:1,detail:.25,prop:38,fx:0,real:.2}], // realism scales down before frame rate does
+ tiers:[{dpr:1.4,detail:1,prop:72,fx:1,real:1},{dpr:1.25,detail:.7,prop:60,fx:.6,real:.75},
+        {dpr:1.1,detail:.45,prop:48,fx:.3,real:.45},{dpr:1,detail:.25,prop:38,fx:0,real:.2}],
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
   if(this.cool>0)this.cool--;
   const load=Math.max(this.ema,this.spike*.8);
-  if(load>21&&this.level<3&&this.cool===0){this.level+=load>34?2:1;if(this.level>3)this.level=3;
+  if(load>19&&this.level<3&&this.cool===0){this.level+=load>34?2:1;if(this.level>3)this.level=3;
    this.cool=18;this.apply()} // drop fast (was 90-frame cooldown: ~3s to bottom tier)
   else if(load<16.5&&this.level>0&&this.cool===0){this.level--;this.cool=240;this.apply()}}, // recover slow
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
