@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/anim202-giant-giant.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/anim203-giant-giant.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
@@ -256,7 +256,7 @@ function wantResident(i){const u=i._url;
  if((u.includes('crawler-')||u.includes('droid-'))&&(u.includes('-tween-')||u.includes('-tween2-')))return false; // v180 tween ladders decode-on-demand
  if(u.includes('/gun-'))return /gun-(straight-v4|running-v4|fire-straight-v4|reload-v4|strafe-v4|slide-v1)-4k\.webp$/.test(u); // core gun bases only
  if(i._crit)return true;
- if(i._prio===10&&u.includes('anim202-'))return true; // v200 only new animation sheets resident
+ if(i._prio===10&&u.includes('anim203-'))return true; // v200 only new animation sheets resident
  if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
  return false}
 function syncResident(){
@@ -298,8 +298,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 function prioritizeLoads(lv){try{
  const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
  const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
- const mainOf=sp=>['anim202-giant-'+sp];
- const restOf=sp=>['anim202-'];
+ const mainOf=sp=>['anim203-giant-'+sp];
+ const restOf=sp=>['anim203-'];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
@@ -312,7 +312,7 @@ function prioritizeLoads(lv){try{
   else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-')
     ||u.includes('drone360')||u.includes('fxwrap-')
     ||u.includes('fx-laser')||u.includes('fx360-')||u.includes('ground-photo')
-    ||u.includes('/gun-')||u.includes('anim202-'))pr=10;
+    ||u.includes('/gun-')||u.includes('anim203-'))pr=10;
   else if(u===nextBgUrl||(!_variant&&mainOf(nextSpecies).some(c=>u.includes(c))))pr=20;
   const _lk=typeof bgOf==='function'?bgOf(lv).kind:'';if(u.includes('deck-station')&&_lk!=='station'&&_lk!=='space'){pr=50;crit=false}if(u.includes('icewater')&&_lk!=='ice'){pr=50;crit=false} // v161 2048 landscape resident only on its worlds
   i._prio=pr;i._crit=crit;i._want=wantResident(i);
@@ -555,7 +555,7 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
 // v200 ONLY NEW GENERATIONS: 15 creatures x 64-frame layered-2D timeline sheets
 // rows: front/front-quarter/side/back-quarter/back run, lunge-attack, cast-flinch, death; cols: 8 timed phases
-const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim202-'+_k+'.webp',_k==='giant-giant'?0:1);
+const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim203-'+_k+'.webp',_k==='giant-giant'?0:1);
 const GIANT360=ANIM200['giant-giant'],ALIEN360=ANIM200['giant-alien'],ROBOT360=ANIM200['giant-robot'],INFECTED360=ANIM200['giant-infected'],TROOPER360=ANIM200['giant-trooper'];
 const MONSTER_IMG=GIANT360,MONSTER_LEAP=GIANT360,MONSTER_WALK=GIANT360,MONSTER_WALK25=GIANT360,MONSTER_LEAPTURN=GIANT360,MONSTER_DEATH=GIANT360,MONSTER_HIT=GIANT360,MONSTER_MOVE2=GIANT360,MONSTER_FACING=GIANT360,MONSTER_UNDER=GIANT360;
 const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TROOPER360;
@@ -673,7 +673,11 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){if(!img||!imgReady(img))return 
  const cell=(rw,col,a,ox,oy,sc)=>{if(a<=.01)return;ctx.save();ctx.translate(ox,oy+bobY);ctx.rotate(lean);ctx.scale(sc*squash,sc);
   if(vd<0&&rw>0&&rw<4)ctx.scale(-1,1);ctx.globalAlpha=alpha*a;
   drawSprite3D(img,col*cw,rw*ch,cw,ch,-objW/2,-objH+(dy||0),objW,objH,1.35,1);ctx.restore()};
- const rows=row<5?[[row,1]]:[[row,1]];
+ const rows=[[row,1]];
+ ctx.save();ctx.globalCompositeOperation='screen';
+ const _g=ctx.createRadialGradient(0,-objH*.55,0,0,-objH*.55,objW*.85);
+ _g.addColorStop(0,'rgba(255,170,80,'+(.20*alpha)+')');_g.addColorStop(.6,'rgba(80,200,255,'+(.10*alpha)+')');_g.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=_g;ctx.beginPath();ctx.ellipse(0,-objH*.55,objW*.85,objH*.62,0,0,7);ctx.fill();ctx.restore();
  for(const[rw,ra]of rows){
   cell(rw,fi2,ra*fr*.55,objW*.035,objH*.012,1.045);
   cell(rw,fi,ra*(1-fr)*.55,objW*.035,objH*.012,1.045);
