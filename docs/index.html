@@ -297,6 +297,7 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 // scenery + gun actions > 20 next level bg/species > 50 rest. v146:
 // _want (resident working set) = priority<=20 + gun base sheets.
 function giantLineup(lv){const order=['infected','giant','robot','alien','trooper','longarm'];lv=Math.max(1,lv|0);if(lv<=6)return order[lv-1];const cyc=Math.floor((lv-1)/6),idx=(lv-1)%6,a=order.slice();let seed=(cyc*2654435761)>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const tmp=a[i];a[i]=a[j];a[j]=tmp}return a[idx]} // v225 lineup red first rock second rest after, after first cycle random order each cycle
+function giantSpeciesFor(lv){const k=(typeof bgOf==='function'?bgOf(lv).kind:'');if(k==='ice'||k==='jungle')return hash(lv*3.17,9.41)<.5?'whitebeast':'greylong';return giantLineup(lv)} // v229 bear + gray greylong giants ONLY ice/forest(jungle) worlds, alternating; normal lineup elsewhere
 function prioritizeLoads(lv){try{
  const species=giantLineup(lv);
  const nextSpecies=giantLineup(Math.max(1,lv)+1);
@@ -631,9 +632,9 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[row,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
  if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
-function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','trooper','longarm','whitebeast'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller','blackspider','greylong'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
+function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','trooper','longarm','whitebeast','greylong'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller','blackspider','greylong'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
 function vid209Key(m){return m.giant?'giant-'+(m.species||'giant'):'droid-'+m.botKind} // v218 species/droid video
-const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid224-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4','droid-greylong':'vid223-droid-greylong.mp4'} // v224 red+rock giant remakes replace old, full body nothing cut, original sounds; v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler3 greylong + crawler6 blackspider crawlers, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
+const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4','giant-alien':'vid217-giant-alien.mp4','giant-infected':'vid224-giant-infected.mp4','giant-trooper':'vid217-giant-trooper.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4','droid-greylong':'vid223-droid-greylong.mp4','giant-greylong':'vid223-droid-greylong.mp4'} // v229 gray greylong giant reuses its real packed video at giant size // v224 red+rock giant remakes replace old, full body nothing cut, original sounds; v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler3 greylong + crawler6 blackspider crawlers, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -1158,8 +1159,8 @@ function makeMonster(i,type,lv,t){
  // height, trooper armour/rifle, bot behaviour (burst fire, strafe at
  // firing range, dodge, leap/dash/shockwave by class). NO other bots.
  // Infinite levels: class rotates, speed/HP/damage scale forever (capped).
- const _wk=(typeof bgOf==='function'?bgOf(lv).kind:'');const species=(_wk==='ice')?'whitebeast':giantLineup(lv); // v226 bear whitebeast ice only // v225 giant lineup red(infected) first, rock(giant) second, rest after, random after first cycle; v223 one giant/level: longarm in rotation, whitebeast giant ONLY ice/forest(jungle) worlds
- const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER',longarm:'GIANT LONGARM',whitebeast:'GIANT WHITEBEAST'}[species];
+ const species=giantSpeciesFor(lv); // v229 bear + gray giants ice/forest only // v225 giant lineup red(infected) first, rock(giant) second, rest after, random after first cycle; v223 one giant/level: longarm in rotation, whitebeast giant ONLY ice/forest(jungle) worlds
+ const speciesName={giant:'GIANT',alien:'GIANT ALIEN',infected:'GIANT INFECTED TROOPER',robot:'GIANT ROBOT SHOOTER',trooper:'GIANT BOT TROOPER',longarm:'GIANT LONGARM',whitebeast:'GIANT WHITEBEAST',greylong:'GIANT GREYLONG'}[species];
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
  const rampMul=lv<=1?.32:lv===2?.55:lv===3?.75:lv===4?.9:lv<=7?1:Math.min(1.5,1.08+(lv-8)*.08+(lv>10?(lv-10)*-.02:0)); // v151 difficulty ramp at Jawanza's direction: L1 easy, giant life less in the beginning, L5-7 full curve, harder from level 8 but not too hard (L8 108%, L9 116%, L10 124%, then +6%/level to 1.5x ceiling)
@@ -1506,7 +1507,7 @@ function drawPhaseBar(t){ // icons/numbers only, no words
 function spawnLevel(lv,t){const mix=mixOf(lv);
  // v220 kill 2 flying drones + 2 crawlers first, then one huge giant per level
  PHASE='bots';CRAWL_TOTAL=4;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
- const _ground=['spider','crab','roller','greylong','blackspider'];for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['flyer','flyer',_ground[0],_ground[1]]; // v226 random fighter bots: 2 flying droids + 2 random crawlers first, then giant
+ const _wk2=bgOf(lv).kind;const _ground=(_wk2==='ice'||_wk2==='jungle')?['spider','crab','roller','blackspider']:['spider','crab','roller','greylong','blackspider'];;for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['flyer','flyer',_ground[0],_ground[1]]; // v226 random fighter bots: 2 flying droids + 2 random crawlers first, then giant; v229 gray giant-only on ice/forest
  for(let i=0;i<4;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0,_kinds[i]));
  MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
@@ -1600,7 +1601,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  const ltReady=MONSTER_LEAPTURN&&MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(MONSTER_WALK&&MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({giant:.84,alien:.74,infected:.80,robot:.80,trooper:.72,longarm:.92,whitebeast:.88}[m.species]||.72); // v220 huge giant cap .94, full body still formed on screen
+ const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({giant:.84,alien:.74,infected:.80,robot:.80,trooper:.72,longarm:.92,whitebeast:.88,greylong:.80}[m.species]||.72); // v220 huge giant cap .94, full body still formed on screen
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
@@ -1845,7 +1846,7 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
   const POWERS={giant:['slam','dash','leapslam','roar'],alien:['dash','leapslam','roar','slam'],
    infected:['dash','roar','leapslam','slam'],robot:['slam','leapslam','dash','roar'],
    trooper:['dash','slam','roar','leapslam'],longarm:['leapslam','slam','dash','roar'],
-   whitebeast:['roar','dash','slam','leapslam']}[m.species]||['slam','dash','leapslam','roar']; // v227 physical only, no laser/plasma/shield/blink/shockwave
+   whitebeast:['roar','dash','slam','leapslam'],greylong:['leapslam','dash','roar','slam']}[m.species]||['slam','dash','leapslam','roar']; // v227 physical only, no laser/plasma/shield/blink/shockwave
   const powers=POWERS; // v227 all physical moves available
   if(t>=m.powerNext&&m.leap===''&&!m.act&&t-m.hitAnimT>=m.hitAnimDur&&d<62&&claimPower(t,1.6)){
    m.powerKind=powers[m.powerIdx%powers.length];m.castKind=m.powerKind;m.powerIdx++;
@@ -3342,8 +3343,8 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function shriek(){scream(rnd(18,42),.9)} // distant scary scream, loud in the mix
  function roar(big=1,species){if(!ensure())return;const v=big; // species-flavored roar: formant layers pitched by species
   const sp=(species||(typeof MON!=='undefined'&&MON?MON.species:''))||'';
-  const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88,longarm:.8,whitebeast:.95}[sp]||1;
-  const _orig=sp?playSample(((sp==='longarm'||sp==='whitebeast')?'vid223-giant-':(sp==='giant'||sp==='infected')?'vid224-giant-':'vid217-giant-')+sp,.95*v):false;if(!_orig){if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base)}
+  const base={giant:1,alien:1.35,infected:1.18,robot:.72,trooper:.88,longarm:.8,whitebeast:.95,greylong:.85}[sp]||1;
+  const _orig=sp?playSample((sp==='greylong'?'vid223-droid-greylong':((sp==='longarm'||sp==='whitebeast')?'vid223-giant-':(sp==='giant'||sp==='infected')?'vid224-giant-':'vid217-giant-')+sp),.95*v):false;if(!_orig){if(sp==='alien')playSample('alien-scream',.75*v);else if(sp==='robot')playSample('robot-roar',.75*v);else playSample('roar',.7*v,0,base)}
   tone(1.2,{type:'sawtooth',freq:58*base,freq2:34*base,gain:.10*v,echo:.5,attack:.10}); // throat saw fundamental through the master saturation
   noise(1.05,{type:'bandpass',freq:900*base,freq2:300*base,q:2.6,gain:.16*v,echo:.5,attack:.09,rate:.7}); // formant band
   tone(1.15,{type:'triangle',freq:82,freq2:46,gain:.34*v,echo:.5,attack:.09});
