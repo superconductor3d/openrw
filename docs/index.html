@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/anim200-giant-giant.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/anim202-giant-giant.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
@@ -256,7 +256,7 @@ function wantResident(i){const u=i._url;
  if((u.includes('crawler-')||u.includes('droid-'))&&(u.includes('-tween-')||u.includes('-tween2-')))return false; // v180 tween ladders decode-on-demand
  if(u.includes('/gun-'))return /gun-(straight-v4|running-v4|fire-straight-v4|reload-v4|strafe-v4|slide-v1)-4k\.webp$/.test(u); // core gun bases only
  if(i._crit)return true;
- if(i._prio===10&&u.includes('anim200-'))return true; // v200 only new animation sheets resident
+ if(i._prio===10&&u.includes('anim202-'))return true; // v200 only new animation sheets resident
  if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
  return false}
 function syncResident(){
@@ -298,8 +298,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 function prioritizeLoads(lv){try{
  const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
  const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
- const mainOf=sp=>['anim200-giant-'+sp];
- const restOf=sp=>['anim200-'];
+ const mainOf=sp=>['anim202-giant-'+sp];
+ const restOf=sp=>['anim202-'];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
@@ -312,7 +312,7 @@ function prioritizeLoads(lv){try{
   else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-')
     ||u.includes('drone360')||u.includes('fxwrap-')
     ||u.includes('fx-laser')||u.includes('fx360-')||u.includes('ground-photo')
-    ||u.includes('/gun-')||u.includes('anim200-'))pr=10;
+    ||u.includes('/gun-')||u.includes('anim202-'))pr=10;
   else if(u===nextBgUrl||(!_variant&&mainOf(nextSpecies).some(c=>u.includes(c))))pr=20;
   const _lk=typeof bgOf==='function'?bgOf(lv).kind:'';if(u.includes('deck-station')&&_lk!=='station'&&_lk!=='space'){pr=50;crit=false}if(u.includes('icewater')&&_lk!=='ice'){pr=50;crit=false} // v161 2048 landscape resident only on its worlds
   i._prio=pr;i._crit=crit;i._want=wantResident(i);
@@ -555,7 +555,7 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
 // v200 ONLY NEW GENERATIONS: 15 creatures x 64-frame layered-2D timeline sheets
 // rows: front/front-quarter/side/back-quarter/back run, lunge-attack, cast-flinch, death; cols: 8 timed phases
-const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim200-'+_k+'.webp',_k==='giant-giant'?0:1);
+const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/anim202-'+_k+'.webp',_k==='giant-giant'?0:1);
 const GIANT360=ANIM200['giant-giant'],ALIEN360=ANIM200['giant-alien'],ROBOT360=ANIM200['giant-robot'],INFECTED360=ANIM200['giant-infected'],TROOPER360=ANIM200['giant-trooper'];
 const MONSTER_IMG=GIANT360,MONSTER_LEAP=GIANT360,MONSTER_WALK=GIANT360,MONSTER_WALK25=GIANT360,MONSTER_LEAPTURN=GIANT360,MONSTER_DEATH=GIANT360,MONSTER_HIT=GIANT360,MONSTER_MOVE2=GIANT360,MONSTER_FACING=GIANT360,MONSTER_UNDER=GIANT360;
 const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TROOPER360;
@@ -668,9 +668,19 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){if(!img||!imgReady(img))return 
  const[row,phase]=anim200Row(m,t),fp=phase*8,fi=Math.floor(fp)%8,fr=smooth01(fp-Math.floor(fp)),fi2=(fi+1)%8;
  const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
  const vd=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
- const cell=(col,a)=>{if(a<=.01)return;ctx.save();if(vd<0&&row>0&&row<4)ctx.scale(-1,1);ctx.globalAlpha=alpha*a;
-  drawSprite3D(img,col*cw,row*ch,cw,ch,-objW/2,-objH+(dy||0),objW,objH,.95,1);ctx.restore()};
- cell(fi2,fr);cell(fi,1-fr);ctx.globalAlpha=alpha;return true}
+ const stride=Math.sin(phase*Math.PI*2),bobY=-Math.abs(Math.cos(phase*Math.PI*2))*objH*.045,lean=stride*.055;
+ const squash=1-Math.min(.28,Math.abs(Math.sin(vd))*.30);
+ const cell=(rw,col,a,ox,oy,sc)=>{if(a<=.01)return;ctx.save();ctx.translate(ox,oy+bobY);ctx.rotate(lean);ctx.scale(sc*squash,sc);
+  if(vd<0&&rw>0&&rw<4)ctx.scale(-1,1);ctx.globalAlpha=alpha*a;
+  drawSprite3D(img,col*cw,rw*ch,cw,ch,-objW/2,-objH+(dy||0),objW,objH,1.35,1);ctx.restore()};
+ const rows=row<5?[[row,1]]:[[row,1]];
+ for(const[rw,ra]of rows){
+  cell(rw,fi2,ra*fr*.55,objW*.035,objH*.012,1.045);
+  cell(rw,fi,ra*(1-fr)*.55,objW*.035,objH*.012,1.045);
+  cell(rw,fi2,ra*fr,0,0,1);cell(rw,fi,ra*(1-fr),0,0,1);
+  cell(rw,fi2,ra*fr*.30,-objW*.022,-objH*.014,.985);
+  cell(rw,fi,ra*(1-fr)*.30,-objW*.022,-objH*.014,.985)}
+ ctx.globalAlpha=alpha;return true}
 function drawCloseFace(t){ // v164 enemy face fills view at close range, smooth fade by distance
  let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
  if(!best)return;const lim=best.giant?20:8;if(bd>lim)return;
@@ -784,12 +794,12 @@ function drawSprite3D(img,sx,sy,sw,sh,x,y,w,h,depth,wrap){
  const parY=(typeof lookVY!=='undefined'?Math.max(-1,Math.min(1,lookVY)) :0)*h*.006*depth;
  const _t=performance.now()/1000,_live=(typeof PERF==='undefined'||PERF.level<3)?1:0;
  for(let i=0;i<strips;i++){const v=i/strips; // 0 top .. 1 bottom
-  const persp=1+(v-.55)*.14*depth; // perspective: base nearer/bigger, top recedes
+  const persp=1+(v-.55)*.34*depth; // perspective: base nearer/bigger, top recedes
   // living secondary motion: breathing/sway wave travels up the body,
   // feet stay planted (amplitude -> 0 at v=1), phase from sprite position
-  const sway=_live?Math.sin(_t*2.1+v*4.2+x*.01)*(1-v)*(1-v)*w*.006*depth:0;
+  const sway=_live?Math.sin(_t*2.1+v*4.2+x*.01)*(1-v)*(1-v)*w*.016*depth:0;
   const flex=_live?Math.sin(_t*3.3+v*6.0+y*.008)*w*.0035*depth*Math.sin(v*Math.PI):0;
-  const dw=w*persp+flex,dx=x+(w-dw)/2+par*(v-.4)+Math.sin(v*3.1)*w*.005*depth+sway;
+  const dw=w*persp+flex,dx=x+(w-dw)/2+par*2.4*(v-.4)+Math.sin(v*3.1)*w*.005*depth+sway;
   ctx.drawImage(img,sx,sy+sh*v,sw,sh/strips+1,dx,y+h*v+parY*(v-.5),dw,h/strips+1)}
  const a=ctx.globalAlpha;ctx.globalCompositeOperation='overlay';
  const _lm=litMask(img,sx,sy,sw,sh); // v150 one lookup per mask per sprite (was form x3 + lit x2)
