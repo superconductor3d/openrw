@@ -32,8 +32,8 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="video" href="assets/vid209-giant-giant.mp4" fetchpriority="high">
-<link rel="preload" as="video" href="assets/vid212-giant-robot.mp4">
+<link rel="preload" as="video" href="assets/vid214-giant-giant.mp4" fetchpriority="high">
+<link rel="preload" as="video" href="assets/vid214-giant-robot.mp4">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-vid208.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
@@ -665,7 +665,7 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&m.giant&&!m.crawler&&!m.bossForm&&(m.species==='giant'||m.species==='robot'))} // v212 rock+robot real videos only; fake/other monster videos removed until real ones are done
 function vid209Key(m){return m.species==='robot'?'giant-robot':'giant-giant'}
-const VID_FILE={'giant-giant':'vid209-giant-giant.mp4','giant-robot':'vid212-giant-robot.mp4'}; // v212
+const VID_FILE={'giant-giant':'vid214-giant-giant.mp4','giant-robot':'vid214-giant-robot.mp4'}; // v214 full-formed normalized frames, feet pinned, ping-pong loop, no vanish
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -702,7 +702,7 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,960,0,0,ts,ts*2);
  const _id=tc.getImageData(0,0,ts,ts),_px=_id.data;
  const _al=tc.getImageData(0,ts,ts,ts).data;
- for(let i=0;i<_px.length;i+=4){const a=_al[i];
+ for(let i=0;i<_px.length;i+=4){const a=Math.min(255,Math.max(0,(_al[i]-14)*1.8)); // v214 solid alpha, body never fades/vanishes
   _px[i+3]=a;
   if(a>8){const _br=m.species==='robot'?1.25:2.1,_bo=m.species==='robot'?8:22;_px[i]=Math.min(255,_px[i]*_br+_bo);_px[i+1]=Math.min(255,_px[i+1]*_br+_bo);_px[i+2]=Math.min(255,_px[i+2]*_br+_bo+4)}} // v212 robot daylight
  tc.putImageData(_id,0,0);
@@ -1779,7 +1779,7 @@ function drawBossSheet(t,m){ // v161 giant crawler / giant droid walker / giant 
   :m.bossForm==='giantdroid'?DROID_IMG.spider:DROID_IMG.crab;
  const _bh=(m.leap==='air'?(m.z||0):0);const base=project(m.x,m.y,_bh),top=project(m.x,m.y,_bh+m.h); // v211 boss starts/lands on ground, stable
  if(!base||!top){m.rect=null;return}
- const objH=Math.min(base.y-top.y,H*.62),objW=objH*1.32; // v211 boss way back, capped
+ const objH=Math.min(Math.max(4,base.y-top.y),H*.62),objW=objH*1.32; // v211 boss way back, capped
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  m.rect={x:base.x,y:base.y-objH,w:objW*.82,h:objH,baseY:base.y};
  ctx.save();ctx.globalAlpha=.32;ctx.fillStyle='#07080d';ctx.beginPath();
@@ -1800,8 +1800,8 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  if(m&&m.bossForm)return drawBossSheet(t,m); // v161 giant crawler/droid/crawling-robot boss
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
  if(m.state==='dead'){m.rect=null;return}
- const _gh=(m.leap==='air'?(m.z||0):0);const base=project(m.x,m.y,_gh),top=project(m.x,m.y,_gh+m.h); // v211 giant starts/lands on ground, stable, no float bob
- if(!base||!top){m.rect=null;return}
+ const _gh=(m.leap==='air'?(m.z||0):0);const base=project(m.x,m.y,_gh),ground=project(m.x,m.y,0),top=project(m.x,m.y,m.h); // v214 feet track landscape ground, body only rises in air jump, size from ground so no shrink/vanish
+ if(!base||!ground||!top){m.rect=null;return}
  const feet=base; // v208 floating video anchor
  const leapFrame=m.leap==='warn'?0:m.leap==='air'?(m.z>(m.leapH||14)*.7?2:(t-m.leapT)<.38?1:3)
   :m.leap==='land'?((t-m.landT)<.45?4:5):-1; // generated leap frames
@@ -1809,7 +1809,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  const ltReady=MONSTER_LEAPTURN&&MONSTER_LEAPTURN.complete&&MONSTER_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(MONSTER_WALK&&MONSTER_WALK.complete&&MONSTER_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=Math.min(base.y-top.y,H*.62),objW=objH*({giant:.84,alien:.74,infected:.68,robot:.80,trooper:.72}[m.species]||.72); // v208 giant capped under full screen
+ const objH=Math.min(Math.max(4,ground.y-top.y),H*.62),objW=objH*({giant:.84,alien:.74,infected:.68,robot:.80,trooper:.72}[m.species]||.72); // v208 giant capped under full screen
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
@@ -1817,22 +1817,22 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  {const _sw=bgOf(LEVEL),_vf=viewFx(_sw),_shOk=true,_shx=-Math.sin(_sw.sunAngle)*objW*.34*(1.25-_sw.sunElev)*(.85+.35*_vf.face),_adsFade=Math.max(0,1-P.ads*2.5);
   for(const[_r,_a]of(_shOk?[[1.05,.03],[.82,.06],[.60,.11],[.42,.19],[.26,.28]]:[])){ // v150 softer shadow stack, no grey disc
    ctx.save();ctx.globalAlpha=Math.min(.7,_a*_vf.shadow)*shScale*_adsFade;ctx.fillStyle='#07080d';ctx.beginPath();
-   ctx.ellipse(base.x+_shx*(1.5-_r),base.y+objH*.006,objW*_r*shScale,Math.max(1.5,objW*.07*_r*shScale),_sw.sunAngle*.22,0,7);ctx.fill();ctx.restore()}
-  if(_shOk){const _len=objH*(1.05-_sw.sunElev)*.42,_ex=base.x-Math.sin(_sw.sunAngle)*_len,_ey=base.y+_len*.16; // long body shadow on the ground
+   ctx.ellipse(ground.x+_shx*(1.5-_r),ground.y+objH*.006,objW*_r*shScale,Math.max(1.5,objW*.07*_r*shScale),_sw.sunAngle*.22,0,7);ctx.fill();ctx.restore()}
+  if(_shOk){const _len=objH*(1.05-_sw.sunElev)*.42,_ex=ground.x-Math.sin(_sw.sunAngle)*_len,_ey=ground.y+_len*.16; // long body shadow on the ground
    ctx.save();ctx.globalAlpha=Math.min(.48,.30*_vf.shadow)*shScale*_adsFade;ctx.fillStyle='#05060a';ctx.beginPath();
-   ctx.moveTo(base.x-objW*.30,base.y);ctx.lineTo(base.x+objW*.30,base.y);
+   ctx.moveTo(ground.x-objW*.30,ground.y);ctx.lineTo(ground.x+objW*.30,ground.y);
    ctx.lineTo(_ex+objW*.16,_ey);ctx.lineTo(_ex-objW*.16,_ey);ctx.closePath();ctx.fill();ctx.restore()}
-  {const _refl=ctx.createLinearGradient(0,base.y,0,base.y+objH*.34); // wet-ground reflection streak under the enemy
+  {const _refl=ctx.createLinearGradient(0,ground.y,0,ground.y+objH*.34); // wet-ground reflection streak under the enemy
    _refl.addColorStop(0,m.T.color);_refl.addColorStop(1,'rgba(0,0,0,0)');
    ctx.save();ctx.globalCompositeOperation='screen';
    const _rsh=-_vf.strafe*objW*.03-(typeof lookVX!=='undefined'?Math.max(-1,Math.min(1,lookVX)):0)*objW*.05; // reflection slides as you move/turn
    ctx.globalAlpha=Math.min(.4,(.13+.05*Math.sin(t*(7+_vf.sp*1.6)+m.seed*9))*_vf.refl)*shScale*_adsFade;ctx.fillStyle=_refl;
-   ctx.beginPath();ctx.moveTo(base.x+_rsh-objW*.34,base.y);ctx.lineTo(base.x+_rsh+objW*.34,base.y);
-   ctx.lineTo(base.x+_rsh*1.7+objW*.20,base.y+objH*.34);ctx.lineTo(base.x+_rsh*1.7-objW*.20,base.y+objH*.34);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(ground.x+_rsh-objW*.34,ground.y);ctx.lineTo(ground.x+_rsh+objW*.34,ground.y);
+   ctx.lineTo(ground.x+_rsh*1.7+objW*.20,ground.y+objH*.34);ctx.lineTo(ground.x+_rsh*1.7-objW*.20,ground.y+objH*.34);ctx.closePath();ctx.fill();
    ctx.globalAlpha=Math.min(.07,.03*_vf.refl)*shScale*_adsFade;ctx.fillStyle='#ffffff'; // v150 faint glint only, no white ellipse disc
-   ctx.beginPath();ctx.ellipse(base.x,base.y+objH*.012,objW*.30,objW*.035,0,0,7);ctx.fill();
-   fxWrap(15,base.x+_rsh,base.y+objH*.05,objW*1.15,objW*.30,Math.min(.4,.2*_vf.refl)*shScale*_adsFade,0,'screen'); // v142 photo light pool in wet reflection
-   fxWrap(3,base.x+_shx*.8,base.y+objH*.008,objW*1.5*shScale,objW*.34*shScale,.30*_vf.shadow*shScale*_adsFade,0); // v142 photo ground-contact shadow texture
+   ctx.beginPath();ctx.ellipse(ground.x,ground.y+objH*.012,objW*.30,objW*.035,0,0,7);ctx.fill();
+   fxWrap(15,ground.x+_rsh,ground.y+objH*.05,objW*1.15,objW*.30,Math.min(.4,.2*_vf.refl)*shScale*_adsFade,0,'screen'); // v142 photo light pool in wet reflection
+   fxWrap(3,ground.x+_shx*.8,ground.y+objH*.008,objW*1.5*shScale,objW*.34*shScale,.30*_vf.shadow*shScale*_adsFade,0); // v142 photo ground-contact shadow texture
    ctx.restore()}}
  // landing dust ring (world particles, capped, cheap ellipses)
  for(const d of m.dust){const age=t-d.t;if(age>d.life)continue;
@@ -1844,7 +1844,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  const _species360=null; // v209 video giant
  let alpha=1;let sink=0,tilt=0;
  if(m.state==='dying'){const k=Math.min(1,(t-m.deadT)/3.6);sink=smooth01(Math.max(0,Math.min(1,(k-.18)/.24)))*objH*.055;alpha*=k>.82?Math.max(0,1-(k-.82)/.18):1}
- else if(t-m.bornT<1.2)alpha*=Math.max(0,(t-m.bornT)/1.2);
+ else alpha=1; // v214 full formed always, no spawn fade
  const _pa=monsterAnim(t,m);const breathe=1; // v211 stable
  const flinch=Math.max(0,1-(t-m.hitT)/.25);let dx=0,dy=0; // v211 feet stay planted, no bob/tilt
  const killK=(DEATH.active&&m===DEATH.killer&&m.state==='alive')?Math.min(1,(t-DEATH.t0)/.9):0;
