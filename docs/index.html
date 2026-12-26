@@ -416,7 +416,7 @@ function hash(x,y){let h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floo
 // walking right up to it or seeing it from the side reveals it is flat —
 // collision keeps you from walking through solid ones, and fog/ash hide edges.
 const SNAP_IMG={};// soldier-angles dropped: aliens/soldiers removed (211KB dead load)
-for(const n of['nature','nature2','ruins2','landmarks','truck-angles']){
+for(const n of['nature','nature2','ruins2','landmarks']){
  SNAP_IMG[n]=lazyImg('assets/snap-'+n+(n==='nature2'?'-v6-s3.webp':'-v5-s3.webp'),n==='nature'?0:1)} // v143 v5 edges; v144 nature2 v6: willow canopy un-flattened, pink chroma keyed out, stray fragments removed
 // object bounds inside each 384px atlas cell [x0,y0,x1,y1] as fractions
 const SNAP_BOX={
@@ -1173,12 +1173,7 @@ function drawProps(list,t){
  for(const[d,p]of sorted){if(d>PERF.t.prop)continue; // scaler prop distance
   const def=SNAP_DEF[p[0]];if(!def)continue;
   const sway=0; // no sway
-  if(p[0]==='burntPickup'){ // multi-angle photo: front/side/back/three-quarter by viewing angle
-    const rel=Math.atan2(P.x-p[1],P.y-p[2]);let ai=3,fl=false;
-    const sec=((rel%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
-    if(sec<.7||sec>5.58)ai=0;else if(sec<2.35){ai=1;fl=true}else if(sec<3.93)ai=2;else ai=1;
-    drawBillboard('truck-angles',ai,p[1],p[2],2.3*(p[3]||1),fl,.94,.85,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),0)}
-   else drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),sway)}} // fade in at draw distance, no pop
+  drawBillboard(def[0],def[1],p[1],p[2],def[2]*(p[3]||1),hash(p[1],p[2])<.5,.92,.82,Math.max(0,Math.min(1,(PERF.t.prop-d)/9)),sway)}} // fade in at draw distance, no pop
 // --- Rotation-lag fix: pre-rendered sky strip + ground depth bands ---
 // Before: every frame redrew sky gradient + panorama + haze + spires + haze
 // (5 large passes) and ~414 ground cells, each cell a colour fill plus two
@@ -3012,9 +3007,12 @@ function drawYard(t){
  {const _k=bgOf(LEVEL).kind; // v106 nature scenery tiles endlessly around the player, none in space
   if(_k!=='space'){const _tx=Math.round(P.x/96),_ty=Math.round(P.y/120),_tk=_tx+'|'+_ty+'|'+_k;
    if(_tk!==_propTileKey){_propTileKey=_tk;_propTileList=[];
-    const _deckOK=new Set(['crates','sandbags','barrels','pallets','concreteBarrier','streetlight','scrapPile','tireStack','burntPickup','rustySedan','motorcycle','tractor']);
-    const _iceOK=new Set(['pine','deadTree','deadOak','mossBoulder','splitBoulder','rockSpire','crates','barrels','burntPickup']);
-    const _nat=YARD_PROPS.filter(p=>SNAP_IMG[SNAP_DEF[p[0]][0]]&&(_k==='station'?_deckOK.has(p[0]):_k==='ice'?_iceOK.has(p[0]):true)); // v156 decks / v157 ice water: fitting props only
+    const _deckOK=new Set(['crates','barrels','pallets','concreteBarrier']); // v200 station: deck cargo only, no trucks/vehicles/trees
+    const _iceOK=new Set(['pine','deadTree','deadOak','mossBoulder','splitBoulder','rockSpire','crates','barrels']); // v200 ice: frozen nature/cargo only
+    const _cityOK=new Set(['crates','sandbags','barrels','pallets','concreteBarrier','streetlight','scrapPile','cairn','rockSpire','mossBoulder','splitBoulder','deadTree','pine','tree','bush','grassTuft']);
+    const _natOK=new Set(['deadOak','willow','birches','deadTree','pine','tree','juniper','thornThicket','ivyMound','wildflowers','ferns','reeds','pondEdge','mossBoulder','splitBoulder','stump','hollowLog','cairn','dryGrassMound','grassTuft','bush','rockSpire','hillock','cliffFace']);
+    const _ok=_k==='station'?_deckOK:_k==='ice'?_iceOK:_k==='city'?_cityOK:_natOK; // v200 no random trucks/vehicles/off-theme props in any world
+    const _nat=YARD_PROPS.filter(p=>SNAP_IMG[SNAP_DEF[p[0]][0]]&&_ok.has(p[0]));
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
      for(const p of _nat)_propTileList.push([p[0],p[1]+(_tx+i)*96,p[2]+(_ty+j)*120,p[3]])}
    drawProps(_propTileList,t)}}
