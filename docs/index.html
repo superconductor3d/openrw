@@ -1395,7 +1395,7 @@ function makeMonster(i,type,lv,t){
  const T=MON_TYPES[type],n=levelCount(lv),variant=variantOf(lv);
  const ang=n===1?0:(i/(n-1)-.5)*1.9,dist=82+(i%3)*7; // more land: giant enters from far north
  const rampMul=lv<=1?.32:lv===2?.55:lv===3?.75:lv===4?.9:lv<=7?1:Math.min(1.5,1.08+(lv-8)*.08+(lv>10?(lv-10)*-.02:0)); // v151 difficulty ramp at Jawanza's direction: L1 easy, giant life less in the beginning, L5-7 full curve, harder from level 8 but not too hard (L8 108%, L9 116%, L10 124%, then +6%/level to 1.5x ceiling)
- const hp=Math.round(T.hp*95*(1+1.1*(1-Math.exp(-(lv-1)/12)))*rampMul);
+ const hp=Math.round(T.hp*95*(1+1.1*(1-Math.exp(-(lv-1)/12)))*rampMul*1.5); // v219 giants even harder, longer lifespan (1.5x life, not too hard)
  // Giant heights in metres at EVERY level: brute 32m, roarer 31m,
  // charger 29m, leaper/spitter 28m, stalker 26m -- all giants, always.
  const h=T.h*1.31; // v161 giants bigger 34-42m (was 26-32), speed unchanged/fast
@@ -1563,7 +1563,7 @@ function makeCrawler(i,lv,t){
  const sp=botKind;
  const variantIdx=(i+lv)%5;const crawlVar=(i+lv)%3;
  const ang=-P.yaw+(i?0.55:-0.55)+(Math.random()-.5)*.3,dist=48+i*9+Math.random()*5; // v218 bots spawn far, not close up, then run/fly up to you
- const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05)));
+ const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*2); // v219 droids harder to kill, double life (not too hard)
  return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID'}[botKind],
   T:{name:'CRAWLER',armor:1.05,dmg:.8,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
   x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,
