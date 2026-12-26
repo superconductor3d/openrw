@@ -32,7 +32,7 @@
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/vid208-giant-giant.webp" fetchpriority="high">
+<link rel="preload" as="video" href="assets/vid209-giant-giant.mp4" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-vid208.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
@@ -256,7 +256,7 @@ function wantResident(i){const u=i._url;
  if((u.includes('crawler-')||u.includes('droid-'))&&(u.includes('-tween-')||u.includes('-tween2-')))return false; // v180 tween ladders decode-on-demand
  if(u.includes('/gun-'))return /gun-(straight-v4|running-v4|fire-straight-v4|reload-v4|strafe-v4|slide-v1)-4k\.webp$/.test(u); // core gun bases only
  if(i._crit)return true;
- if(i._prio===10&&(u.includes('vid208-')||u.includes('anim207-')))return true; // v200 only new animation sheets resident
+ if(i._prio===10&&(false))return true; // v200 only new animation sheets resident
  if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
  return false}
 function syncResident(){
@@ -298,8 +298,8 @@ function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b
 function prioritizeLoads(lv){try{
  const species=['giant','alien','infected','robot','trooper'][(Math.max(1,lv)-1)%5];
  const nextSpecies=['giant','alien','infected','robot','trooper'][Math.max(1,lv)%5];
- const mainOf=sp=>['vid208-']; // v208 floating-video sheets critical, transparent creature only
- const restOf=sp=>['vid208-'];
+ const mainOf=sp=>[]; // v209 videos stream via <video>, not image gate
+ const restOf=sp=>[];
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
@@ -312,7 +312,7 @@ function prioritizeLoads(lv){try{
   else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-')
     ||u.includes('drone360')||u.includes('fxwrap-')
     ||u.includes('fx-laser')||u.includes('fx360-')||u.includes('ground-photo')
-    ||u.includes('/gun-')||(u.includes('vid208-')||u.includes('anim207-')))pr=10;
+    ||u.includes('/gun-')||(false))pr=10;
   else if(u===nextBgUrl||(!_variant&&mainOf(nextSpecies).some(c=>u.includes(c))))pr=20;
   const _lk=typeof bgOf==='function'?bgOf(lv).kind:'';if(u.includes('deck-station')&&_lk!=='station'&&_lk!=='space'){pr=50;crit=false}if(u.includes('icewater')&&_lk!=='ice'){pr=50;crit=false} // v161 2048 landscape resident only on its worlds
   i._prio=pr;i._crit=crit;i._want=wantResident(i);
@@ -555,7 +555,7 @@ function bgOf(lv){lv=Math.max(1,Math.floor(lv)||1);
 window.__bgOf=lv=>bgOf(lv).name;window.__worldOf=lv=>{const w=bgOf(lv);return{name:w.name,epoch:w.epoch,sunAngle:w.sunAngle,fog:w.fog,rain:w.rain,night:w.night}};
 // v200 ONLY NEW GENERATIONS: 15 creatures x 64-frame layered-2D timeline sheets
 // rows: front/front-quarter/side/back-quarter/back run, lunge-attack, cast-flinch, death; cols: 8 timed phases
-const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=lazyImg('assets/vid208-'+_k+'.webp',_k==='giant-giant'?0:1);
+const ANIM200={};for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])ANIM200[_k]=null; // v209 real videos replace sheet animations
 const GIANT360=ANIM200['giant-giant'],ALIEN360=ANIM200['giant-alien'],ROBOT360=ANIM200['giant-robot'],INFECTED360=ANIM200['giant-infected'],TROOPER360=ANIM200['giant-trooper'];
 const MONSTER_IMG=GIANT360,MONSTER_LEAP=GIANT360,MONSTER_WALK=GIANT360,MONSTER_WALK25=GIANT360,MONSTER_LEAPTURN=GIANT360,MONSTER_DEATH=GIANT360,MONSTER_HIT=GIANT360,MONSTER_MOVE2=GIANT360,MONSTER_FACING=GIANT360,MONSTER_UNDER=GIANT360;
 const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TROOPER360;
@@ -653,9 +653,7 @@ const CRAWLER_IMG={},CRAWLER_TWEEN={},CRAWLER_TWEEN2={};for(const _cn of['longar
 const DROID_IMG={},DROID_VAR={},DROID_TWEEN={},DROID_TWEEN2={};
 for(const _dn of['flyer','spider','crab','roller'])DROID_IMG[_dn]=ANIM200['droid-'+_dn];
 const FACE_IMG={},FACE_TWEEN={}; // v198 exact-monster faces: 15 monsters x16 frames + tween sheet =64 effective, 1280px faster decode
-for(const _cn of['longarm','spider','blackquad','greylong','whitebeast','blackbeast']){FACE_IMG['crawler-'+_cn]=lazyImg('assets/face-crawler-'+_cn+'-v208.webp',2);FACE_TWEEN['crawler-'+_cn]=FACE_IMG['crawler-'+_cn]}
-for(const _dn of['flyer','spider','crab','roller']){FACE_IMG['droid-'+_dn]=lazyImg('assets/face-droid-'+_dn+'-v208.webp',2);FACE_TWEEN['droid-'+_dn]=FACE_IMG['droid-'+_dn]}
-for(const _gs of['giant','alien','robot','infected','trooper']){FACE_IMG['giant-'+_gs]=lazyImg('assets/face-giant-'+_gs+'-v208.webp',2);FACE_TWEEN['giant-'+_gs]=FACE_IMG['giant-'+_gs]}
+// v209 face sheets removed, video close-up is the attack itself
 function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline phases, 360
  const vd=Math.atan2(Math.sin(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)),Math.cos(m.faceAng-Math.atan2(P.y-m.y,P.x-m.x)));
  const row=Math.round((((vd*180/Math.PI)%360)+360)%360/36)%10;
@@ -664,34 +662,44 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[row,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
  if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
-function drawAnim200(img,m,t,alpha,objW,objH,dy){if(!img||!imgReady(img))return false;
- const[row,phase]=anim200Row(m,t),fp=phase*10,fi=Math.floor(fp)%10,fr=smooth01(fp-Math.floor(fp)),fi2=(fi+1)%10;
- const cw=img.naturalWidth/10,ch=img.naturalHeight/10;
- const stride=Math.sin(phase*Math.PI*2),bobY=-Math.abs(Math.cos(phase*Math.PI*2))*objH*.045,lean=stride*.055;
- const dying=m.state==='dying'?phase:0,lunge=(m.anim==='lunge')?Math.sin(phase*Math.PI):0;
- const cell=(col,a,ox,oy,sc)=>{if(a<=.01)return;ctx.save();ctx.translate(ox,oy+bobY+dying*objH*.18);ctx.rotate(lean+dying*.9);ctx.scale(sc*(1+lunge*.18),sc*(1-dying*.25));
-  ctx.globalAlpha=Math.min(1,alpha*a); // v205 solid main layer
-  drawSprite3D(img,col*cw,row*ch,cw,ch,-objW/2,-objH+(dy||0),objW,objH,1.35,1);ctx.restore()};
-  cell(fi,1,0,0,1); // solid photoreal monster, never invisible
- if(fr>.02)cell(fi2,fr*.5,0,0,1); // v206 clean crossfade, no ghost/aura cartoon layers
+function vid209Key(m){return m.bossForm==='giantcrawler'?'crawler-'+(m.crawlSpecies||'longarm'):m.bossForm==='giantdroid'?'droid-spider':m.bossForm==='giantcrab'?'droid-crab':(m.botKind&&m.botKind!=='crawler')?'droid-'+m.botKind:m.crawler?'crawler-'+m.species:'giant-'+(m.species||'giant')}
+// v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
+// background matted out; other 14 = earlier transparent monster videos.
+// Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
+// Bot code controls playback rate/state/position; old sheet animations deleted.
+const _vidTmp=document.createElement('canvas'),_vidPool={};
+function vid209El(key,slot){const id=key+'#'+slot;let v=_vidPool[id];
+ if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;
+  v.setAttribute('playsinline','');v.preload='auto';v.src='assets/vid209-'+key+'.mp4';
+  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=(slot*.37+.13)*(v.duration||3)}catch(e){}});
+  _vidPool[id]=v}return v}
+function vid209For(m){return vid209El(vid209Key(m),m.giant?0:((m.seed*7)|0)%2)}
+function vid209Ready(m){const v=vid209For(m);return v.readyState>=2&&v.videoWidth>=480}
+// warm every species video during loading so Play starts with monsters ready
+for(const _k of['giant-giant','giant-alien','giant-robot','giant-infected','giant-trooper','crawler-longarm','crawler-spider','crawler-blackquad','crawler-greylong','crawler-whitebeast','crawler-blackbeast','droid-flyer','droid-spider','droid-crab','droid-roller'])vid209El(_k,0);
+function drawAnim200(img,m,t,alpha,objW,objH,dy){
+ const v=vid209For(m);
+ if(!(v.readyState>=2&&v.videoWidth>=480))return false;
+ const rate=m.state==='dying'?.35:(m.anim==='lunge'||(t-(m.diveT||-9))<.9)?2.0:m.moving?1.3:.8;
+ if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate; // bot code controls the video
+ if(v.paused&&m.state!=='dead'){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
+ const dur=v.duration||3,ph=((v.currentTime%dur)+dur)%dur/dur;
+ const sc=.34+.66*Math.pow(ph,1.35); // approach baked into video, compensate size
+ const D=Math.min(objH/(.92*sc),objH*3.2),botF=.80+.18*(ph*ph*(3-2*ph));
+ const ts=Math.max(48,Math.min(512,Math.round(D)));
+ if(_vidTmp.width!==ts){_vidTmp.width=ts;_vidTmp.height=ts}
+ const tc=_vidTmp.getContext('2d');tc.clearRect(0,0,ts,ts);
+ tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,480,0,0,ts,ts);
+ tc.globalCompositeOperation='destination-in';tc.drawImage(v,0,480,480,480,0,0,ts,ts);
+ tc.globalCompositeOperation='source-over';
+ const dying=m.state==='dying'?Math.min(1,(t-m.deadT)/(m.giant?3.6:1.15)):0;
+ const lunge=m.anim==='lunge'?Math.sin(Math.min(1,(t-(m.lungeT||t))/.62)*Math.PI):0;
+ ctx.save();ctx.translate(0,dying*objH*.16);ctx.rotate(dying*.85);
+ ctx.scale(1+lunge*.16,1-dying*.22);ctx.globalAlpha=Math.min(1,alpha);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(_vidTmp,-D/2,-D*botF+(dy||0),D,D);ctx.restore();
  ctx.globalAlpha=alpha;return true}
-function drawCloseFace(t){ // v208 close-up ONLY brief lunge/dive/strike, capped size at monster screen pos, never screen-filling blur
- let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive'||!m.rect)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
- if(!best)return;
- const lunging=(t-(best.lungeT||-9))<.62,dive=(t-(best.diveT||-9))<.9,strike=best.giant&&(t-best.hitAnimT<(best.hitAnimDur||.5));
- const lim=best.giant?14:5.2;if(bd>lim||!(lunging||dive||strike))return;
- const key=best.bossForm==='giantcrawler'?'crawler-'+(best.crawlSpecies||'longarm'):best.bossForm==='giantdroid'?'droid-spider':best.bossForm==='giantcrab'?'droid-crab':(best.botKind&&best.botKind!=='crawler')?'droid-'+best.botKind:best.crawler?'crawler-'+best.species:'giant-'+(best.species||'giant');
- const img=FACE_IMG[key];if(!img)return;ensureVariant(img);if(!imgReady(img))return;
- const age=lunging?t-best.lungeT:dive?t-best.diveT:t-best.hitAnimT;
- const win=lunging?.62:dive?.9:(best.hitAnimDur||.5);
- const fade=Math.sin(Math.min(1,Math.max(0,age/win))*Math.PI);
- const size=Math.min(W,H)*.42*(0.75+0.25*fade);
- const fr=Math.floor((t*12)%16),cw=img.naturalWidth/4;
- const cx=Math.max(size/2,Math.min(W-size/2,best.rect.x));
- const cy=Math.max(size/2,Math.min(H-size/2,best.rect.y+best.rect.h*.38));
- ctx.save();ctx.globalAlpha=.92*fade;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(img,(fr%4)*cw,Math.floor(fr/4)*cw,cw,cw,cx-size/2,cy-size/2,size,size);
- ctx.restore()}
+function drawCloseFace(t){} // v209 video attack is the close-up, face sheets deleted
 const CRAWLER_VAR={};const GIANT_RUN={},GIANT_CAST={};
 for(const sp of['giant','alien','robot','infected','trooper']){GIANT_RUN[sp]=ANIM200['giant-'+sp];GIANT_CAST[sp]=ANIM200['giant-'+sp]}
 for(const _g of[[GUN_STRAIGHT,'gun-straight-v4'],[GUN_STRAIGHT2,'gun-straight2-v1'],
@@ -1655,7 +1663,7 @@ function drawCrawler(t,m){
  // soft ground shadow, no disc
  if(gnd){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#07080d';ctx.beginPath();
  ctx.ellipse(gnd.x,gnd.y,objW*.34,Math.max(1.2,objW*.05),0,0,7);ctx.fill();ctx.restore()} // detached float shadow
- if(!img||!imgReady(img)){ // fallback silhouette until sheet resident
+ if(!vid209Ready(m)){ // fallback silhouette until video resident
   ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#3a0d12';ctx.beginPath();ctx.ellipse(base.x,base.y-objH*.42,objW*.4,objH*.4,0,0,7);ctx.fill();ctx.fillStyle='#ff2a1a';ctx.beginPath();ctx.arc(base.x-objW*.12,base.y-objH*.62,Math.max(2,objW*.035),0,7);ctx.arc(base.x+objW*.12,base.y-objH*.62,Math.max(2,objW*.035),0,7);ctx.fill();ctx.restore();return} // v205 scary visible fallback, never invisible
  let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/1.15-.7)/.3):1;
  if(t-m.bornT<.8)alpha*=Math.max(0,(t-m.bornT)/.8);
@@ -1755,7 +1763,6 @@ function drawBossSheet(t,m){ // v161 giant crawler / giant droid walker / giant 
  m.rect={x:base.x,y:base.y-objH,w:objW*.82,h:objH,baseY:base.y};
  ctx.save();ctx.globalAlpha=.32;ctx.fillStyle='#07080d';ctx.beginPath();
  ctx.ellipse(base.x,base.y+objH*.02,objW*.44,Math.max(2,objW*.07),0,0,7);ctx.fill();ctx.restore();
- if(!img||!imgReady(img))return;
  let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/3.6-.75)/.25):1;
  if(t-m.bornT<1.2)alpha*=Math.max(0,(t-m.bornT)/1.2);
  const _pa=monsterAnim(t,m);
@@ -1785,7 +1792,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  m.rect={x:base.x,y:(feet?feet.y:base.y)-objH,w:objW*.82,h:objH,baseY:feet?feet.y:base.y}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
  const shScale=Math.max(.35,1-m.z/26); // shadow shrinks as it rises
- {const _sw=bgOf(LEVEL),_vf=viewFx(_sw),_shOk=imgReady({giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360}[m.species]||TROOPER360),_shx=-Math.sin(_sw.sunAngle)*objW*.34*(1.25-_sw.sunElev)*(.85+.35*_vf.face),_adsFade=Math.max(0,1-P.ads*2.5);
+ {const _sw=bgOf(LEVEL),_vf=viewFx(_sw),_shOk=true,_shx=-Math.sin(_sw.sunAngle)*objW*.34*(1.25-_sw.sunElev)*(.85+.35*_vf.face),_adsFade=Math.max(0,1-P.ads*2.5);
   for(const[_r,_a]of(_shOk?[[1.05,.03],[.82,.06],[.60,.11],[.42,.19],[.26,.28]]:[])){ // v150 softer shadow stack, no grey disc
    ctx.save();ctx.globalAlpha=Math.min(.7,_a*_vf.shadow)*shScale*_adsFade;ctx.fillStyle='#07080d';ctx.beginPath();
    ctx.ellipse(base.x+_shx*(1.5-_r),base.y+objH*.006,objW*_r*shScale,Math.max(1.5,objW*.07*_r*shScale),_sw.sunAngle*.22,0,7);ctx.fill();ctx.restore()}
@@ -1812,8 +1819,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
    ctx.ellipse(pp.x,pp.y,Math.max(2,(d.r+age*2.4)*160/pp.ry*DPR),Math.max(1,(d.r+age)*60/pp.ry*DPR),0,0,7);ctx.fill();ctx.restore();
    const _dw=Math.max(6,(d.r+age*2.4)*320/pp.ry*DPR); // v142 photo dust puff over landing dust
    fxWrap(0,pp.x,pp.y,_dw,_dw*.55,.55*(1-age/d.life),0)}}
- const _species360=ANIM200['giant-'+(m.species||'giant')]||GIANT360;
- if(!imgReady(_species360))return;
+ const _species360=null; // v209 video giant
  let alpha=1;let sink=0,tilt=0;
  if(m.state==='dying'){const k=Math.min(1,(t-m.deadT)/3.6);sink=smooth01(Math.max(0,Math.min(1,(k-.18)/.24)))*objH*.055;alpha*=k>.82?Math.max(0,1-(k-.82)/.18):1}
  else if(t-m.bornT<1.2)alpha*=Math.max(0,(t-m.bornT)/1.2);
