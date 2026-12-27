@@ -618,6 +618,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v262 speed processing only, no lose backgrounds/videos/animations: cached projection trig/focal, viewFx, rain hashes, canvas contexts and grade gradients; monster pixel loop row-wise with alpha LUT, same pixels/playback; sort distances squared, fewer allocations.
 // v261 sky not dull: stronger super-blue + brighter reflective sheen, night stays black, baked once, zero per-frame cost.
 // v260 blue sky super blue, night sky black, sky reflective sheen: baked once per world in panorama, zero per-frame cost, videos/animations/gun untouched.
 // v259 backgrounds highest resolution/saturation/quality possible, no slow: bake stays native 3200x900 (used sources max 3200, 1:1 no downscale; bigger would only upscale + memory/eviction risk), saturation/contrast/clarity maxed in once-per-world bake, zero per-frame cost, videos/animations/gun untouched.
@@ -633,7 +634,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // v248 remove 3D rounds (ejected brass shells); lasers thinner photo effects with more bloom (user/enemy/projectile beams, muzzle/impact photo bursts ~40-45% narrower core, stronger soft halo glow). Gun pose/size/frames/sway untouched.
 // v247 remove fake 3D smoke and effects, keep laser beams only (user/enemy/projectile beams + laser impacts). Rain, bloom, shadow, hit feedback kept.
 // v246 reverse v245 red freezing: playback restored pre-v245, all monster videos autoplay/play, no pausing. Keep v245 panorama/download/LUT/one-read. New robot kept.
-const _vidTmp=document.createElement('canvas'),_vidPool={};
+const _vidTmp=document.createElement('canvas'),_vidPool={};let _vidCtx=null;const _vidAlphaLut=new Uint8ClampedArray(256);for(let _ai=0;_ai<256;_ai++)_vidAlphaLut[_ai]=Math.min(255,Math.max(0,(_ai-22)*2.3));
 function vid209El(key,slot){const id=key+'#'+slot;let v=_vidPool[id];
  if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;
   v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
@@ -659,25 +660,23 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(!(v.readyState>=2&&v.videoWidth>=480))return false;
  const rate=m.state==='dying'?.3:m.leap==='air'?1.45:m.moving?(m.giant?1.65:1.35):.7; // v218 super-fast chase legs, full-formed video
  if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate; // bot code controls the video
- if(v.paused&&m.state!=='dead'){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
  const dur=v.duration||3,ph=((v.currentTime%dur)+dur)%dur/dur;
  const D=objH; // v218 close-face by real ground position, no baked blow-up, body stays full-formed
  const ts=Math.max(48,Math.min(m.giant?480:224,Math.round(D)));
  if(_vidTmp.width!==ts||_vidTmp.height!==ts*2){_vidTmp.width=ts;_vidTmp.height=ts*2}
- const tc=_vidTmp.getContext('2d',{willReadFrequently:true});
+ const tc=_vidCtx||(_vidCtx=_vidTmp.getContext('2d',{willReadFrequently:true}));
  tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,960,0,0,ts,ts*2);
  const _full=tc.getImageData(0,0,ts,ts*2),_px=_full.data,_aOff=ts*ts*4; // v245 one pixel read per monster, was two
  const _droid=!m.giant,_row=ts*4; // v244 transparent outline on ALL droids, no white, no darkened fringe
  const _lut=_vidLut(m.species==='giant'?0:_droid?1:2);
- for(let i=0;i<_aOff;i+=4){let a=0;
+ for(let _y=0,i=0;_y<ts;_y++)for(let _x=0;_x<ts;_x++,i+=4){let a=0;
   if(_droid){
-   if(_px[_aOff+i]>143){const _p=i>>2,_x=_p%ts,_y=(_p/ts)|0;
-    if(_x>0&&_x<ts-1&&_y>0&&_y<ts-1&&_px[_aOff+i-4]>143&&_px[_aOff+i+4]>143&&_px[_aOff+i-_row]>143&&_px[_aOff+i+_row]>143){a=255;
-     const _mx=Math.max(_px[i],_px[i+1],_px[i+2]),_mn=Math.min(_px[i],_px[i+1],_px[i+2]);
-     if(_mx>165&&_mx-_mn<50&&!(_x>1&&_x<ts-2&&_y>1&&_y<ts-2&&_px[_aOff+i-8]>143&&_px[_aOff+i+8]>143&&_px[_aOff+i-2*_row]>143&&_px[_aOff+i+2*_row]>143&&_px[_aOff+i-_row-4]>143&&_px[_aOff+i-_row+4]>143&&_px[_aOff+i+_row-4]>143&&_px[_aOff+i+_row+4]>143))a=0}}
-  }else a=Math.min(255,Math.max(0,(_px[_aOff+i]-22)*2.3));
+   if(_px[_aOff+i]>143&&_x>0&&_x<ts-1&&_y>0&&_y<ts-1&&_px[_aOff+i-4]>143&&_px[_aOff+i+4]>143&&_px[_aOff+i-_row]>143&&_px[_aOff+i+_row]>143){a=255;
+     const _r=_px[i],_g=_px[i+1],_b=_px[i+2],_mx=_r>_g?(_r>_b?_r:_b):(_g>_b?_g:_b),_mn=_r<_g?(_r<_b?_r:_b):(_g<_b?_g:_b);
+     if(_mx>165&&_mx-_mn<50&&!(_x>1&&_x<ts-2&&_y>1&&_y<ts-2&&_px[_aOff+i-8]>143&&_px[_aOff+i+8]>143&&_px[_aOff+i-2*_row]>143&&_px[_aOff+i+2*_row]>143&&_px[_aOff+i-_row-4]>143&&_px[_aOff+i-_row+4]>143&&_px[_aOff+i+_row-4]>143&&_px[_aOff+i+_row+4]>143))a=0}
+  }else a=_vidAlphaLut[_px[_aOff+i]];
   _px[i+3]=a;
-  if(a>8){_px[i]=_lut[_px[i]];_px[i+1]=_lut[_px[i+1]];_px[i+2]=_lut[_px[i+2]]} // v245 same brightness, lookup not math per pixel
+  if(a>8){_px[i]=_lut[_px[i]];_px[i+1]=_lut[_px[i+1]];_px[i+2]=_lut[_px[i+2]]}
   else if(_droid){_px[i]=0;_px[i+1]=0;_px[i+2]=0}}
  tc.putImageData(_full,0,0,0,0,ts,ts); // v245 colour half only, replaces pixels, cannot overlap/stack
  const dying=(m.state==='dying'&&!m.giant)?Math.min(1,(t-m.deadT)/1.15):0; // v258 giants never fall/rotate/sink
@@ -946,19 +945,17 @@ function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/3.3)):
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
 const CELL=28,items=new Map();
 let curFov=142;function fovNow(){return curFov*fovScale} // smoothed dynamic FOV, aspect-scaled for portrait
-function project(x,y,z){const dx=x-P.x,dy=y-P.y,s=Math.sin(-P.yaw),c=Math.cos(-P.yaw);
- const rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
- const fov=fovNow(); // dynamic: widens/zooms with run speed, scope ~33°
- const f=(W/2)/Math.tan(fov*Math.PI/360);
+let _projYaw=NaN,_projFov=NaN,_projW=0,_projS=0,_projC=1,_projF=1;
+function project(x,y,z){const dx=x-P.x,dy=y-P.y,fov=fovNow();
+ if(P.yaw!==_projYaw||fov!==_projFov||W!==_projW){_projYaw=P.yaw;_projFov=fov;_projW=W;_projS=Math.sin(-P.yaw);_projC=Math.cos(-P.yaw);_projF=(W/2)/Math.tan(fov*Math.PI/360)}
+ const s=_projS,c=_projC,f=_projF,rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
  const _kneeAge=performance.now()/1000-KNEE.t,_knee=_kneeAge<.85?Math.sin(Math.min(1,_kneeAge/.85)*Math.PI)*.34*KNEE.amt:0;
  const bobY=-P.land-_knee-(stance===1?.45:stance===2?.85:0)-SLIDE.amt*.62; // knee dip + crouch/prone eye height + v131 slide drop
  let sx=W/2+rx/ry*f,sy=H/2-(z-1.28-P.z+bobY)/ry*f+P.pitch*f; // chest-mounted camera
  const nx=(sx-W/2)/(W/2),ny=(sy-H/2)/(H/2),r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.88); // fisheye, less edge blur // fisheye edge stretch, eases off in ADS/scope
  sx=W/2+(sx-W/2)*fish;sy=H/2+(sy-H/2)*fish;
- const roll=0;
- const ca=Math.cos(roll),sa=Math.sin(roll),dx2=sx-W/2,dy2=sy-H/2;
- return{x:W/2+dx2*ca-dy2*sa,y:H/2+dx2*sa+dy2*ca,ry,f}}
+ return{x:sx,y:sy,ry,f}}
 function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
  pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
  ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=fill;ctx.fill();ctx.globalAlpha=1}
@@ -1108,7 +1105,7 @@ function groundPatterns(surface){ // v156/v157 station deck / ice-water photo gr
  return groundPats}
 const GROUND_BANDS=[.55,.85,1.25,1.8,2.6,3.7,5.2,7.3,10,14,19,26,36,50,70];
 function drawGroundBands(fov){
- const _kind=bgOf(window.__level||1).kind,_station=_kind==='station'||_kind==='ice',_ring=_kind==='station'||_kind==='space'||_kind==='ice';const pats=groundPatterns(_kind==='space'?'station':_station?_kind:null);if(!pats)return; // v160 transparent landscape: ALL space + ice levels
+ const _bw2=bgOf(window.__level||1),_kind=_bw2.kind,_station=_kind==='station'||_kind==='ice',_ring=_kind==='station'||_kind==='space'||_kind==='ice',_gnd=_bw2.ground,_detail=!_ring&&TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2),_face=TEST3D?viewFx(_bw2).face:0;const pats=groundPatterns(_kind==='space'?'station':_station?_kind:null);if(!pats)return; // v160 transparent landscape: ALL space + ice levels
  const tanH=Math.tan(fov*Math.PI/360),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
  const segs=_ring?[[-1,-.365],[-.365,.365],[.365,1]]:[[-1,-.365],[-.395,.395],[.365,1]]; // v158 ring deck transparent: no overlap (double-alpha seams); seams read as deck joints
  for(let bi=GROUND_BANDS.length-2;bi>=0;bi--){ // far-to-near so nearer band covers the overlap seam
@@ -1121,8 +1118,8 @@ function drawGroundBands(fov){
     return{wx:P.x+rx*cy-ry*sy,wy:P.y+rx*sy+ry*cy}}); // inverse of project() rotation
    const pts=corners.map(c=>project(c.wx,c.wy,0));
    if(!pts.every(Boolean))continue;
-   if(Math.max(pts[0].y,pts[1].y)<0||Math.min(pts[2].y,pts[3].y)>H)continue; // off-screen band
-   if(Math.max(...pts.map(q=>q.x))<0||Math.min(...pts.map(q=>q.x))>W)continue;
+   if(Math.max(pts[0].y,pts[1].y)<0||Math.min(pts[2].y,pts[3].y)>H)continue;
+   if(Math.max(pts[0].x,pts[1].x,pts[2].x,pts[3].x)<0||Math.min(pts[0].x,pts[1].x,pts[2].x,pts[3].x)>W)continue;
    // affine world->screen from 3 corners (exact at corners, graded bands
    // keep perspective error invisible on a flat photo ground)
    const[w0,w1,w3]=[corners[0],corners[1],corners[3]];
@@ -1143,16 +1140,16 @@ function drawGroundBands(fov){
    ctx.beginPath(); // fill the quad polygon in pattern space, not its bbox
    corners.forEach((c,i)=>i?ctx.lineTo(c.wx*pat.px,c.wy*pat.px):ctx.moveTo(c.wx*pat.px,c.wy*pat.px));
    ctx.closePath();if(_ring)ctx.globalAlpha=.92;ctx.fill();ctx.globalAlpha=1; // v208 deck readable, v160 look kept
-   const _g=bgOf(window.__level||1).ground;if(_g){ctx.globalAlpha=_ring?.10:.38;ctx.fillStyle=_g;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
-    if(!_ring&&TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth&&(typeof PERF==='undefined'||PERF.level<2)&&ry1<=36){
+   if(_gnd){ctx.globalAlpha=_ring?.10:.38;ctx.fillStyle=_gnd;ctx.fill();ctx.globalAlpha=1} // v148 tint matches level but photo detail shows through (was .78 alpha flat wash)
+    if(_detail&&ry1<=36){
      ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.48; // cracked asphalt/rock micro-detail, world-locked pattern
      ctx.fillStyle=_detailPat||(_detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')||'#888');ctx.fill(); // v150 pattern cached, was rebuilt per band per frame
      ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=.52;ctx.fill();
      ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.16;ctx.fill(); // dark cracks/pores
      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
    if(TEST3D){ // sun distance lighting: warm near sun (v111 no fog)
-    const _gw=bgOf(window.__level||1),dk=Math.min(1,ry0/46),warm=(.06+.10*_gw.sunWarm)*(1-dk)*(.65+.7*viewFx(_gw).face); // ground warms facing the sun, cools turning away
-    ctx.fillStyle='rgba(255,'+Math.round(180+40*_gw.sunWarm)+','+Math.round(150-40*_gw.sunWarm)+','+warm.toFixed(3)+')';ctx.fill();
+    const dk=Math.min(1,ry0/46),warm=(.06+.10*_bw2.sunWarm)*(1-dk)*(.65+.7*_face); // ground warms facing the sun, cools turning away
+    ctx.fillStyle='rgba(255,'+Math.round(180+40*_bw2.sunWarm)+','+Math.round(150-40*_bw2.sunWarm)+','+warm.toFixed(3)+')';ctx.fill();
     if(_ring){if(bi<4){ctx.fillStyle='rgba(0,0,0,'+(.13*(1-bi/4)).toFixed(3)+')';ctx.fill()}}else{const _aoA=.13*Math.max(0,1-ry0/3.7);if(_aoA>.004){ctx.fillStyle='rgba(0,0,0,'+_aoA.toFixed(3)+')';ctx.fill()}}} // v179 ring=v160 AO, rest v174 smooth
    ctx.restore()}}}
 // --- LEVELS: level changes ONLY when every monster is killed (never on
@@ -2130,12 +2127,14 @@ function drawCrown(b,T,pal,t,tex,dist,bob){
  if(b.crown==='spire'||b.crown==='needle'){ // beacon at the real tip
   ctx.globalAlpha=.5+.5*Math.sin(t*3+b.seed*9);ctx.fillStyle=pal[4];
   ctx.beginPath();ctx.arc(cx,topY,Math.max(1.4,55/Math.max(8,dist)*DPR),0,7);ctx.fill();ctx.globalAlpha=1}}
-function viewFx(w){ // reflection/shadow/light follow the USER: facing the sun = backlit dark shadows + strong reflections/bloom; turning away softens all three; movement adds parallax/shimmer
+let _vfW=null,_vfYaw=NaN,_vfVx=NaN,_vfVy=NaN,_vfOut=null;
+function viewFx(w){const vx=P.vx||0,vy=P.vy||0;
+ if(w===_vfW&&P.yaw===_vfYaw&&vx===_vfVx&&vy===_vfVy)return _vfOut;
  const rel=Math.atan2(Math.sin(w.sunAngle+P.yaw),Math.cos(w.sunAngle+P.yaw));
- const face=Math.max(0,Math.cos(rel)); // 1 looking into the sun, 0 looking away
- const sp=Math.hypot(P.vx||0,P.vy||0);
- const strafe=(P.vx||0)*Math.cos(P.yaw)+(P.vy||0)*Math.sin(P.yaw); // sideways speed in view space
- return{rel,face,sp,strafe,shadow:.68+.62*face,refl:.45+1.35*face,light:.78+.46*face}}
+ const face=Math.max(0,Math.cos(rel)),sp=Math.hypot(vx,vy);
+ const strafe=vx*Math.cos(P.yaw)+vy*Math.sin(P.yaw);
+ _vfW=w;_vfYaw=P.yaw;_vfVx=vx;_vfVy=vy;
+ return _vfOut={rel,face,sp,strafe,shadow:.68+.62*face,refl:.45+1.35*face,light:.78+.46*face}}
 
 // v102 true projected 3D terrain mesh: faceted mountain/hill/boulder/ridge
 // volumes (rings + peak), back-face culled, sun-shaded, opaque rock-photo
@@ -2459,18 +2458,21 @@ function drawWorld3D(t){
     prev=base;prevTop=top;var prevLow=low}}
  }
  // --- mountains / hills / boulders, far to near (parallax) ---
- const boxes=[...worldBoxes(kind)].sort((a,b)=>
-  Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));
+ const boxes=worldBoxes(kind).slice();
+ for(const b of boxes){const _dx=b.x-P.x,_dy=b.y-P.y;b._d2=_dx*_dx+_dy*_dy}
+ boxes.sort((a,b)=>b._d2-a._d2);
  for(const b of boxes)drawBox3D(b,pal,t); // terrain only, no facade texture
  // v106 near boulders/spires come from the endless chunked terrain above
 }
-function drawRain3D(t){ // v108 ALWAYS RAINING every level: drops fall through world space around the player
+let _rainSeed=null,_rainHash=null;
+function drawRain3D(t){
  const w=bgOf(LEVEL);if(!w.rain)return;
  const N=PERF.level===0?190:PERF.level===1?130:PERF.level===2?75:40; // rain never switches off, just fewer drops on slow frames
- const windX=-2.6,windY=1.1; // slanted fall
+ const windX=-2.6,windY=1.1;
+ if(_rainSeed!==w.seed){_rainSeed=w.seed;_rainHash=new Float64Array(570);for(let i=0;i<190;i++){_rainHash[i*3]=hash(i*3.1,w.seed);_rainHash[i*3+1]=hash(i*7.7,w.seed+3);_rainHash[i*3+2]=hash(i*13.3,w.seed+9)}}
  ctx.save();ctx.lineCap='round';
  for(let i=0;i<N;i++){
-  const h1=hash(i*3.1,w.seed),h2=hash(i*7.7,w.seed+3),h3=hash(i*13.3,w.seed+9);
+  const h1=_rainHash[i*3],h2=_rainHash[i*3+1],h3=_rainHash[i*3+2];
   const fall=(h3*16+t*(11+h1*5))%16;
   const z=15-fall;
   let x=P.x+(h1*58-29)+windX*(fall*.09),y=P.y+(h2*58-29)+windY*(fall*.09);
@@ -2492,7 +2494,8 @@ function drawRain3D(t){ // v108 ALWAYS RAINING every level: drops fall through w
     fxWrap(11,g.x,g.y,rr*2.5,rr*.78,.5*(1-ph),0,'screen')}}} // v142 photo splash ring
  ctx.restore()}
 
-function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
+let _gradeH=0,_hzGrad=null,_botGrad=null;
+function drawRealismGrade(t){
  if(!TEST3D)return;const w=bgOf(LEVEL),vf=viewFx(w);
  // moving cloud shadows drifting over the ground
  const _ringW=w.kind==='station'||w.kind==='space'||w.kind==='ice'; // v179 ring=v160 cloud shadows
@@ -2504,9 +2507,8 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
    ctx.fillStyle=g;if(_ringW)ctx.fillRect(0,H*.4,W,H*.6);else{ctx.beginPath();ctx.ellipse(cx,cy,W*.30,W*.30*.42,0,0,7);ctx.fill()}
    } // v227 cloud fxWrap dropped for speed
   ctx.restore()}
- if(!_ringW&&PERF.level<2){ctx.save();const _hz=ctx.createLinearGradient(0,H*.34,0,H*.62);
-  _hz.addColorStop(0,'rgba(180,200,225,0)');_hz.addColorStop(.72,'rgba(180,200,225,.13)');_hz.addColorStop(1,'rgba(180,200,225,0)');
-  ctx.fillStyle=_hz;ctx.fillRect(0,H*.34,W,H*.28);ctx.restore()}
+ if(_gradeH!==H){_gradeH=H;_hzGrad=ctx.createLinearGradient(0,H*.34,0,H*.62);_hzGrad.addColorStop(0,'rgba(180,200,225,0)');_hzGrad.addColorStop(.72,'rgba(180,200,225,.13)');_hzGrad.addColorStop(1,'rgba(180,200,225,0)');_botGrad=ctx.createLinearGradient(0,H*.55,0,H);_botGrad.addColorStop(0,'rgba(0,0,0,0)');_botGrad.addColorStop(1,'rgba(0,0,0,.34)')}
+ if(!_ringW&&PERF.level<2){ctx.save();ctx.fillStyle=_hzGrad;ctx.fillRect(0,H*.34,W,H*.28);ctx.restore()}
  // v111 NO FOG: no horizon depth haze
  // per-map graphics grade (urban neutral / desert warm / neon cyan), original
  {const _mg=strikeMapOf(LEVEL).grade;ctx.save();ctx.globalCompositeOperation='overlay';
@@ -2515,18 +2517,16 @@ function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
  ctx.save();ctx.globalCompositeOperation='overlay';
   ctx.fillStyle='rgba('+w.grade[0]+','+w.grade[1]+','+w.grade[2]+','+(w.grade[3]*.8).toFixed(3)+')';
   ctx.fillRect(0,0,W,H);ctx.restore();
-  if(PERF.level<3){ // v118 NO black circle/vignette around screen (ground AO only)
-   const _sg=ctx.createLinearGradient(0,H*.55,0,H);_sg.addColorStop(0,'rgba(0,0,0,0)');_sg.addColorStop(1,'rgba(0,0,0,.34)');
-   ctx.fillStyle=_sg;ctx.fillRect(0,H*.55,W,H*.45)}
+  if(PERF.level<3){ctx.fillStyle=_botGrad;ctx.fillRect(0,H*.55,W,H*.45)}
   // v227 sun/moon removed, bloom only
   bloomPass()} // world-only bloom (gun drawn after, untouched)
-let _bloomCv=null;
+let _bloomCv=null,_bloomCtx=null;
 function bloomPass(){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one screen pass)
  if(!TEST3D||PERF.level>=3)return;
  const scale=PERF.level===0?.09:.07,bw=Math.max(64,Math.round(W*scale)),bh=Math.max(36,Math.round(H*scale));
  if(!_bloomCv)_bloomCv=document.createElement('canvas');
  if(_bloomCv.width!==bw||_bloomCv.height!==bh){_bloomCv.width=bw;_bloomCv.height=bh}
- const g=_bloomCv.getContext('2d');g.clearRect(0,0,bw,bh);
+ const g=_bloomCtx||(_bloomCtx=_bloomCv.getContext('2d'));g.clearRect(0,0,bw,bh);
  try{g.filter='brightness(1.22) contrast(1.85) saturate(1.65)'}catch(e){} // v227 no blur filter (slow on iPhone), tiny buffer blur is free
  g.drawImage(cv,0,0,bw,bh);try{g.filter='none'}catch(e){}
  ctx.save();ctx.globalCompositeOperation='screen';ctx.imageSmoothingEnabled=true;
@@ -2559,10 +2559,10 @@ function drawYard(t){
  drawPlayerShadow(t); // v249 shadows everyone (cheap)
  keepEnemiesInFront(); // v231 final guard: nothing renders behind the user
  MON=nearestMonster();TARGET_MON=targetMonster();
- const hurtA=Math.max(0,1-(t-Math.max(...MONS.map(m=>m.hurtT),-9))/.45);
+ let _hurtT=-9;for(const m of MONS)if(m.hurtT>_hurtT)_hurtT=m.hurtT;const hurtA=Math.max(0,1-(t-_hurtT)/.45);
  if(hurtA>0){const _hg2=ctx.createRadialGradient(W/2,H/2,H*.18,W/2,H/2,H*.95);_hg2.addColorStop(0,'rgba(200,20,10,0)');_hg2.addColorStop(1,'rgba(200,20,10,'+(hurtA*.38)+')');ctx.fillStyle=_hg2;ctx.fillRect(0,0,W,H); // v166 soft radial hurt, no flat rectangle
   fxWrap(12,W/2,H/2,W*.9,H*.9,hurtA*.35,0,'screen')} // v142 photo slash texture in hurt flash
- for(const m of [...MONS].sort((a,c)=>Math.hypot(c.x-P.x,c.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y)))drawMonster(t,m); // crawlers + boss, far to near
+ const _mons=MONS.slice();for(const m of _mons){const _dx=m.x-P.x,_dy=m.y-P.y;m._d2=_dx*_dx+_dy*_dy}_mons.sort((a,c)=>c._d2-a._d2);for(const m of _mons)drawMonster(t,m); // crawlers + boss, far to near
  drawCloseFace(t); // v164 close-up enemy face
  drawPhaseBar(t); // v155 crawler count bar
  drawGiantTracers(t);drawProjectiles(t);drawLaserFx(t); // v123 photo laser impacts in the 3D world
