@@ -642,6 +642,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v251 sun bloom tracks background realistically: baked bloom azimuth = shadow-sun azimuth (centred when facing sun, moves with panorama/pitch); bloom only, no actual sun disc. Zero per-frame cost.
 // v250 bloom sun rays bright sky, baked into sky strip only (zero per-frame cost, not slow); night worlds dimmer. Gun/v160 ring deck untouched.
 // v249 shadows everyone, only if not slow: cheap player ground shadow (2 projected polygons, no gradient/fx); giant/bots/boss already shadowed. Gun untouched.
 // v248 remove 3D rounds (ejected brass shells); lasers thinner photo effects with more bloom (user/enemy/projectile beams, muzzle/impact photo bursts ~40-45% narrower core, stronger soft halo glow). Gun pose/size/frames/sway untouched.
@@ -1026,7 +1027,7 @@ function buildSkyStrip(){
   c.globalCompositeOperation='overlay';
   c.fillStyle='rgba('+_bw.grade[0]+','+_bw.grade[1]+','+_bw.grade[2]+','+_bw.grade[3]+')';
   c.fillRect(0,0,PANO_W,PANO_H);c.globalCompositeOperation='screen';
-  const _sunX=PANO_W*(.5+_bw.sunAngle/2.4),_sunY=PANO_H*(.62-_bw.sunElev*.42);
+  const _sunX=PANO_W*(_bw.sunAngle/(Math.PI*2)),_sunY=PANO_H*(.62-_bw.sunElev*.42); // v251 tracks background: screen centre pano x=-PANO_W*yaw/2pi, sun centred at yaw=-sunAngle (same direction shadows/light use)
   for(const _ox of[-PANO_W,0,PANO_W]){const _sg=c.createRadialGradient(_sunX+_ox,_sunY,10,_sunX+_ox,_sunY,PANO_W*.30);
    _sg.addColorStop(0,'rgba(255,'+Math.round(205+40*_bw.sunWarm)+','+Math.round(150+60*(1-_bw.sunWarm))+',.34)');
    _sg.addColorStop(.35,'rgba(255,220,180,.12)');_sg.addColorStop(1,'rgba(255,220,180,0)');
@@ -1046,9 +1047,9 @@ function buildSkyStrip(){
     c.lineTo(_cx+Math.cos(a-wd)*len,_cy+Math.sin(a-wd)*len*.62);
     c.lineTo(_cx+Math.cos(a+wd)*len,_cy+Math.sin(a+wd)*len*.62);
     c.closePath();c.fill()}
-   const _core=c.createRadialGradient(_cx,_cy,4,_cx,_cy,PANO_W*.16);
-   _core.addColorStop(0,'rgba(255,252,238,'+(.62*_day)+')');
-   _core.addColorStop(.4,'rgba(255,236,190,'+(.28*_day)+')');
+   const _core=c.createRadialGradient(_cx,_cy,4,_cx,_cy,PANO_W*.22);
+   _core.addColorStop(0,'rgba(255,252,238,'+(.38*_day)+')'); // v251 bloom only, no sun disc
+   _core.addColorStop(.35,'rgba(255,236,190,'+(.22*_day)+')');
    _core.addColorStop(1,'rgba(255,236,190,0)');
    c.fillStyle=_core;c.fillRect(0,0,PANO_W,PANO_H)}
   c.globalCompositeOperation='source-over';
