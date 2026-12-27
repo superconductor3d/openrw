@@ -642,34 +642,30 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
-// v237 video playback reverted to pre-v234 (before faster request): no matte cache, no LUT, no pausing, direct draw every frame, frames cannot overlap/stack. New robot kept.
-const _vidTmp=document.createElement('canvas'),_vidPool={},_vidActive=new Set();
+// v246 reverse v245 red freezing: playback restored pre-v245, all monster videos autoplay/play, no pausing. Keep v245 panorama/download/LUT/one-read. New robot kept.
+const _vidTmp=document.createElement('canvas'),_vidPool={};
 function vid209El(key,slot){const id=key+'#'+slot;let v=_vidPool[id];
- if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=false;
+ if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;
   v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
   v.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
   v.src='assets/'+VID_FILE[key];document.body.appendChild(v);
-  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=(slot*.37+.13)*(v.duration||3)}catch(e){}if(_vidActive.has(key))vid210Play(v)});
-  v.addEventListener('canplay',()=>{if(_vidActive.has(key))vid210Play(v)});
+  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=(slot*.37+.13)*(v.duration||3)}catch(e){}vid210Play(v)});
+  v.addEventListener('canplay',()=>vid210Play(v));
   v.addEventListener('error',()=>setTimeout(()=>{try{v.load()}catch(e){}},1200));
-  _vidPool[id]=v;if(_vidActive.has(key))vid210Play(v)}return v}
+  _vidPool[id]=v;vid210Play(v)}return v}
 function vid210Play(v){try{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
-function vid245SyncActive(){try{_vidActive.clear();
-  for(const m of MONS){if(vid211Real(m)&&(m.state==='alive'||m.state==='dying'))_vidActive.add(vid209Key(m))}
-  for(const id in _vidPool){const key=id.split('#')[0],v=_vidPool[id];
-   if(_vidActive.has(key)){if(v.paused)vid210Play(v)}else if(!v.paused)v.pause()}}catch(e){}} // v245 only monsters in the fight play, hidden species paused, visible monsters never paused
-function vid210PlayAll(){vid245SyncActive()}
+function vid210PlayAll(){for(const k in _vidPool)vid210Play(_vidPool[k])}
 function vid209For(m){return vid209El(vid209Key(m),0)}
 function vid209Ready(m){if(!vid211Real(m))return false;const v=vid209For(m);return v.readyState>=2&&v.videoWidth>=480}
-// preload every species video file during loading, paused until its monster is in the fight
-for(const _vk of Object.keys(VID_FILE))vid209El(_vk,0); // v245 files ready, hidden decode work cut
+// warm every species video during loading so Play starts with monsters ready
+for(const _vk of Object.keys(VID_FILE))vid209El(_vk,0); // v246 restored warm/play all, red cannot freeze paused
 const _vidLuts=[];
 function _vidLut(k){if(_vidLuts[k])return _vidLuts[k];const br=k===0?1.55:k===1?1.0:1.12,bo=k===0?10:0,lut=new Uint8ClampedArray(256);
  for(let i=0;i<256;i++){let v=i*br+bo;v=(v-128)*1.12+128;lut[i]=Math.max(0,Math.min(255,v))}return _vidLuts[k]=lut}
 function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(!vid211Real(m))return false; // v211 no fake videos for other monsters
- const v=vid209For(m);_vidActive.add(vid209Key(m));
- if(v.paused)vid210Play(v); // v245 drawn monster always playing
+ const v=vid209For(m);
+ if(v.paused)vid210Play(v);
  if(!(v.readyState>=2&&v.videoWidth>=480))return false;
  const rate=m.state==='dying'?.3:m.leap==='air'?1.45:m.moving?(m.giant?1.65:1.35):.7; // v218 super-fast chase legs, full-formed video
  if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate; // bot code controls the video
@@ -1385,7 +1381,7 @@ function spawnBoss(lv,t){
  if(boss.bossForm==='giantcrawler'){boss.speciesName='GIANT CRAWLER';boss.crawlSpecies=CRAWLER_SPECIES[(lv-1)%CRAWLER_SPECIES.length]}
  if(boss.bossForm==='giantdroid')boss.speciesName='GIANT DROID WALKER';
  if(boss.bossForm==='giantcrab')boss.speciesName='GIANT CRAWLING ROBOT';
- MONS=MONS.filter(m=>m.crawler||m.state==='dying');if(!MONS.includes(boss))MONS.push(boss);MON=boss;try{vid245SyncActive();vid210Play(vid209For(boss))}catch(e){} // v245 giant plays, dead bot species pause
+ MONS=MONS.filter(m=>m.crawler||m.state==='dying');if(!MONS.includes(boss))MONS.push(boss);MON=boss;try{vid210Play(vid209For(boss))}catch(e){}
  nextPowerAt=t+1.8;try{Snd.roar(1.25,boss.species);Snd.userTaunt()}catch(e){}
  try{spawnImpact(boss.x,boss.y,1.8,t,'255,150,80')}catch(e){}
  window.__phase=PHASE;window.__enemy=boss.speciesName;window.__monster=boss;
@@ -1531,7 +1527,7 @@ function spawnLevel(lv,t){const mix=mixOf(lv);
  PHASE='bots';CRAWL_TOTAL=4;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
  const _wk2=bgOf(lv).kind;const _ground=['spider','crab','roller'];;for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['flyer','flyer',_ground[0],_ground[1]]; // v226 random fighter bots: 2 flying droids + 2 random crawlers first, then giant; v231 gray alien removed
  for(let i=0;i<4;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0,_kinds[i]));
- MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{prioritizeLoads(lv);pumpLoads();vid245SyncActive()}catch(e){}} // v245 active monster videos only
+ MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
 function aliveMonsters(){return MONS.filter(m=>m.state==='alive')}
