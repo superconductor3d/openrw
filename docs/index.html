@@ -618,6 +618,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v259 backgrounds highest resolution/saturation/quality possible, no slow: bake stays native 3200x900 (used sources max 3200, 1:1 no downscale; bigger would only upscale + memory/eviction risk), saturation/contrast/clarity maxed in once-per-world bake, zero per-frame cost, videos/animations/gun untouched.
 // v258 giant death explosion, falling animation deleted: Jawanza explosion GIFs, black background removed (alpha), giant explodes in place, no rotate/sink/knee/body fall.
 // v257 backgrounds even more saturation + sharpen/clearer, no grain, resolution kept: stronger saturate/contrast bake plus same-position self-overlay clarity pass (local contrast, no offset/noise); baked once per world, zero per-frame cost, videos/animations/gun untouched.
 // v256 sun in blue skies only, no rays without sun: stationary sun disc + rays + bloom baked only on blue-sky daytime worlds; all other worlds get none of them. Videos/animations/gun untouched, zero per-frame cost.
@@ -1003,12 +1004,12 @@ function buildSkyStrip(){
   const sky=c.createLinearGradient(0,0,0,PANO_H); // v163 fallback = world palette, NEVER flat grey
   sky.addColorStop(0,_bw.pal[1]);sky.addColorStop(.55,_bw.pal[2]);sky.addColorStop(1,_bw.pal[0]);
   c.fillStyle=sky;c.fillRect(0,0,PANO_W,PANO_H);
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.filter='saturate(1.45) contrast(1.26) brightness(0.84)'; // v257 even more saturation + contrast, still dark, high-quality smoothing = no added grain; baked once, zero per-frame cost, videos untouched
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.filter='saturate(1.70) contrast(1.34) brightness(0.84)'; // v259 max saturation + contrast, still dark, high-quality smoothing = no added grain; baked once, zero per-frame cost, videos untouched
   const _bgSrc=imgReady(bg)?bg:(imgReady(PANO)?PANO:null); // v163 decode-verified only; evicted bitmap must not bake blank/grey
   if(_bgSrc){c.drawImage(_bgSrc,0,0,PANO_W,PANO_H);
    // v257 sharpen/clearer without grain or resolution loss: same photo over itself at the exact same position
    // in overlay = local-contrast clarity only. No offset (no ghost/halo), no noise (no grain), same 3200x900.
-   c.globalCompositeOperation='overlay';c.globalAlpha=.32;c.filter='saturate(1.25) contrast(1.55) brightness(0.94)';
+   c.globalCompositeOperation='overlay';c.globalAlpha=.42;c.filter='saturate(1.45) contrast(1.70) brightness(0.94)';
    c.drawImage(_bgSrc,0,0,PANO_W,PANO_H);
    c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.filter='none';
@@ -1054,7 +1055,7 @@ function buildSkyStrip(){
   c.globalCompositeOperation='source-over';
   const _hz=bgOf(window.__level||1).haze||'176,168,148'; // v111 NO FOG: no horizon haze in panorama
   if(bgOf(window.__level||1).spires&&SPIRES.complete&&SPIRES.naturalWidth){const spH=PANO_H*(SPIRES.naturalHeight/720)*.62;
-   c.globalAlpha=.92;c.filter='saturate(1.45) contrast(1.26) brightness(0.84)';c.drawImage(SPIRES,0,hz-spH*.92,PANO_W,spH);c.filter='none';c.globalAlpha=1; // v257 spires match richer/clearer background grade
+   c.globalAlpha=.92;c.filter='saturate(1.70) contrast(1.34) brightness(0.84)';c.drawImage(SPIRES,0,hz-spH*.92,PANO_W,spH);c.filter='none';c.globalAlpha=1; // v259 spires match max background grade
    // v111 NO FOG: no haze wash over the spires
   }}}
 function drawSky(fov,horizonY){
