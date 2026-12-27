@@ -620,6 +620,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v275 backgrounds more contrast + darker: base bake contrast 1.46->1.64 brightness 0.90->0.76, clarity overlay contrast 1.85->2.08 brightness 0.96->0.84 alpha .42->.46, sky sheen/wash reduced so backgrounds stay dark; baked once per world, zero per-frame cost, videos/animations/gun untouched.
 // v273 all 26 backgrounds regenerated hyper-realistic 3200x900 high quality, seamless wrap crossfade, compressed for phone streaming; videos/animations/gun untouched.
 // v274 backgrounds regenerated hyperpop-v274 (3200x900, hyper saturation/contrast/sharpen, saved contact sheet), cartoon stationary-mountain + spires overlays removed; videos/animations/gun untouched, no generation credits spent.
 // v272 junk out + mountain faster, levels keep same: never-drawn snap/drone360/fx360 loads (~438KB) and never-called startPrep/startVerify/spawnCrawlerWave/quarterPair/drawCloseFace removed (no media files deleted); panorama+stationary mountains baked once and copied to second pano (identical pixels, half bake), ridge phases precomputed. Level order and v271 mountain loading times unchanged; videos/animations/backgrounds/gun untouched.
@@ -934,12 +935,12 @@ function buildSkyStrip(){
   const sky=c.createLinearGradient(0,0,0,PANO_H); // v163 fallback = world palette, NEVER flat grey
   sky.addColorStop(0,_bw.pal[1]);sky.addColorStop(.55,_bw.pal[2]);sky.addColorStop(1,_bw.pal[0]);
   c.fillStyle=sky;c.fillRect(0,0,PANO_W,PANO_H);
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.filter='saturate(1.80) contrast(1.46) brightness(0.90)'; // v269 everything contrast, baked once, zero per-frame cost // v263 even more saturation + contrast, still dark, high-quality smoothing = no added grain; baked once, zero per-frame cost, videos untouched
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.filter='saturate(1.85) contrast(1.64) brightness(0.76)'; // v275 backgrounds contrast darker; // v269 everything contrast, baked once, zero per-frame cost // v263 even more saturation + contrast, still dark, high-quality smoothing = no added grain; baked once, zero per-frame cost, videos untouched
   const _bgSrc=imgReady(bg)?bg:(imgReady(PANO)?PANO:null); // v163 decode-verified only; evicted bitmap must not bake blank/grey
   if(_bgSrc){c.drawImage(_bgSrc,0,0,PANO_W,PANO_H);
    // v257 sharpen/clearer without grain or resolution loss: same photo over itself at the exact same position
    // in overlay = local-contrast clarity only. No offset (no ghost/halo), no noise (no grain), same 3200x900.
-   c.globalCompositeOperation='overlay';c.globalAlpha=.42;c.filter='saturate(1.70) contrast(1.85) brightness(0.96)';
+   c.globalCompositeOperation='overlay';c.globalAlpha=.46;c.filter='saturate(1.75) contrast(2.08) brightness(0.84)'; // v275 darker clarity contrast
    c.drawImage(_bgSrc,0,0,PANO_W,PANO_H);
    c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.filter='none';
@@ -952,7 +953,7 @@ function buildSkyStrip(){
   c.globalCompositeOperation='source-over';
   // v268 blue section completely invisible: flat blue sky-wash band removed; background photo own blue sky, sun/rays/bloom below kept
   if(_bw.night){const _nb=c.createLinearGradient(0,0,0,PANO_H*.72);_nb.addColorStop(0,'rgba(0,0,0,.86)');_nb.addColorStop(.55,'rgba(0,0,0,.42)');_nb.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=_nb;c.fillRect(0,0,PANO_W,PANO_H*.72)} // v260 night sky black
-  c.globalCompositeOperation='screen';const _rf=c.createLinearGradient(0,0,0,PANO_H*.80);_rf.addColorStop(0,'rgba(255,255,255,.32)');_rf.addColorStop(.24,'rgba(255,255,255,0)');_rf.addColorStop(.44,'rgba(210,235,255,.22)');_rf.addColorStop(.62,'rgba(255,255,255,0)');_rf.addColorStop(.80,'rgba(255,255,255,.18)');c.fillStyle=_rf;c.fillRect(0,0,PANO_W,PANO_H*.80); // v260 reflective sky sheen bands
+  c.globalCompositeOperation='screen';const _rf=c.createLinearGradient(0,0,0,PANO_H*.80);_rf.addColorStop(0,'rgba(255,255,255,.18)');_rf.addColorStop(.24,'rgba(255,255,255,0)');_rf.addColorStop(.44,'rgba(210,235,255,.12)');_rf.addColorStop(.62,'rgba(255,255,255,0)');_rf.addColorStop(.80,'rgba(255,255,255,.10)');c.fillStyle=_rf;c.fillRect(0,0,PANO_W,PANO_H*.80); // v260 reflective sky sheen bands
   if(_blueSky)for(const _ox of[-PANO_W,0,PANO_W]){const _sg=c.createRadialGradient(_sunX+_ox,_sunY,10,_sunX+_ox,_sunY,PANO_W*.30);
    _sg.addColorStop(0,'rgba(255,'+Math.round(205+40*_bw.sunWarm)+','+Math.round(150+60*(1-_bw.sunWarm))+',.34)');
    _sg.addColorStop(.35,'rgba(255,220,180,.12)');_sg.addColorStop(1,'rgba(255,220,180,0)');
@@ -961,8 +962,8 @@ function buildSkyStrip(){
   // v250 bright sky + sun bloom + rays, baked once per world (screen composite still on)
   const _isDay=_blueSky,_day=_isDay?1:.35;
   const _skyG=c.createLinearGradient(0,0,0,PANO_H*.78);
-  _skyG.addColorStop(0,'rgba(185,222,255,'+((_isDay?.24:.30)*_day)+')'); // v255 darker sky background, sun disc/rays stay super bright
-  _skyG.addColorStop(.55,'rgba(220,238,255,'+((_isDay?.14:.18)*_day)+')');
+  _skyG.addColorStop(0,'rgba(185,222,255,'+((_isDay?.13:.16)*_day)+')'); // v275 darker sky wash, sun stays bright; // v255 darker sky background, sun disc/rays stay super bright
+  _skyG.addColorStop(.55,'rgba(220,238,255,'+((_isDay?.07:.09)*_day)+')');
   _skyG.addColorStop(1,'rgba(255,242,214,0)');
   c.fillStyle=_skyG;c.fillRect(0,0,PANO_W,PANO_H*.78);
   if(_blueSky)for(const _ox of[-PANO_W,0,PANO_W]){
