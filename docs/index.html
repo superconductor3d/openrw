@@ -340,7 +340,7 @@ let _verifyDone=0,_verifyTotal=0,_verifyStarted=false; // v149 verify phase
 // cache at level/close-range need (iPhone residency: decoding all 409
 // sheets resident = eviction/black rectangles, v146). Failures retry
 // forever and never count as done.
-const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid224-giant-giant','vid235-giant-robot','vid232-giant-alien','vid224-giant-infected','vid218-droid-flyer','vid218-droid-spider','vid218-droid-crab','vid218-droid-roller','vid223-giant-longarm','vid223-giant-whitebeast','vid223-droid-blackspider'];
+const SFX_NAMES=['gunshot','roar','footstep','plasma','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','shield','slam','alien-scream','robot-roar','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing','vid224-giant-giant','vid235-giant-robot','vid232-giant-alien','vid224-giant-infected','vid218-droid-flyer','vid218-droid-spider','vid218-droid-crab','vid218-droid-roller','vid223-giant-longarm','vid223-giant-whitebeast'];
 const SFXQ=SFX_NAMES.map(name=>({name,url:'assets/sfx-'+name+'.mp3',dl:false,dec:false,buf:null,bytes:null,tried:0,started:false}));
 window.__sfxBufs={};let _sfxActive=0;
 function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
@@ -632,9 +632,9 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  if(m.anim==='flinch'||m.act==='stagger'||t-m.hitT<.3)return[row,Math.min(.999,(t-(m.flinchT||m.hitT||t))/.38)];
  if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
-function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','longarm','whitebeast'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller','blackspider'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
+function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','longarm','whitebeast'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
 function vid209Key(m){return m.giant?'giant-'+(m.species||'giant'):'droid-'+m.botKind} // v218 species/droid video
-const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-giant-robot.mp4','giant-alien':'vid232-giant-alien.mp4','giant-infected':'vid224-giant-infected.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4'} // v238 alien legs touch floor, video brought down leg side to deck; v237 video playback reverted to pre-v234 before faster request, new robot kept, no overlap/freeze; v236 frozen monster videos fixed, pause bug reverted, stall watchdog; v235 liked robot remake replaces previous robot AND trooper slot (trooper giant removed, robot in both slots), full body, original sound; v234 alien legs angled to ground, all giants tracked on platform, way faster toward user, whole game faster; v233 giants stuck to ground all the way, no leap/air, run fast close not too close but closer (6.5m hold); v232 uploaded alien giant replaces alien, full body, original sound; v230 robot+alien Magic Hour remakes replace old, full body nothing cut, original sounds; trooper still only, video pending // v224 red+rock giant remakes replace old, full body nothing cut, original sounds; v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler6 blackspider crawler, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
+const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-giant-robot.mp4','giant-alien':'vid232-giant-alien.mp4','giant-infected':'vid224-giant-infected.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4'} // v239 flyer white edges fixed, black spider removed, run backwards easier; v238 alien legs touch floor, video brought down leg side to deck; v237 video playback reverted to pre-v234 before faster request, new robot kept, no overlap/freeze; v236 frozen monster videos fixed, pause bug reverted, stall watchdog; v235 liked robot remake replaces previous robot AND trooper slot (trooper giant removed, robot in both slots), full body, original sound; v234 alien legs angled to ground, all giants tracked on platform, way faster toward user, whole game faster; v233 giants stuck to ground all the way, no leap/air, run fast close not too close but closer (6.5m hold); v232 uploaded alien giant replaces alien, full body, original sound; v230 robot+alien Magic Hour remakes replace old, full body nothing cut, original sounds; trooper still only, video pending // v224 red+rock giant remakes replace old, full body nothing cut, original sounds; v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -672,9 +672,12 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,960,0,0,ts,ts*2);
  const _id=tc.getImageData(0,0,ts,ts),_px=_id.data;
  const _al=tc.getImageData(0,ts,ts,ts).data;
- for(let i=0;i<_px.length;i+=4){const a=Math.min(255,Math.max(0,(_al[i]-22)*2.3)); // v214 solid alpha, body never fades/vanishes
+ const _fly=m.botKind==='flyer';
+ for(let i=0;i<_px.length;i+=4){const a=_fly?Math.min(255,Math.max(0,(_al[i]-58)*3.1)):Math.min(255,Math.max(0,(_al[i]-22)*2.3));
   _px[i+3]=a;
-  if(a>8){const _br=m.species==='giant'?1.55:1.12,_bo=m.species==='giant'?10:4;for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}} // v216 realistic clear contrast, no blown brightening
+  if(a>8){const _br=m.species==='giant'?1.55:_fly?1.0:1.12,_bo=m.species==='giant'?10:_fly?0:4;
+   const _df=_fly&&a<255?.30+.70*(a/255):1;
+   for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br*_df+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}}
  tc.putImageData(_id,0,0);
  const dying=m.state==='dying'?Math.min(1,(t-m.deadT)/(m.giant?3.6:1.15)):0;
  const lunge=m.anim==='lunge'?Math.sin(Math.min(1,(t-(m.lungeT||t))/.62)*Math.PI):0;
@@ -1336,7 +1339,7 @@ function makeCrawler(i,lv,t,kind){
  const variantIdx=(i+lv)%5;const crawlVar=(i+lv)%3;
  const ang=-P.yaw+[-0.85,-0.3,0.3,0.85][i%4]+(Math.random()-.5)*.25,dist=48+(i%4)*7+Math.random()*5; // v220 4 bots spawn far spread out, not close up, then run/fly up to you
  const hp=Math.round((150+((i*37)%90))*(0.55+rampMulOf(lv)*0.75)*(1+Math.min(.8,(lv-1)*.05))*8); // v228 round1 bots much longer life (was 4.5x, now 8x)
- return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID',blackspider:'BLACK SPIDER CRAWLER'}[botKind],
+ return{type:'crawler',crawler:true,fighter:true,giant:false,species:sp,botKind,variantIdx,crawlVar,speciesName:{flyer:'FLYING DROID',spider:'SPIDER DROID',crab:'CRAB DROID',roller:'ROLLER DROID'}[botKind],
   T:{name:'CRAWLER',armor:1.05,dmg:1.2,color:'#ff8a2a',speed:3.2,range:3.6}, // v161 bigger+slower crawlers
   x:P.x+Math.sin(ang)*dist,y:P.y+Math.cos(ang)*dist,
   h:botKind==='flyer'?4.4:3.7+((i*29)%40)/100,sizeMul:.55,range:3.6,leapH:3.0,hp:botKind==='flyer'?Math.round(hp*1.25):hp,max:botKind==='flyer'?Math.round(hp*1.25):hp,state:'alive',flyZ:botKind==='flyer'?4.6+((i*37)%20)/10:1.5+((i*37)%10)/10,plasmaNext:(t||0)+2.5+Math.random()*2,diveT:-9, // v161 bigger bots; flyers hover 6.5-11m
@@ -1399,7 +1402,7 @@ function updateCrawler(t,dt,m){
    else Snd.swipe()}
   return}
  m.z=m.botKind==='flyer'?m.z:0; // v218 ground droids stay on the ground, only flyer flies
- if(!m.sndPlayed&&d<42){m.sndPlayed=true;try{Snd.playSample(((m.botKind==='blackspider')?'vid223-droid-':'vid218-droid-')+m.botKind,.85)}catch(e){}} // v218 original video sound
+ if(!m.sndPlayed&&d<42){m.sndPlayed=true;try{Snd.playSample('vid218-droid-'+m.botKind,.85)}catch(e){}} // v218 original video sound
  if(m.botKind==='flyer'){ // v161 flying droid fighter: orbit/strafe, plasma bolts, dive attacks
   m.z=m.flyZ+Math.sin(t*1.7+m.seed*7)*.55;m.anim='sprint';m.moving=1;
   const side=m.botStrafe||1; // v180 flyers RUN at user: direct dive-charge, slight weave only
@@ -1511,7 +1514,7 @@ function drawPhaseBar(t){ // icons/numbers only, no words
 function spawnLevel(lv,t){const mix=mixOf(lv);
  // v220 kill 2 flying drones + 2 crawlers first, then one huge giant per level
  PHASE='bots';CRAWL_TOTAL=4;CRAWL_QUEUE=0;CRAWL_SEQ=0;MONS=[];
- const _wk2=bgOf(lv).kind;const _ground=(_wk2==='ice'||_wk2==='jungle')?['spider','crab','roller','blackspider']:['spider','crab','roller','blackspider'];;for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['flyer','flyer',_ground[0],_ground[1]]; // v226 random fighter bots: 2 flying droids + 2 random crawlers first, then giant; v231 gray alien removed
+ const _wk2=bgOf(lv).kind;const _ground=['spider','crab','roller'];;for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['flyer','flyer',_ground[0],_ground[1]]; // v226 random fighter bots: 2 flying droids + 2 random crawlers first, then giant; v231 gray alien removed
  for(let i=0;i<4;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t||0,_kinds[i]));
  MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{prioritizeLoads(lv);pumpLoads()}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
@@ -3161,11 +3164,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(m>.05){const mag=(m-.05)/.95; // deadzone, then 0..1 push
    mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
    sp=.35+Math.pow(mag,1.18)*10.9; // v141 mobility up: gentle walk near center -> 11.25 fast free run at full push (was 8.65)
-   if(my<-.25)sp*=.72;        // v141 backward faster (was .55)
+   if(my<-.25)sp*=1.02;
    else if(Math.abs(mx)>Math.abs(my))sp*=1.16; // v141 faster side-step strafe
    sp*=(1-P.ads*.32)*(stance===1?.5:1)} // v141 less ADS slowdown: move while scoped
   else{mx=0;my=0}
-  P.sprint=(sp>3.2&&my>0)?1:0;
+  P.sprint=(sp>3.2&&Math.abs(my)>.25)?1:0;
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
   // Camera basis, same as project(): forward=(-s,c), right=(c,s).
   // Stick up (my+) = forward toward giant, down = back, left (mx-) = left, right = right, at ANY yaw.
@@ -3182,7 +3185,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   // so starting, stopping and turning arc smoothly instead of snapping.
   // Exponential-damped velocity (own version of CodePen FPS smoothing):
   // responsive start, smooth arc turns, quick clean stop, same feel any fps.
-  const lam=P.z>FLOAT_Z+.05?4.5:(m>.05?10.5:13); // v149 weightier accel/stop, same top speeds
+  const lam=P.z>FLOAT_Z+.05?4.5:(m>.05?(my<-.25?15:10.5):13); // v149 weightier accel/stop, same top speeds
   P.vx=damp(P.vx,tx,lam,dt);P.vy=damp(P.vy,ty,lam,dt)
   const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
   if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
@@ -3585,7 +3588,7 @@ addEventListener('pointerdown',()=>{try{const sel=getSelection();if(sel&&!sel.is
 document.querySelectorAll('img').forEach(im=>{im.draggable=false});
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');
 const pointers=new Map();
-function setStick(dx,dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+function setStick(dx,dy){if(dy>0)dy*=1.45;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
  // Screen directions, exact: push UP = forward (toward the giant at spawn),
  // DOWN = backward, LEFT = go left, RIGHT = go right. Analog magnitude kept.
  const _prevMx=move.x;move.x=dx;move.y=-dy;
