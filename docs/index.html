@@ -618,6 +618,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v261 sky not dull: stronger super-blue + brighter reflective sheen, night stays black, baked once, zero per-frame cost.
 // v260 blue sky super blue, night sky black, sky reflective sheen: baked once per world in panorama, zero per-frame cost, videos/animations/gun untouched.
 // v259 backgrounds highest resolution/saturation/quality possible, no slow: bake stays native 3200x900 (used sources max 3200, 1:1 no downscale; bigger would only upscale + memory/eviction risk), saturation/contrast/clarity maxed in once-per-world bake, zero per-frame cost, videos/animations/gun untouched.
 // v258 giant death explosion, falling animation deleted: Jawanza explosion GIFs, black background removed (alpha), giant explodes in place, no rotate/sink/knee/body fall.
@@ -1021,9 +1022,9 @@ function buildSkyStrip(){
   const _sunX=PANO_W*(_bw.sunAngle/(Math.PI*2)),_sunY=PANO_H*(.62-_bw.sunElev*.42);
   const _blueSky=!_bw.night&&['DOMED CITY','GOLD CITY','CANYON CITY','BRIDGE TOWER JUNGLE','RIVER SPIRE VALLEY','VINE RUIN CITY','FROZEN MOON LAKE','GLACIER DISC LAKE'].includes(_bw.base||_bw.name);
   c.globalCompositeOperation='source-over';
-  if(_blueSky){const _sb=c.createLinearGradient(0,0,0,PANO_H*.62);_sb.addColorStop(0,'rgba(0,82,255,.42)');_sb.addColorStop(.45,'rgba(0,130,255,.20)');_sb.addColorStop(1,'rgba(0,130,255,0)');c.fillStyle=_sb;c.fillRect(0,0,PANO_W,PANO_H*.62)} // v260 super blue sky
+  if(_blueSky){const _sb=c.createLinearGradient(0,0,0,PANO_H*.62);_sb.addColorStop(0,'rgba(0,82,255,.55)');_sb.addColorStop(.45,'rgba(0,140,255,.30)');_sb.addColorStop(1,'rgba(0,130,255,0)');c.fillStyle=_sb;c.fillRect(0,0,PANO_W,PANO_H*.62)} // v260 super blue sky
   if(_bw.night){const _nb=c.createLinearGradient(0,0,0,PANO_H*.72);_nb.addColorStop(0,'rgba(0,0,0,.86)');_nb.addColorStop(.55,'rgba(0,0,0,.42)');_nb.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=_nb;c.fillRect(0,0,PANO_W,PANO_H*.72)} // v260 night sky black
-  c.globalCompositeOperation='screen';const _rf=c.createLinearGradient(0,0,0,PANO_H*.80);_rf.addColorStop(0,'rgba(255,255,255,.20)');_rf.addColorStop(.24,'rgba(255,255,255,0)');_rf.addColorStop(.44,'rgba(210,235,255,.13)');_rf.addColorStop(.62,'rgba(255,255,255,0)');_rf.addColorStop(.80,'rgba(255,255,255,.10)');c.fillStyle=_rf;c.fillRect(0,0,PANO_W,PANO_H*.80); // v260 reflective sky sheen bands
+  c.globalCompositeOperation='screen';const _rf=c.createLinearGradient(0,0,0,PANO_H*.80);_rf.addColorStop(0,'rgba(255,255,255,.32)');_rf.addColorStop(.24,'rgba(255,255,255,0)');_rf.addColorStop(.44,'rgba(210,235,255,.22)');_rf.addColorStop(.62,'rgba(255,255,255,0)');_rf.addColorStop(.80,'rgba(255,255,255,.18)');c.fillStyle=_rf;c.fillRect(0,0,PANO_W,PANO_H*.80); // v260 reflective sky sheen bands
   if(_blueSky)for(const _ox of[-PANO_W,0,PANO_W]){const _sg=c.createRadialGradient(_sunX+_ox,_sunY,10,_sunX+_ox,_sunY,PANO_W*.30);
    _sg.addColorStop(0,'rgba(255,'+Math.round(205+40*_bw.sunWarm)+','+Math.round(150+60*(1-_bw.sunWarm))+',.34)');
    _sg.addColorStop(.35,'rgba(255,220,180,.12)');_sg.addColorStop(1,'rgba(255,220,180,0)');
