@@ -31,12 +31,10 @@
 <link rel="preload" as="image" href="assets/bg-station-ring-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/deck-station-v2-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas3-r1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature-v5-s3.webp" fetchpriority="high">
 <link rel="preload" as="video" href="assets/vid224-giant-infected.mp4" fetchpriority="high">
 <link rel="preload" as="video" href="assets/vid235-giant-robot.mp4">
 <link rel="preload" as="image" href="assets/ground-photo-atlas-v1-r1.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/fxwrap-v3-s3-vid208.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/snap-nature2-v6-s3.webp" fetchpriority="high">
 <style>
 /* v175 no blue highlight/Copy menu on tap (Jawanza phone video): nothing selectable, no iOS callout */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
@@ -268,7 +266,7 @@ function wantResident(i){const u=i._url;
  if(i._crit)return true;
  if(i._prio===20&&isBgUrl(u))return true; // v245 next world panorama decoded before the level change, no transition stall
  if(i._prio===10&&(false))return true; // v200 only new animation sheets resident
- if(i._prio===10&&/(snap-|fxwrap|fx-laser|fx360|ground-photo|tex-detail|drone360)/.test(u))return true;
+ if(i._prio===10&&/(fxwrap|fx-laser|ground-photo|tex-detail)/.test(u))return true;
  return false}
 function syncResident(){
  const want=LOADQ.filter(i=>i._want).sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
@@ -316,15 +314,15 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
-  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','deck-station','icewater','syfy-space-loading-v191','giant-death-explosion']; // v265 explosion sheet crit/resident so giant+bot death explosions actually load and show (was prio50, never resident, imgReady always false)
+  'fxwrap-','fx-laser-','deck-station','icewater','syfy-space-loading-v191','giant-death-explosion']; // v265 explosion sheet crit/resident so giant+bot death explosions actually load and show (was prio50, never resident, imgReady always false)
  if(typeof bgOf==='function'&&bgOf(lv).spires)critUrls.push('panorama-spires'); // v190 rocky ALIEN PLAIN later: spires crit only on its level, not L1
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
   if(!_variant&&(u===bgUrl||critUrls.some(c=>u.includes(c))||mainOf(species).some(c=>u.includes(c)))){pr=0;crit=true}
   else if(_variant&&mainOf(species).some(c=>u.includes(c)))pr=10;
-  else if(restOf(species).some(c=>u.includes(c))||u.includes('snap-')||u.includes('tex-detail-')
-    ||u.includes('drone360')||u.includes('fxwrap-')
-    ||u.includes('fx-laser')||u.includes('fx360-')||u.includes('ground-photo')
+  else if(restOf(species).some(c=>u.includes(c))||u.includes('tex-detail-')
+    ||u.includes('fxwrap-')
+    ||u.includes('fx-laser')||u.includes('ground-photo')
     ||u.includes('/gun-')||(false))pr=10;
   else if(u===nextBgUrl||(!_variant&&mainOf(nextSpecies).some(c=>u.includes(c))))pr=20;
   const _lk=typeof bgOf==='function'?bgOf(lv).kind:'';if(u.includes('deck-station')&&_lk!=='station'&&_lk!=='space'){pr=50;crit=false}if(u.includes('icewater')&&_lk!=='ice'){pr=50;crit=false} // v161 2048 landscape resident only on its worlds
@@ -338,8 +336,6 @@ function prioritizeLoads(lv){try{
 // v147 PREPARE phase (Jawanza: longer loading = more efficient game):
 // after downloads + working-set decode, warm mask caches and spawn-area
 // scenery/sky prep during loading so first frames don't pay for it.
-let _prepDone=0,_prepTotal=0,_prepStarted=false;
-let _verifyDone=0,_verifyTotal=0,_verifyStarted=false; // v149 verify phase
 // v170 LOAD EVERYTHING (Jawanza: load everything during loading screen,
 // longer loading): ALL audio clips download AND decode during loading
 // (OfflineAudioContext, no user gesture needed), and EVERY image sheet --
@@ -517,8 +513,6 @@ const GIANT360=ANIM200['giant-giant'],ALIEN360=ANIM200['giant-alien'],ROBOT360=A
 const MONSTER_IMG=GIANT360,MONSTER_LEAP=GIANT360,MONSTER_WALK=GIANT360,MONSTER_WALK25=GIANT360,MONSTER_LEAPTURN=GIANT360,MONSTER_DEATH=GIANT360,MONSTER_HIT=GIANT360,MONSTER_MOVE2=GIANT360,MONSTER_FACING=GIANT360,MONSTER_UNDER=GIANT360;
 const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TROOPER360;
 const ENEMY_BEHIND=TROOPER360,ALIEN_BEHIND=ALIEN360,ROBOT_BEHIND=ROBOT360,INFECTED_BEHIND=INFECTED360;
-const DRONE360=lazyImg('assets/drone360-v1-s3.webp',1);
-const FX360=lazyImg('assets/fx360-v3-s3-vid208.webp',1); // rows plasma/portal/explosion/shockwave/flare
 const GIANT_DEATH_EXP=lazyImg('assets/giant-death-explosion-v258.webp',1); // v258 48-frame explosion sheet, black background removed
 // v123 GENERATED PHOTO LASER FX (5x2 each); v129 black background
 // alpha-keyed OUT (real transparency, 88% max alpha = slight transparency):
@@ -596,7 +590,6 @@ tweenPair(GUN_USER6,'gun-user6-v1-tween-v1-4k.webp');
 // left undoubled in v131; new 25-frame sprint-run + 25-frame power-cast
 // sheets per species. All tier 1, stream after Play.
 const QUARTER=new Map();
-function quarterPair(img,base){QUARTER.set(img,[lazyImg('assets/'+base+'-q1-v1-r1-4k.webp',1),lazyImg('assets/'+base+'-q3-v1-r1-4k.webp',1)])}
 // v149 EIGHTH-STEP frames (12.5/37.5/62.5/87.5%) locally generated for the
 // 16 main monster sheets + run sheets; run/cast/fallback/gun gain the
 // quarter steps they were missing. Denser photo movement, no new AI photos.
@@ -627,6 +620,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v272 junk out + mountain faster, levels keep same: never-drawn snap/drone360/fx360 loads (~438KB) and never-called startPrep/startVerify/spawnCrawlerWave/quarterPair/drawCloseFace removed (no media files deleted); panorama+stationary mountains baked once and copied to second pano (identical pixels, half bake), ridge phases precomputed. Level order and v271 mountain loading times unchanged; videos/animations/backgrounds/gun untouched.
 // v271 longer loading mountain levels: worlds with stationary mountains (all but space/station) hold the level load screen longer (min ~2.6s, max 8s) and wait for the rock-mountain skin too, so the panorama/mountain bake finishes behind the screen; space/station keep min ~1.1s/max 5s. Videos/animations/backgrounds/gun untouched.
 // v270 loading levels back: visible level load screen restored exactly as v266 (paints first, next level spawns/bakes behind it, min ~1.1s, max 5s, level saves on this phone no sign-up); v268 flat blue sky-wash removal and v269 contrast kept. Videos/animations/backgrounds/gun untouched.
 // v269 everything contrast + less grain + high res: background/spires/mountains/bloom/monster-grade contrast up (baked or precomputed LUT, same per-frame cost, video playback/animations/gun untouched), bodycam grain overlay halved, render pixel tiers raised (top tier full 1.0 DPR, high-quality smoothing) with adaptive scaler still dropping tiers if frame time rises so it cannot freeze the phone.
@@ -711,7 +705,6 @@ function vid210Fallback(objW,objH,alpha){ctx.save();ctx.globalAlpha=Math.min(1,a
  ctx.fillStyle='#ff2a1a';ctx.beginPath();
  ctx.arc(-objW*.14,-objH*.72,Math.max(3,objW*.045),0,7);
  ctx.arc(objW*.14,-objH*.72,Math.max(3,objW*.045),0,7);ctx.fill();ctx.restore()}
-function drawCloseFace(t){} // v209 video attack is the close-up, face sheets deleted
 const CRAWLER_VAR={};const GIANT_RUN={},GIANT_CAST={};
 for(const sp of['giant','alien','robot','infected','trooper']){GIANT_RUN[sp]=ANIM200['giant-'+sp];GIANT_CAST[sp]=ANIM200['giant-'+sp]}
 for(const _g of[[GUN_STRAIGHT,'gun-straight-v4'],[GUN_STRAIGHT2,'gun-straight2-v1'],
@@ -859,92 +852,6 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha,flat){ // 5x5 sheet, densest
   let fr=Math.max(0,Math.min(1,frameFloat-f0));fr=smooth01(Math.max(0,Math.min(1,(fr-.34)/.32)));
   if(fr>.01&&f1!==f0){cell(img,f1,1);cell(img,f0,1-fr)}else cell(img,f0,1)}
  ctx.restore();return true}
-// v150 PRECOMPUTE phase (Jawanza: even longer loading so the game runs
-// way faster and cleaner): every one-time cost moves into the loading
-// screen -- ALL mask variants for current+next species sheets, scenery
-// atlas cells, every fx cell, terrain/scenery cells for a wide radius
-// around spawn + next world, ground patterns, sky strip, and a JIT
-// warmup of the hot math paths. Nothing recomputes mid-fight.
-function startPrep(){if(_prepStarted)return;_prepStarted=true;
- const lv=window.__level||1;
- const sp=giantSpeciesFor(lv);
- const nsp=giantSpeciesFor(Math.max(1,lv)+1);
- const sheet360={giant:GIANT360,alien:ALIEN360,infected:INFECTED360,robot:ROBOT360,trooper:TROOPER360};
- const sheets=[sheet360[sp],sheet360[nsp]].filter(i=>i&&imgReady(i));
- const jobs=[];
- // 1. all lit/form/detail masks, every cell, current+next species
- for(const img of sheets){const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
-  for(let k=0;k<64;k++)jobs.push(()=>{const sx=(k%8)*cw,sy=Math.floor(k/8)*ch;
-   litMask(img,sx,sy,cw,ch);formMask(img,sx,sy,cw,ch);detailMask(img,sx,sy,cw,ch)})}
- // tint masks for hit/type colours on current species 360
- if(imgReady(sheet360[sp])){const img=sheet360[sp],cw=img.naturalWidth/8,ch=img.naturalHeight/8;
-  for(const col of['#ff3b30','#ffffff'])for(let k=0;k<64;k++)
-   jobs.push(()=>tintMask(img,(k%8)*cw,Math.floor(k/8)*ch,cw,ch,col))}
- // 3. every fx cell: fxwrap 16, fx360 grid, laser/laser2 rows x cols
- const fxSheets=[[FXWRAP,4,4],[FX360,5,5],[LASER_USER,5,5],[LASER_ENEMY,5,5],
-  [LASER2_USER,5,5],[LASER2_ENEMY,5,5]];
- for(const[img,cols,rows]of fxSheets){if(!imgReady(img))continue;
-  const cw=img.naturalWidth/cols,ch=img.naturalHeight/rows;
-  for(let k=0;k<cols*rows;k++)jobs.push(()=>{_og.clearRect(0,0,192,192);
-   _og.drawImage(img,(k%cols)*cw,Math.floor(k/cols)*ch,cw,ch,0,0,192,192)})}
- // v182 crawler + droid base sheets: EVERY cell lit/form/detail mask
- // pre-rendered in loading (was: masks computed mid-fight + 320 cap thrash
- // across 640 fighter cells). Giant crawler/droid boss forms reuse these.
- for(const img of[...Object.values(CRAWLER_IMG),...Object.values(DROID_IMG)]){
-  if(!imgReady(img))continue;const cw=img.naturalWidth/8,ch=img.naturalHeight/8;
-  for(let k=0;k<64;k++)jobs.push(()=>{const sx=(k%8)*cw,sy=Math.floor(k/8)*ch;
-   litMask(img,sx,sy,cw,ch);formMask(img,sx,sy,cw,ch);detailMask(img,sx,sy,cw,ch);
-   tintMask(img,sx,sy,cw,ch,'rgb(255,64,40)')})}
- // gun/user sheets: sub-frame ladders resolved + cells warmed (flat draw)
- for(const img of[GUN_STRAIGHT,GUN_RUNNING,GUN_RELOAD,GUN_FIRE,GUN_SLIDE,GUN_STRAFE])
-  if(imgReady(img))jobs.push(()=>{subSeq(img);
-   _og.clearRect(0,0,192,192);_og.drawImage(img,0,0,192,192)});
- // 4. terrain/scenery cells: wide radius around spawn, current + next world
- for(const kind of[bgOf(lv).kind,bgOf(lv+1).kind])
-  for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++) // v182 5x5 terrain
-   jobs.push(()=>{const px=P.x,py=P.y;P.x=dx*72;P.y=-9.5+dy*72;
-    try{worldBoxes(kind)}catch(e){}P.x=px;P.y=py});
- jobs.push(()=>{try{buildSkyStrip()}catch(e){}});
- jobs.push(()=>{try{const _sv=window.__level;window.__level=lv+1;buildSkyStrip();window.__level=_sv;skyKey='';buildSkyStrip()}catch(e){}}); // v182 next-world panorama bake warmed (decode/GPU), current strip restored resident
- jobs.push(()=>{try{groundPatterns();groundPatterns('station');groundPatterns('ice')}catch(e){}}); // v182 all ground/deck/ice patterns created in loading, none mid-game
- for(const _f of['contrast(1.16) saturate(1.14) brightness(1.05)','hue-rotate(40deg) saturate(1.12)','blur(6px) contrast(1.4)','none'])
-  jobs.push(()=>{try{_og.save();_og.filter=_f;_og.drawImage(_oc,0,0);_og.restore()}catch(e){}}); // v182 filter shader warmup (fighter clarity/hue/bloom blur compile in loading, not first frame)
- for(const _op of['overlay','screen','soft-light','multiply','source-over'])
-  jobs.push(()=>{try{_og.save();_og.globalCompositeOperation=_op;_og.globalAlpha=.5;_og.fillStyle='#88aaff';_og.fillRect(0,0,192,192);_og.restore()}catch(e){}}); // v182 composite-op warmup
- jobs.push(()=>{try{const bw=Math.max(2,(window.innerWidth||1280)>>2),bh=Math.max(2,(window.innerHeight||720)>>2);
-  if(!window.__bloomCv)window.__bloomCv=document.createElement('canvas');
-  window.__bloomCv.width=bw;window.__bloomCv.height=bh;
-  const _bg2=window.__bloomCv.getContext('2d');_bg2.filter='blur(6px) contrast(1.4)';_bg2.fillRect(0,0,bw,bh)}catch(e){}}); // v182 bloom canvas allocated+warmed at size
- for(const img of LOADQ)if(img._want&&imgReady(img))jobs.push(()=>{try{subSeq(img)}catch(e){}}); // v182 every resident sheet sub-frame ladder resolved
- jobs.push(()=>{try{for(const img of[...Object.values(CRAWLER_TWEEN),...Object.values(DROID_TWEEN)])ensureVariant(img)}catch(e){}}); // v182 fighter tween ladders pre-decoded from cache (cap 6 resident)
- jobs.push(()=>{try{if(imgReady(TEX_DETAIL_GROUND)&&!_detailPat)
-  _detailPat=ctx.createPattern(TEX_DETAIL_GROUND,'repeat')}catch(e){}});
- // 5. JIT warmup: hot math paths (project/hash/damp/subSeq/AIAnim blend)
- for(let r=0;r<18;r++)jobs.push(()=>{let acc=0; // v182 deeper JIT warmup
-  for(let i=0;i<8000;i++){const q=project(i%97-48,(i%89)-20,(i%13)*.4);
-   acc+=q?q.x+q.y:0;acc+=hash(i,i*1.7);acc+=damp(acc%10,5,8,.016)}
-  return acc});
- _prepTotal=jobs.length;_prepDone=0;window.__prepJobs=_prepTotal;
- const step=()=>{const t0=performance.now();
-  while(_prepDone<jobs.length&&performance.now()-t0<40){try{ // v182 40ms budget
-jobs[_prepDone]()}catch(e){}_prepDone++}
-  updLoad();if(_prepDone<jobs.length)setTimeout(step,0)};
- step()}
-// v149 VERIFY phase (Jawanza: load screen could still be a lot longer):
-// draw every resident texture once offscreen + read a pixel, proving the
-// bitmap is truly resident before Play. No evicted/black first frames.
-function startVerify(){if(_verifyStarted)return;_verifyStarted=true;
- const want=LOADQ.filter(i=>i._want&&i._ready);
- _verifyTotal=want.length;_verifyDone=0;
- const c=document.createElement('canvas');c.width=64;c.height=64;
- const g=c.getContext('2d');
- const step=()=>{const t0=performance.now();
-  while(_verifyDone<want.length&&performance.now()-t0<20){
-   const i=want[_verifyDone];
-   try{g.clearRect(0,0,64,64);g.drawImage(i,0,0,64,64);g.drawImage(i,0,0,32,32);g.getImageData(32,32,1,1)}catch(e){} // v182 two-scale resident verify
-   _verifyDone++}
-  updLoad();if(_verifyDone<want.length)setTimeout(step,0)};
- step()}
 const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 const P={x:0,y:-9.5,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
@@ -1020,16 +927,17 @@ const PANO_W=3200,PANO_H=900,panoTrack=document.getElementById('panoTrack');
 function bakeStationaryMountains(c,bw,hz){
  if(bw.kind==='space'||bw.kind==='station')return; // v156/v157 station/space: no mountains, as before
  const baseY=bw.kind==='ice'?PANO_H*.55:hz; // ice anchor: horizon sits at .55 of strip (see drawSky)
- const ridgeY=(u,seed,amp)=>{
-  const h=.50+.30*Math.abs(Math.sin(Math.PI*3*u+hash(seed,1)*6.283))
-   +.22*Math.abs(Math.sin(Math.PI*7*u+hash(seed,2)*6.283))
-   +.14*Math.abs(Math.sin(Math.PI*13*u+hash(seed,3)*6.283))
-   +.07*Math.abs(Math.sin(Math.PI*29*u+hash(seed,4)*6.283));
+ const ridgeY=(u,ph,amp)=>{ // v272 phases precomputed once per layer, same ridge values, faster bake
+  const h=.50+.30*Math.abs(Math.sin(Math.PI*3*u+ph[0]))
+   +.22*Math.abs(Math.sin(Math.PI*7*u+ph[1]))
+   +.14*Math.abs(Math.sin(Math.PI*13*u+ph[2]))
+   +.07*Math.abs(Math.sin(Math.PI*29*u+ph[3]));
   return baseY-amp*Math.max(0,Math.min(1,(h-.45)/.80))};
  const layers=[{amp:PANO_H*.30,seed:bw.seed+11,alpha:.80,pal:bw.pal[1],snow:.50,lw:3},
                {amp:PANO_H*.20,seed:bw.seed+47,alpha:.96,pal:bw.pal[0],snow:.28,lw:2}];
  for(const L of layers){
-  const pts=[];for(let x=0;x<=PANO_W;x+=16)pts.push([x,ridgeY(x/PANO_W,L.seed,L.amp)]);
+  const _ph=[hash(L.seed,1)*6.283,hash(L.seed,2)*6.283,hash(L.seed,3)*6.283,hash(L.seed,4)*6.283]; // v272
+  const pts=[];for(let x=0;x<=PANO_W;x+=16)pts.push([x,ridgeY(x/PANO_W,_ph,L.amp)]);
   c.save();c.beginPath();c.moveTo(0,baseY+6);
   for(const q of pts)c.lineTo(q[0],q[1]);
   c.lineTo(PANO_W,baseY+6);c.closePath();c.clip();
@@ -1052,8 +960,8 @@ function buildSkyStrip(){
  // panorama photo + haze + spires into two identical side-by-side copies so
  // the wrap seam is covered by the second copy. After this, turning only
  // translates the layer (GPU compositing) — zero canvas redraw per frame.
- for(const id of['panoA','panoB']){
-  const c=document.getElementById(id).getContext('2d'),hz=PANO_H*.88;
+ { // v272 bake once into panoA (mountains/background identical), copy to panoB below: half the bake, no lose
+  const c=document.getElementById('panoA').getContext('2d'),hz=PANO_H*.88;
   const _bw=bgOf(window.__level||1),bg=_bw.img; // current infinite-level world
   const sky=c.createLinearGradient(0,0,0,PANO_H); // v163 fallback = world palette, NEVER flat grey
   sky.addColorStop(0,_bw.pal[1]);sky.addColorStop(.55,_bw.pal[2]);sky.addColorStop(1,_bw.pal[0]);
@@ -1116,7 +1024,10 @@ function buildSkyStrip(){
   if(bgOf(window.__level||1).spires&&SPIRES.complete&&SPIRES.naturalWidth){const spH=PANO_H*(SPIRES.naturalHeight/720)*.62;
    c.globalAlpha=.92;c.filter='saturate(2.00) contrast(1.50) brightness(0.82)';c.drawImage(SPIRES,0,hz-spH*.92,PANO_W,spH);c.filter='none';c.globalAlpha=1; // v263 spires match even-more-saturated background grade
    // v111 NO FOG: no haze wash over the spires
-  }}}
+  }
+  const _pb=document.getElementById('panoB').getContext('2d'); // v272 identical copy, no second mountain/background bake
+  _pb.globalAlpha=1;_pb.globalCompositeOperation='source-over';_pb.filter='none';
+  _pb.drawImage(document.getElementById('panoA'),0,0)}}
 function drawSky(fov,horizonY){
  // Rebuild only when a source photo arrives — never for yaw/pitch/resize.
  const _bg=bgOf(window.__level||1),key=_bg.name+'|'+_bg.seed+'|'+(imgReady(_bg.img)?1:0)+'|'+(imgReady(PANO)?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0)+'|'+(imgReady(ROCK_MTN)?1:0); // v267 rebake once rock skin arrives for stationary mountains
@@ -1457,11 +1368,6 @@ function makeCrawler(i,lv,t,kind){
   laserFxT:0,laserHitT:0,curSpeed:0,spd:0,svx:null,svy:null,turnVel:0,strafeAmt:0,
   enraged:false,dashing:false,nextTaunt:1e9,nextDodge:0,lastStagger:-9,
   lungeT:-9,lungeHit:false,flinchT:-9,anim:'crawl',headYaw:0}}
-function spawnCrawlerWave(lv,t){
- PHASE='crawlers';CRAWL_TOTAL=crawlerCount(lv);CRAWL_SEQ=0;
- const concurrent=Math.min(10,CRAWL_TOTAL);CRAWL_QUEUE=CRAWL_TOTAL-concurrent;
- MONS=[];for(let i=0;i<concurrent;i++)MONS.push(makeCrawler(CRAWL_SEQ++,lv,t));
- window.__phase=PHASE;window.__crawlersLeft=CRAWL_TOTAL;window.__crawlerTotal=CRAWL_TOTAL}
 function spawnBoss(lv,t){
  PHASE='boss';bossIntroT=t;
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];
@@ -2670,7 +2576,6 @@ function drawYard(t){
  if(hurtA>0){const _hg2=ctx.createRadialGradient(W/2,H/2,H*.18,W/2,H/2,H*.95);_hg2.addColorStop(0,'rgba(200,20,10,0)');_hg2.addColorStop(1,'rgba(200,20,10,'+(hurtA*.38)+')');ctx.fillStyle=_hg2;ctx.fillRect(0,0,W,H); // v166 soft radial hurt, no flat rectangle
   fxWrap(12,W/2,H/2,W*.9,H*.9,hurtA*.35,0,'screen')} // v142 photo slash texture in hurt flash
  const _mons=MONS.slice();for(const m of _mons){const _dx=m.x-P.x,_dy=m.y-P.y;m._d2=_dx*_dx+_dy*_dy}_mons.sort((a,c)=>c._d2-a._d2);for(const m of _mons)drawMonster(t,m); // crawlers + boss, far to near
- drawCloseFace(t); // v164 close-up enemy face
  drawPhaseBar(t); // v155 crawler count bar
  drawGiantTracers(t);drawProjectiles(t);drawLaserFx(t); // v123 photo laser impacts in the 3D world
  const slashA=Math.max(0,1-(t-HIT_FX.t)/.30); // claw marks across the bodycam at impact
