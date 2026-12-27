@@ -618,6 +618,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v264 speed processing again, no lose needed: frame-time/bob cached in project(), ground-slab cell hashes cached + behind-camera slabs culled before projection, ring-rail trig precomputed + lazy top/low projection, rain alpha styles precomputed, grass/ash/grain hashes cached, cloud/sheen hashes + sheen gradient cached, grade strings + HUD DOM cached, monster/target/tracer scans allocation-free. Backgrounds/videos/animations/gun untouched, same pixels/gameplay.
 // v263 backgrounds even more saturated: base/spires saturate 1.70->2.00, clarity overlay saturate 1.45->1.75; baked once per world, zero per-frame cost, videos/animations/gun untouched.
 // v262 speed processing only, no lose backgrounds/videos/animations: cached projection trig/focal, viewFx, rain hashes, canvas contexts and grade gradients; monster pixel loop row-wise with alpha LUT, same pixels/playback; sort distances squared, fewer allocations.
 // v261 sky not dull: stronger super-blue + brighter reflective sheen, night stays black, baked once, zero per-frame cost.
@@ -946,26 +947,30 @@ function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/3.3)):
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
 const CELL=28,items=new Map();
 let curFov=142;function fovNow(){return curFov*fovScale} // smoothed dynamic FOV, aspect-scaled for portrait
-let _projYaw=NaN,_projFov=NaN,_projW=0,_projS=0,_projC=1,_projF=1;
+let _projYaw=NaN,_projFov=NaN,_projW=0,_projH=0,_projS=0,_projC=1,_projF=1,_projHW=0,_projHH=0;
+let _frameT=0,_bobFrame=-1,_bobLand=NaN,_bobSlide=NaN,_bobStance=-1,_bobKneeT=NaN,_bobKneeAmt=NaN,_bobY=0;
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,fov=fovNow();
- if(P.yaw!==_projYaw||fov!==_projFov||W!==_projW){_projYaw=P.yaw;_projFov=fov;_projW=W;_projS=Math.sin(-P.yaw);_projC=Math.cos(-P.yaw);_projF=(W/2)/Math.tan(fov*Math.PI/360)}
+ if(P.yaw!==_projYaw||fov!==_projFov||W!==_projW||H!==_projH){_projYaw=P.yaw;_projFov=fov;_projW=W;_projH=H;_projS=Math.sin(-P.yaw);_projC=Math.cos(-P.yaw);_projF=(W/2)/Math.tan(fov*Math.PI/360);_projHW=W/2;_projHH=H/2}
  const s=_projS,c=_projC,f=_projF,rx=dx*c-dy*s,ry=dx*s+dy*c;if(ry<.5)return null;
- const _kneeAge=performance.now()/1000-KNEE.t,_knee=_kneeAge<.85?Math.sin(Math.min(1,_kneeAge/.85)*Math.PI)*.34*KNEE.amt:0;
- const bobY=-P.land-_knee-(stance===1?.45:stance===2?.85:0)-SLIDE.amt*.62; // knee dip + crouch/prone eye height + v131 slide drop
- let sx=W/2+rx/ry*f,sy=H/2-(z-1.28-P.z+bobY)/ry*f+P.pitch*f; // chest-mounted camera
- const nx=(sx-W/2)/(W/2),ny=(sy-H/2)/(H/2),r2=nx*nx+ny*ny;
+ if(frameCount!==_bobFrame||P.land!==_bobLand||SLIDE.amt!==_bobSlide||stance!==_bobStance||KNEE.t!==_bobKneeT||KNEE.amt!==_bobKneeAmt){
+  _bobFrame=frameCount;_bobLand=P.land;_bobSlide=SLIDE.amt;_bobStance=stance;_bobKneeT=KNEE.t;_bobKneeAmt=KNEE.amt;
+  const _kneeAge=(_frameT||performance.now()/1000)-KNEE.t,_knee=_kneeAge<.85?Math.sin(Math.min(1,_kneeAge/.85)*Math.PI)*.34*KNEE.amt:0;
+  _bobY=-P.land-_knee-(stance===1?.45:stance===2?.85:0)-SLIDE.amt*.62} // knee dip + crouch/prone eye height + v131 slide drop, cached per frame
+ const _inv=f/ry;
+ let sx=_projHW+rx*_inv,sy=_projHH-(z-1.28-P.z+_bobY)*_inv+P.pitch*f; // chest-mounted camera
+ const nx=(sx-_projHW)/_projHW,ny=(sy-_projHH)/_projHH,r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.88); // fisheye, less edge blur // fisheye edge stretch, eases off in ADS/scope
- sx=W/2+(sx-W/2)*fish;sy=H/2+(sy-H/2)*fish;
+ sx=_projHW+(sx-_projHW)*fish;sy=_projHH+(sy-_projHH)*fish;
  return{x:sx,y:sy,ry,f}}
-function quad(pts,fill,alpha){if(!pts.every(Boolean))return;ctx.beginPath();
- pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+function quad(pts,fill,alpha){for(let i=0;i<pts.length;i++)if(!pts[i])return;ctx.beginPath();
+ ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();
  ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=fill;ctx.fill();ctx.globalAlpha=1}
 // draw image texture mapped onto a 3D quad (affine approx)
-function texQuad(img,pts,sx,sy,sw,sh,alpha,noFill){if(!img.complete||!img.naturalWidth||!pts.every(Boolean))return false;
+function texQuad(img,pts,sx,sy,sw,sh,alpha,noFill){if(!img.complete||!img.naturalWidth||!pts[0]||!pts[1]||!pts[2]||!pts[3])return false;
  sx=((sx%img.naturalWidth)+img.naturalWidth)%img.naturalWidth;sy=((sy%img.naturalHeight)+img.naturalHeight)%img.naturalHeight;sw=Math.min(sw,img.naturalWidth-sx);sh=Math.min(sh,img.naturalHeight-sy);if(sw<4||sh<4)return false; // v148 source rect always inside sheet: no out-of-bounds tan fill
  const[p0,p1,,p3]=pts;if(!noFill)quad(pts,'#4c463c',alpha==null?1:alpha); // colour fill under photo: no missing-colour gaps
  ctx.save();ctx.beginPath();
- pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();
+ ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.clip();
  ctx.globalAlpha=alpha==null?1:alpha;
  ctx.transform((p1.x-p0.x)/sw,(p1.y-p0.y)/sw,(p3.x-p0.x)/sh,(p3.y-p0.y)/sh,p0.x,p0.y);
  ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);ctx.restore();return true}
@@ -1563,15 +1568,16 @@ let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over th
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
 function aliveMonsters(){return MONS.filter(m=>m.state==='alive')}
 function nearestMonster(){let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;
-  const d=Math.hypot(m.x-P.x,m.y-P.y);m.dist=d;if(d<bd){bd=d;best=m}}
+  const _dx=m.x-P.x,_dy=m.y-P.y,d=Math.sqrt(_dx*_dx+_dy*_dy);m.dist=d;if(d<bd){bd=d;best=m}}
  return best||giantMonster()||MONS[0]||null} // v155 nearest alive (crawler or boss)
 let TARGET_MON=null; // monster under the centre reticle (health bar + aim magnet follow THIS, not merely nearest)
-function targetMonster(){const hits=aliveMonsters().filter(m=>m.rect&&Math.abs(W/2-m.rect.x)<m.rect.w*.34&&H/2>m.rect.y+m.rect.h*.04&&H/2<m.rect.baseY-m.rect.h*.01)
-  .sort((a,b)=>a.dist-b.dist);
- if(hits.length)return hits[0];
+function targetMonster(){let hit=null,hd=1e9,on=null,od=1e9;
+ for(const m of MONS){if(m.state!=='alive'||!m.rect)continue;
+  if(m.dist<od){od=m.dist;on=m}
+  if(Math.abs(W/2-m.rect.x)<m.rect.w*.34&&H/2>m.rect.y+m.rect.h*.04&&H/2<m.rect.baseY-m.rect.h*.01&&m.dist<hd){hd=m.dist;hit=m}}
+ if(hit)return hit;
  const g=giantMonster();if(g&&g.state==='alive')return g; // default aim/boss target is the giant
- const on=aliveMonsters().filter(m=>m.rect).sort((a,b)=>a.dist-b.dist);
- return on[0]||nearestMonster()}
+ return on||nearestMonster()}
 
 // Generated 360 turntable draw: direction row crossfades as the creature
 // turns (front -> quarter -> side -> back-quarter -> back, mirrored for the
@@ -1995,23 +2001,22 @@ function keepEnemiesInFront(){
    const r=frontClampPoint(m.fx,m.fy,minD,(m.seed||0)+4);m.fx=r[0];m.fy=r[1]}
   m.dist=Math.hypot(m.x-P.x,m.y-P.y)}
  window.__frontOnly=true}
-function updateMonsters(t,dt){MONS=MONS.filter(m=>m.giant||m.state!=='dead'); // finished fighters leave the roster
+function updateMonsters(t,dt){let _mw=0;for(let i=0;i<MONS.length;i++){const m=MONS[i];if(m.giant||m.state!=='dead')MONS[_mw++]=m}MONS.length=_mw; // finished fighters leave the roster, in place
  if(!DEATH.active){ // refill concurrent cap, then boss intro
-  const aliveC=MONS.filter(m=>m.crawler&&m.state==='alive').length;
-  while(CRAWL_QUEUE>0&&aliveC+ (CRAWL_TOTAL-CRAWL_QUEUE-aliveC) < CRAWL_TOTAL && MONS.filter(m=>m.crawler&&m.state==='alive').length<10){
-   MONS.push(makeCrawler(CRAWL_SEQ++,LEVEL,t));CRAWL_QUEUE--}
-  const leftC=MONS.filter(m=>m.crawler&&m.state==='alive').length+CRAWL_QUEUE;
+  let aliveC=0,dyingC=false;for(const m of MONS)if(m.crawler){if(m.state==='alive')aliveC++;else if(m.state==='dying')dyingC=true}
+  while(CRAWL_QUEUE>0&&aliveC<10){MONS.push(makeCrawler(CRAWL_SEQ++,LEVEL,t));CRAWL_QUEUE--;aliveC++}
+  const leftC=aliveC+CRAWL_QUEUE;
   window.__crawlersLeft=leftC;window.__fighterBots=leftC;window.__otherBots=leftC;
-  if(leftC<=0&&!giantMonster()&&!MONS.some(m=>m.crawler&&m.state==='dying'))spawnBoss(LEVEL,t)}
+  if(leftC<=0&&!giantMonster()&&!dyingC)spawnBoss(LEVEL,t)}
  keepEnemiesInFront(); // v231 front arc before any enemy moves or attacks
  updateFighterSpawner(t);updateShockwaves(t);MON=nearestMonster();window.__monster=MON;window.__giantHP=MON?Math.ceil(MON.hp):0;window.__giantMaxHP=MON?MON.max:0;window.__giantSpeed=MON?Math.round((MON.curSpeed||0)*10)/10:0;
  for(const m of MONS){updateMonster(t,dt,m);keepEnemiesInFront()} // v231 re-clamp after each enemy move
- GIANT_TRACERS=GIANT_TRACERS.filter(tr=>t-tr.t<.22); // v123 enemy laser beams linger a touch longer
+ {let _tw=0;for(let i=0;i<GIANT_TRACERS.length;i++)if(t-GIANT_TRACERS[i].t<.22)GIANT_TRACERS[_tw++]=GIANT_TRACERS[i];GIANT_TRACERS.length=_tw} // v123 enemy laser beams linger a touch longer, in place
  updateProjectiles(t,dt);
  // HEALTH REGEN: stay alive and avoid damage for 3.5s, then health
  // steadily regenerates (faster the longer you survive; faster still
  // once the level is cleared). Any hit pauses it again.
- const sinceHurt=t-lastDamageT,_giant=giantMonster(),cleared=!!(_giant&&_giant.state!=='alive'&&!MONS.some(m=>m.crawler&&m.state==='alive')&&CRAWL_QUEUE<=0); // v155 boss defeated = cleared
+ const sinceHurt=t-lastDamageT,_giant=giantMonster();let _aliveC2=0;for(const m of MONS)if(m.crawler&&m.state==='alive')_aliveC2++;const cleared=!!(_giant&&_giant.state!=='alive'&&!_aliveC2&&CRAWL_QUEUE<=0); // v155 boss defeated = cleared
  const canRegen=!DEATH.active&&playerHP>0&&playerHP<PLAYER_MAX_HP&&(sinceHurt>3.5||cleared);
  if(canRegen){if(!regenOn){regenOn=true;msg('HEALTH REGENERATING — STAY ALIVE')}
   const rate=cleared?95:Math.min(68,38+Math.max(0,sinceHurt-3.5)*6); // scaled to 650 HP pool, regen starts after 3.5s safe
@@ -2416,37 +2421,46 @@ function groundStrip(x,y,w,d,col,alpha){ // flat projected ground quad, chunked 
  const pts=[project(x,y,.02),project(x+w,y,.02),project(x+w,y+d,.02),project(x,y+d,.02)];
  if(pts.every(Boolean))quad(pts,col,alpha)}
 
+const _slabCache=new Map(),_ringCos=new Float64Array(73),_ringSin=new Float64Array(73);
+for(let _ri=0;_ri<=72;_ri++){const _ra=_ri/72*Math.PI*2;_ringCos[_ri]=Math.cos(_ra);_ringSin[_ri]=Math.sin(_ra)}
 function drawWorld3D(t){
  const bg=bgOf(LEVEL),kind=bg.kind,pal=bg.pal; // v105 no buildings/structures
  // --- ground surface detail: streets / deck plates / perimeter glow ---
  if(kind!=='space'){ // scenery floor: rock slabs / scree, endless tiles around the player (space: none)
-  const scx=Math.floor(P.x/16),scy=Math.floor(P.y/16);
+  const scx=Math.floor(P.x/16),scy=Math.floor(P.y/16),_fx=-Math.sin(P.yaw),_fy=Math.cos(P.yaw);
   for(let cx=scx-4;cx<=scx+4;cx++)for(let cy=scy-4;cy<=scy+4;cy++){
-   const x=cx*16+hash(cx*3.1,cy*7.7)*11,y=cy*16+hash(cx*5.3,cy*2.9)*11;
+   const _sk=cx+':'+cy;let _sl=_slabCache.get(_sk);
+   if(!_sl){_sl={x:cx*16+hash(cx*3.1,cy*7.7)*11,y:cy*16+hash(cx*5.3,cy*2.9)*11,
+     pw:2.2+hash(cx,cy)*4.6,pd:1.7+hash(cy,cx)*3.4,hx:hash(cx*7,cy*3),hy:hash(cy*5,cx*11),pi:Math.abs(cx+cy)%2};
+    if(_slabCache.size>900)_slabCache.clear();_slabCache.set(_sk,_sl)} // cell hashes cached, same slabs
+   const x=_sl.x,y=_sl.y,pw=_sl.pw,pd=_sl.pd;
    if(Math.abs(x)<8&&Math.abs(y+9.5)<10)continue; // spawn pad clear
-   const pw=2.2+hash(cx,cy)*4.6,pd=1.7+hash(cy,cx)*3.4;
+   const _cdx=x+pw/2-P.x,_cdy=y+pd/2-P.y;
+   if(_cdx*_fx+_cdy*_fy+(Math.abs(_fx)*pw+Math.abs(_fy)*pd)/2<.5)continue; // every corner behind camera: project() would null all four
    const pts=[project(x,y,.025),project(x+pw,y,.025),project(x+pw,y+pd,.025),project(x,y+pd,.025)];
-   if(!pts.every(Boolean))continue;
-   const pd2=Math.hypot(x+pw/2-P.x,y+pd/2-P.y);
+   if(!pts[0]||!pts[1]||!pts[2]||!pts[3])continue;
+   const pd2=Math.sqrt(_cdx*_cdx+_cdy*_cdy);
    if((kind==='station'||kind==='ice')&&pd2<92){const _surf=kind==='ice'?ICE_IMG:DECK_IMG; // v156 deck / v157 ice-water slabs
-    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,hash(cx*7,cy*3)*700,hash(cy*5,cx*11)*700,300,300,.55); // v179 exact v160 slab sample/fill
-    quad(pts,pal[Math.abs(cx+cy)%2],.12)}
+    if(_surf.complete&&_surf.naturalWidth)texQuad(_surf,pts,_sl.hx*700,_sl.hy*700,300,300,.55); // v179 exact v160 slab sample/fill
+    quad(pts,pal[_sl.pi],.12)}
    else if(pd2<92&&((GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth)||(TEX_DETAIL_GROUND.complete&&TEX_DETAIL_GROUND.naturalWidth))){ // v148 land photo wrap at every perf tier
     // v117 same generated ground photo on the floor as on the scenery:
     // world-matched tile, world-locked by cell, palette-tinted, soft edge
     const _gt=groundPhotoTile(bg);
     if(GROUND_PHOTO.complete&&GROUND_PHOTO.naturalWidth)
-     texQuad(GROUND_PHOTO,pts,(_gt%2)*(GROUND_PHOTO.naturalWidth/2)+hash(cx*7,cy*3)*(GROUND_PHOTO.naturalWidth/2-180),Math.floor(_gt/2)*(GROUND_PHOTO.naturalHeight/2)+hash(cy*5,cx*11)*(GROUND_PHOTO.naturalHeight/2-180),170,170,.96);
-    else texQuad(TEX_DETAIL_GROUND,pts,hash(cx*7,cy*3)*180,hash(cy*5,cx*11)*180,150,150,.92);
-    quad(pts,pal[Math.abs(cx+cy)%2],.20);
+     texQuad(GROUND_PHOTO,pts,(_gt%2)*(GROUND_PHOTO.naturalWidth/2)+_sl.hx*(GROUND_PHOTO.naturalWidth/2-180),Math.floor(_gt/2)*(GROUND_PHOTO.naturalHeight/2)+_sl.hy*(GROUND_PHOTO.naturalHeight/2-180),170,170,.96);
+    else texQuad(TEX_DETAIL_GROUND,pts,_sl.hx*180,_sl.hy*180,150,150,.92);
+    quad(pts,pal[_sl.pi],.20);
     ctx.save();ctx.strokeStyle='rgba(0,0,0,.30)';ctx.lineWidth=Math.max(.7,30/Math.max(9,pd2)*DPR);
     ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.stroke();ctx.restore()}
-   else groundStrip(x,y,pw,pd,pal[Math.abs(cx+cy)%2],.58)} // v179 exact v160 far-slab fallback incl station/ice
+   else groundStrip(x,y,pw,pd,pal[_sl.pi],.58)} // v179 exact v160 far-slab fallback incl station/ice
  }
  if(kind==='station'||kind==='space'){ // v158/v160 actual RING landscape, all space levels: inner+outer edge rails/skirts, planet underneath beyond edges
-  for(const R of[34,62]){let prev=null,prevTop=null;
-   for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,x=Math.cos(a)*R,y=Math.sin(a)*R;
-    const base=project(x,y,0),top=project(x,y,1.1),low=project(x,y,-3.2);
+  for(const R of[34,62]){let prev=null,prevTop=null,prevLow=null;
+   for(let i=0;i<=72;i++){const x=_ringCos[i]*R,y=_ringSin[i]*R;
+    const base=project(x,y,0);
+    const top=(base&&(prev||i%3===0))?project(x,y,1.1):null; // lazy: behind-camera points never projected
+    const low=(base&&prev)?project(x,y,-3.2):null;
     if(base&&prev){ // deck edge skirt dropping toward planet
      if(low&&prevLow)quad([prev,base,low,prevLow],R<50?'rgba(20,50,80,1)':'rgba(16,42,70,1)',.42); // v168 skirt faint, planet beyond ring edge
      ctx.save();ctx.strokeStyle=R<50?'rgba(140,225,255,.95)':'rgba(255,190,110,.95)';
@@ -2456,7 +2470,7 @@ function drawWorld3D(t){
      ctx.restore()}
     if(i%3===0&&base&&top){ctx.save();ctx.strokeStyle='rgba(180,230,255,.75)';ctx.lineWidth=Math.max(1,14/Math.max(9,base.ry)*DPR);
      ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y);ctx.stroke();ctx.restore()}
-    prev=base;prevTop=top;var prevLow=low}}
+    prev=base;prevTop=top;prevLow=low}}
  }
  // --- mountains / hills / boulders, far to near (parallax) ---
  const boxes=worldBoxes(kind).slice();
@@ -2465,7 +2479,8 @@ function drawWorld3D(t){
  for(const b of boxes)drawBox3D(b,pal,t); // terrain only, no facade texture
  // v106 near boulders/spires come from the endless chunked terrain above
 }
-let _rainSeed=null,_rainHash=null;
+let _rainSeed=null,_rainHash=null;const _rainStyles=[],_splashStyles=[];
+for(let _ai=0;_ai<=64;_ai++){_rainStyles[_ai]='rgba(205,228,255,'+(_ai/64).toFixed(3)+')';_splashStyles[_ai]='rgba(215,238,255,'+(_ai/64).toFixed(3)+')'}
 function drawRain3D(t){
  const w=bgOf(LEVEL);if(!w.rain)return;
  const N=PERF.level===0?190:PERF.level===1?130:PERF.level===2?75:40; // rain never switches off, just fewer drops on slow frames
@@ -2482,26 +2497,27 @@ function drawRain3D(t){
   const a=project(x,y,z),b=project(x-windX*.045,y-windY*.045,z+len);
   if(!a||!b||a.ry>46)continue;
   const alpha=Math.max(.06,.62-a.ry*.013)*(z<1.2?z/1.2:1);
-  ctx.strokeStyle='rgba(205,228,255,'+alpha.toFixed(3)+')';
+  ctx.strokeStyle=_rainStyles[Math.max(0,Math.min(64,Math.round(alpha*64)))];
   ctx.lineWidth=Math.max(.7,(2.6-a.ry*.045))*DPR;
   ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(a.x,a.y);ctx.stroke();
   if(a.ry<30){const _rl=Math.hypot(a.x-b.x,a.y-b.y)*2.6; // v142 photo rain streak over line (near drops)
    fxWrap(10,(a.x+b.x)/2,(a.y+b.y)/2,Math.max(2,_rl*.16),_rl,alpha*.85,Math.atan2(a.y-b.y,a.x-b.x)+Math.PI/2,'screen')}
   if(i%9===0&&z<2.2){const g=project(x,y,.03); // splash ring where drops land
    if(g&&g.ry<34){const ph=(t*2.4+h1)%1,rr=(.14+ph*.5)*g.f/Math.max(4,g.ry);
-    ctx.strokeStyle='rgba(215,238,255,'+(.4*(1-ph)).toFixed(3)+')';
+    ctx.strokeStyle=_splashStyles[Math.max(0,Math.min(64,Math.round(.4*(1-ph)*64)))];
     ctx.lineWidth=Math.max(.7,DPR);
     ctx.beginPath();ctx.ellipse(g.x,g.y,rr,rr*.3,0,0,7);ctx.stroke();
     fxWrap(11,g.x,g.y,rr*2.5,rr*.78,.5*(1-ph),0,'screen')}}} // v142 photo splash ring
  ctx.restore()}
 
-let _gradeH=0,_hzGrad=null,_botGrad=null;
+let _gradeH=0,_hzGrad=null,_botGrad=null,_cloudSeed=null,_cloudHash=null;
 function drawRealismGrade(t){
  if(!TEST3D)return;const w=bgOf(LEVEL),vf=viewFx(w);
  // moving cloud shadows drifting over the ground
  const _ringW=w.kind==='station'||w.kind==='space'||w.kind==='ice'; // v179 ring=v160 cloud shadows
  if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=_ringW?.72+.38*(1-vf.face):.40+.22*(1-vf.face);
-  for(let i=0;i<3;i++){const cx=((hash(i,w.seed)*1.6+t*.008*(i+1))%1.6-.3)*W,cy=H*(.50+i*.16)+Math.sin(t*.11+i*2)*H*.02;
+  if(_cloudSeed!==w.seed){_cloudSeed=w.seed;_cloudHash=[hash(0,w.seed),hash(1,w.seed),hash(2,w.seed)]}
+  for(let i=0;i<3;i++){const cx=((_cloudHash[i]*1.6+t*.008*(i+1))%1.6-.3)*W,cy=H*(.50+i*.16)+Math.sin(t*.11+i*2)*H*.02;
    const g=ctx.createRadialGradient(cx,cy,10,cx,cy,W*(_ringW?.34:.30));
    if(_ringW){g.addColorStop(0,'rgba(105,114,132,.68)');g.addColorStop(1,'rgba(255,255,255,0)')}
    else{g.addColorStop(0,'rgba(120,128,145,.45)');g.addColorStop(.7,'rgba(160,166,180,.12)');g.addColorStop(1,'rgba(255,255,255,0)')}
@@ -2512,17 +2528,17 @@ function drawRealismGrade(t){
  if(!_ringW&&PERF.level<2){ctx.save();ctx.fillStyle=_hzGrad;ctx.fillRect(0,H*.34,W,H*.28);ctx.restore()}
  // v111 NO FOG: no horizon depth haze
  // per-map graphics grade (urban neutral / desert warm / neon cyan), original
- {const _mg=strikeMapOf(LEVEL).grade;ctx.save();ctx.globalCompositeOperation='overlay';
-  ctx.fillStyle='rgba('+_mg[0]+','+_mg[1]+','+_mg[2]+','+_mg[3]+')';ctx.fillRect(0,0,W,H);ctx.restore()}
+ {const _sm=strikeMapOf(LEVEL),_mg=_sm.grade;ctx.save();ctx.globalCompositeOperation='overlay';
+  ctx.fillStyle=_sm._gradeStr||(_sm._gradeStr='rgba('+_mg[0]+','+_mg[1]+','+_mg[2]+','+_mg[3]+')');ctx.fillRect(0,0,W,H);ctx.restore()}
  // epoch colour grade over the world
  ctx.save();ctx.globalCompositeOperation='overlay';
-  ctx.fillStyle='rgba('+w.grade[0]+','+w.grade[1]+','+w.grade[2]+','+(w.grade[3]*.8).toFixed(3)+')';
+  ctx.fillStyle=w._gradeStr||(w._gradeStr='rgba('+w.grade[0]+','+w.grade[1]+','+w.grade[2]+','+(w.grade[3]*.8).toFixed(3)+')');
   ctx.fillRect(0,0,W,H);ctx.restore();
   if(PERF.level<3){ctx.fillStyle=_botGrad;ctx.fillRect(0,H*.55,W,H*.45)}
   // v227 sun/moon removed, bloom only
-  bloomPass()} // world-only bloom (gun drawn after, untouched)
+  bloomPass(w)} // world-only bloom (gun drawn after, untouched)
 let _bloomCv=null,_bloomCtx=null;
-function bloomPass(){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one screen pass)
+function bloomPass(w){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one screen pass)
  if(!TEST3D||PERF.level>=3)return;
  const scale=PERF.level===0?.09:.07,bw=Math.max(64,Math.round(W*scale)),bh=Math.max(36,Math.round(H*scale));
  if(!_bloomCv)_bloomCv=document.createElement('canvas');
@@ -2531,7 +2547,7 @@ function bloomPass(){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one sc
  try{g.filter='brightness(1.22) contrast(1.85) saturate(1.65)'}catch(e){} // v227 no blur filter (slow on iPhone), tiny buffer blur is free
  g.drawImage(cv,0,0,bw,bh);try{g.filter='none'}catch(e){}
  ctx.save();ctx.globalCompositeOperation='screen';ctx.imageSmoothingEnabled=true;
- const _bf=.85+.65*viewFx(bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
+ const _bf=.85+.65*viewFx(w||bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
  ctx.globalAlpha=Math.min(.62,.52*_bf);ctx.drawImage(_bloomCv,-W*.012,-H*.012,W*1.024,H*1.024); // v227 one strong bloom pass
  ctx.restore()}
 function drawPlayerShadow(t){ // v249 user shadow too, cheap: sun-offset projected ellipse, 2 quads only
@@ -2638,7 +2654,8 @@ function updateAimAssist(dt){AIM.assist=0;
  const r=cand?cand.rect:null;
  AIM.inRange=!!cand&&cand.dist<=90;
  AIM.locked=!!r&&Math.abs(W/2-r.x)<r.w*.34&&H/2>r.y+r.h*.04&&H/2<r.baseY-r.h*.01}
-function draw(){const t=performance.now()/1000;
+let _grassCx=null,_grassCy=null,_grassOff=null,_ashHash=null,_grainSeed=null,_grainPos=null,_sheenHash=null,_sheenGrad=null,_sheenH=0,_hud=null,_hudLast={};
+function draw(){const t=performance.now()/1000;_frameT=t;
  drawYard(t); // open scenery: ground + sky, no house
  drawRealismGrade(t); // sun glare/cloud shadows/haze/grade over world only
  drawRain3D(t); // 3D rain, every level (always raining)
@@ -2678,14 +2695,16 @@ function draw(){const t=performance.now()/1000;
   ctx.restore()}
  // subtle 3D filler: grass blades + dust motes near camera, scaler-capped
  if(!inHouse()&&PERF.t.fx>0){ctx.lineCap='round';
-  const gn=Math.round(26*PERF.t.fx);
-  for(let i=0;i<gn;i++){const gx=P.x+((hash(i,Math.floor(P.x/3))-.5)*22),gy=P.y+((hash(i*3,Math.floor(P.y/3))-.5)*22);
-   const b=project(gx,gy,0),tp=project(gx+Math.sin(t*1.7+i)*.06,gy,.34+hash(i,9)*.3);
+  const gn=Math.round(26*PERF.t.fx),_gcx=Math.floor(P.x/3),_gcy=Math.floor(P.y/3);
+  if(_grassCx!==_gcx||_grassCy!==_gcy){_grassCx=_gcx;_grassCy=_gcy;_grassOff=new Float64Array(78);
+   for(let i=0;i<26;i++){_grassOff[i*3]=(hash(i,_gcx)-.5)*22;_grassOff[i*3+1]=(hash(i*3,_gcy)-.5)*22;_grassOff[i*3+2]=.34+hash(i,9)*.3}} // grass hashes cached per cell, same blades
+  for(let i=0;i<gn;i++){const gx=P.x+_grassOff[i*3],gy=P.y+_grassOff[i*3+1];
+   const b=project(gx,gy,0),tp=project(gx+Math.sin(t*1.7+i)*.06,gy,_grassOff[i*3+2]);
    if(b&&tp&&b.ry<26){ctx.strokeStyle='rgba(96,110,62,'+Math.max(.12,.55-b.ry/50)+')';
     ctx.lineWidth=Math.max(1,26/b.ry*DPR*.4);ctx.beginPath();ctx.moveTo(b.x,b.y);
     ctx.quadraticCurveTo(b.x+(tp.x-b.x)*.4,b.y+(tp.y-b.y)*.6,tp.x,tp.y);ctx.stroke()}}
   ctx.globalAlpha=1}
- {const _it=performance.now()/1000;if(_it<DODGE.iframeUntil){const _ia=Math.max(0,(DODGE.iframeUntil-_it)/.52);
+ {const _it=t;if(_it<DODGE.iframeUntil){const _ia=Math.max(0,(DODGE.iframeUntil-_it)/.52);
    ctx.save();ctx.globalCompositeOperation='screen';ctx.strokeStyle='rgba(80,230,255,'+(.55*_ia)+')';
    ctx.lineWidth=10*DPR;ctx.strokeRect(5*DPR,5*DPR,W-10*DPR,H-10*DPR);
    ctx.fillStyle='rgba(120,240,255,'+(.10*_ia)+')';ctx.fillRect(0,0,W,H);
@@ -2748,14 +2767,15 @@ function draw(){const t=performance.now()/1000;
  if(PERF.level<3&&playing&&bgOf(LEVEL).kind!=='station'&&bgOf(LEVEL).kind!=='space'&&bgOf(LEVEL).kind!=='ice'){const _wk=bgOf(LEVEL).kind; // v179 no v171 sheen/bloom on ring worlds (v160)
   const _sheen=(_wk==='station'||_wk==='space')?.08:_wk==='ice'?.07:.07; // deck/ice most reflective, rain-wet elsewhere
   ctx.save();ctx.globalCompositeOperation='screen';
-  const _rg=ctx.createLinearGradient(0,H*.52,0,H);
-  _rg.addColorStop(0,'rgba(150,200,255,0)');
-  _rg.addColorStop(.55,'rgba(150,200,255,'+(_sheen*.55)+')');
-  _rg.addColorStop(1,'rgba(190,225,255,'+_sheen+')');
-  ctx.fillStyle=_rg;ctx.fillRect(0,H*.52,W,H*.48);
+  if(_sheenH!==H){_sheenH=H;_sheenGrad=ctx.createLinearGradient(0,H*.52,0,H);
+   _sheenGrad.addColorStop(0,'rgba(150,200,255,0)');
+   _sheenGrad.addColorStop(.55,'rgba(150,200,255,'+(_sheen*.55)+')');
+   _sheenGrad.addColorStop(1,'rgba(190,225,255,'+_sheen+')')}
+  ctx.fillStyle=_sheenGrad;ctx.fillRect(0,H*.52,W,H*.48);
   // specular streaks shimmering on the wet surface (move with player)
   ctx.globalAlpha=.10+flash*.25;
-  for(let i=0;i<9;i++){const _sx2=((hash(i,31)*1.4-P.x*.012)%1.4)*W,_sy2=H*(.62+hash(i,37)*.34);
+  if(!_sheenHash){_sheenHash=new Float64Array(18);for(let i=0;i<9;i++){_sheenHash[i*2]=hash(i,31);_sheenHash[i*2+1]=hash(i,37)}}
+  for(let i=0;i<9;i++){const _sx2=((_sheenHash[i*2]*1.4-P.x*.012)%1.4)*W,_sy2=H*(.62+_sheenHash[i*2+1]*.34);
    const _sg2=ctx.createRadialGradient(_sx2,_sy2,1,_sx2,_sy2,W*.07);
    _sg2.addColorStop(0,'rgba(220,240,255,.8)');_sg2.addColorStop(1,'rgba(220,240,255,0)');
    ctx.fillStyle=_sg2;ctx.beginPath();ctx.ellipse(_sx2,_sy2,W*.07,H*.012,0,0,7);ctx.fill()}
@@ -2787,7 +2807,8 @@ function draw(){const t=performance.now()/1000;
  // grade: dim inside only (v111 NO FOG outside)
  if(inHouse()){ctx.fillStyle='rgba(18,16,12,.34)';ctx.fillRect(0,0,W,H)}
  else{ctx.fillStyle='rgba(225,224,216,.55)'; // ash motes only, no fog wash
-  for(let i=0;i<12;i++){const ax=(hash(i,7)*W+t*16*DPR)%W,ay=(hash(i,11)*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
+  if(!_ashHash){_ashHash=new Float64Array(24);for(let i=0;i<12;i++){_ashHash[i*2]=hash(i,7);_ashHash[i*2+1]=hash(i,11)}}
+  for(let i=0;i<12;i++){const ax=(_ashHash[i*2]*W+t*16*DPR)%W,ay=(_ashHash[i*2+1]*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  // muzzle light spills onto room/yard + fine bodycam grain (quality pass)
  if(flash>0){const mx=(scopeOn&&!weapon&&P.ads>.55)?W/2:W*.56,my=(scopeOn&&!weapon&&P.ads>.55)?H/2:H*.72;const mg=ctx.createRadialGradient(mx,my,10,mx,my,H*.75);
   mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
@@ -2795,8 +2816,11 @@ function draw(){const t=performance.now()/1000;
   fxWrap(15,mx,my,H*.95,H*.95,.5*flash,0,'screen')} // v142 photo light pool in muzzle spill
  const gseed=(frameCount/3)|0; // grain updates at 20Hz seeded, not random every frame (flicker)
  const _gr=bgOf(LEVEL).kind,_ringG=_gr==='station'||_gr==='space'||_gr==='ice'; // v179 ring grain exact v160
- ctx.fillStyle=_ringG?'rgba(255,255,255,.016)':'rgba(255,255,255,.008)';for(let i=0;i<(_ringG?14:7)*PERF.t.fx;i++)ctx.fillRect(hash(i,gseed)*W,hash(gseed,i+40)*H,1.2,1.2);
- ctx.fillStyle=_ringG?'rgba(0,0,0,.020)':'rgba(0,0,0,.010)';for(let i=0;i<(_ringG?10:5)*PERF.t.fx;i++)ctx.fillRect(hash(i+80,gseed)*W,hash(gseed+9,i)*H,1.2,1.2);
+ if(_grainSeed!==gseed){_grainSeed=gseed;_grainPos=new Float64Array(48);
+  for(let i=0;i<14;i++){_grainPos[i*2]=hash(i,gseed);_grainPos[i*2+1]=hash(gseed,i+40)}
+  for(let i=0;i<10;i++){_grainPos[28+i*2]=hash(i+80,gseed);_grainPos[29+i*2]=hash(gseed+9,i)}} // grain hashes cached per seed, same grain
+ ctx.fillStyle=_ringG?'rgba(255,255,255,.016)':'rgba(255,255,255,.008)';for(let i=0;i<(_ringG?14:7)*PERF.t.fx;i++)ctx.fillRect(_grainPos[i*2]*W,_grainPos[i*2+1]*H,1.2,1.2);
+ ctx.fillStyle=_ringG?'rgba(0,0,0,.020)':'rgba(0,0,0,.010)';for(let i=0;i<(_ringG?10:5)*PERF.t.fx;i++)ctx.fillRect(_grainPos[28+i*2]*W,_grainPos[29+i*2]*H,1.2,1.2);
  // chromatic aberration only, NO vignette/black circle: pre-rendered overlay (lag fix:
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  {const _rk2=bgOf(LEVEL).kind;if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H||_overlayRing!==(_rk2==='station'||_rk2==='space'||_rk2==='ice'))buildOverlay()}
@@ -2811,21 +2835,24 @@ function draw(){const t=performance.now()/1000;
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
  ctx.fillText('99 · 87 · 92',24*DPR,H-46*DPR);
  if(frameCount%12!==0)return; // lag fix: DOM HUD + minimap at ~5Hz, not every frame
+ if(!_hud)_hud={stamp:document.getElementById('stamp'),ammo:document.getElementById('ammo'),healthNum:document.getElementById('healthNum'),healthRegen:document.getElementById('healthRegen'),healthFill:document.getElementById('healthFill'),mapLabel:document.getElementById('mapLabel'),compass:document.getElementById('compass'),mm:document.getElementById('minimap').getContext('2d')};
  const now=new Date(),pad=n=>String(n).padStart(2,'0');
- const tz=-now.getTimezoneOffset(),tzs=(tz<0?'-':'+')+pad(Math.floor(Math.abs(tz)/60))+pad(Math.abs(tz)%60);
- document.getElementById('stamp').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
- document.getElementById('ammo').innerHTML=ammo+'<small>/ ∞</small>';
- const hFrac=Math.max(0,Math.min(1,playerHP/PLAYER_MAX_HP));
- document.getElementById('healthNum').textContent=Math.ceil(playerHP);
- document.getElementById('healthRegen').textContent=regenOn?'+':'';
- const hFill=document.getElementById('healthFill');hFill.style.width=(hFrac*100)+'%';
- hFill.style.background=regenOn?'linear-gradient(90deg,#7dff8a,#c9ffd2)':hFrac<=.3?'linear-gradient(90deg,#ff3b30,#ff7a5c)':'linear-gradient(90deg,#f5f7fa,#cfd8e2)';
- document.getElementById('mapLabel').textContent='∞ '+LEVEL;
- const dirs=['N','NE','E','SE','S','SW','W','NW'],deg=((-P.yaw*180/Math.PI)%360+360)%360; // yaw+ = view left, so heading is -yaw
- document.getElementById('compass').textContent='◄ '+Math.round(deg)+'° ►';
+ const _stamp=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+ if(_hudLast.stamp!==_stamp){_hudLast.stamp=_stamp;_hud.stamp.textContent=_stamp}
+ if(_hudLast.ammo!==ammo){_hudLast.ammo=ammo;_hud.ammo.innerHTML=ammo+'<small>/ ∞</small>'}
+ const hFrac=Math.max(0,Math.min(1,playerHP/PLAYER_MAX_HP)),_hpN=Math.ceil(playerHP);
+ if(_hudLast.hp!==_hpN){_hudLast.hp=_hpN;_hud.healthNum.textContent=_hpN}
+ const _regen=regenOn?'+':'';
+ if(_hudLast.regen!==_regen){_hudLast.regen=_regen;_hud.healthRegen.textContent=_regen}
+ const _hw=Math.round(hFrac*1000)/10,_hbg=regenOn?2:hFrac<=.3?1:0;
+ if(_hudLast.hw!==_hw){_hudLast.hw=_hw;_hud.healthFill.style.width=_hw+'%'}
+ if(_hudLast.hbg!==_hbg){_hudLast.hbg=_hbg;_hud.healthFill.style.background=_hbg===2?'linear-gradient(90deg,#7dff8a,#c9ffd2)':_hbg===1?'linear-gradient(90deg,#ff3b30,#ff7a5c)':'linear-gradient(90deg,#f5f7fa,#cfd8e2)'}
+ if(_hudLast.level!==LEVEL){_hudLast.level=LEVEL;_hud.mapLabel.textContent='∞ '+LEVEL}
+ const deg=((-P.yaw*180/Math.PI)%360+360)%360,_degR=Math.round(deg); // yaw+ = view left, so heading is -yaw
+ if(_hudLast.deg!==_degR){_hudLast.deg=_degR;_hud.compass.textContent='◄ '+_degR+'° ►'}
  // COD-CLEAN MAP: dark tactical square, grid, cover blocks, white player
  // arrow + view cone, ONE red diamond = giant bot trooper. No clutter.
- const mm=document.getElementById('minimap').getContext('2d');
+ const mm=_hud.mm;
  const mx=x=>66+(x-P.x)*.95,my=y=>66-(y-P.y)*.95; // v106 player-centred endless map (~±62m)
  mm.fillStyle='rgba(10,15,20,.92)';mm.fillRect(0,0,132,132);
  mm.strokeStyle='rgba(255,255,255,.10)';mm.lineWidth=1;
@@ -3036,7 +3063,7 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
    H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality=this.level===0?'medium':this.level===3?'low':'medium';overlayDirty=true}}};
 window.__perf=PERF;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;_frameT=now/1000;
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
  PERF.update(Math.min(50,dt*1000)); // adaptive scaler: DPR/detail/props/fx tiers
  curFov=damp(curFov,142+Math.min(20,speed()*2.4)*(1-P.ads)+SLIDE.amt*11*(1-P.ads)-((scopeOn&&!weapon)?P.ads*47.333:P.ads*46),5,dt); // v128 1.5x scope; v131 slide FOV kick
