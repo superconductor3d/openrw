@@ -634,7 +634,7 @@ function anim200Row(m,t){ // v205 100 scenes/monster: 10 angles x 10 timeline ph
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&!m.bossForm&&((m.giant&&['giant','robot','alien','infected','longarm','whitebeast'].includes(m.species))||(m.fighter&&['flyer','spider','crab','roller','blackspider'].includes(m.botKind))))} // v218 real videos only: 5 giants + 4 droids, no fake/other monster videos
 function vid209Key(m){return m.giant?'giant-'+(m.species||'giant'):'droid-'+m.botKind} // v218 species/droid video
-const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-giant-robot.mp4','giant-alien':'vid232-giant-alien.mp4','giant-infected':'vid224-giant-infected.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4'} // v235 liked robot remake replaces previous robot AND trooper slot (trooper giant removed, robot in both slots), full body, original sound; v234 alien legs angled to ground, all giants tracked on platform, way faster toward user, whole game faster; v233 giants stuck to ground all the way, no leap/air, run fast close not too close but closer (6.5m hold); v232 uploaded alien giant replaces alien, full body, original sound; v230 robot+alien Magic Hour remakes replace old, full body nothing cut, original sounds; trooper still only, video pending // v224 red+rock giant remakes replace old, full body nothing cut, original sounds; v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler6 blackspider crawler, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
+const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-giant-robot.mp4','giant-alien':'vid232-giant-alien.mp4','giant-infected':'vid224-giant-infected.mp4','droid-flyer':'vid218-droid-flyer.mp4','droid-spider':'vid218-droid-spider.mp4','droid-crab':'vid218-droid-crab.mp4','droid-roller':'vid218-droid-roller.mp4','giant-longarm':'vid223-giant-longarm.mp4','giant-whitebeast':'vid223-giant-whitebeast.mp4','droid-blackspider':'vid223-droid-blackspider.mp4'} // v236 frozen monster videos fixed, pause bug reverted, stall watchdog; v235 liked robot remake replaces previous robot AND trooper slot (trooper giant removed, robot in both slots), full body, original sound; v234 alien legs angled to ground, all giants tracked on platform, way faster toward user, whole game faster; v233 giants stuck to ground all the way, no leap/air, run fast close not too close but closer (6.5m hold); v232 uploaded alien giant replaces alien, full body, original sound; v230 robot+alien Magic Hour remakes replace old, full body nothing cut, original sounds; trooper still only, video pending // v224 red+rock giant remakes replace old, full body nothing cut, original sounds; v223 crawler1 longarm giant in rotation, crawler4 whitebeast giant ice/forest only, crawler6 blackspider crawler, original sounds; v217 all 5 full-formed normalized, feet pinned, ping-pong, background out, no vanish; v222 infected proportional waist/hips/legs tracked bodycam ground
 // v209 REAL VIDEOS: giant-giant = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -642,18 +642,16 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 const _vidTmp=document.createElement('canvas'),_vidPool={},_vidCache={};
 const _alphaLUT=new Uint8ClampedArray(256),_brightLUT=new Uint8ClampedArray(256),_brightLUT2=new Uint8ClampedArray(256);
 for(let i=0;i<256;i++){_alphaLUT[i]=Math.min(255,Math.max(0,(i-22)*2.3));let a=i*1.55+10;_brightLUT[i]=Math.max(0,Math.min(255,(a-128)*1.12+128));let b=i*1.12+4;_brightLUT2[i]=Math.max(0,Math.min(255,(b-128)*1.12+128))} // v234 LUT pixel pass, no per-pixel math
-let _vidSyncT=-9;
-function vid234SyncActive(t){if(t-_vidSyncT<.5)return;_vidSyncT=t;const act=new Set();
- for(const m of MONS)if((m.state==='alive'||m.state==='dying')&&vid211Real(m))act.add(vid209Key(m)+'\x230');
- for(const id in _vidPool){const v=_vidPool[id];if(act.has(id)){if(v.paused)vid210Play(v)}else if(!v.paused)v.pause()}} // v234 only active monster videos decode, rest paused
+// v236 FROZEN FIX: v234 pausing inactive videos + autoplay off froze monsters on iPhone (paused videos would not restart). All monster videos play continuously again, never paused.
 function vid209El(key,slot){const id=key+'#'+slot;let v=_vidPool[id];
- if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=false; // v234 inactive videos do not decode
+ if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true; // v236 autoplay restored, never pause monster videos
   v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
   v.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0';
   v.src='assets/'+VID_FILE[key];document.body.appendChild(v);
-  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=(slot*.37+.13)*(v.duration||3)}catch(e){}});
-    v.addEventListener('error',()=>setTimeout(()=>{try{v.load()}catch(e){}},1200));
-  _vidPool[id]=v}return v} // v234 play only when active
+  v.addEventListener('loadedmetadata',()=>{try{v.currentTime=(slot*.37+.13)*(v.duration||3)}catch(e){}vid210Play(v)});
+  v.addEventListener('canplay',()=>vid210Play(v));
+  v.addEventListener('error',()=>setTimeout(()=>{try{v.load()}catch(e){}},1200));
+  _vidPool[id]=v;vid210Play(v)}return v} // v236 play immediately and keep playing, no pause
 function vid210Play(v){try{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}
 function vid210PlayAll(){for(const k in _vidPool)vid210Play(_vidPool[k])}
 function vid209For(m){return vid209El(vid209Key(m),0)}
@@ -667,6 +665,7 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(!(v.readyState>=2&&v.videoWidth>=480))return false;
  const rate=m.state==='dying'?.3:m.leap==='air'?1.45:m.moving?(m.giant?1.65:1.35):.7; // v218 super-fast chase legs, full-formed video
  if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate; // bot code controls the video
+ if(v._lastCT===v.currentTime){if(!v._stallT||v._stallT>t)v._stallT=t;else if(t-v._stallT>.6){v._stallT=t;try{v.currentTime=((v.currentTime+.05)%(v.duration||3))}catch(e){}vid210Play(v)}}else{v._lastCT=v.currentTime;v._stallT=0} // v236 stall watchdog: frozen frame gets seek+play kick, monsters never stay frozen
  if(v.paused&&m.state!=='dead'){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}
  const dur=v.duration||3,ph=((v.currentTime%dur)+dur)%dur/dur;
  const D=objH; // v218 close-face by real ground position, no baked blow-up, body stays full-formed
@@ -2037,7 +2036,6 @@ function updateMonsters(t,dt){MONS=MONS.filter(m=>m.giant||m.state!=='dead'); //
   const leftC=MONS.filter(m=>m.crawler&&m.state==='alive').length+CRAWL_QUEUE;
   window.__crawlersLeft=leftC;window.__fighterBots=leftC;window.__otherBots=leftC;
   if(leftC<=0&&!giantMonster()&&!MONS.some(m=>m.crawler&&m.state==='dying'))spawnBoss(LEVEL,t)}
- vid234SyncActive(t); // v234 pause inactive monster videos
  keepEnemiesInFront(); // v231 front arc before any enemy moves or attacks
  updateFighterSpawner(t);updateShockwaves(t);MON=nearestMonster();window.__monster=MON;window.__giantHP=MON?Math.ceil(MON.hp):0;window.__giantMaxHP=MON?MON.max:0;window.__giantSpeed=MON?Math.round((MON.curSpeed||0)*10)/10:0;
  for(const m of MONS){updateMonster(t,dt,m);keepEnemiesInFront()} // v231 re-clamp after each enemy move
