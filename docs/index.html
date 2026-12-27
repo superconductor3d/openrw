@@ -674,11 +674,12 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,960,0,0,ts,ts*2);
  const _id=tc.getImageData(0,0,ts,ts),_px=_id.data;
  const _al=tc.getImageData(0,ts,ts,ts).data;
- const _fly=m.botKind==='flyer';
- for(let i=0;i<_px.length;i+=4){const a=_fly?Math.min(255,Math.max(0,(_al[i]-58)*3.1)):Math.min(255,Math.max(0,(_al[i]-22)*2.3));
+ const _droid=!m.giant; // v242 clean white outlines on ALL droids, not just flyers
+ for(let i=0;i<_px.length;i+=4){const a=_droid?Math.min(255,Math.max(0,(_al[i]-72)*3.6)):Math.min(255,Math.max(0,(_al[i]-22)*2.3));
   _px[i+3]=a;
-  if(a>8){const _br=m.species==='giant'?1.55:_fly?1.0:1.12,_bo=m.species==='giant'?10:_fly?0:4;
-   const _df=_fly&&a<255?.30+.70*(a/255):1;
+  if(a>8){const _br=m.species==='giant'?1.55:_droid?1.0:1.12,_bo=m.species==='giant'?10:0;
+   let _df=_droid&&a<255?.18+.82*(a/255):1; // v242 edge decontamination kills white fringe
+   if(_droid&&a<255&&_px[i]>175&&_px[i+1]>175&&_px[i+2]>175)_df*=.35; // v242 near-white edge pixels darkened to body tone
    for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br*_df+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}}
  tc.putImageData(_id,0,0);
  const dying=m.state==='dying'?Math.min(1,(t-m.deadT)/(m.giant?3.6:1.15)):0;
