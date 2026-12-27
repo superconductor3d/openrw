@@ -674,13 +674,18 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,960,0,0,ts,ts*2);
  const _id=tc.getImageData(0,0,ts,ts),_px=_id.data;
  const _al=tc.getImageData(0,ts,ts,ts).data;
- const _droid=!m.giant; // v242 clean white outlines on ALL droids, not just flyers
- for(let i=0;i<_px.length;i+=4){const a=_droid?Math.min(255,Math.max(0,(_al[i]-72)*3.6)):Math.min(255,Math.max(0,(_al[i]-22)*2.3));
+ const _droid=!m.giant,_row=ts*4; // v244 transparent outline on ALL droids, no white, no darkened fringe
+ for(let i=0;i<_px.length;i+=4){let a=0;
+  if(_droid){
+   if(_al[i]>143){const _p=i>>2,_x=_p%ts,_y=(_p/ts)|0;
+    if(_x>0&&_x<ts-1&&_y>0&&_y<ts-1&&_al[i-4]>143&&_al[i+4]>143&&_al[i-_row]>143&&_al[i+_row]>143){a=255;
+     const _mx=Math.max(_px[i],_px[i+1],_px[i+2]),_mn=Math.min(_px[i],_px[i+1],_px[i+2]);
+     if(_mx>165&&_mx-_mn<50&&!(_x>1&&_x<ts-2&&_y>1&&_y<ts-2&&_al[i-8]>143&&_al[i+8]>143&&_al[i-2*_row]>143&&_al[i+2*_row]>143&&_al[i-_row-4]>143&&_al[i-_row+4]>143&&_al[i+_row-4]>143&&_al[i+_row+4]>143))a=0}}
+  }else a=Math.min(255,Math.max(0,(_al[i]-22)*2.3));
   _px[i+3]=a;
   if(a>8){const _br=m.species==='giant'?1.55:_droid?1.0:1.12,_bo=m.species==='giant'?10:0;
-   let _df=_droid&&a<255?.18+.82*(a/255):1; // v242 edge decontamination kills white fringe
-   if(_droid&&a<255&&_px[i]>175&&_px[i+1]>175&&_px[i+2]>175)_df*=.35; // v242 near-white edge pixels darkened to body tone
-   for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br*_df+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}}
+   for(let _c=0;_c<3;_c++){let _v=_px[i+_c]*_br+_bo;_v=(_v-128)*1.12+128;_px[i+_c]=Math.max(0,Math.min(255,_v))}}
+  else if(_droid){_px[i]=0;_px[i+1]=0;_px[i+2]=0}}
  tc.putImageData(_id,0,0);
  const dying=m.state==='dying'?Math.min(1,(t-m.deadT)/(m.giant?3.6:1.15)):0;
  const lunge=m.anim==='lunge'?Math.sin(Math.min(1,(t-(m.lungeT||t))/.62)*Math.PI):0;
