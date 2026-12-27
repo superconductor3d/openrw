@@ -617,6 +617,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v255 darken backgrounds, rich saturation, less grain: background photo baked darker with high-quality smoothing; stationary daytime sun stays super bright; videos/animations untouched, zero per-frame cost.
 // v254 stationary sun super bright at rays/bloom background position, daytime backgrounds only, never night; baked into panorama, zero per-frame cost, videos/animations untouched.
 // v252 backgrounds higher res 3200x900 + saturation/contrast/less grain, baked once per world; no compromise to video speed/playback.
 // v251 sun bloom tracks background realistically: baked bloom azimuth = shadow-sun azimuth (centred when facing sun, moves with panorama/pitch); bloom only, no actual sun disc. Zero per-frame cost.
@@ -998,7 +999,7 @@ function buildSkyStrip(){
   const sky=c.createLinearGradient(0,0,0,PANO_H); // v163 fallback = world palette, NEVER flat grey
   sky.addColorStop(0,_bw.pal[1]);sky.addColorStop(.55,_bw.pal[2]);sky.addColorStop(1,_bw.pal[0]);
   c.fillStyle=sky;c.fillRect(0,0,PANO_W,PANO_H);
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.filter='saturate(1.30) contrast(1.15) brightness(1.03)'; // v252 backgrounds higher res (3200x900 full source, was downscaled 2560) + saturation/contrast baked once, high-quality smoothing = less grain; zero per-frame cost, videos untouched
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.filter='saturate(1.22) contrast(1.18) brightness(0.84)'; // v255 darken backgrounds + rich saturation, high-quality smoothing = less grain; baked once, zero per-frame cost, videos untouched
   if(imgReady(bg))c.drawImage(bg,0,0,PANO_W,PANO_H); // v163 decode-verified only; evicted bitmap must not bake blank/grey
   else if(imgReady(PANO))c.drawImage(PANO,0,0,PANO_W,PANO_H); // fallback while streaming
   c.filter='none';
@@ -1015,8 +1016,8 @@ function buildSkyStrip(){
   // v250 bright sky + sun bloom + rays, baked once per world (screen composite still on)
   const _isDay=!_bw.night,_day=_isDay?1:.35;
   const _skyG=c.createLinearGradient(0,0,0,PANO_H*.78);
-  _skyG.addColorStop(0,'rgba(185,222,255,'+((_isDay?.38:.30)*_day)+')');
-  _skyG.addColorStop(.55,'rgba(220,238,255,'+((_isDay?.24:.18)*_day)+')');
+  _skyG.addColorStop(0,'rgba(185,222,255,'+((_isDay?.24:.30)*_day)+')'); // v255 darker sky background, sun disc/rays stay super bright
+  _skyG.addColorStop(.55,'rgba(220,238,255,'+((_isDay?.14:.18)*_day)+')');
   _skyG.addColorStop(1,'rgba(255,242,214,0)');
   c.fillStyle=_skyG;c.fillRect(0,0,PANO_W,PANO_H*.78);
   for(const _ox of[-PANO_W,0,PANO_W]){
