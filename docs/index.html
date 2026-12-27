@@ -360,32 +360,7 @@ function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
     .catch(retry)})
    .catch(retry)}
   catch(e){retry()}}}
-let _decDone=0,_decTotal=0,_decStarted=false,_decActive=0;
-function decReady(){return _decStarted&&_decDone>=_decTotal}
-function startDecodeAll(){if(_decStarted)return;_decStarted=true;
- const list=LOADQ.filter(i=>!i._want).sort((a,b)=>(a._prio-b._prio)||(a._seq-b._seq));_decTotal=list.length; // v181 decode-verify EVERYTHING incl all backgrounds
-_decDone=0;
- window.__decTotal=_decTotal;
- const c=document.createElement('canvas');c.width=32;c.height=32;
- const g=c.getContext('2d');let idx=0;
- const step=()=>{while(_decActive<2&&idx<list.length){
-   const i=list[idx];
-   if(_decActive>0&&i._url.includes('/face-'))break; // 4096 face sheets decode alone (memory)
-   idx++;_decActive++;
-   const t=new Image();t.decoding='async';
-   const fail=()=>{_decActive--;i._decTried=(i._decTried||0)+1;
-    setTimeout(()=>{list.push(i);step()},Math.min(5000,800*i._decTried));updLoad()};
-   t.onload=()=>{const ok=()=>{try{g.clearRect(0,0,32,32);
-      g.drawImage(t,0,0,32,32);g.getImageData(16,16,1,1)}catch(e){}
-     try{t.removeAttribute('src')}catch(e){}
-     _decActive--;_decDone++;updLoad();step()};
-    if(t.decode)t.decode().then(ok).catch(fail);else ok()};
-   t.onerror=fail;t.src=i._url}
-  updLoad()};
- step()}
-function prepReady(){return _prepTotal>0&&_prepDone>=_prepTotal}
-function verifyReady(){return _verifyTotal>0&&_verifyDone>=_verifyTotal}
-function sfxReady(){return SFXQ.every(q=>q.dl&&q.dec)}
+// v253 junk only removed: dead loading helpers + never-called syfy-logic.js; videos/animations/backgrounds untouched
 function isBgUrl(u){return u.includes('/bg-')||u.includes('/panorama-')} // v181 Jawanza load EVERYTHING before gameplay: backgrounds (original sizes, no 4K requirement) also download+decode-verify in loading screen
 // v187 fast loading revert (Jawanza: loading very slow): Play gates ONLY on critical L1/current assets downloaded+decoded; all other sheets/audio stream into cache in background during menu/play, imgReady gates prevent black boxes. Newer settings kept.
 function critList(){return LOADQ.filter(i=>i._crit)}
@@ -3574,4 +3549,4 @@ document.getElementById('play').onclick=()=>{ // v135 Play can never stick: star
 prioritizeLoads(LEVEL);pumpLoads(); // v143 critical first, tier1 streams during menu
 if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded||playing)return;swReloaded=true;location.reload()}); // new build takes over: reload once so phone never plays stale cached game (not mid-game)
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})} // register now, not on window load; updateViaCache none: sw.js never from HTTP cache
-</script><script src="syfy-logic.js"></script></body></html>
+</script></body></html>
