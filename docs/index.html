@@ -627,6 +627,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v271 longer loading mountain levels: worlds with stationary mountains (all but space/station) hold the level load screen longer (min ~2.6s, max 8s) and wait for the rock-mountain skin too, so the panorama/mountain bake finishes behind the screen; space/station keep min ~1.1s/max 5s. Videos/animations/backgrounds/gun untouched.
 // v270 loading levels back: visible level load screen restored exactly as v266 (paints first, next level spawns/bakes behind it, min ~1.1s, max 5s, level saves on this phone no sign-up); v268 flat blue sky-wash removal and v269 contrast kept. Videos/animations/backgrounds/gun untouched.
 // v269 everything contrast + less grain + high res: background/spires/mountains/bloom/monster-grade contrast up (baked or precomputed LUT, same per-frame cost, video playback/animations/gun untouched), bodycam grain overlay halved, render pixel tiers raised (top tier full 1.0 DPR, high-quality smoothing) with adaptive scaler still dropping tiers if frame time rises so it cannot freeze the phone.
 // v268 blue section screen completely invisible: blue level-load screen never shows (level still saves on this phone, next level spawns/bakes with no visible blue screen and no 1.1s hold), flat blue sky-wash band removed (background photo own blue sky + sun/rays/bloom kept). Videos/animations/gun untouched.
@@ -1626,12 +1627,16 @@ let MONS=[],MON=null;spawnLevel(LEVEL,0);
 // ready (min ~1.1s so it reads as a load, max 5s so it can never stick).
 // Level saves to this phone only -- no sign-up, nothing removed.
 let levelLoading=false,_pendingLevel=0,_levelLoadAt=0,_levelLoadSpawned=false,_levelLoadBaked=false;
+let _levelLoadMountain=false,_levelLoadMin=1100,_levelLoadMax=5000; // v271 mountain levels load longer
 function startLevelLoad(t){if(levelLoading)return;levelLoading=true;_pendingLevel=LEVEL+1;
  _levelLoadAt=performance.now();_levelLoadSpawned=false;_levelLoadBaked=false;window.__levelLoading=true;
+ const _pendBg=bgOf(_pendingLevel);_levelLoadMountain=_pendBg.kind!=='space'&&_pendBg.kind!=='station';
+ _levelLoadMin=_levelLoadMountain?2600:1100;_levelLoadMax=_levelLoadMountain?8000:5000;
+ window.__levelLoadMountain=_levelLoadMountain;window.__levelLoadMin=_levelLoadMin;window.__levelLoadMax=_levelLoadMax; // v271 longer loading mountain levels
  const el=document.getElementById('levelLoad'),ti=document.getElementById('levelLoadTitle'),
   wo=document.getElementById('levelLoadWorld'),fi=document.getElementById('levelLoadFill');
  if(ti)ti.textContent='LEVEL '+_pendingLevel;
- if(wo)wo.textContent=bgOf(_pendingLevel).name;
+ if(wo)wo.textContent=_pendBg.name;
  if(fi)fi.style.width='8%';
  if(el){el.style.display='flex';el.style.opacity='1';el.style.visibility='visible'} // v270 show the loading screen
  try{prioritizeLoads(_pendingLevel);pumpLoads()}catch(e){}
@@ -1640,10 +1645,10 @@ function startLevelLoad(t){if(levelLoading)return;levelLoading=true;_pendingLeve
    try{groundPatterns();groundPatterns('station');groundPatterns('ice')}catch(e){}
   }catch(e){}_levelLoadSpawned=true},60);
  const tick=()=>{if(!levelLoading)return;
-  const elap=performance.now()-_levelLoadAt,ready=_levelLoadSpawned&&imgReady(bgOf(_pendingLevel).img);
+  const elap=performance.now()-_levelLoadAt,ready=_levelLoadSpawned&&imgReady(bgOf(_pendingLevel).img)&&(!_levelLoadMountain||imgReady(ROCK_MTN));
   if(ready&&!_levelLoadBaked){_levelLoadBaked=true;try{skyKey='';buildSkyStrip()}catch(e){}}
-  if(fi)fi.style.width=(ready?100:Math.min(92,8+elap/45))+'%';
-  if(_levelLoadSpawned&&elap>=1100&&(ready||elap>=5000)){ // v270 loading back: hold until background ready, max 5s
+  if(fi)fi.style.width=Math.min(ready?100:92,8+84*(elap/_levelLoadMin))+'%'; // v271 bar fills over the longer mountain hold
+  if(_levelLoadSpawned&&elap>=_levelLoadMin&&(ready||elap>=_levelLoadMax)){ // v271 mountain min 2.6s/max 8s, other levels min 1.1s/max 5s
    levelLoading=false;window.__levelLoading=false;
    if(el){el.style.opacity='0';setTimeout(()=>{el.style.display='none'},260)}
    const now=performance.now()/1000;nextPowerAt=now+1.8;
