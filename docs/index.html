@@ -307,7 +307,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas3','ground-photo-atlas','gun-straight-v4-4k.webp',
-  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','deck-station','icewater','syfy-space-loading-v191'];
+  'fxwrap-','fx-laser-','fx360-','snap-nature-v5','deck-station','icewater','syfy-space-loading-v191','giant-death-explosion']; // v265 explosion sheet crit/resident so giant+bot death explosions actually load and show (was prio50, never resident, imgReady always false)
  if(typeof bgOf==='function'&&bgOf(lv).spires)critUrls.push('panorama-spires'); // v190 rocky ALIEN PLAIN later: spires crit only on its level, not L1
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
@@ -1530,12 +1530,14 @@ function drawCrawler(t,m){
  if(gnd)reflectiveShadow(t,m,gnd.x,m.botKind==='flyer'?gnd.y:_contactY,objW*.62,objH,Math.max(.35,1-_hz/14)); // v228 natural reflective shadow, fighter bots too
  if(!vid209Ready(m)){ // plain dark silhouette until real video resident, no red circle
   ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#14181f';ctx.beginPath();ctx.ellipse(base.x,base.y-objH*.42,objW*.34,objH*.42,0,0,7);ctx.fill();ctx.restore();return}
- let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)/1.15-.7)/.3):1;
+ let alpha=m.state==='dying'?Math.max(0,1-(t-m.deadT)/.18):1; // v265 bot body gone into explosion fast, no falling
  const _pa=monsterAnim(t,m);
  const bob=m.botKind==='flyer'?Math.sin(t*2.2+m.seed)*objH*.008:0;
  const roll=(m.strafeAmt||0)*.06+Math.sin(m.walkPhase*Math.PI*2)*.02*(m.moving?1:0)+_pa.tilt+_pa.lean;
  ctx.save();ctx.translate(base.x,_contactY+bob);ctx.rotate(roll);ctx.scale(_pa.sx,_pa.sy);
- drawAnim200(img,m,t,alpha,objW,objH,0);ctx.restore();
+ drawAnim200(img,m,t,alpha,objW,objH,0);
+ if(m.state==='dying'&&imgReady(GIANT_DEATH_EXP)){const _dk=Math.min(.999,Math.max(0,(t-m.deadT)/1.15)),_df=Math.floor(_dk*48),_ds=Math.max(objW,objH)*1.35;ctx.save();ctx.globalAlpha=_dk>.82?Math.max(0,1-(_dk-.82)/.18):1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(GIANT_DEATH_EXP,(_df%8)*224,Math.floor(_df/8)*224,224,224,-_ds/2,-objH*.5-_ds/2,_ds,_ds);ctx.restore()} // v265 bots explode too, Jawanza GIF sheet, black background removed
+ ctx.restore();
  const flashA=Math.max(0,1-(t-m.hitT)/.16);
  if(flashA>0&&m.state==='alive'){ctx.save();ctx.globalCompositeOperation='screen';
   ctx.globalAlpha=.4*flashA;ctx.fillStyle='rgb(255,64,40)';ctx.beginPath();
