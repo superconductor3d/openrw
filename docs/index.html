@@ -92,7 +92,7 @@ input,textarea,select{-webkit-user-select:auto;user-select:auto;touch-action:aut
 @keyframes introGlow{50%{text-shadow:0 0 30px rgba(80,210,255,1),0 3px 0 #123,0 6px 22px #000}}
 #introBar{position:relative;z-index:2;width:min(420px,78vw);height:8px;border:1px solid rgba(160,230,255,.55);border-radius:99px;background:rgba(0,0,0,.55);overflow:hidden}
 #introFill{height:100%;width:0;background:linear-gradient(90deg,#19c8ff,#b8f4ff);box-shadow:0 0 14px #35d5ff;transition:width .25s}
-#levelLoad{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#05070a url('assets/syfy-space-loading-v191.webp') center/cover no-repeat;pointer-events:auto;z-index:15;transition:opacity .25s;text-align:center;padding:18px} /* v266 level load screen between levels */
+#levelLoad{position:absolute;inset:0;display:none!important;visibility:hidden!important;opacity:0!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:transparent;pointer-events:none!important;z-index:15;text-align:center;padding:18px} /* v268 blue section screen completely invisible: never shows */
 #levelLoad::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,.25),rgba(5,7,10,.82));pointer-events:none}
 #levelLoadTitle{position:relative;z-index:2;font:900 clamp(38px,10vw,84px)/1 system-ui;letter-spacing:.05em;color:#eaf7ff;text-shadow:0 0 18px rgba(80,210,255,.85),0 3px 0 #123,0 6px 22px #000}
 #levelLoadWorld{position:relative;z-index:2;font:800 clamp(12px,3vw,18px) monospace;letter-spacing:.34em;color:#ffe9a8;text-shadow:0 2px 8px #000}
@@ -627,6 +627,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v268 blue section screen completely invisible: blue level-load screen never shows (level still saves on this phone, next level spawns/bakes with no visible blue screen and no 1.1s hold), flat blue sky-wash band removed (background photo own blue sky + sun/rays/bloom kept). Videos/animations/gun untouched.
 // v267 stationary mountains replace 3D mountains: mountain range baked once into panorama strip per world (zero per-frame cost), per-frame 3D mountain boxes/collision removed; hills/boulders/ridges, videos/animations/backgrounds grade, gun untouched. Station/space stay mountain-free as before.
 // v266 level load screen between levels + level saves on this phone, no sign-up, nothing removed: screen paints first, next level spawns/bakes behind it, gameplay pauses until background ready (max 5s), CONTINUE LEVEL on Play, START LEVEL 1 reset.
 // v264 speed processing again, no lose needed: frame-time/bob cached in project(), ground-slab cell hashes cached + behind-camera slabs culled before projection, ring-rail trig precomputed + lazy top/low projection, rain alpha styles precomputed, grass/ash/grain hashes cached, cloud/sheen hashes + sheen gradient cached, grade strings + HUD DOM cached, monster/target/tracer scans allocation-free. Backgrounds/videos/animations/gun untouched, same pixels/gameplay.
@@ -1070,7 +1071,7 @@ function buildSkyStrip(){
   const _sunX=PANO_W*(_bw.sunAngle/(Math.PI*2)),_sunY=PANO_H*(.62-_bw.sunElev*.42);
   const _blueSky=!_bw.night&&['DOMED CITY','GOLD CITY','CANYON CITY','BRIDGE TOWER JUNGLE','RIVER SPIRE VALLEY','VINE RUIN CITY','FROZEN MOON LAKE','GLACIER DISC LAKE'].includes(_bw.base||_bw.name);
   c.globalCompositeOperation='source-over';
-  if(_blueSky){const _sb=c.createLinearGradient(0,0,0,PANO_H*.62);_sb.addColorStop(0,'rgba(0,82,255,.55)');_sb.addColorStop(.45,'rgba(0,140,255,.30)');_sb.addColorStop(1,'rgba(0,130,255,0)');c.fillStyle=_sb;c.fillRect(0,0,PANO_W,PANO_H*.62)} // v260 super blue sky
+  // v268 blue section completely invisible: flat blue sky-wash band removed; background photo own blue sky, sun/rays/bloom below kept
   if(_bw.night){const _nb=c.createLinearGradient(0,0,0,PANO_H*.72);_nb.addColorStop(0,'rgba(0,0,0,.86)');_nb.addColorStop(.55,'rgba(0,0,0,.42)');_nb.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=_nb;c.fillRect(0,0,PANO_W,PANO_H*.72)} // v260 night sky black
   c.globalCompositeOperation='screen';const _rf=c.createLinearGradient(0,0,0,PANO_H*.80);_rf.addColorStop(0,'rgba(255,255,255,.32)');_rf.addColorStop(.24,'rgba(255,255,255,0)');_rf.addColorStop(.44,'rgba(210,235,255,.22)');_rf.addColorStop(.62,'rgba(255,255,255,0)');_rf.addColorStop(.80,'rgba(255,255,255,.18)');c.fillStyle=_rf;c.fillRect(0,0,PANO_W,PANO_H*.80); // v260 reflective sky sheen bands
   if(_blueSky)for(const _ox of[-PANO_W,0,PANO_W]){const _sg=c.createRadialGradient(_sunX+_ox,_sunY,10,_sunX+_ox,_sunY,PANO_W*.30);
@@ -1618,10 +1619,10 @@ function spawnLevel(lv,t){const mix=mixOf(lv);
  MON=MONS[0];PROJECTILES=[];GIANT_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.speciesName:'DROID';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__giantGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__monster=MON;window.__monsters=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__monsterSize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__crawlersLeft=4;window.__crawlerTotal=4;try{saveLevel(lv);prioritizeLoads(lv);pumpLoads()}catch(e){}} // v266 every level reached saves on this phone
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
-// v266 LEVEL LOAD SCREEN: screen paints first, next level spawns and its
-// panorama bakes behind it, gameplay pauses until the background is ready
-// (min ~1.1s so it reads as a load, max 5s so it can never stick). Level
-// saves to this phone only -- no sign-up, nothing removed.
+// v268 BLUE SECTION SCREEN INVISIBLE: the blue level-load screen never
+// shows at all. Next level still spawns/bakes and the level still saves
+// to this phone (no sign-up), but there is no visible blue screen and no
+// 1.1s hold -- transition is near-instant.
 let levelLoading=false,_pendingLevel=0,_levelLoadAt=0,_levelLoadSpawned=false,_levelLoadBaked=false;
 function startLevelLoad(t){if(levelLoading)return;levelLoading=true;_pendingLevel=LEVEL+1;
  _levelLoadAt=performance.now();_levelLoadSpawned=false;_levelLoadBaked=false;window.__levelLoading=true;
@@ -1630,7 +1631,7 @@ function startLevelLoad(t){if(levelLoading)return;levelLoading=true;_pendingLeve
  if(ti)ti.textContent='LEVEL '+_pendingLevel;
  if(wo)wo.textContent=bgOf(_pendingLevel).name;
  if(fi)fi.style.width='8%';
- if(el){el.style.display='flex';el.style.opacity='1'}
+ if(el){el.style.display='none';el.style.opacity='0';el.style.visibility='hidden'} // v268 never show the blue screen
  try{prioritizeLoads(_pendingLevel);pumpLoads()}catch(e){}
  setTimeout(()=>{try{LEVEL=_pendingLevel;saveLevel(LEVEL);spawnLevel(LEVEL,performance.now()/1000);
    skyKey='';buildSkyStrip();
@@ -1640,9 +1641,9 @@ function startLevelLoad(t){if(levelLoading)return;levelLoading=true;_pendingLeve
   const elap=performance.now()-_levelLoadAt,ready=_levelLoadSpawned&&imgReady(bgOf(_pendingLevel).img);
   if(ready&&!_levelLoadBaked){_levelLoadBaked=true;try{skyKey='';buildSkyStrip()}catch(e){}}
   if(fi)fi.style.width=(ready?100:Math.min(92,8+elap/45))+'%';
-  if(_levelLoadSpawned&&elap>=1100&&(ready||elap>=5000)){
+  if(_levelLoadSpawned&&elap>=150){ // v268 invisible transition: no visible screen, no 1.1s hold (background rebakes in drawSky if it arrives later)
    levelLoading=false;window.__levelLoading=false;
-   if(el){el.style.opacity='0';setTimeout(()=>{el.style.display='none'},260)}
+   if(el){el.style.opacity='0';el.style.display='none';el.style.visibility='hidden'}
    const now=performance.now()/1000;nextPowerAt=now+1.8;
    for(const m of MONS){if(m.plasmaNext!==undefined)m.plasmaNext=Math.max(m.plasmaNext,now+1.5);
     if(m.botCool!==undefined&&m.botCool<1e8)m.botCool=Math.max(m.botCool,now+2)}
