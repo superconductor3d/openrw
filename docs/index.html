@@ -642,6 +642,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v249 shadows everyone, only if not slow: cheap player ground shadow (2 projected polygons, no gradient/fx); giant/bots/boss already shadowed. Gun untouched.
 // v248 remove 3D rounds (ejected brass shells); lasers thinner photo effects with more bloom (user/enemy/projectile beams, muzzle/impact photo bursts ~40-45% narrower core, stronger soft halo glow). Gun pose/size/frames/sway untouched.
 // v247 remove fake 3D smoke and effects, keep laser beams only (user/enemy/projectile beams + laser impacts). Rain, bloom, shadow, hit feedback kept.
 // v246 reverse v245 red freezing: playback restored pre-v245, all monster videos autoplay/play, no pausing. Keep v245 panorama/download/LUT/one-read. New robot kept.
@@ -2502,6 +2503,15 @@ function bloomPass(){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one sc
  const _bf=.85+.65*viewFx(bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
  ctx.globalAlpha=Math.min(.62,.52*_bf);ctx.drawImage(_bloomCv,-W*.012,-H*.012,W*1.024,H*1.024); // v227 one strong bloom pass
  ctx.restore()}
+function drawPlayerShadow(t){ // v249 user shadow too, cheap: sun-offset projected ellipse, 2 quads only
+ const w=bgOf(LEVEL),vf=viewFx(w),air=airHeight();
+ const sl=1.9*(1.25-w.sunElev)*.6*(.85+.35*vf.face);
+ const ox=-Math.sin(w.sunAngle)*sl,oy=Math.cos(w.sunAngle)*sl*.55;
+ const sc=Math.max(.45,1-air*.16)*(SLIDE.amt>.25?1.35:1),fade=Math.max(.3,1-air*.2);
+ for(const[rs,al]of[[1.25,.16],[.85,.30]]){
+  const pts=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2;
+   pts.push(project(P.x+ox*.55+Math.cos(a)*.42*rs*sc,P.y+oy*.55+Math.sin(a)*.62*rs*sc,.02))}
+  if(pts.every(Boolean))quad(pts,'#05060a',Math.min(.5,al*vf.shadow*fade))}}
 function drawYard(t){
  const fov=fovNow();
  const f=(W/2)/Math.tan(fov*Math.PI/360);
@@ -2516,6 +2526,7 @@ function drawYard(t){
    destX+=take*(W/srcW2);rem-=take;sx2=0}ctx.restore()}
  drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
  drawWorld3D(t); // 3D buildings/props/streets per world, parallax, solid arena structures
+ drawPlayerShadow(t); // v249 shadows everyone (cheap)
  keepEnemiesInFront(); // v231 final guard: nothing renders behind the user
  MON=nearestMonster();TARGET_MON=targetMonster();
  const hurtA=Math.max(0,1-(t-Math.max(...MONS.map(m=>m.hurtT),-9))/.45);
