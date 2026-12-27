@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Syfy Shooter — Bodycam FPS</title>
-<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. A different giant species hunts you every level through infinite levels, one giant bot each round — super fast, really hard to beat, long life, physical slam, charge, leap and roar attacks. Fighter bots keep their lasers; smoke and explosions stay.">
+<meta name="description" content="Syfy Shooter — a bodycam sci-fi FPS. A different giant species hunts you every level through infinite levels, one giant bot each round — super fast, really hard to beat, long life, physical slam, charge, leap and roar attacks. Laser beams only: no fake 3D smoke or effects.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Syfy Shooter">
 <meta property="og:title" content="Syfy Shooter">
@@ -642,6 +642,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v247 remove fake 3D smoke and effects, keep laser beams only (user/enemy/projectile beams + laser impacts). Rain, bloom, shadow, hit feedback kept.
 // v246 reverse v245 red freezing: playback restored pre-v245, all monster videos autoplay/play, no pausing. Keep v245 panorama/download/LUT/one-read. New robot kept.
 const _vidTmp=document.createElement('canvas'),_vidPool={};
 function vid209El(key,slot){const id=key+'#'+slot;let v=_vidPool[id];
@@ -1625,13 +1626,6 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  m.rect={x:base.x,y:contactY-objH,w:objW*.82,h:objH,baseY:contactY}; // hit rect = trooper body, not empty cell
  // ground shadow at the horizon line
  reflectiveShadow(t,m,ground.x,contactY,objW,objH,1); // v234 shadow locked under feet on platform
- // landing dust ring (world particles, capped, cheap ellipses)
- for(const d of m.dust){const age=t-d.t;if(age>d.life)continue;
-  const pp=project(d.x+d.vx*age,d.y+d.vy*age,Math.max(.1,d.z+d.vz*age-2.2*age*age));
-  if(pp){ctx.save();ctx.globalAlpha=.5*(1-age/d.life);ctx.fillStyle='#a5937a';ctx.beginPath();
-   ctx.ellipse(pp.x,pp.y,Math.max(2,(d.r+age*2.4)*160/pp.ry*DPR),Math.max(1,(d.r+age)*60/pp.ry*DPR),0,0,7);ctx.fill();ctx.restore();
-   const _dw=Math.max(6,(d.r+age*2.4)*320/pp.ry*DPR); // v142 photo dust puff over landing dust
-   fxWrap(0,pp.x,pp.y,_dw,_dw*.55,.55*(1-age/d.life),0)}}
  const _species360=null; // v209 video giant
  let alpha=1;let sink=0,tilt=0;
  if(m.state==='dying'){const k=Math.min(1,(t-m.deadT)/3.6);sink=smooth01(Math.max(0,Math.min(1,(k-.18)/.24)))*objH*.055;alpha*=k>.82?Math.max(0,1-(k-.82)/.18):1}
@@ -1682,7 +1676,7 @@ let HIT_FX={t:-9,side:1}; // screen claw-slash at melee impact
 // kneels or slams, the LEVEL reacts -- dust burst, flying debris with
 // gravity+bounce, expanding shockwave ring, ground crack decal, camera
 // shake scaled by distance, and nearby buildings/props tremble + shed dust.
-const IMPACTS=[];let ENV_SHAKE={t:-9,x:0,y:0,power:0};
+let ENV_SHAKE={t:-9,x:0,y:0,power:0};
 // SHOCKWAVES declared above spawnLevel (v136 TDZ fix: initial spawnLevel call runs before this point)
 function updateShockwaves(t){for(const w of SHOCKWAVES){const r=(t-w.t0)*15;w.r=r;
   if(!w.hit&&r>=Math.hypot(P.x-w.x,P.y-w.y)&&r<38){w.hit=true;
@@ -1693,60 +1687,14 @@ function updateShockwaves(t){for(const w of SHOCKWAVES){const r=(t-w.t0)*15;w.r=
     hurtPlayer(t,Math.round(36*Math.min(1.9,levelDmgMul(LEVEL))),w.src);
     if(!DEATH.active)msg('SHOCKWAVE HIT — JUMP OR SLIDE IT!')}}}
  SHOCKWAVES=SHOCKWAVES.filter(w=>(t-w.t0)*15<40)}
-function drawShockwaves(t){for(const w of SHOCKWAVES){const r=(t-w.t0)*15;if(r<1||r>40)continue;
-  const c=project(w.x,w.y,.05);if(!c)continue;
-  ctx.save();ctx.globalCompositeOperation='screen';
-  for(const[rr,al,lw]of[[r,.85,5],[r*.86,.5,3],[r*1.12,.35,2]]){
-   const rp=project(w.x+rr,w.y,.05);if(!rp)continue;
-   ctx.globalAlpha=al*Math.max(0,1-r/42);ctx.strokeStyle='rgba(110,225,255,1)';
-   ctx.lineWidth=Math.max(1.5,lw*DPR*(1-r/48));ctx.beginPath();
-   ctx.ellipse(c.x,c.y,Math.abs(rp.x-c.x),Math.abs(rp.x-c.x)*.30,0,0,7);ctx.stroke()}
-  const ps=Math.max(30,Math.min(W*.8,r*46/Math.max(6,c.ry)*DPR));
-  laser2Cell(LASER2_ENEMY,2,Math.floor(t*10)%5,c.x,c.y,ps,ps*.34,.8*Math.max(0,1-r/42),0); // photo ring frames
-  fxWrap(11,c.x,c.y,ps*1.25,ps*.44,.75*Math.max(0,1-r/42),0,'screen'); // v142 photo flat ring over procedural shockwave strokes
-  ctx.restore()}}
-function spawnImpact(x,y,power,t,col){
+
+function spawnImpact(x,y,power,t,col){ // v247 shake/tremble only, no dust/debris/explosion effects
  power=Math.max(.25,Math.min(2.2,power||1));t=t||performance.now()/1000;
- const dist=Math.hypot(x-P.x,y-P.y),perf=(typeof PERF!=='undefined')?PERF.level:0;
- const nDust=Math.round((perf>=3?8:perf===2?16:perf===1?26:38)*power);
- for(let i=0;i<nDust;i++){const a=Math.random()*6.283,sp=(1.5+Math.random()*6.5)*power;
-  fx3d.push({x:x+Math.cos(a)*power*1.6,y:y+Math.sin(a)*power*1.6,z:.25+Math.random()*1.2,
-   vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:1+Math.random()*3.4*power,t,life:1+Math.random()*1.3,
-   r:.55+Math.random()*1.1,col:col||'176,152,116'})}
- const nDeb=perf>=3?0:Math.round((perf===2?7:14)*power); // debris chunks
- for(let i=0;i<nDeb;i++){const a=Math.random()*6.283,sp=(2+Math.random()*7)*power;
-  fx3d.push({x,y,z:.5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:3.5+Math.random()*6*power,
-   t,life:1.1+Math.random()*.7,r:.22+Math.random()*.3,col:'92,78,62',debris:1,spin:Math.random()*9})}
- IMPACTS.push({x,y,t,power});if(IMPACTS.length>10)IMPACTS.shift();
- ENV_SHAKE={t,x,y,power}; // buildings/props read this and tremble
- if(dist<46){const amp=power*Math.max(0,1-dist/46)*16; // camera shake by distance
+ const dist=Math.hypot(x-P.x,y-P.y);
+ ENV_SHAKE={t,x,y,power};
+ if(dist<46){const amp=power*Math.max(0,1-dist/46)*16;
   cv.style.transform='translate('+((Math.random()-.5)*amp).toFixed(1)+'px,'+((Math.random()-.5)*amp).toFixed(1)+'px)'}
  return dist}
-function drawImpacts(t){ // v227 explosions/dust/cracks kept, no shockwave rings
- for(let i=IMPACTS.length-1;i>=0;i--){const im=IMPACTS[i],age=t-im.t;
-  if(age>2.6){IMPACTS.splice(i,1);continue}
-  const c=project(im.x,im.y,.04);if(!c)continue;
-  const ringR=(2+age*15*im.power),rp=project(im.x+ringR,im.y,.04);
-  if(age<.9&&FX360.complete&&FX360.naturalWidth){ // generated explosion + shockwave frames at the impact
-   const cw=FX360.naturalWidth/5,ch=FX360.naturalHeight/5,col=Math.min(4,Math.floor(age/.9*5));
-   const ps=Math.max(30,Math.min(W*.5,900/Math.max(6,c.ry)*DPR*im.power));
-   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.30*(1-age/.9);
-   ctx.drawImage(FX360,col*cw,2*ch,cw,ch,c.x-ps*.68,c.y-ps*.92,ps*1.36,ps*1.36); // v129 halo depth layer
-   ctx.globalAlpha=.72*(1-age/.9);
-   ctx.drawImage(FX360,col*cw,2*ch,cw,ch,c.x-ps/2,c.y-ps*.72,ps,ps);
-   ctx.restore()} // v227 explosion only, shockwave frame row removed
-  // crack decal: jagged radial lines that linger, then fade
-  ctx.save();ctx.globalAlpha=.55*Math.max(0,1-age/2.6);ctx.strokeStyle='#0a0806';ctx.lineCap='round';
-  for(let j=0;j<7;j++){const a=j/7*6.283+hash(j,im.t)*.7;let px=im.x,py=im.y;
-   ctx.lineWidth=Math.max(1,2.4*DPR/Math.max(1,c.ry*.22));ctx.beginPath();
-   const p0=project(px,py,.04);if(!p0)continue;ctx.moveTo(p0.x,p0.y);
-   for(let seg=1;seg<=3;seg++){const rr=im.power*(1.1+seg*1.5)*(0.7+hash(j*3+seg,im.t)*.6);
-    px=im.x+Math.cos(a+ (hash(seg,j)-.5)*.5)*rr;py=im.y+Math.sin(a+(hash(j,seg)-.5)*.5)*rr;
-    const pp=project(px,py,.04);if(pp)ctx.lineTo(pp.x,pp.y)}
-   ctx.stroke()}
-  ctx.restore();
-  const _cw2=Math.max(24,im.power*340/Math.max(6,c.ry)*DPR); // v142 photo cracked-earth decal under crack lines
-  fxWrap(3,c.x,c.y,_cw2,_cw2*.34,.62*Math.max(0,1-age/2.6),0)}}
 function envTremble(x,y,t){ // building/prop shake from the latest impact
  const age=t-ENV_SHAKE.t;if(age<0||age>.8)return 0;
  const d=Math.hypot(x-ENV_SHAKE.x,y-ENV_SHAKE.y);
@@ -1797,7 +1745,6 @@ function updateProjectiles(t,dt){ // SPITTER plasma bolts: visible, dodgeable
  for(const pr of PROJECTILES){if(pr.done)continue;const k=(t-pr.t0)/pr.dur;
   if(k>=1){pr.done=true;const d=Math.hypot(P.x-pr.tx,P.y-pr.ty);
    if(levelNextAt)continue; // boss defeated: stray plasma cannot kill during the wait
-   for(let i=0;i<16;i++)fx3d.push({x:pr.tx,y:pr.ty,z:.4,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,vz:2+Math.random()*4,t,life:.7,r:.14,col:'255,90,240'});
    Snd.projectileImpact(d);spawnImpact(pr.tx,pr.ty,.45,t,'255,120,240');spawnLaserFx(pr.tx,pr.ty,1.1,true,3.4); // v123 orange photo burst where the bolt lands
    if(d<3.2&&airHeight()>1.45)msg('HIGH JUMP — PLASMA BLAST MISSED UNDER YOU!');
    else if(d<3.2){const _hit=hurtPlayer(t,Math.round((16*(1-d/4.5)+6)*(pr.dmgMul||1)*levelDmgMul(LEVEL)*(1-Math.min(.65,airHeight()/1.45*.65))),pr.src);
@@ -1805,30 +1752,10 @@ function updateProjectiles(t,dt){ // SPITTER plasma bolts: visible, dodgeable
    else if(d<7)msg('PLASMA MISSED — KEEP MOVING!')}}
  PROJECTILES=PROJECTILES.filter(pr=>!pr.done)}
 function drawProjectiles(t){for(const pr of PROJECTILES){const k=Math.min(1,(t-pr.t0)/pr.dur);
-  {const kb=Math.max(0,k-.16); // v123 3D laser trail behind the plasma bolt
-   const bx=pr.fx+(pr.tx-pr.fx)*kb,by=pr.fy+(pr.ty-pr.fy)*kb,bz=pr.fz+(0.8-pr.fz)*kb+Math.sin(kb*Math.PI)*2.2;
-   const hx=pr.fx+(pr.tx-pr.fx)*k,hy=pr.fy+(pr.ty-pr.fy)*k,hz=pr.fz+(0.8-pr.fz)*k+Math.sin(k*Math.PI)*2.2;
-   drawBeam3D(bx,by,bz,hx,hy,hz,LASER_ENEMY,.9,.85,t)}
-  for(let i=0;i<5;i++){const kk=Math.max(0,k-i*.035),e=kk;
-   const x=pr.fx+(pr.tx-pr.fx)*e,y=pr.fy+(pr.ty-pr.fy)*e;
-   const z=pr.fz+(0.8-pr.fz)*e+Math.sin(e*Math.PI)*2.2,pp=project(x,y,z);if(!pp)continue;
-   const r=Math.min(24*DPR,Math.max(2,(i?9-i*1.5:15)*90/Math.max(4,pp.ry)*DPR*.14))*(pp.ry<5?.45:1); // v183 cap: close plasma never fills screen solid
-   const g=ctx.createRadialGradient(pp.x,pp.y,1,pp.x,pp.y,r*2.6);
-   g.addColorStop(0,'rgba(255,255,255,'+(i?.22:.55)+')');g.addColorStop(.35,'rgba(255,80,240,'+(i?.16:.45)+')'); // v143 translucent fallback
-   g.addColorStop(1,'rgba(150,0,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(pp.x,pp.y,r*2.6,0,7);ctx.fill();
-   if(i===0)fxWrap(6,pp.x,pp.y,r*4.2,r*4.2,.55,0,'screen'); // v142 photo plasma orb over gradient glow
-    if(i===0){const _gp=project(x,y,0);if(_gp){const _rg=ctx.createRadialGradient(_gp.x,_gp.y,1,_gp.x,_gp.y,r*4.2);
-     _rg.addColorStop(0,'rgba(255,120,245,.42)');_rg.addColorStop(1,'rgba(150,0,255,0)');
-     ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=_rg;ctx.beginPath();
-     ctx.ellipse(_gp.x,_gp.y,r*4.2,r*1.15,0,0,7);ctx.fill();
-     fxWrap(5,_gp.x,_gp.y,r*8.6,r*2.4,.5,0,'screen'); // v142 photo ring in plasma ground reflection
-     ctx.restore()}} // plasma reflection on wet ground
-   if(i===0&&FX360.complete&&FX360.naturalWidth){ // generated plasma bolt animation over the glow
-    const cw=FX360.naturalWidth/5,ch=FX360.naturalHeight/5,col=Math.min(4,Math.floor(k*5)),ps=r*5.5;
-    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.82;
-    ctx.translate(pp.x,pp.y);ctx.rotate(Math.atan2(pr.ty-pr.fy,pr.tx-pr.fx)*.15);
-    ctx.drawImage(FX360,col*cw,0,cw,ch,-ps/2,-ps/4,ps,ps/2);ctx.restore();
-    laser2Cell(LASER2_ENEMY,1,Math.floor(t*14)%5,pp.x,pp.y,ps*.85,ps*.68,.9,0)}}}} // v127 plasma head photo orb frames
+  const kb=Math.max(0,k-.16);
+  const bx=pr.fx+(pr.tx-pr.fx)*kb,by=pr.fy+(pr.ty-pr.fy)*kb,bz=pr.fz+(0.8-pr.fz)*kb+Math.sin(kb*Math.PI)*2.2;
+  const hx=pr.fx+(pr.tx-pr.fx)*k,hy=pr.fy+(pr.ty-pr.fy)*k,hz=pr.fz+(0.8-pr.fz)*k+Math.sin(k*Math.PI)*2.2;
+  drawBeam3D(bx,by,bz,hx,hy,hz,LASER_ENEMY,.9,.85,t)}} // v247 laser beam only
 function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCrawler(t,dt,m);
  m.dust=m.dust.filter(d=>t-d.t<d.life);
  if(m.state==='dying'){const k=(t-m.deadT)/3.6;m.z=(m.flyZ||0)*Math.max(0,1-k*2.4); // flyers crash down; ONE death sequence: knees buckle -> fall -> crash
@@ -1934,8 +1861,6 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
   const k=Math.min(1,(t-m.leapT)/.95),e=k; // v218 realistic parabolic physics, fast leap landing close to your face
   m.x=m.fx+(m.tx-m.fx)*e;m.y=m.fy+(m.ty-m.fy)*e;m.z=4*k*(1-k)*(m.leapH||16); // every giant leaps 14m
   if(k>=1){m.leap='land';m.landT=t;m.z=0;m.shakeT=t;m.moving=0;
-   for(let i=0;i<95;i++){const a=Math.random()*6.283,sp=3+Math.random()*11;
-    m.dust.push({x:m.x,y:m.y,z:.3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:1.5+Math.random()*5,t,life:1+Math.random()*1.1,r:.6+Math.random()*1.3})}
    Snd.landSlam();Snd.landSlam();spawnImpact(m.x,m.y,2.2,t);const ld=Math.hypot(P.x-m.x,P.y-m.y);m.dist=ld;
    const landR=m.fighter?3.4:14;if(ld<landR&&airHeight()>1.55){msg('HIGH JUMP — LANDING SHOCK MISSED UNDER YOU!')}
    else if(ld<landR){hurtPlayer(t,Math.round((m.fighter?5+10*(1-ld/landR):6+22*(1-ld/landR))*m.T.dmg*levelDmgMul(LEVEL)*(1-Math.min(.65,airHeight()/1.55*.65))),m);
@@ -1994,9 +1919,7 @@ function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCr
   const prev=m.walkPhase;m.walkPhase+=step/(m.fighter?.85:4.8)*((m.variant&&m.variant.stride)||1); // stride length matches body size
   if(Math.floor(prev*2)!==Math.floor(m.walkPhase*2)){m.stepSide*=-1;
    if(m.giant&&(m===MON||d<26))Snd.monsterStep(d);
-   if(m.giant&&d<20)spawnImpact(m.x+m.stepSide*Math.min(2.2,m.h*.12),m.y,.32,t); // giant footfall shakes the ground
-   for(let i=0;i<5;i++)m.dust.push({x:m.x+m.stepSide*Math.min(2.2,m.h*.12)+(Math.random()-.5)*2,y:m.y+(Math.random()-.5)*2,z:.25,
-    vx:(Math.random()-.5)*1.6,vy:(Math.random()-.5)*1.6,vz:.6+Math.random()*1.1,t,life:.7+Math.random()*.6,r:.7+Math.random()*.8})}}
+   if(m.giant&&d<20)spawnImpact(m.x+m.stepSide*Math.min(2.2,m.h*.12),m.y,.32,t)}} // giant footfall shakes the ground
  else if(!m.act&&d>(m.fighter?3.4:6.5)){ // BOT STRAFE: hold firing range, sidestep, face you, keep shooting
   if(t>=m.botStrafeT){m.botStrafeT=t+(m.giant?.9:1.6)+Math.random()*(m.giant?1.1:1.8);if(Math.random()<.8)m.botStrafe*=-1}
   let px2=dx/Math.max(1,d)*.72-dy/Math.max(1,d)*m.botStrafe*.45,py2=dy/Math.max(1,d)*.72+dx/Math.max(1,d)*m.botStrafe*.45;if(m.giant&&d<=6.6){px2=-dy/Math.max(1,d)*m.botStrafe;py2=dx/Math.max(1,d)*m.botStrafe}const _pl=Math.hypot(px2,py2)||1;px2/=_pl;py2/=_pl; // v218 at face: circle, do not clip inside
@@ -2534,47 +2457,7 @@ function drawRain3D(t){ // v108 ALWAYS RAINING every level: drops fall through w
     ctx.beginPath();ctx.ellipse(g.x,g.y,rr,rr*.3,0,0,7);ctx.stroke();
     fxWrap(11,g.x,g.y,rr*2.5,rr*.78,.5*(1-ph),0,'screen')}}} // v142 photo splash ring
  ctx.restore()}
-function drawSmoke3D(t){ // v113 3D SMOKE ONLY: rising smoke vents in the endless world, no fire
- const w=bgOf(LEVEL);if(w.kind==='space')return; // v179 exact v160: smoke on station/ice, none in space
- const CELL=36,pcx=Math.floor(P.x/CELL),pcy=Math.floor(P.y/CELL),vents=[];
- for(let cx=pcx-1;cx<=pcx+1;cx++)for(let cy=pcy-1;cy<=pcy+1;cy++){
-  const h1=hash(cx*3.7+11,cy*5.3+w.seed),h2=hash(cx*7.9,cy*2.9+4),h3=hash(cx*1.3+8,cy*9.1);
-  if(h1>.74)continue; // most cells smoke, some stay clear
-  const x=(cx+.18+h2*.64)*CELL,y=(cy+.18+h3*.64)*CELL;
-  if(Math.hypot(x,y+9.5)<8)continue; // keep the spawn clearing clear
-  const dist=Math.hypot(x-P.x,y-P.y);if(dist>95)continue;
-  const base=project(x,y,0);if(!base||base.x<-W*.35||base.x>W*1.35)continue;
-  vents.push({x,y,dist,base,s:.8+h1*1.1,seed:cx*13.7+cy*7.1})}
- vents.sort((a,b)=>b.dist-a.dist); // far first, near smoke in front
- const maxV=PERF.level===0?6:PERF.level===1?5:PERF.level===2?4:3;
- const puffs=PERF.level===0?13:PERF.level===1?10:PERF.level===2?7:4;
- for(const v of vents.slice(-maxV)){
-  const fade=Math.min(1,v.dist/3)*(v.dist>70?Math.max(0,1-(v.dist-70)/25):1);if(fade<=0)continue;
-  // dark vent mouth on the ground (smoke only, no firelight)
-  ctx.save();
-  const br=2.3*v.s*v.base.f/Math.max(4,v.base.ry);
-  ctx.fillStyle='rgba(8,8,10,'+(.55*fade).toFixed(3)+')';
-  ctx.beginPath();ctx.ellipse(v.base.x,v.base.y,br,br*.30,0,0,7);ctx.fill();
-  ctx.restore();
-  fxWrap(3,v.base.x,v.base.y,br*2.6,br*.8,.55*fade,0); // v142 photo scorched vent mouth
-  // SMOKE: puffs rise through world space, drift with the rain wind, grow + thin
-  for(let i=0;i<puffs;i++){
-   const ph=((t*.055*(0.8+v.s*.3)+hash(i*3.1,v.seed))%1+1)%1; // 0 at vent, 1 high + gone
-   const z=.5*v.s+ph*13*v.s;
-   const x=v.x-2.6*ph*ph*3+Math.sin(t*.7+i*2.3+v.seed)*.5*ph;
-   const y=v.y+1.1*ph*ph*3+Math.cos(t*.6+i*1.9)*.4*ph;
-   const p=project(x,y,z);if(!p)continue;
-   const r=(.9+ph*3.4)*v.s*p.f/Math.max(4,p.ry);
-   const a=.34*(1-ph)*(0.35+0.65*Math.min(1,ph*4))*fade;if(a<.01)continue;
-   ctx.save();
-   ctx.fillStyle='rgba(38,36,40,'+a.toFixed(3)+')';
-   ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.78,hash(i,v.seed)*.6-.3,0,7);ctx.fill();
-   ctx.fillStyle='rgba(150,152,158,'+(a*.38).toFixed(3)+')'; // lit top edge
-   ctx.beginPath();ctx.ellipse(p.x-r*.18,p.y-r*.34,r*.62,r*.40,0,0,7);ctx.fill();
-   ctx.restore();
-   fxWrap(1,p.x,p.y,r*2.5,r*2.0,Math.min(.85,a*2.6),hash(i,v.seed)*.8-.4); // v142 photo smoke puff over flat ellipses
-   fxWrap(0,p.x-r*.15,p.y-r*.3,r*1.5,r*1.1,a*1.1,0)} // v142 lit dust texture on smoke top
-}}
+
 function drawRealismGrade(t){ // world-only grade (gun drawn after, untouched)
  if(!TEST3D)return;const w=bgOf(LEVEL),vf=viewFx(w);
  // moving cloud shadows drifting over the ground
@@ -2630,7 +2513,6 @@ function drawYard(t){
    destX+=take*(W/srcW2);rem-=take;sx2=0}ctx.restore()}
  drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
  drawWorld3D(t); // 3D buildings/props/streets per world, parallax, solid arena structures
- drawImpacts(t); // shockwave rings + ground cracks from falls/landings
  keepEnemiesInFront(); // v231 final guard: nothing renders behind the user
  MON=nearestMonster();TARGET_MON=targetMonster();
  const hurtA=Math.max(0,1-(t-Math.max(...MONS.map(m=>m.hurtT),-9))/.45);
@@ -2714,17 +2596,7 @@ function updateAimAssist(dt){AIM.assist=0;
 function draw(){const t=performance.now()/1000;
  drawYard(t); // open scenery: ground + sky, no house
  drawRealismGrade(t); // sun glare/cloud shadows/haze/grade over world only
- drawSmoke3D(t); // 3D smoke only, no fire (not in space)
  drawRain3D(t); // 3D rain, every level (always raining)
- // grenade explosions
- grenadeFx=grenadeFx.filter(g=>t-g.t<.7);
- for(const g of grenadeFx){const p=project(g.x,g.y,.6);if(p){const r=(t-g.t)*900/p.ry*DPR;
-  ctx.fillStyle='rgba(255,150,50,.75)';ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,230,170,.9)';ctx.beginPath();ctx.arc(p.x,p.y,r*.45,0,7);ctx.fill();
-  const _ga=Math.max(0,1-(t-g.t)/.7); // v142 photo fireball + ring over flat grenade blast
-  fxWrap(7,p.x,p.y,r*3.6,r*3.6,_ga,0,'screen');fxWrap(6,p.x,p.y-r*.3,r*2.2,r*2.2,_ga*.9,0,'screen');fxWrap(15,p.x,p.y,r*5,r*5,_ga*.55,0,'screen');
-  fxWrap(11,p.x,p.y,r*3.4,r*1.15,_ga*.7,0,'screen');
-  fxWrap(0,p.x,p.y-r*.5,r*2.2,r*1.6,_ga*.5,0)}}
  // tracers
  tracers=tracers.filter(tr=>t-tr.t<.22); // v123 laser bolt frames play out
  for(const tr of tracers){const age=(t-tr.t)/.22,scoped=scopeOn&&!weapon&&P.ads>.55;
@@ -2756,31 +2628,6 @@ function draw(){const t=performance.now()/1000;
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(mx,my);ctx.stroke();
   for(const q of prongs){ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(q.x,q.y);ctx.stroke()}
   ctx.restore()}
- // 3D-only effects layer: world-space dust particles over photo scenery
- fx3d=fx3d.filter(f=>t-f.t<f.life);
- for(const f of fx3d){const age=(t-f.t)/f.life,el=t-f.t;
-  let fz=f.z+f.vz*el-(f.debris?4.4:1.2)*el*el;if(f.debris&&fz<.12)fz=.12+Math.abs(fz)*.28; // debris bounces
-  const p=project(f.x+f.vx*el,f.y+f.vy*el,fz);
-  if(p){ctx.fillStyle='rgba('+f.col+','+((1-age)*Math.min(1,age*6))+')'; // dust fades in, no pop
-   const rr=Math.max(1,f.r*(1-age*.5)*90/p.ry*DPR);
-   if(f.debris){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(el*(f.spin||6));
-    ctx.fillRect(-rr,-rr*.6,rr*2,rr*1.2);ctx.restore(); // tumbling chunk
-    fxWrap(2,p.x,p.y,rr*3.4,rr*3.4,(1-age)*Math.min(1,age*6),el*(f.spin||6))} // v142 photo rock chunk over debris rect
-   else{ctx.beginPath();ctx.arc(p.x,p.y,rr,0,7);ctx.fill();
-    if(rr>2.2)fxWrap(0,p.x,p.y,rr*4.6,rr*4.6,(1-age)*Math.min(1,age*6)*.8,el*1.7+f.r*9)} // v142 photo dust puff over particle circle
-   }}
- if(Math.random()<.25)fx3d.push({x:P.x+(Math.random()-.5)*30,y:P.y+(Math.random()-.5)*30,z:Math.random()*3,
-  vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.25,t,life:2.6,r:.035,col:'220,214,190'}); // ambient dust
- // interior window light: original procedural sun shafts + dust (reference: bright window pools)
- if(inHouse()&&zoneOf()!=='base'){ctx.save();ctx.globalCompositeOperation='screen';
-  const sunA=.10+.05*Math.sin(t*.23),drift=Math.sin(P.yaw)*W*.08;
-  for(let i=0;i<3;i++){const x0=W*(.58+i*.13)+drift,y0=H*.08,x1=x0-W*(.34-i*.05),y1=H*.96;
-   const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(255,238,190,'+(sunA*(1-i*.22))+')');g.addColorStop(1,'rgba(255,220,160,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+W*.075,y0+H*.04);ctx.lineTo(x1+W*.16,y1);ctx.lineTo(x1,y1);ctx.closePath();ctx.fill()}
-  ctx.fillStyle='rgba(255,244,205,.5)';
-  for(let i=0;i<20;i++){const dx=(hash(i,31)*W+Math.sin(t*.35+i)*18*DPR+W)%W,dy=(hash(i,37)*H+((t*9+i*13)%H))%H;
-   ctx.globalAlpha=.10+.25*hash(i,41);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,43)*1.8)*DPR,0,7);ctx.fill()}
-  ctx.restore()}
  // subtle 3D filler: grass blades + dust motes near camera, scaler-capped
  if(!inHouse()&&PERF.t.fx>0){ctx.lineCap='round';
   const gn=Math.round(26*PERF.t.fx);
@@ -2789,10 +2636,6 @@ function draw(){const t=performance.now()/1000;
    if(b&&tp&&b.ry<26){ctx.strokeStyle='rgba(96,110,62,'+Math.max(.12,.55-b.ry/50)+')';
     ctx.lineWidth=Math.max(1,26/b.ry*DPR*.4);ctx.beginPath();ctx.moveTo(b.x,b.y);
     ctx.quadraticCurveTo(b.x+(tp.x-b.x)*.4,b.y+(tp.y-b.y)*.6,tp.x,tp.y);ctx.stroke()}}
-  ctx.fillStyle='rgba(232,226,205,.35)';
-  const dn=Math.round(14*PERF.t.fx);
-  for(let i=0;i<dn;i++){const dx=(hash(i,53)*W+t*(9+i%5)*DPR)%W,dy=(hash(i,59)*H*.72+t*6*DPR)%(H*.72);
-   ctx.globalAlpha=.10+.16*hash(i,61);ctx.beginPath();ctx.arc(dx,dy,(1+hash(i,67)*1.6)*DPR,0,7);ctx.fill()}
   ctx.globalAlpha=1}
  {const _it=performance.now()/1000;if(_it<DODGE.iframeUntil){const _ia=Math.max(0,(DODGE.iframeUntil-_it)/.52);
    ctx.save();ctx.globalCompositeOperation='screen';ctx.strokeStyle='rgba(80,230,255,'+(.55*_ia)+')';
@@ -3091,11 +2934,6 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
    ctx.save();ctx.translate(sx2,sy2);ctx.rotate(sh.rot+age*22);ctx.globalAlpha=Math.min(1,(0.75-age)*3)*scopeAlpha;
    ctx.fillStyle='#c9a24a';ctx.fillRect(-2.2*DPR,-4.5*DPR,4.4*DPR,9*DPR);
    ctx.fillStyle='#8a6a24';ctx.fillRect(-2.2*DPR,2.5*DPR,4.4*DPR,2*DPR);ctx.restore()}
-  for(let i=GUNSMOKE.length-1;i>=0;i--){const sm=GUNSMOKE[i],age=t-sm.t;if(age>.9){GUNSMOKE.splice(i,1);continue}
-   const mx2=W*(.56+sm.x)+age*W*.012,my2=H*.60-age*H*.10,mr=(14+age*46)*DPR;
-   const mg2=ctx.createRadialGradient(mx2,my2,1,mx2,my2,mr);
-   mg2.addColorStop(0,'rgba(200,205,210,'+(.16*(1-age/.9)*scopeAlpha)+')');mg2.addColorStop(1,'rgba(200,205,210,0)');
-   ctx.fillStyle=mg2;ctx.beginPath();ctx.arc(mx2,my2,mr,0,7);ctx.fill()}
   ctx.restore();return}
  if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
  // pistol (drawn)
@@ -3197,8 +3035,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
     if(DODGE.air){const _dl=Math.hypot(DODGE.vx,DODGE.vy)||1;tx=DODGE.vx/_dl*_dsp;ty=DODGE.vy/_dl*_dsp;P.roll=DODGE.dir*.13*(1-_dk)}
     else{tx=c*DODGE.dir*_dsp+(-s)*my*2.2;ty=s*DODGE.dir*_dsp+c*my*2.2;P.roll=DODGE.dir*.09*(1-_dk)}}
    if(_nowD<SLIDE.until){const _sk=(_nowD-SLIDE.t)/SLIDE.dur;SLIDE.amt=Math.sin(Math.min(1,_sk)*Math.PI); // v131 slide burst, decaying
-    const _ssp=17*Math.sin(Math.min(1,_sk*1.12)*Math.PI*.62)*(1-_sk*.42);tx=SLIDE.vx*_ssp;ty=SLIDE.vy*_ssp; // v149 slide friction decay
-    if(Math.random()<.75)fx3d.push({x:P.x-SLIDE.vx*.4+(Math.random()-.5)*.8,y:P.y-SLIDE.vy*.4+(Math.random()-.5)*.8,z:.15+Math.random()*.4,vx:-SLIDE.vx*2.2+(Math.random()-.5)*2,vy:-SLIDE.vy*2.2+(Math.random()-.5)*2,vz:.8+Math.random()*1.4,t:_nowD,life:.55,r:.16,col:'214,196,168'})} // slide dust trail
+    const _ssp=17*Math.sin(Math.min(1,_sk*1.12)*Math.PI*.62)*(1-_sk*.42);tx=SLIDE.vx*_ssp;ty=SLIDE.vy*_ssp} // v149 slide friction decay
    else SLIDE.amt=0;
   // Natural momentum: velocity steers toward target with limited acceleration,
   // so starting, stopping and turning arc smoothly instead of snapping.
@@ -3511,7 +3348,7 @@ addEventListener('pageshow',()=>Snd.unlock());addEventListener('focus',()=>Snd.u
 
 function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gun();if(ammo<=5&&ammo>0)Snd.lowAmmo(); // v171 low-ammo click
  SHELLS.push({t:performance.now()/1000,vx:.9+Math.random()*.5,vy:-1.6-Math.random()*.6,rot:Math.random()*6});if(SHELLS.length>14)SHELLS.shift();
- GUNSMOKE.push({t:performance.now()/1000,x:(Math.random()-.5)*.02});if(GUNSMOKE.length>10)GUNSMOKE.shift(); if(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
+ if(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
  lookVY+=.16;lookVX+=(Math.random()-.5)*.05; // v141 control up: recoil halved, view stays on target
  const spread=(1-P.ads)*.0075*(AIM.locked?.3:1)*(P.ads>.55?.15:1); // v141 control up: spread halved; scoped near-zero
  const tx=W/2+(Math.random()-.5)*W*spread*4,ty=H/2+(Math.random()-.5)*H*spread*4;
@@ -3542,8 +3379,6 @@ function monsterShot(tx,ty,mul,side){ // one fork prong vs the giant bot trooper
   if(m.hp>0&&m.crawler){m.flinchT=now} // v155 crawler flinch anim
  if(m.hp>0&&!m.crawler&&(m.headshot||now-m.lastStagger>4)){m.act='stagger';m.actT=now;m.actDur=.35;m.lastStagger=now;Snd.scream(m.dist,.8)} // v132 hard to stagger: headshot or every 4s
  if(!m.roared){m.roared=true;Snd.roar(1)}
- for(let i=0;i<3;i++)fx3d.push({x:m.x+(Math.random()-.5)*(m.fighter?1.2:7),y:m.y,z:m.h*(.35+Math.random()*.55),
-  vx:(Math.random()-.5)*2.5,vy:-1-Math.random()*2,vz:1.5,t:now,life:.8,r:.16,col:'214,120,70'});
  if(m.hp<=0){m.hp=0;m.state='dying';m.deadT=now;m.leap='';m.z=0;m.shootWindup=0;m.roarWindup=0;m.deathImpact=false;m.kneeImpact=false;m.hitAnimT=-9;m.act=''; // old hit/leap animations end: death replaces, never overlaps
   Snd.hit(true);if(m.crawler)Snd.scream(m.dist,.55);else Snd.monsterDeathRoar(m.fighter?.55:1.25);if(m.giant){Snd.explosion(0,60);powerDownFighters(now)} // giant defeated: fighter bots stop/power down
   const left=aliveMonsters().length;
