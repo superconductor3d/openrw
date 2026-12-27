@@ -627,6 +627,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v267 stationary mountains replace 3D mountains: mountain range baked once into panorama strip per world (zero per-frame cost), per-frame 3D mountain boxes/collision removed; hills/boulders/ridges, videos/animations/backgrounds grade, gun untouched. Station/space stay mountain-free as before.
 // v266 level load screen between levels + level saves on this phone, no sign-up, nothing removed: screen paints first, next level spawns/bakes behind it, gameplay pauses until background ready (max 5s), CONTINUE LEVEL on Play, START LEVEL 1 reset.
 // v264 speed processing again, no lose needed: frame-time/bob cached in project(), ground-slab cell hashes cached + behind-camera slabs culled before projection, ring-rail trig precomputed + lazy top/low projection, rain alpha styles precomputed, grass/ash/grain hashes cached, cloud/sheen hashes + sheen gradient cached, grade strings + HUD DOM cached, monster/target/tracer scans allocation-free. Backgrounds/videos/animations/gun untouched, same pixels/gameplay.
 // v263 backgrounds even more saturated: base/spires saturate 1.70->2.00, clarity overlay saturate 1.45->1.75; baked once per world, zero per-frame cost, videos/animations/gun untouched.
@@ -1008,6 +1009,40 @@ const inHouse=()=>false; // v106 infinite open world: no house/interior zones an
 // patterns far away). Same photos, same look, far less per-frame work.
 let skyKey='',groundPats=null,deckPats=null,icePats=null,panoTransform='',_detailPat=null; // v150 cached detail pattern
 const PANO_W=3200,PANO_H=900,panoTrack=document.getElementById('panoTrack');
+// v267 STATIONARY MOUNTAINS: two deterministic ridge layers baked once into
+// the panorama strip (periodic around the 360 wrap, rock-photo skin, snow on
+// high peaks). Replaces the per-frame 3D mountain mesh; turning only moves
+// the panorama layer, so mountains cost nothing per frame.
+function bakeStationaryMountains(c,bw,hz){
+ if(bw.kind==='space'||bw.kind==='station')return; // v156/v157 station/space: no mountains, as before
+ const baseY=bw.kind==='ice'?PANO_H*.55:hz; // ice anchor: horizon sits at .55 of strip (see drawSky)
+ const ridgeY=(u,seed,amp)=>{
+  const h=.50+.30*Math.abs(Math.sin(Math.PI*3*u+hash(seed,1)*6.283))
+   +.22*Math.abs(Math.sin(Math.PI*7*u+hash(seed,2)*6.283))
+   +.14*Math.abs(Math.sin(Math.PI*13*u+hash(seed,3)*6.283))
+   +.07*Math.abs(Math.sin(Math.PI*29*u+hash(seed,4)*6.283));
+  return baseY-amp*Math.max(0,Math.min(1,(h-.45)/.80))};
+ const layers=[{amp:PANO_H*.30,seed:bw.seed+11,alpha:.80,pal:bw.pal[1],snow:.50,lw:3},
+               {amp:PANO_H*.20,seed:bw.seed+47,alpha:.96,pal:bw.pal[0],snow:.28,lw:2}];
+ for(const L of layers){
+  const pts=[];for(let x=0;x<=PANO_W;x+=16)pts.push([x,ridgeY(x/PANO_W,L.seed,L.amp)]);
+  c.save();c.beginPath();c.moveTo(0,baseY+6);
+  for(const q of pts)c.lineTo(q[0],q[1]);
+  c.lineTo(PANO_W,baseY+6);c.closePath();c.clip();
+  c.globalAlpha=L.alpha;c.fillStyle=L.pal;c.fillRect(0,baseY-L.amp-8,PANO_W,L.amp+16);
+  if(imgReady(ROCK_MTN)){c.globalAlpha=L.alpha*.58;
+   c.filter='saturate(1.60) contrast(1.20) brightness('+(bw.night?.45:.72)+')';
+   c.drawImage(ROCK_MTN,0,baseY-L.amp-8,PANO_W,L.amp+16);c.filter='none'}
+  c.globalAlpha=L.alpha*.34;c.fillStyle=L.pal;c.fillRect(0,baseY-L.amp-8,PANO_W,L.amp+16);
+  const g=c.createLinearGradient(0,baseY-L.amp,0,baseY+6);
+  g.addColorStop(0,'rgba(255,246,224,.10)');g.addColorStop(.55,'rgba(0,0,0,.08)');g.addColorStop(1,'rgba(0,0,0,.46)');
+  c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,baseY-L.amp-8,PANO_W,L.amp+16);
+  c.restore();
+  c.save();c.strokeStyle='rgba(240,248,255,'+L.snow+')';c.lineWidth=L.lw;c.lineCap='round';
+  c.beginPath();let pen=false;
+  for(const q of pts){if(q[1]<baseY-L.amp*.72){if(pen)c.lineTo(q[0],q[1]);else{c.moveTo(q[0],q[1]);pen=true}}else pen=false}
+  c.stroke();c.restore()}
+ c.globalAlpha=1;c.filter='none'}
 function buildSkyStrip(){
  // Baked ONCE at fixed resolution (never on resize/DPR/rotation): gradient +
  // panorama photo + haze + spires into two identical side-by-side copies so
@@ -1073,13 +1108,14 @@ function buildSkyStrip(){
     c.fillStyle='rgba(255,255,255,1)';c.beginPath();c.arc(_cx,_cy,_sunR*.72,0,Math.PI*2);c.fill()}}
   c.globalCompositeOperation='source-over';
   const _hz=bgOf(window.__level||1).haze||'176,168,148'; // v111 NO FOG: no horizon haze in panorama
+  bakeStationaryMountains(c,_bw,hz); // v267 stationary mountains baked into background, zero per-frame cost
   if(bgOf(window.__level||1).spires&&SPIRES.complete&&SPIRES.naturalWidth){const spH=PANO_H*(SPIRES.naturalHeight/720)*.62;
    c.globalAlpha=.92;c.filter='saturate(2.00) contrast(1.34) brightness(0.84)';c.drawImage(SPIRES,0,hz-spH*.92,PANO_W,spH);c.filter='none';c.globalAlpha=1; // v263 spires match even-more-saturated background grade
    // v111 NO FOG: no haze wash over the spires
   }}}
 function drawSky(fov,horizonY){
  // Rebuild only when a source photo arrives — never for yaw/pitch/resize.
- const _bg=bgOf(window.__level||1),key=_bg.name+'|'+_bg.seed+'|'+(imgReady(_bg.img)?1:0)+'|'+(imgReady(PANO)?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0);
+ const _bg=bgOf(window.__level||1),key=_bg.name+'|'+_bg.seed+'|'+(imgReady(_bg.img)?1:0)+'|'+(imgReady(PANO)?1:0)+'|'+(SPIRES.complete&&SPIRES.naturalWidth?1:0)+'|'+(imgReady(ROCK_MTN)?1:0); // v267 rebake once rock skin arrives for stationary mountains
  if(key!==skyKey){skyKey=key;buildSkyStrip()}
  ctx.clearRect(0,0,W,H); // reveal the stable panorama layer behind
  const scaleX=(viewW*360/fov)/PANO_W;
@@ -2105,9 +2141,7 @@ function worldBoxes(kind){
  for(let cx=pcx-2;cx<=pcx+2;cx++)for(let cy=pcy-2;cy<=pcy+2;cy++){
   const ox=cx*CELL,oy=cy*CELL,near=Math.abs(cx-pcx)<=1&&Math.abs(cy-pcy)<=1;
   if(kind!=='space'&&kind!=='station'){ // v156 station deck: no mountains/hills/boulders, ridge cover only. OUTER SPACE: no scenery -- empty space, no mountains/hills
-   if(H(cx,cy,1)<.44){const x=ox+16+H(cx,cy,2)*40,y=oy+16+H(cx,cy,3)*40;
-    if(clearSpawn(x,y,38))put(x,y,46+H(cx,cy,4)*18,36+H(cx,cy,5)*14,
-     (42+H(cx,cy,6)*26)*_w.heightMul,cx*31+cy*57+11,'mountain')}
+   // v267 no per-frame 3D mountains: stationary range baked into panorama (bakeStationaryMountains)
    if(H(cx,cy,7)<.68){const x=ox+14+H(cx,cy,8)*44,y=oy+14+H(cx,cy,9)*44;
     if(clearSpawn(x,y,30))put(x,y,30+H(cx,cy,10)*14,24+H(cx,cy,11)*12,
      (13+H(cx,cy,12)*9)*_w.heightMul,cx*37+cy*61+13,'hill')}
@@ -2115,9 +2149,8 @@ function worldBoxes(kind){
     for(let i=0;i<3;i++){const x=ox+6+H(cx,cy,20+i*3)*60,y=oy+6+H(cx,cy,21+i*3)*60;
      if(clearSpawn(x,y,15))put(x,y,6+H(cx,cy,22+i*3)*7,5+H(cx,cy,23+i*3)*6,
       4+H(cx,cy,24+i*3)*5,cx*41+cy*67+i*7+17,'boulder')}
-    if(H(cx,cy,31)<.55){const x=ox+8+H(cx,cy,32)*56,y=oy+8+H(cx,cy,33)*56;
-     if(clearSpawn(x,y,15))put(x,y,2.6+H(cx,cy,34)*1.6,2.6+H(cx,cy,35)*1.6,
-      7.5+H(cx,cy,36)*4,cx*43+cy*71+19,'mountain')}}}
+    // v267 small 3D mountain spires removed too; boulders/hills/ridges stay
+   }}
   if(near&&kind!=='space'&&kind!=='station')for(let i=0;i<3;i++){ // v157 NO mountains/ridges in space worlds: flat deck, planet horizon only
    const x=ox+8+H(cx,cy,40+i*4)*56,y=oy+8+H(cx,cy,41+i*4)*56,len=10+H(cx,cy,42+i*4)*8;
    if(!clearSpawn(x,y,16))continue;
