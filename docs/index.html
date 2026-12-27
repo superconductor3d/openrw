@@ -642,6 +642,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v248 remove 3D rounds (ejected brass shells); lasers thinner photo effects with more bloom (user/enemy/projectile beams, muzzle/impact photo bursts ~40-45% narrower core, stronger soft halo glow). Gun pose/size/frames/sway untouched.
 // v247 remove fake 3D smoke and effects, keep laser beams only (user/enemy/projectile beams + laser impacts). Rain, bloom, shadow, hit feedback kept.
 // v246 reverse v245 red freezing: playback restored pre-v245, all monster videos autoplay/play, no pausing. Keep v245 panorama/download/LUT/one-read. New robot kept.
 const _vidTmp=document.createElement('canvas'),_vidPool={};
@@ -951,7 +952,7 @@ document.getElementById('sens').oninput=e=>sens=e.target.value/100;
 const speed=()=>Math.hypot(P.vx,P.vy);
 const PLAYER_MAX_HP=650; // v79 longer user lifespan: nearly double, always far above enemy cap 330
 let playerHP=PLAYER_MAX_HP,lastDamageT=-99,regenOn=false;
-const HITMARK={t:-9,kill:false},DMGDIR={t:-9,ang:0},SHELLS=[],GUNSMOKE=[]; // v171 CoD-style feedback (original) // health regenerates while alive after avoiding damage
+const HITMARK={t:-9,kill:false},DMGDIR={t:-9,ang:0},GUNSMOKE=[]; // v171 CoD-style feedback (original) // health regenerates while alive after avoiding damage
 const DEATH={active:false,t0:0,respawnFade:0,killer:null,kneeFx:false,bodyFx:false}; // death scene: full-person trooper animation only, then respawn
 function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/3.3)):0}
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
@@ -1226,17 +1227,17 @@ function laserCell(img,row,col,cx,cy,w,h,alpha,ang){if(!imgReady(img)||alpha<=0)
  ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(cx,cy);if(ang)ctx.rotate(ang);
  // v129 3D depth layers: wide faint halo copy offset up (parallax) + main
  // frame at 85% (slight transparency) + tight bright core copy
- ctx.globalAlpha=Math.min(1,alpha)*.30;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w*.72,-h*.78,w*1.44,h*1.44);
+ ctx.globalAlpha=Math.min(1,alpha)*.58;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w*.9,-h*.96,w*1.8,h*1.8); // v248 more laser bloom halo
  ctx.globalAlpha=Math.min(1,alpha)*.85;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w/2,-h/2,w,h);
- ctx.globalAlpha=Math.min(1,alpha)*.45;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w*.31,-h*.31,w*.62,h*.62);
+ ctx.globalAlpha=Math.min(1,alpha)*.65;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w*.31,-h*.31,w*.62,h*.62);
  ctx.restore()}
 function laser2Cell(img,row,col,cx,cy,w,h,alpha,ang){if(!imgReady(img)||alpha<=0)return;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/4,cc=Math.min(4,Math.max(0,col|0));
  ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(cx,cy);if(ang)ctx.rotate(ang);
  // v129 3D depth layers: halo copy offset up + main 85% + core copy
- ctx.globalAlpha=Math.min(1,alpha)*.30;ctx.drawImage(img,cc*cw,row*ch,cw,ch,-w*.72,-h*.78,w*1.44,h*1.44);
+ ctx.globalAlpha=Math.min(1,alpha)*.58;ctx.drawImage(img,cc*cw,row*ch,cw,ch,-w*.9,-h*.96,w*1.8,h*1.8); // v248 more laser bloom halo
  ctx.globalAlpha=Math.min(1,alpha)*.85;ctx.drawImage(img,cc*cw,row*ch,cw,ch,-w/2,-h/2,w,h);
- ctx.globalAlpha=Math.min(1,alpha)*.45;ctx.drawImage(img,cc*cw,row*ch,cw,ch,-w*.31,-h*.31,w*.62,h*.62);
+ ctx.globalAlpha=Math.min(1,alpha)*.65;ctx.drawImage(img,cc*cw,row*ch,cw,ch,-w*.31,-h*.31,w*.62,h*.62);
  ctx.restore()}
 function drawBeam3D(x1,y1,z1,x2,y2,z2,img,alpha,thick,t){
  const N=6;let prev=project(x1,y1,z1);
@@ -1246,21 +1247,23 @@ function drawBeam3D(x1,y1,z1,x2,y2,z2,img,alpha,thick,t){
    const len=Math.hypot(p.x-prev.x,p.y-prev.y),ang=Math.atan2(p.y-prev.y,p.x-prev.x);
    const depth=Math.max(3,(prev.ry+p.ry)/2);
    const h=Math.max(6,Math.min(H*.5,(thick||.55)*p.f/depth)); // world thickness -> screen
-   laserCell(img,0,(Math.floor(t*22)+i)%5,mx,my,len*1.25,h*3.2,alpha*(.82+.18*Math.sin(t*26+i*1.7)),ang);
+   laserCell(img,0,(Math.floor(t*22)+i)%5,mx,my,len*1.25,h*1.7,alpha*(.82+.18*Math.sin(t*26+i*1.7)),ang);
    // v127 traveling energy pulse: photo muzzle-flare frame rides the beam
    const pulse=(t*2.4)%1;if(Math.abs(k-pulse)<.09)
-    laser2Cell(img===LASER_USER?LASER2_USER:LASER2_ENEMY,0,2,mx,my,h*4.4,h*2.6,alpha*.75,ang);
+    laser2Cell(img===LASER_USER?LASER2_USER:LASER2_ENEMY,0,2,mx,my,h*2.4,h*1.4,alpha*.75,ang);
    const pulse2=1-(t*1.7+.5)%1;if(Math.abs(k-pulse2)<.07) // v129 counter-traveling energy pulse
-    laser2Cell(img===LASER_USER?LASER2_USER:LASER2_ENEMY,0,3,mx,my,h*3.4,h*2.0,alpha*.5,ang)}
+    laser2Cell(img===LASER_USER?LASER2_USER:LASER2_ENEMY,0,3,mx,my,h*1.9,h*1.1,alpha*.5,ang)}
   if(p)prev=p}
  // white-hot core line over the photo beam
  const a=project(x1,y1,z1),c=project(x2,y2,z2);
  if(a&&c){ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
-  ctx.strokeStyle='rgba(255,255,255,'+(.62*alpha)+')';ctx.lineWidth=Math.max(1,2.2*DPR);
+  ctx.strokeStyle=img===LASER_USER?'rgba(80,200,255,'+(.38*alpha)+')':'rgba(255,110,200,'+(.38*alpha)+')';ctx.lineWidth=Math.max(3,7*DPR); // v248 laser bloom glow, core stays thin
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,'+(.72*alpha)+')';ctx.lineWidth=Math.max(1,1.4*DPR);
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.restore();
   const gm=project((x1+x2)/2,(y1+y2)/2,0); // v129 beam light pool on the ground below, depth-scaled
   if(gm){ctx.save();ctx.globalCompositeOperation='screen';
-   const gr2=Math.max(14,Math.min(W*.4,2.2*gm.f/Math.max(3,gm.ry)));
+   const gr2=Math.max(10,Math.min(W*.28,1.4*gm.f/Math.max(3,gm.ry)));
    const rg2=ctx.createRadialGradient(gm.x,gm.y,1,gm.x,gm.y,gr2);
    rg2.addColorStop(0,img===LASER_USER?'rgba(80,200,255,'+(.30*alpha)+')':'rgba(255,110,200,'+(.30*alpha)+')');
    rg2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg2;ctx.beginPath();
@@ -1270,7 +1273,7 @@ function drawBeam3D(x1,y1,z1,x2,y2,z2,img,alpha,thick,t){
 function drawLaserFx(t){ // world-space photo impact bursts, depth-scaled
  LASER_FX=LASER_FX.filter(f=>t-f.t<.4);
  for(const f of LASER_FX){const age=(t-f.t)/.4,p=project(f.x,f.y,f.z);if(!p)continue;
-  const size=Math.max(18,Math.min(W*.55,f.size*p.f/Math.max(3,p.ry)));
+  const size=Math.max(12,Math.min(W*.36,f.size*.62*p.f/Math.max(3,p.ry))); // v248 thinner laser photo impact
   laserCell(f.enemy?LASER_ENEMY:LASER_USER,1,Math.min(4,Math.floor(age*5)),
    p.x,p.y,size,size*1.5,(1-age)*.95,0);
   // v127 photo shockwave ring expanding out of every impact, 3D-scaled
@@ -1283,7 +1286,7 @@ function drawLaserFx(t){ // world-space photo impact bursts, depth-scaled
    gp2.x,gp2.y,size*1.9,size*.62,(1-age)*.9,0);
   {ctx.save();ctx.globalCompositeOperation='screen'; // v129 ring expanding in world space (true 3D circle)
    ctx.strokeStyle=f.enemy?'rgba(255,130,220,'+(.5*(1-age))+')':'rgba(110,225,255,'+(.5*(1-age))+')';
-   ctx.lineWidth=Math.max(1,2.4*DPR*(1-age));ctx.beginPath();let started=false;
+   ctx.lineWidth=Math.max(1,1.5*DPR*(1-age));ctx.beginPath();let started=false;
    const rr=f.size*(.5+age*2.2);
    for(let i2=0;i2<=20;i2++){const an=i2/20*6.283,pp2=project(f.x+Math.cos(an)*rr,f.y+Math.sin(an)*rr,f.z*.35);
     if(!pp2){started=false;continue} if(!started){ctx.moveTo(pp2.x,pp2.y);started=true}else ctx.lineTo(pp2.x,pp2.y)}
@@ -1298,12 +1301,12 @@ function drawLaserFx(t){ // world-space photo impact bursts, depth-scaled
    ctx.restore()}}}
 function drawGiantTracers(t){ // v123 enemy laser beams in 3D (photo frames)
  for(const tr of GIANT_TRACERS){const age=sClamp((t-tr.t)/.22,0,1);
-  drawBeam3D(tr.x1,tr.y1,tr.z1,tr.x2,tr.y2,tr.z2,LASER_ENEMY,.95*(1-age),.5,t);
+  drawBeam3D(tr.x1,tr.y1,tr.z1,tr.x2,tr.y2,tr.z2,LASER_ENEMY,.95*(1-age),.3,t); // v248 thinner
   const mo=project(tr.x1,tr.y1,tr.z1); // v127 photo muzzle flash at the rifle
-  if(mo){const ms=Math.max(20,Math.min(W*.45,3.4*mo.f/Math.max(3,mo.ry)));
+  if(mo){const ms=Math.max(14,Math.min(W*.3,2.0*mo.f/Math.max(3,mo.ry)));
    laser2Cell(LASER2_ENEMY,0,Math.min(4,Math.floor(age*5)),mo.x,mo.y,ms*1.7,ms,(1-age)*.95,0)}
   const c=project(tr.x2,tr.y2,tr.z2);
-  if(c){const sz=Math.max(16,Math.min(W*.4,2.6*c.f/Math.max(3,c.ry)));
+  if(c){const sz=Math.max(11,Math.min(W*.27,1.6*c.f/Math.max(3,c.ry)));
    laserCell(LASER_ENEMY,1,Math.min(4,Math.floor(age*5)),c.x,c.y,sz,sz*1.5,.9*(1-age),0);
    const sw=sz*(.6+age*1.6); // v127 shockwave ring at the impact point
    laser2Cell(LASER2_ENEMY,2,Math.min(4,Math.floor(age*5)),c.x,c.y,sw,sw*.78,(1-age)*.8,0)}}}
@@ -1755,7 +1758,7 @@ function drawProjectiles(t){for(const pr of PROJECTILES){const k=Math.min(1,(t-p
   const kb=Math.max(0,k-.16);
   const bx=pr.fx+(pr.tx-pr.fx)*kb,by=pr.fy+(pr.ty-pr.fy)*kb,bz=pr.fz+(0.8-pr.fz)*kb+Math.sin(kb*Math.PI)*2.2;
   const hx=pr.fx+(pr.tx-pr.fx)*k,hy=pr.fy+(pr.ty-pr.fy)*k,hz=pr.fz+(0.8-pr.fz)*k+Math.sin(k*Math.PI)*2.2;
-  drawBeam3D(bx,by,bz,hx,hy,hz,LASER_ENEMY,.9,.85,t)}} // v247 laser beam only
+  drawBeam3D(bx,by,bz,hx,hy,hz,LASER_ENEMY,.9,.5,t)}} // v248 thinner laser beam only
 function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCrawler(t,dt,m);
  m.dust=m.dust.filter(d=>t-d.t<d.life);
  if(m.state==='dying'){const k=(t-m.deadT)/3.6;m.z=(m.flyZ||0)*Math.max(0,1-k*2.4); // flyers crash down; ONE death sequence: knees buckle -> fall -> crash
@@ -2608,23 +2611,26 @@ function draw(){const t=performance.now()/1000;
   // fork trunk + each prong, photo impact burst at every prong tip.
   const _bolt=(x1,y1,x2,y2,w)=>{const len=Math.hypot(x2-x1,y2-y1);
    laserCell(LASER_USER,0,Math.min(4,Math.floor(age*5)),(x1+x2)/2,(y1+y2)/2,
-    len*1.15,w*1.9,(1-age)*.34,Math.atan2(y2-y1,x2-x1)); // v129 wide halo depth layer
+    len*1.15,w*1.7,(1-age)*.58,Math.atan2(y2-y1,x2-x1)); // v248 more bloom halo
    laserCell(LASER_USER,0,Math.min(4,Math.floor(age*5)),(x1+x2)/2,(y1+y2)/2,
     len*1.15,w,(1-age)*.85,Math.atan2(y2-y1,x2-x1))};
-  _bolt(ox,oy,mx,my,(scoped?46:74)*DPR);
+  _bolt(ox,oy,mx,my,(scoped?26:42)*DPR); // v248 thinner user laser
   // v127 photo muzzle-flash animation at the barrel (overlay only, gun
   // drawing untouched) -- plays hip-fire and 1.5x scope-and-shoot alike
-  const mf=(scoped?150:210)*DPR;
+  const mf=(scoped?95:135)*DPR; // v248 thinner muzzle photo effect
   {const mg=ctx.createRadialGradient(ox,oy,1,ox,oy,mf*1.15); // v129 muzzle light spill
    mg.addColorStop(0,'rgba(140,230,255,'+(.34*(1-age))+')');mg.addColorStop(1,'rgba(0,0,0,0)');
    ctx.fillStyle=mg;ctx.beginPath();ctx.arc(ox,oy,mf*1.15,0,7);ctx.fill()}
   laser2Cell(LASER2_USER,0,Math.min(4,Math.floor(age*5)),ox,oy,mf,mf*.62,(1-age)*.85,0);
-  for(const q of prongs){_bolt(mx,my,q.x,q.y,(q.side?40:58)*DPR);
-   const isz=(q.side?64:92)*DPR*(1+age*.8);
+  for(const q of prongs){_bolt(mx,my,q.x,q.y,(q.side?23:33)*DPR);
+   const isz=(q.side?40:58)*DPR*(1+age*.8);
    laserCell(LASER_USER,1,Math.min(4,Math.floor(age*5)),q.x,q.y,isz,isz*1.5,(1-age)*.82,0);
    const sw=isz*(.7+age*1.5); // v127 shockwave ring at every prong tip
    laser2Cell(LASER2_USER,2,Math.min(4,Math.floor(age*5)),q.x,q.y,sw,sw*.78,(1-age)*.8,0)}
-  ctx.strokeStyle='rgba(255,255,255,'+(.8*(1-age))+')';ctx.lineWidth=2*DPR;
+  ctx.strokeStyle='rgba(80,200,255,'+(.42*(1-age))+')';ctx.lineWidth=6.5*DPR; // v248 laser bloom glow, core stays thin
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(mx,my);ctx.stroke();
+  for(const q of prongs){ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(q.x,q.y);ctx.stroke()}
+  ctx.strokeStyle='rgba(255,255,255,'+(.85*(1-age))+')';ctx.lineWidth=1.3*DPR;
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(mx,my);ctx.stroke();
   for(const q of prongs){ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(q.x,q.y);ctx.stroke()}
   ctx.restore()}
@@ -2928,12 +2934,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
   }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha,1);
   // corner sleeve/ghost-gun detail photos removed (floating corner images)
   ctx.restore();
-  // v171 shell ejection (brass arc right of receiver) + muzzle smoke wisps
-  for(let i=SHELLS.length-1;i>=0;i--){const sh=SHELLS[i],age=t-sh.t;if(age>.75){SHELLS.splice(i,1);continue}
-   const sx2=W*.585+sh.vx*age*W*.16,sy2=H*.66+sh.vy*age*H*.14+age*age*H*.55;
-   ctx.save();ctx.translate(sx2,sy2);ctx.rotate(sh.rot+age*22);ctx.globalAlpha=Math.min(1,(0.75-age)*3)*scopeAlpha;
-   ctx.fillStyle='#c9a24a';ctx.fillRect(-2.2*DPR,-4.5*DPR,4.4*DPR,9*DPR);
-   ctx.fillStyle='#8a6a24';ctx.fillRect(-2.2*DPR,2.5*DPR,4.4*DPR,2*DPR);ctx.restore()}
+  // v248 3D rounds removed: no ejected brass shells
   ctx.restore();return}
  if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
  // pistol (drawn)
@@ -3347,7 +3348,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)Snd.unlock
 addEventListener('pageshow',()=>Snd.unlock());addEventListener('focus',()=>Snd.unlock());
 
 function shoot(){if(ammo<=0){Snd.dry();reload(true);return}ammo--;flash=1;Snd.gun();if(ammo<=5&&ammo>0)Snd.lowAmmo(); // v171 low-ammo click
- SHELLS.push({t:performance.now()/1000,vx:.9+Math.random()*.5,vy:-1.6-Math.random()*.6,rot:Math.random()*6});if(SHELLS.length>14)SHELLS.shift();
  if(ammo<=0&&reserve>0)autoReloadT=.22; // auto reload after last round
  lookVY+=.16;lookVX+=(Math.random()-.5)*.05; // v141 control up: recoil halved, view stays on target
  const spread=(1-P.ads)*.0075*(AIM.locked?.3:1)*(P.ads>.55?.15:1); // v141 control up: spread halved; scoped near-zero
