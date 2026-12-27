@@ -510,6 +510,7 @@ const ALIEN25=ALIEN360,ROBOT25=ROBOT360,INFECTED25=INFECTED360,TROOPER_DEATH=TRO
 const ENEMY_BEHIND=TROOPER360,ALIEN_BEHIND=ALIEN360,ROBOT_BEHIND=ROBOT360,INFECTED_BEHIND=INFECTED360;
 const DRONE360=lazyImg('assets/drone360-v1-s3.webp',1);
 const FX360=lazyImg('assets/fx360-v3-s3-vid208.webp',1); // rows plasma/portal/explosion/shockwave/flare
+const GIANT_DEATH_EXP=lazyImg('assets/giant-death-explosion-v258.webp',1); // v258 48-frame explosion sheet, black background removed
 // v123 GENERATED PHOTO LASER FX (5x2 each); v129 black background
 // alpha-keyed OUT (real transparency, 88% max alpha = slight transparency):
 // row 0 laser bolt frames, row 1 impact burst frames. User = cyan,
@@ -617,6 +618,7 @@ const VID_FILE={'giant-giant':'vid224-giant-giant.mp4','giant-robot':'vid235-gia
 // background matted out; v211 other monsters use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
 // Bot code controls playback rate/state/position; old sheet animations deleted.
+// v258 giant death explosion, falling animation deleted: Jawanza explosion GIFs, black background removed (alpha), giant explodes in place, no rotate/sink/knee/body fall.
 // v257 backgrounds even more saturation + sharpen/clearer, no grain, resolution kept: stronger saturate/contrast bake plus same-position self-overlay clarity pass (local contrast, no offset/noise); baked once per world, zero per-frame cost, videos/animations/gun untouched.
 // v256 sun in blue skies only, no rays without sun: stationary sun disc + rays + bloom baked only on blue-sky daytime worlds; all other worlds get none of them. Videos/animations/gun untouched, zero per-frame cost.
 // v255 darken backgrounds, rich saturation, less grain: background photo baked darker with high-quality smoothing; stationary daytime sun stays super bright; videos/animations untouched, zero per-frame cost.
@@ -675,7 +677,7 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
   if(a>8){_px[i]=_lut[_px[i]];_px[i+1]=_lut[_px[i+1]];_px[i+2]=_lut[_px[i+2]]} // v245 same brightness, lookup not math per pixel
   else if(_droid){_px[i]=0;_px[i+1]=0;_px[i+2]=0}}
  tc.putImageData(_full,0,0,0,0,ts,ts); // v245 colour half only, replaces pixels, cannot overlap/stack
- const dying=m.state==='dying'?Math.min(1,(t-m.deadT)/(m.giant?3.6:1.15)):0;
+ const dying=(m.state==='dying'&&!m.giant)?Math.min(1,(t-m.deadT)/1.15):0; // v258 giants never fall/rotate/sink
  const lunge=m.anim==='lunge'?Math.sin(Math.min(1,(t-(m.lungeT||t))/.62)*Math.PI):0;
  const _crouch=m.leap==='warn'?Math.min(1,(t-m.leapT)/.55)*.07:m.leap==='land'?Math.max(0,1-(t-m.landT)/.45)*.10:0;const _lean=m.leap==='air'?.06:m.moving?Math.max(-.05,Math.min(.05,(m.strafeAmt||0)*.05)):0; // v216 weight crouch/compress/lean, feet pinned
  ctx.save();ctx.translate(0,dying*objH*.16);ctx.rotate(dying*.85+_lean);
@@ -1651,7 +1653,7 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  reflectiveShadow(t,m,ground.x,contactY,objW,objH,1); // v234 shadow locked under feet on platform
  const _species360=null; // v209 video giant
  let alpha=1;let sink=0,tilt=0;
- if(m.state==='dying'){const k=Math.min(1,(t-m.deadT)/3.6);sink=smooth01(Math.max(0,Math.min(1,(k-.18)/.24)))*objH*.055;alpha*=k>.82?Math.max(0,1-(k-.82)/.18):1}
+ if(m.state==='dying'){alpha*=Math.max(0,1-(t-m.deadT)/.22)} // v258 giant body gone into explosion, no falling/sink
  else alpha=1; // v214 full formed always, no spawn fade
  const _pa=monsterAnim(t,m);const breathe=1; // v211 stable
  const flinch=Math.max(0,1-(t-m.hitT)/.25);let dx=0,dy=0; // v211 feet stay planted, no bob/tilt
@@ -1661,8 +1663,9 @@ function drawMonster(t,m){m=m||MON;if(m&&m.crawler)return drawCrawler(t,m);
  ctx.translate(base.x+dx,contactY+sink);ctx.rotate(tilt);ctx.scale(killScale,breathe*killScale);
  const _flashA=Math.max(0,1-(t-m.hitT)/.16);
  SPRITE_TINT=(m.state==='alive'&&_flashA>0)?{color:'rgb(255,64,40)',alpha:.55*_flashA}:null; // v227 no constant fake tint on giants, hit flash only
- if(!drawAnim200(_species360,m,t,alpha,objW,objH,dy))vid210Fallback(objW,objH,alpha);
+ if(alpha>.01&&!drawAnim200(_species360,m,t,alpha,objW,objH,dy))vid210Fallback(objW,objH,alpha);
  SPRITE_TINT=null; // tint was silhouette-masked per frame in drawSprite3D
+ if(m.giant&&m.state==='dying'&&imgReady(GIANT_DEATH_EXP)){const _dk=Math.min(.999,Math.max(0,(t-m.deadT)/2.35)),_df=Math.floor(_dk*48),_ds=objH*1.28;ctx.save();ctx.globalAlpha=_dk>.86?Math.max(0,1-(_dk-.86)/.14):1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(GIANT_DEATH_EXP,(_df%8)*224,Math.floor(_df/8)*224,224,224,-_ds/2,-objH*.52-_ds/2,_ds,_ds);ctx.restore()} // v258 explosion replaces falling, background removed
  ctx.restore();
  // v227 fake giant effects removed: no power rings/shield bubble/charge orb
  // landing screen shake (CSS transform on canvas: ground+gun shake, sky layer stable)
@@ -1781,7 +1784,8 @@ function drawProjectiles(t){for(const pr of PROJECTILES){const k=Math.min(1,(t-p
   drawBeam3D(bx,by,bz,hx,hy,hz,LASER_ENEMY,.9,.5,t)}} // v248 thinner laser beam only
 function updateMonster(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.crawler)return updateCrawler(t,dt,m);
  m.dust=m.dust.filter(d=>t-d.t<d.life);
- if(m.state==='dying'){const k=(t-m.deadT)/3.6;m.z=(m.flyZ||0)*Math.max(0,1-k*2.4); // flyers crash down; ONE death sequence: knees buckle -> fall -> crash
+ if(m.state==='dying'){if(m.giant){m.z=0;if(t-m.deadT>2.35){m.state='dead';m.rect=null;m.leap=''}return} // v258 giant explodes, falling deleted
+  const k=(t-m.deadT)/3.6;m.z=(m.flyZ||0)*Math.max(0,1-k*2.4); // flyers crash down
   if(k>=.34&&!m.kneeImpact){m.kneeImpact=true; // knees hit the ground first
    spawnImpact(m.x,m.y,.85*(m.sizeMul||1)+.35,t);Snd.landSlam()}
   if(k>=.58&&!m.deathImpact){m.deathImpact=true;m.shakeT=t;Snd.landSlam();
