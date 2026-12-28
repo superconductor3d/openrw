@@ -223,7 +223,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v27, HeadOn house/POV look, GIF rifle feel sway/recoil/aim, zombies OFF for layout) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v28, continuous panorama background, house/landscape/interior videos with photo fallback, HeadOn POV, GIF rifle, zombies OFF) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -1254,7 +1254,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -1392,16 +1392,17 @@ function gl22BuildExterior(){
  /* ground grass + center path + fence line at limited boundary */
  B.quad('ground',[-46,-34,0],[46,-34,0],[46,40,0],[-46,40,0],[0,0,16,13],.92);
  B.quad('path',[-2.3,-26,.03],[2.3,-26,.03],[2.3,Y0-4.4,.03],[-2.3,Y0-4.4,.03],[.35,0,.65,4],.95);
- for(let x=-22;x<=22;x+=2.2){if(Math.abs(x)<3)continue;
-  B.box('trim',x,-21,0,x+.14,-20.86,1.15,[0,0,.1,1],.8)}
- B.box('trim',-22,-21,.95,-3,-20.86,1.1,[0,0,8,.1],.8);
- B.box('trim',3,-21,.95,22,-20.86,1.1,[0,0,8,.1],.8);
+ /* v28 landscape video banks flanking the path (backyard video, poster fallback),
+    landscape moves/zooms with the camera as the user runs in */
+ B.quad('backyard',[-19,-21,0],[-3.2,-21,0],[-3.2,-21,3.2],[-19,-21,3.2],[0,0,1,1],.9);
+ B.quad('backyard',[3.2,-21,0],[19,-21,0],[19,-21,3.2],[3.2,-21,3.2],[0,0,1,1],.9);
+ /* v28 no fence, no repeated-photo fence: continuous panorama only */
  /* photo tree-line cylinder, white sky above it (clear color) */
  const TR=64,TH=26,SEG=36;
  for(let i=0;i<SEG;i++){const a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2;
   const p0=[Math.cos(a0)*TR,2+Math.sin(a0)*TR],p1=[Math.cos(a1)*TR,2+Math.sin(a1)*TR];
   B.quad('trees',[p1[0],p1[1],-1],[p0[0],p0[1],-1],[p0[0],p0[1],TH],[p1[0],p1[1],TH],
-   [i/SEG*6,0,(i+1)/SEG*6,1],1)}
+   [i/SEG,0,(i+1)/SEG,1],1)} /* v28 true continuous panorama, one wrap, never tiled */
  return B}
 function gl22BuildInterior(f){
  const B=gl22Builder(),wallH=f===2?3.4:f===-1?3.4:f===1?4.0:4.3;
@@ -1439,7 +1440,7 @@ function gl22BuildInterior(f){
 function gl22Images(){
  if(GL22.imgs)return GL22.imgs;
  const ground=new Image();ground.src='assets/ground-photo-bodycam.webp';
- const pano=new Image();pano.src='assets/bg-yard-pano.webp';
+ const pano=new Image();pano.src='assets/bg-pano-continuous-v28.webp'; /* v28 Syfy-method real-photo panorama turning with look, white sky/bare trees/ruined yard, no house in background */
  GL22.imgs={front:WALLPOSTERS.front,backyard:WALLPOSTERS.backyard,left:WALLPOSTERS.left,
   right:WALLPOSTERS.right,hallway:WALLPOSTERS.hallway,living:WALLPOSTERS.living,
   kitchen:WALLPOSTERS.kitchen,entry:WALLPOSTERS.entry,bathroom:WALLPOSTERS.bathroom,
@@ -1448,19 +1449,40 @@ function gl22Images(){
   wallKitchen:HOUSE_TEX.wallKitchen,wallBedroom:HOUSE_TEX.wallBedroom,
   ground:ground,path:ground,roof:HOUSE_TEX.wood,trim:HOUSE_TEX.ceil,_pano:pano};
  return GL22.imgs}
-function gl22TreeCanvas(){
- if(GL22.treeCv)return GL22.treeCv;
+function gl22TreeCanvas(){ /* v28: the continuous panorama itself, no crop, no repeat */
  const pano=gl22Images()._pano;
- if(!(pano.complete&&pano.naturalWidth))return null;
- const c=document.createElement('canvas');c.width=1024;c.height=512;
- const g=c.getContext('2d');
- /* left tree/sky section of the yard pano: bare trees, no house in frame */
- g.drawImage(pano,0,40,620,600,0,0,1024,512);
- const grad=g.createLinearGradient(0,0,0,512);
- grad.addColorStop(0,'rgba(244,244,241,.92)');grad.addColorStop(.45,'rgba(244,244,241,.25)');
- grad.addColorStop(.7,'rgba(244,244,241,0)');
- g.fillStyle=grad;g.fillRect(0,0,1024,512);
- GL22.treeCv=c;return c}
+ return (pano.complete&&pano.naturalWidth)?pano:null}
+/* v28 stationary generated videos: exterior house/landscape + interior rooms.
+   iPhone black-screen guard: poster/flat photo texture stays until the video
+   is ACTUALLY playing (readyState>=3, !paused, currentTime>0); only then are
+   frames uploaded. Never black, never slabs. */
+const WALLVIDS={};
+for(const _vn of['front','backyard','hallway','living','kitchen','entry','bathroom','basement']){
+ const _v=document.createElement('video');
+ _v.muted=true;_v.loop=true;_v.playsInline=true;_v.setAttribute('playsinline','');
+ _v.preload='auto';_v.poster='assets/wallvid-'+_vn+'-poster-v28.webp';
+ _v.src='assets/wallvid-'+_vn+'-v28.mp4';WALLVIDS[_vn]=_v}
+function wallVidsPlay(){for(const k in WALLVIDS){const v=WALLVIDS[k];
+ if(v.paused){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}}}
+addEventListener('pointerdown',wallVidsPlay,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wallVidsPlay()});
+function gl22VideoTex(key){
+ const v=WALLVIDS[key];if(!v)return false;
+ if(!(v.readyState>=3&&!v.paused&&v.currentTime>0&&v.videoWidth))return false;
+ const now=performance.now();GL22.vidAt=GL22.vidAt||{};
+ if(GL22.vidAt[key]&&now-GL22.vidAt[key]<66)return true; /* ~15fps upload cap */
+ GL22.vidAt[key]=now;
+ try{const gl=GL22.gl,t=GL22.tex[key];if(!t)return false;
+  gl.bindTexture(gl.TEXTURE_2D,t.tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  if(gl.getError()!==gl.NO_ERROR)return false;
+  t.ready=true;return true}catch(e){return false}}
 function gl22Render(){
  if(!gl22Init())return false;
  try{
@@ -1505,7 +1527,8 @@ function gl22Render(){
   for(const k in bufs){
    let img=imgs[k];
    if(k==='trees')img=gl22TreeCanvas()||imgs.ground;
-   gl.bindTexture(gl.TEXTURE_2D,gl22Tex(k,img,['ground','trees','roof','wood','path','tile','ceil','wallLiving','wallHallway','wallKitchen','wallBedroom'].includes(k)));
+   gl.bindTexture(gl.TEXTURE_2D,gl22Tex(k,img,['ground','roof','wood','path','tile','ceil','wallLiving','wallHallway','wallKitchen','wallBedroom'].includes(k)));
+   if(WALLVIDS[k])gl22VideoTex(k); /* v28 video frame replaces poster only while truly playing */
    const b=bufs[k];gl.bindBuffer(gl.ARRAY_BUFFER,b.buf);
    gl.enableVertexAttribArray(GL22.loc.p);gl.enableVertexAttribArray(GL22.loc.uv);gl.enableVertexAttribArray(GL22.loc.sh);
    gl.vertexAttribPointer(GL22.loc.p,3,gl.FLOAT,false,24,0);
@@ -3556,7 +3579,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v27',W-40*DPR,44*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v28',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
