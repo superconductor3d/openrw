@@ -1,0 +1,15 @@
+{
+  "name": "Bodycam Shooter",
+  "short_name": "Bodycam",
+  "description": "Fisheye bodycam FPS. Ruined yard, white house, dark stairs.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "icons": [
+    {"src": "assets/icon-192-bodycam.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-512-bodycam.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
