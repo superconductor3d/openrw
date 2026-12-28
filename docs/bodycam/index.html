@@ -355,7 +355,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas-bodycam','ground-photo-bodycam','gun-straight-bodycam.webp',
-  'fxwrap-bodycam','fx-tracer','loading-bodycam','death-burst-bodycam','house-facade-v5','wall-living-v5','wall-hallway-v5','wall-kitchen-v5','wall-bedroom-v5','house-floor-wood-v4','house-floor-tile-v4','house-ceiling-v4','bg-hallway-v5','bg-stairs-v5']; // v7 house photos crit: were never resident, walls rendered as flat fills // v265 explosion sheet crit/resident so boss+bot death explosions actually load and show (was prio50, never resident, imgReady always false)
+  'fxwrap-bodycam','fx-tracer','loading-bodycam','death-burst-bodycam','house-facade-v9','wall-living-v5','wall-hallway-v5','wall-kitchen-v5','wall-bedroom-v5','house-floor-wood-v4','house-floor-tile-v4','house-ceiling-v4','bg-hallway-v5','bg-stairs-v5']; // v7 house photos crit: were never resident, walls rendered as flat fills // v265 explosion sheet crit/resident so boss+bot death explosions actually load and show (was prio50, never resident, imgReady always false)
  if(typeof bgOf==='function'&&bgOf(lv).spires)critUrls.push('bg-yard-pano'); // v190 rocky WOMAN PLAIN later: spires crit only on its level, not L1
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
@@ -864,7 +864,7 @@ const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
  tile:lazyImg('assets/house-floor-tile-v4.webp',1),
  ceil:lazyImg('assets/house-ceiling-v4.webp',1),
- facade:lazyImg('assets/house-facade-v5.webp',1),
+ facade:lazyImg('assets/house-facade-v9.webp',0), // v9 his exact house photo
  wallLiving:lazyImg('assets/wall-living-v5.webp',1),wallHallway:lazyImg('assets/wall-hallway-v5.webp',1),
  wallKitchen:lazyImg('assets/wall-kitchen-v5.webp',1),wallBedroom:lazyImg('assets/wall-bedroom-v5.webp',1)};
 /* v8 LARGE STATIONARY VIDEOS arranged as square-house walls (his 12:47):
@@ -1149,8 +1149,8 @@ function drawHouseExterior(t){
  }else{
  // facade (front, y=-10) in pieces around the front door, two storeys
  const F=HOUSE_TEX.facade,iw=imgReady(F)?F.naturalWidth:1024,ih=imgReady(F)?F.naturalHeight:768;
- const piece=(x1,x2,z1,z2)=>{const sx=(.17+(x1+11)/22*.66)*iw,sw=(x2-x1)/22*.66*iw; // v7 crop photo to house, no sky/grass squash
-  const sy=(.20+(1-z2/8.6)*.58)*ih,sh=(z2-z1)/8.6*.58*ih;
+ const piece=(x1,x2,z1,z2)=>{const sx=(.13+(x1+11)/22*.65)*iw,sw=(x2-x1)/22*.65*iw; // v9 crop his photo to house
+  const sy=(.16+(1-z2/8.6)*.66)*ih,sh=(z2-z1)/8.6*.66*ih;
   hTex(F,[project(x1,-10,z1),project(x2,-10,z1),project(x2,-10,z2),project(x1,-10,z2)],
    sx,sy,sw,sh,.98,'#8f8a80')};
  piece(-11,-.8,0,8.6);piece(.8,11,0,8.6);piece(-.8,.8,0,8.6); // v7 full facade incl door, no white gap
@@ -1229,7 +1229,7 @@ function matchCountdown(){const el=document.getElementById('matchCount');if(!el)
   else if(n===0)el.textContent='CLEAR THE YARD — ENTER THE HOUSE';
   else{clearInterval(iv);el.style.display='none'}},750)}
 
-const START_POS={x:.8,y:-20,yaw:0,pitch:.05}; // v9 start right in front of house, tight house-focused area
+const START_POS={x:0,y:-21.5,yaw:0,pitch:.03}; // v9 start right in front of house, tight house-focused area
 const P={x:START_POS.x,y:START_POS.y, // v6 spawn like reference frame
 yaw:START_POS.yaw,pitch:START_POS.pitch,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
