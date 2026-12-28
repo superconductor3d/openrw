@@ -28,7 +28,7 @@
      before the inline game script at the end of <body> is parsed. -->
 <link rel="preload" as="image" href="assets/loading-bodycam.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/gun-straight-bodycam.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/bg-yard-pano.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/bg-yard-v5.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas-bodycam.webp" fetchpriority="high">
 <link rel="preload" as="video" href="assets/enemy-man-v2.mp4" fetchpriority="high">
 <link rel="preload" as="video" href="assets/enemy-woman-v2.mp4">
@@ -175,6 +175,21 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #minimap{width:min(48px,14vh)!important;height:min(48px,14vh)!important;opacity:.62;background:rgba(8,12,16,.38)!important;border-color:rgba(255,255,255,.30)!important}
 #ammo{font-size:19px!important;opacity:.72;background:rgba(8,12,16,.28)!important;padding:1px 7px 2px 9px!important}
 #ammo small{font-size:11px!important}
+
+/* v5 HeadOn match: touch layout like reference video */
+#weaponSlots{position:absolute;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);display:flex;gap:6px;z-index:4;pointer-events:none}
+#weaponSlots div{width:74px;height:40px;background:rgba(120,125,130,.55);border:1px solid rgba(255,255,255,.35);color:#fff;font:800 10px monospace;display:flex;align-items:center;justify-content:center;gap:4px}
+#weaponSlots .equipped{background:rgba(170,175,180,.75);border-color:#ffb347;color:#111}
+#domination{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.55);pointer-events:none;color:#fff;font-family:monospace;text-align:center}
+#domination h1{font-size:clamp(34px,8vw,72px);letter-spacing:.18em;margin:0;text-shadow:3px 0 rgba(255,0,60,.7),-3px 0 rgba(0,220,255,.7)}
+#domination table{border-collapse:collapse;margin-top:14px;font-size:clamp(13px,2.6vw,20px)}
+#domination td,#domination th{padding:6px 22px;border-bottom:1px solid rgba(255,255,255,.35)}
+@media (orientation:landscape){
+#fire{right:calc(86px + var(--sar));bottom:calc(64px + var(--sab));width:72px;height:72px}
+#ads{right:calc(104px + var(--sar));bottom:calc(150px + var(--sab));width:48px;height:48px}
+#jump{right:calc(22px + var(--sar));bottom:calc(96px + var(--sab));width:52px;height:52px}
+#reloadBtn{right:calc(160px + var(--sar));bottom:calc(22px + var(--sab));width:46px;height:46px}
+#crouch{right:calc(30px + var(--sar));bottom:calc(18px + var(--sab));width:52px;height:52px}}
 </style></head><body><div id="wrap">
 <div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3198px"></canvas></div></div>
 <canvas id="game"></canvas>
@@ -184,7 +199,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
- <div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
+ <div id="weaponSlots"><div>🔒 PISTOL</div><div class="equipped">🔫 RIFLE</div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
@@ -192,7 +207,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="levelLoad"><div id="levelLoadTitle">LEVEL 2</div><div id="levelLoadWorld">LOADING</div><div id="levelLoadBar"><div id="levelLoadFill"></div></div><div id="levelLoadSave">SAVED ON THIS PHONE · NO SIGN-UP</div></div>
 </div></div>
 <script>
-window.__bodycamV2='actual-house-v4';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
+window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
 let W,H,DPR,overlayCv=null,overlayDirty=true;
 // Both orientations playable. Resize is coalesced to one canvas realloc per
 // animation frame (iOS fires a burst while rotating; reallocating on every
@@ -398,9 +413,9 @@ function groundPhotoTile(bg){const n=bg.base||bg.name;
  if(n==='WHITE HOUSE PORCH')return 1;
  if(n==='DARK INTERIOR')return 2;
  return 0} // AMBER CITY / DARK CAPITAL / OUTER YARD / THREE MOON LAKE / MIDNIGHT PLANET SWAMP: dark wet basalt
-const PANO=lazyImg('assets/bg-yard-pano.webp',0); // v190 rocky WOMAN PLAIN moved to later random pool, streams; art unchanged v178 original + spires
-const SPACE_FIRST_IMG=lazyImg('assets/bg-yard-pano.webp',0); // v190 Level 1 yard/porch world, critical
-const SPIRES=lazyImg('assets/bg-yard-pano.webp',1); // v172 4K spires, contrast/sharpen
+const PANO=lazyImg('assets/bg-yard-v5.webp',0); // v190 rocky WOMAN PLAIN moved to later random pool, streams; art unchanged v178 original + spires
+const SPACE_FIRST_IMG=lazyImg('assets/bg-yard-v5.webp',0); // v190 Level 1 yard/porch world, critical
+const SPIRES=lazyImg('assets/bg-yard-v5.webp',1); // v172 4K spires, contrast/sharpen
 const ROCK_MTN=lazyImg('assets/ground-photo-bodycam.webp',1); // v172 realistic rock atlas 2048 (strata/cracks/scree/snow), loads in gate
 // Background changes EVERY 3 LEVELS, cycling: original woman plain ->
 // amber city -> domed city -> dark capital -> orbital ring porch -> repeat.
@@ -418,8 +433,8 @@ const BGS=[{img:PANO,name:'RUINED YARD',kind:'house',ground:'rgba(74,72,58,.42)'
  {img:lazyImg('assets/bg-bedroom-pano.webp',1),name:'BEDROOM',kind:'house',ground:'rgba(62,54,44,.55)',haze:'132,124,112',accent:'rgba(255,200,135,.5)',pal:['#3a352c','#585144','#7f7664','#e6dcc8','#c9b98a']},
  {img:lazyImg('assets/bg-basement-pano.webp',1),name:'BASEMENT',kind:'house',night:true,ground:'rgba(30,29,27,.66)',haze:'70,68,64',accent:'rgba(255,180,110,.45)',pal:['#141311','#26241f','#3d3a33','#ddd4c0','#a98f62']},
  {img:lazyImg('assets/bg-dining-pano.webp',1),name:'DINING ROOM',kind:'house',ground:'rgba(64,56,44,.55)',haze:'136,128,114',accent:'rgba(255,205,140,.5)',pal:['#3d382e','#5c5546','#857c68','#e8e0cc','#c9b98a']},
- {img:lazyImg('assets/bg-hallway-pano.webp',1),name:'HALLWAY',kind:'house',ground:'rgba(58,50,40,.58)',haze:'120,112,100',accent:'rgba(255,200,135,.45)',pal:['#36312a','#544d40','#7a7260','#e2d8c4','#bfa87e']},
- {img:lazyImg('assets/bg-stairs-pano.webp',1),name:'STAIRS',kind:'house',ground:'rgba(54,47,38,.6)',haze:'112,104,92',accent:'rgba(255,195,130,.45)',pal:['#332e26','#4f483c','#736a58','#ded2ba','#b89a6a']},
+ {img:lazyImg('assets/bg-hallway-v5.webp',1),name:'HALLWAY',kind:'house',ground:'rgba(58,50,40,.58)',haze:'120,112,100',accent:'rgba(255,200,135,.45)',pal:['#36312a','#544d40','#7a7260','#e2d8c4','#bfa87e']},
+ {img:lazyImg('assets/bg-stairs-v5.webp',1),name:'STAIRS',kind:'house',ground:'rgba(54,47,38,.6)',haze:'112,104,92',accent:'rgba(255,195,130,.45)',pal:['#332e26','#4f483c','#736a58','#ded2ba','#b89a6a']},
  {img:lazyImg('assets/bg-landing-pano.webp',1),name:'UPSTAIRS LANDING',kind:'house',ground:'rgba(60,52,42,.56)',haze:'126,118,104',accent:'rgba(255,200,135,.45)',pal:['#38332b','#564f42','#7d7462','#e4dac6','#c2aa80']},
  {img:lazyImg('assets/bg-bedroom2-pano.webp',1),name:'BEDROOM 2',kind:'house',ground:'rgba(62,54,44,.55)',haze:'130,122,110',accent:'rgba(255,200,135,.5)',pal:['#3a352c','#585144','#7f7664','#e6dcc8','#c9b98a']},
  {img:lazyImg('assets/bg-bathroom-pano.webp',1),name:'BATHROOM',kind:'house',ground:'rgba(80,82,78,.5)',haze:'146,148,142',accent:'rgba(255,215,165,.5)',pal:['#42443f','#62645e','#8d8f86','#eceade','#d9c49a']},
@@ -820,7 +835,14 @@ const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
  tile:lazyImg('assets/house-floor-tile-v4.webp',1),
  ceil:lazyImg('assets/house-ceiling-v4.webp',1),
- facade:lazyImg('assets/house-facade-v4.webp',1)};
+ facade:lazyImg('assets/house-facade-v5.webp',1),
+ wallLiving:lazyImg('assets/wall-living-v5.webp',1),wallHallway:lazyImg('assets/wall-hallway-v5.webp',1),
+ wallKitchen:lazyImg('assets/wall-kitchen-v5.webp',1),wallBedroom:lazyImg('assets/wall-bedroom-v5.webp',1)};
+function houseWallTex(room){const n=room.name;
+ if(/KITCHEN|DINING|UTILITY|BATHROOM|LAUNDRY/.test(n))return HOUSE_TEX.wallKitchen;
+ if(/BEDROOM|NURSERY|ATTIC/.test(n))return HOUSE_TEX.wallBedroom;
+ if(/HALLWAY|LANDING|STAIRS|ENTRY/.test(n))return HOUSE_TEX.wallHallway;
+ return HOUSE_TEX.wallLiving}
 const HOUSE={floor:0,inside:false,room:'RUINED YARD',zOff:0,cool:0};
 let _floorZ=0; // stair-climb visual offset fed into project()
 const HR=(name,f,x0,y0,x1,y1,pano,fl)=>({name,f,x0,y0,x1,y1,pano,fl:fl||'wood'});
@@ -875,9 +897,9 @@ function houseWalls(f){if(HWALLS[f])return HWALLS[f];const segs=[],seen=new Set(
    for(const d of gaps){const on=horiz?(d.y===y1&&d.x>lo&&d.x<hi):(d.x===x1&&d.y>lo&&d.y<hi);
     if(!on)continue;const c=horiz?d.x:d.y;
     for(let i=cuts.length-1;i>=0;i--){const[a,b]=cuts[i];
-     if(c-1>a&&c+1<b){cuts.splice(i,1,[a,c-1],[c+1,b])}
-     else if(c-1<=a&&c+1>a)cuts[i]=[c+1,b];
-     else if(c+1>=b&&c-1<b)cuts[i]=[a,c-1]}}
+     if(c-.55>a&&c+.55<b){cuts.splice(i,1,[a,c-.55],[c+.55,b])}
+     else if(c-.55<=a&&c+.55>a)cuts[i]=[c+.55,b];
+     else if(c+.55>=b&&c-.55<b)cuts[i]=[a,c-.55]}}
    for(const[a,b]of cuts){if(b-a<.05)continue;
     const s=horiz?{x1:a,y1,x2:b,y2,room:r}:{x1,y1:a,x2,y2:b,room:r};
     const key=[s.x1,s.y1,s.x2,s.y2].join(',');
@@ -888,11 +910,16 @@ function segDist(px,py,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,L=dx*dx+dy*dy||1;
  let t=((px-s.x1)*dx+(py-s.y1)*dy)/L;t=Math.max(0,Math.min(1,t));
  return Math.hypot(px-(s.x1+dx*t),py-(s.y1+dy*t))}
 function houseCollides(px,py){
- if(HOUSE.inside||houseInside(px,py)){
-  for(const s of houseWalls(HOUSE.floor))if(s.solid&&segDist(px,py,s)<.42)return true;
+ if(HOUSE.inside){
+  for(const s of houseWalls(HOUSE.floor))if(s.solid&&segDist(px,py,s)<.38)return true;
+  return false}
+ if(houseInside(px,py)){
+  const lane=(Math.abs(px)<.55&&py<-8.6)||(Math.abs(px-7)<.55&&py>12.6);
+  if(!lane)return true;
+  for(const s of houseWalls(0))if(s.solid&&segDist(px,py,s)<.38)return true;
   return false}
  // outside: house footprint solid except front/back door lanes, yard bounds
- if(px<-26||px>26||py<-46||py>30)return true;
+ if(px<-16||px>16||py<-26||py>20)return true; // v5 LIMITED map: fence bounds, video dimensions
  if(px>-11.4&&px<11.4&&py>-10.4&&py<14.4){
   const doorLane=(Math.abs(px)<.8&&(py<-8.6||py>12.6))||(Math.abs(px-7)<.8&&py>12.6);
   if(!doorLane)return true}
@@ -946,7 +973,7 @@ function houseStairCheck(o,isPlayer){
  for(const st of HSTAIRS){if(st.from!==f)continue;
   if(o.x<st.x0+.6||o.x>st.x1-.6||o.y<st.y0||o.y>st.y1)continue;
   const prog=(o.y-st.y0)/(st.y1-st.y0); // 0 south end, 1 north end
-  if(isPlayer)_floorZ=st.end==='hi'?(st.to>st.from?prog*3.2:-prog*2.8):-(1-prog)*3.2;
+  if(isPlayer)_floorZ=st.end==='hi'?(st.to>st.from?prog*3.6:-prog*3.0):-(1-prog)*3.4;
   const atEnd=st.end==='hi'?o.y>st.y1-.9:o.y<st.y0+.9;
   const now=performance.now()/1000;
   if(atEnd&&(!isPlayer||now>HOUSE.cool)){
@@ -980,12 +1007,14 @@ function updateRoom(){
  HOUSE.room=name;
  const key=idx*10+HOUSE.floor+(HOUSE.inside?100:0);
  if(key===__room)return;__room=key;
- const base=BGS[idx],w=bgOf(LEVEL);
- Object.assign(w,base,{base:base.name,name:base.name,
-  night:HOUSE.inside?!!base.night:!!base.night,rain:!HOUSE.inside});
+ /* v5 STATIONARY HOUSE: fixed structure, NO panorama/world swapping.
+    Exterior backdrop is always the same fixed yard; interior is fixed
+    photo walls in world space. Only the room label changes. */
+ const base=BGS[0],w=bgOf(LEVEL);
+ Object.assign(w,base,{base:base.name,name:base.name,night:false,rain:!HOUSE.inside});
  window.__room=name;window.__roomIdx=idx;window.__houseFloor=HOUSE.floor;
  window.__inside=HOUSE.inside}
-window.__bodycamV4='actual-house-v4';
+window.__bodycamV4='actual-house-v4';window.__bodycamV5='headon-match-v5';
 window.__house=HOUSE;
 
 /* ---- v4 house renderer: enclosed interior / exterior facade ---- */
@@ -998,7 +1027,7 @@ function hTex(img,pts,sx,sy,sw,sh,alpha,fill){
 function drawHouseInterior(t){
  panoTrack.style.visibility='hidden';
  ctx.fillStyle='#171310';ctx.fillRect(0,0,W,H); // ceiling-dark base, never sky
- const f=HOUSE.floor,wallH=f===2?2.6:f===-1?2.8:3.2;
+ const f=HOUSE.floor,wallH=f===2?3.0:f===-1?3.0:f===1?3.4:3.6; // v5 TALL ceilings like video
  const items=[];
  const push=(cx,cy,fn)=>items.push({d:(cx-P.x)**2+(cy-P.y)**2,fn});
  for(const r of HROOMS.filter(r=>r.f===f)){
@@ -1019,18 +1048,23 @@ function drawHouseInterior(t){
   const pano=BGS[s.room.pano];
   for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
    const x1=s.x1+(s.x2-s.x1)*a,y1=s.y1+(s.y2-s.y1)*a,x2=s.x1+(s.x2-s.x1)*b,y2=s.y1+(s.y2-s.y1)*b;
-   const sx=((Math.abs(x1*7+y1*13)%1)*1400)|0;
+   const sx=((Math.abs(x1*7+y1*13+i*.37)%1)*1600)|0;
    push((x1+x2)/2,(y1+y2)/2,()=>{
-    const img=pano.img,iw=imgReady(img)?img.naturalWidth:3200,ih=imgReady(img)?img.naturalHeight:900;
+    const img=houseWallTex(s.room),iw=imgReady(img)?img.naturalWidth:2048,ih=imgReady(img)?img.naturalHeight:768;
+    /* EXACT DIMENSIONS: crop aspect == segment aspect (len/wallH tall),
+       full photo height = wall height, true-scale doors/windows, no stretch/mirror */
+    const segLen=Math.hypot(x2-x1,y2-y1),cropW=Math.min(iw-2,ih*segLen/wallH);
     hTex(img,[project(x1,y1,0),project(x2,y2,0),project(x2,y2,wallH),project(x1,y1,wallH)],
-     sx%Math.max(1,iw-700),ih*.20,Math.min(700,iw-10),ih*.44,.97,pano.pal[1]);
+     sx%Math.max(1,iw-cropW),0,cropW,ih,.97,pano.pal[1]);
     // dark skirting + ceiling shadow line so walls read enclosed
     hQuad([project(x1,y1,0),project(x2,y2,0),project(x2,y2,.14),project(x1,y1,.14)],'rgba(0,0,0,.55)');
     hQuad([project(x1,y1,wallH-.16),project(x2,y2,wallH-.16),project(x2,y2,wallH),project(x1,y1,wallH)],'rgba(0,0,0,.45)')})}}
  for(const d of HDOORS.filter(d=>d.f===f)){ // lintel above each doorway + dark frame
   const horiz=HROOMS.some(r=>r.f===f&&(d.y===r.y0||d.y===r.y1)&&d.x>r.x0&&d.x<r.x1);
   const x1=horiz?d.x-1:d.x,y1=horiz?d.y:d.y-1,x2=horiz?d.x+1:d.x,y2=horiz?d.y:d.y+1;
-  push(d.x,d.y,()=>{hQuad([project(x1,y1,2.2),project(x2,y2,2.2),project(x2,y2,wallH),project(x1,y1,wallH)],'#241d16');
+  push(d.x,d.y,()=>{const _dp=BGS[8];hTex(_dp.img,[project(x1,y1,2.2),project(x2,y2,2.2),project(x2,y2,wallH),project(x1,y1,wallH)],900,180,600,260,.96,'#4a4034');
+   hQuad([project(x1,y1,0),project(x1,y1,2.2),project(x1+(horiz?.12:0),y1+(horiz?0:.12),2.2),project(x1+(horiz?.12:0),y1+(horiz?0:.12),0)],'rgba(210,200,180,.8)');
+   hQuad([project(x2,y2,0),project(x2,y2,2.2),project(x2-(horiz?.12:0),y2-(horiz?0:.12),2.2),project(x2-(horiz?.12:0),y2-(horiz?0:.12),0)],'rgba(210,200,180,.8)');
    hQuad([project(x1,y1,2.14),project(x2,y2,2.14),project(x2,y2,2.24),project(x1,y1,2.24)],'rgba(0,0,0,.7)')})}
  // stair steps in stair rooms on this floor
  for(const st of HSTAIRS.filter(s=>s.from===f)){
@@ -1038,46 +1072,57 @@ function drawHouseInterior(t){
   for(let i=0;i<steps;i++){const y1=st.y0+(st.y1-st.y0)*i/steps,y2=st.y0+(st.y1-st.y0)*(i+1)/steps;
    const z=st.end==='hi'?(st.to>st.from?wallH*(i+1)/steps:-2.8*(i+1)/steps):wallH*(1-(i+1)/steps);
    push((st.x0+st.x1)/2,(y1+y2)/2,()=>hTex(HOUSE_TEX.wood,
-    [project(st.x0+.4,y1,z),project(st.x1-.4,y1,z),project(st.x1-.4,y2,z),project(st.x0+.4,y2,z)],
+    [project(-8.6,y1,z),project(-7.4,y1,z),project(-7.4,y2,z),project(-8.6,y2,z)], // v5 1.2m stair width like video
     0,0,512,512,.95,'#332619'))}}
  items.sort((a,b)=>b.d-a.d);
  for(const it of items)it.fn();
  // interior darkness vignette (bodycam), no sky wash
  const g=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.95);
- g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');
+ g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.62)'); // v5 crushed dark interior like reference
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function drawHouseExterior(t){
  // facade (front, y=-10) in pieces around the front door, two storeys
  const F=HOUSE_TEX.facade,iw=imgReady(F)?F.naturalWidth:1024,ih=imgReady(F)?F.naturalHeight:768;
  const piece=(x1,x2,z1,z2)=>{const sx=(x1+11)/22*iw,sw=(x2-x1)/22*iw;
-  const sy=(1-z2/7)*ih,sh=(z2-z1)/7*ih;
+  const sy=(1-z2/8.6)*ih,sh=(z2-z1)/8.6*ih;
   hTex(F,[project(x1,-10,z1),project(x2,-10,z1),project(x2,-10,z2),project(x1,-10,z2)],
    sx,sy,sw,sh,.98,'#8f8a80')};
- piece(-11,-.8,0,7);piece(.8,11,0,7);piece(-.8,.8,2.3,7);
+ piece(-11,-.8,0,8.6);piece(.8,11,0,8.6);piece(-.8,.8,2.6,8.6);
  // side + back walls: weathered siding from porch panorama strips
  const side=BGS[1].img;
  const wall=(x1,y1,x2,y2)=>{const n=6;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
   const ax=x1+(x2-x1)*a,ay=y1+(y2-y1)*a,bx=x1+(x2-x1)*b,by=y1+(y2-y1)*b;
   const img=side,sw2=imgReady(img)?img.naturalWidth:3200,sh2=imgReady(img)?img.naturalHeight:900;
-  hTex(img,[project(ax,ay,0),project(bx,by,0),project(bx,by,6.4),project(ax,ay,6.4)],
+  hTex(img,[project(ax,ay,0),project(bx,by,0),project(bx,by,7.8),project(ax,ay,7.8)],
    (i*420)%Math.max(1,sw2-500),sh2*.2,480,sh2*.6,.95,'#7d776c')}};
  wall(-11,-10,-11,14);wall(11,14,11,-10);wall(11,14,-11,14);
  // roof: dark gable slabs
- hQuad([project(-11.6,-10.6,6.4),project(11.6,-10.6,6.4),project(11.6,2,9.2),project(-11.6,2,9.2)],'#2e2a26');
- hQuad([project(11.6,14.6,6.4),project(-11.6,14.6,6.4),project(-11.6,2,9.2),project(11.6,2,9.2)],'#38332d');
- hQuad([project(-11.6,-10.6,6.4),project(-11.6,14.6,6.4),project(-11.6,2,9.2)],'#4a443c');
- hQuad([project(11.6,14.6,6.4),project(11.6,-10.6,6.4),project(11.6,2,9.2)],'#4a443c');
+ hQuad([project(-11.6,-10.6,7.8),project(11.6,-10.6,7.8),project(11.6,2,11),project(-11.6,2,11)],'#2e2a26');
+ hQuad([project(11.6,14.6,7.8),project(-11.6,14.6,7.8),project(-11.6,2,11),project(11.6,2,11)],'#38332d');
+ hQuad([project(-11.6,-10.6,7.8),project(-11.6,14.6,7.8),project(-11.6,2,11)],'#4a443c');
+ hQuad([project(11.6,14.6,7.8),project(11.6,-10.6,7.8),project(11.6,2,11)],'#4a443c');
  // porch: deck, roof, posts, steps
  for(let x=-11;x<11;x+=2.2)hTex(HOUSE_TEX.wood,
   [project(x,-14,.12),project(x+2.2,-14,.12),project(x+2.2,-10,.12),project(x,-10,.12)],
   0,0,512,512,.96,'#3a2d1e');
- hQuad([project(-11.4,-14.4,3.5),project(11.4,-14.4,3.5),project(11.4,-10,3.9),project(-11.4,-10,3.9)],'#3d3831');
- hQuad([project(-11.4,-14.4,3.1),project(11.4,-14.4,3.1),project(11.4,-14.4,3.5),project(-11.4,-14.4,3.5)],'#55504a');
+ hQuad([project(-11.4,-14.4,4.2),project(11.4,-14.4,4.2),project(11.4,-10,4.6),project(-11.4,-10,4.6)],'#3d3831');
+ hQuad([project(-11.4,-14.4,3.8),project(11.4,-14.4,3.8),project(11.4,-14.4,4.2),project(-11.4,-14.4,4.2)],'#55504a');
  for(const px of[-9,-3,3,9]){
-  hQuad([project(px-.14,-13.8,.1),project(px+.14,-13.8,.1),project(px+.14,-13.8,3.4),project(px-.14,-13.8,3.4)],'#9a958a');
-  hQuad([project(px-.14,-13.66,.1),project(px-.14,-13.94,.1),project(px-.14,-13.94,3.4),project(px-.14,-13.66,3.4)],'#6e6a62')}
+  hQuad([project(px-.14,-13.8,.1),project(px+.14,-13.8,.1),project(px+.14,-13.8,4.1),project(px-.14,-13.8,4.1)],'#9a958a');
+  hQuad([project(px-.14,-13.66,.1),project(px-.14,-13.94,.1),project(px-.14,-13.94,4.1),project(px-.14,-13.66,4.1)],'#6e6a62')}
  hTex(HOUSE_TEX.wood,[project(-1.6,-15.2,0),project(1.6,-15.2,0),project(1.6,-14,.12),project(-1.6,-14,.12)],
   0,0,512,512,.95,'#332619');
+ // v5 LIMITED boundary: white picket fence + fixed yard props (video)
+ const fence=(x1,y1,x2,y2)=>{const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/1.1);
+  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,ax=x1+(x2-x1)*a,ay=y1+(y2-y1)*a,bx=x1+(x2-x1)*b,by=y1+(y2-y1)*b;
+   hQuad([project(ax,ay,0),project(bx,by,0),project(bx,by,1.15),project(ax,ay,1.15)],i%2?'#cfc9ba':'#b8b2a2')}};
+ fence(-16,-26,16,-26);fence(16,-26,16,20);fence(16,20,-16,20);fence(-16,20,-16,-26);
+ const prop=(x,y,w2,d2,ht,col)=>{hQuad([project(x-w2/2,y-d2/2,ht),project(x+w2/2,y-d2/2,ht),project(x+w2/2,y+d2/2,ht),project(x-w2/2,y+d2/2,ht)],col);
+  hQuad([project(x-w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,ht),project(x-w2/2,y-d2/2,ht)],col)};
+ prop(6.5,-19,3.2,2.2,.9,'#8a6f4d'); // pallets
+ prop(-5.5,-18,2.6,2,.85,'#5c6658'); // tarp crate
+ prop(-8,-22,4,2.6,.35,'#7d7a72'); // concrete ruin slab
+ prop(10,-15,2.4,1.6,1.4,'#6e6a62'); // scaffolding block
  // burned trees in the yard (dark tapered silhouettes, exterior only)
  for(const[tx,ty,th]of[[-18,-24,7],[17,-28,8],[-21,4,7.5],[20,10,8],[14,24,7],[-16,24,8]]){
   hQuad([project(tx-.35,ty,0),project(tx+.35,ty,0),project(tx+.08,ty,th),project(tx-.08,ty,th)],'#191512');
@@ -1116,7 +1161,8 @@ function matchCountdown(){const el=document.getElementById('matchCount');if(!el)
   else if(n===0)el.textContent='CLEAR THE HOUSE';
   else{clearInterval(iv);el.style.display='none'}},750)}
 
-const P={x:0,y:-38,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
+const P={x:0,y:-23, // v5 spawn in bounded yard, house facade ahead like video
+yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const SLIDE={t:-9,until:0,coolUntil:0,dur:.8,vx:0,vy:0,amt:0}; // v131 slide state (squat button while sprinting)
 window.__slide=false;
@@ -1769,6 +1815,7 @@ function startLevelLoad(t){if(levelLoading)return;levelLoading=true;_pendingLeve
  const el=document.getElementById('levelLoad'),ti=document.getElementById('levelLoadTitle'),
   wo=document.getElementById('levelLoadWorld'),fi=document.getElementById('levelLoadFill');
  if(ti)ti.textContent='LEVEL '+_pendingLevel;
+ try{const dm=document.getElementById('domination');document.getElementById('domKills').textContent=(LEVEL*5);document.getElementById('domLevel').textContent=LEVEL;document.getElementById('domZombies').textContent=Math.max(0,Math.round((PLAYER_MAX_HP-playerHP)/65));dm.style.display='flex';setTimeout(()=>dm.style.display='none',2400)}catch(e){}
  if(wo)wo.textContent=_pendBg.name;
  if(fi)fi.style.width='8%';
  if(el){el.style.display='flex';el.style.opacity='1';el.style.visibility='visible'} // v270 show the loading screen
@@ -2148,12 +2195,12 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.runner)return updateRunne
  else if(!m.act&&m.boss&&t<m.backoffUntil&&d<36&&t-m.hitAnimT>=m.hitAnimDur){
   // v218 after a strike it keeps following you, never backs off
   const px2=-dy/Math.max(1,d)*m.botStrafe,py2=dx/Math.max(1,d)*m.botStrafe;
-  let vx=dx/d*.94+px2*.34,vy=dy/d*.94+py2*.34;if(d<=6.4){vx=px2;vy=py2}const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl; // v218 close to face, never inside you
+  let vx=dx/d*.94+px2*.34,vy=dy/d*.94+py2*.34;if(d<=7.8){vx=px2;vy=py2}const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl; // v218 close to face, never inside you
   m.spd=damp(m.spd||0,19,7,dt);const sp2=Math.max(.8,m.spd);m.curSpeed=sp2;const _fst=d<=6.4?sp2*dt:Math.min(sp2*dt,Math.max(0,(d-6.3)/.94));m.x+=vx*_fst;m.y+=vy*_fst;resolveEnemyCollision(m);m.moving=1; // v149 eased backoff
   m.strafeAmt=m.botStrafe;m.faceTarget=Math.atan2(dy,dx);
   m.walkPhase+=sp2*dt/4.8*((m.variant&&m.variant.stride)||1)}
  else if(!m.act&&(d>RANGE||(m.type==='spitter'&&!m.boss&&d<11))){
-  // v132 SUPER FAST boss run (was ~0.8-1.55 m/s): 6.4-9.2 m/s by type at
+  // v132 SUPER FAST boss run (was ~0.8-1.55 m/s): 6.4-11 m/s by type at
   // L1, +55% cap by level, enraged +22%, far sprint +30%, charge 15.5 m/s.
   const _lvlSp=1+.25*(1-Math.exp(-(LEVEL-1)/14)); // v218 already super fast at L1
   let sp=m.boss?(HOUSE.inside?7.6:({brute:21,stalker:26,leaper:24,charger:25,spitter:21.5,roarer:22.5}[m.type]||19))*_lvlSp*(enraged?1.12:1) // v218 super fast, faster than your run, follows you
