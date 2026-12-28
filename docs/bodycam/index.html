@@ -223,7 +223,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v16, no house videos, no level loading — seamless house) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v17, still photos, zoom/walk-in, rifle overlay, seamless house) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -881,7 +881,7 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
    zooms front photo into porch/door, landscape moves with user,
    transition inside interior photos, rifle overlapped on top.
    Zombie videos stay; only house videos are out. */
-window.__bodycamV15='no-house-videos-still-photos-zoom-walk-in-v15';
+window.__bodycamV15='no-house-videos-still-photos-zoom-walk-in-v15';window.__bodycamV17='v17-gun-fallback-touch-stick-watchdog';
 const RIFLE_HIP_IMG=new Image();RIFLE_HIP_IMG.src='assets/rifle-hip.webp';const RIFLE_ADS_IMG=new Image();RIFLE_ADS_IMG.src='assets/rifle-ads.webp';
 const WALLPOSTERS={};for(const _pn of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']){const _pi=new Image();_pi.decoding='async';try{_pi.fetchPriority=_pn==='front'?'high':'auto'}catch(e){}_pi.src='assets/house-photo-'+_pn+'-v15.webp';WALLPOSTERS[_pn]=_pi}
 function drawHousePhoto(name,pts,fx0,fy0,fx1,fy1){
@@ -3183,7 +3183,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v17',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -3250,8 +3250,8 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
  ctx.save();ctx.globalAlpha*=scopeAlpha;
  const bobY=0,bobX=0; // no sway: gun/avatar locked straight ahead
  // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
- const straightReady=GUN_STRAIGHT.complete&&GUN_STRAIGHT.naturalWidth;
- const runningReady=GUN_RUNNING.complete&&GUN_RUNNING.naturalWidth;
+ const straightReady=imgReady(GUN_STRAIGHT); // v17 resident check: complete-but-evicted sheet drew nothing and blocked fallback
+ const runningReady=imgReady(GUN_RUNNING);
  if(!weapon&&straightReady){
   const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
   let poseF,sheet=GUN_STRAIGHT; // straight-forward only standing/shooting; other angles running only
@@ -3354,7 +3354,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
    drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,scopeAlpha,1); // v208 solid gun, no double-fade ghost
    drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha,1);
    if(AIAnim.trans>=1)AIAnim.prevSheet=null;
-  }else drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha,1);
+  }else if(!drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha,1)){const _ri2=P.ads>.5?RIFLE_ADS_IMG:RIFLE_HIP_IMG;if(_ri2&&_ri2.complete&&_ri2.naturalWidth){const _vw2=Math.min(W*.34,H*.46),_vh2=_vw2*_ri2.naturalHeight/_ri2.naturalWidth;ctx.drawImage(_ri2,W/2-_vw2/2+W*.06,H-_vh2*.82,_vw2,_vh2)}} // v17 sheet drew nothing -> rifle overlay guaranteed
   // corner sleeve/ghost-gun detail photos removed (floating corner images)
   ctx.restore();
   // v248 3D rounds removed: no ejected brass shells
@@ -3415,7 +3415,8 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
    H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality=this.level<=1?'high':'medium';overlayDirty=true}}};
 window.__perf=PERF;
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;_frameT=now/1000;try{updateRoom()}catch(e){}
+function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.display==='none')playing=true; // v17 watchdog: panel gone = game running, movement never locked
+ const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;_frameT=now/1000;try{updateRoom()}catch(e){}
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
  PERF.update(Math.min(50,dt*1000)); // adaptive scaler: DPR/detail/props/fx tiers
  curFov=damp(curFov,(HOUSE.inside?96:116)+Math.min(8,speed()*1.2)*(1-P.ads)+SLIDE.amt*6*(1-P.ads)-P.ads*34,5,dt); // v7 // v128 1.5x scope; v131 slide FOV kick
@@ -3868,7 +3869,7 @@ function setStick(dx,dy){if(dy>0)dy*=1.45;const m=Math.hypot(dx,dy);if(m>1){dx/=
  // DOWN = backward, LEFT = go left, RIGHT = go right. Analog magnitude kept.
  const _prevMx=move.x;move.x=dx;move.y=-dy;
   if(Math.abs(dx)>.80&&Math.abs(dx)>Math.abs(dy)*1.2&&Math.abs(_prevMx)<.65)startDodge(dx<0?-1:1); // v73 NO dodge button: flick joystick/touchpad sideways to dodge
- const nr=stick.clientWidth/2-16;nub.style.left=(nr+dx*(nr-4))+'px';nub.style.top=(nr+dy*(nr-4))+'px'}
+ const nr=stick.clientWidth/2;nub.style.left=(nr+dx*(nr-18))+'px';nub.style.top=(nr+dy*(nr-18))+'px'} // v17 nub centred at idle
 const stickZone=document.getElementById('stickZone');let stickOrigin=null;
 function stickDown(e){e.preventDefault();e.stopPropagation();
  try{e.currentTarget.setPointerCapture(e.pointerId)}catch(err){}
@@ -3879,6 +3880,17 @@ function stickDown(e){e.preventDefault();e.stopPropagation();
 function moveStick(e){if(!stickOrigin)return;
  setStick((e.clientX-stickOrigin.x)/42,(e.clientY-stickOrigin.y)/42)}
 stickZone.addEventListener('pointerdown',stickDown);
+// v17 touch fallback: if iOS drops pointer events, raw touch still drives stick
+const _touchStick=(e)=>{const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+ if(e.type==='touchstart'){stickOrigin={x:t.clientX,y:t.clientY};pointers.set('touch',{kind:'stick'});
+  stick.style.left=(t.clientX-42)+'px';stick.style.top=(t.clientY-42)+'px';stick.style.bottom='auto';setStick(0,0)}
+ else if(e.type==='touchmove'&&stickOrigin){e.preventDefault();moveStick(t)}
+ else if(e.type==='touchend'||e.type==='touchcancel'){pointers.delete('touch');setStick(0,0);stickOrigin=null;
+  stick.style.left='20px';stick.style.top='auto';stick.style.bottom='20px'}};
+stickZone.addEventListener('touchstart',_touchStick,{passive:true});
+addEventListener('touchmove',_touchStick,{passive:false});
+addEventListener('touchend',_touchStick,{passive:true});
+addEventListener('touchcancel',_touchStick,{passive:true});
 stick.addEventListener('pointerdown',stickDown);
 addEventListener('pointermove',e=>{if(pointers.get(e.pointerId)?.kind==='stick')moveStick(e)});
 function endPointer(e){const p=pointers.get(e.pointerId);if(!p)return;pointers.delete(e.pointerId);
