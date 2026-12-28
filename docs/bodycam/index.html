@@ -883,7 +883,9 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
    Zombie videos stay; only house videos are out. */
 window.__bodycamV15='no-house-videos-still-photos-zoom-walk-in-v15';window.__bodycamV17='v17-gun-fallback-touch-stick-watchdog';window.__bodycamV18='v18-fovnow-comment-fix-rifle-last';window.__bodycamV19='v19-geometry-photo-box-near-clip-white-sky';
 const RIFLE_HIP_IMG=new Image();RIFLE_HIP_IMG.src='assets/rifle-hip.webp';const RIFLE_ADS_IMG=new Image();RIFLE_ADS_IMG.src='assets/rifle-ads.webp';for(const _ri of[RIFLE_HIP_IMG,RIFLE_ADS_IMG]){const _done=()=>{_ri._decoded=!!_ri.naturalWidth;try{updLoad()}catch(e){}};if(_ri.decode)_ri.decode().then(_done).catch(()=>{_ri.onload=_done});else _ri.onload=_done} // v18 rifle decoded/resident before Play, not just downloaded
-const WALLPOSTERS={};for(const _pn of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']){const _pi=new Image();_pi.decoding='async';try{_pi.fetchPriority=_pn==='front'?'high':'auto'}catch(e){}_pi.src='assets/house-photo-'+_pn+'-v15.webp';WALLPOSTERS[_pn]=_pi}
+const WALLPOSTERS={};for(const _pn of['front','hallway','living','backyard','kitchen','bathroom','entry','basement','left','right']){const _pi=new Image();_pi.decoding='async';try{_pi.fetchPriority=_pn==='front'?'high':'auto'}catch(e){}
+ _pi.src=_pn==='front'?'assets/house-flat-front-v19.webp':_pn==='backyard'?'assets/house-flat-back-v19.webp':_pn==='left'?'assets/house-flat-left-v19.webp':_pn==='right'?'assets/house-flat-right-v19.webp':'assets/house-photo-'+_pn+'-v15.webp'; // v19 flat elevation photos of each side on 3D house box
+ WALLPOSTERS[_pn]=_pi}
 function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD [x,y,z] bl,br,tr,tl; subdivided in world, near-clipped
  try{
   if(!(po&&po.complete&&po.naturalWidth))return false;
@@ -1167,14 +1169,14 @@ function drawHouseExterior(t){
   crop:[.12*_az,.05*_az,1-.12*_az,1-.08*_az],fill:'#9a958a'}); // v19 gentle zoom, projection does the approach
  if(P.y>14.2)sides.push({cx:0,cy:14.2,img:WALLPOSTERS.backyard,
   corners:[[15,14.2,H0],[-15,14.2,H0],[-15,14.2,H1],[15,14.2,H1]],
-  crop:[0,.12,1,.88],fill:'#8a8578'});
- const sideImg=(typeof BGS!=='undefined'&&BGS[15])?BGS[15].img:null;
- if(P.x<-15)sides.push({cx:-15,cy:2,img:sideImg,
+  crop:[0,0,1,1],fill:'#8a8578'});
+ const sideImgL=WALLPOSTERS.left,sideImgR=WALLPOSTERS.right; // v19 flat left/right elevation photos
+ if(P.x<-15)sides.push({cx:-15,cy:2,img:sideImgL,
   corners:[[-15,14.2,H0],[-15,-10.2,H0],[-15,-10.2,H1],[-15,14.2,H1]],
-  crop:[.01,.22,.27,.68],fill:'#8a8478'});
- if(P.x>15)sides.push({cx:15,cy:2,img:sideImg,
+  crop:[0,0,1,1],fill:'#8a8478'});
+ if(P.x>15)sides.push({cx:15,cy:2,img:sideImgR,
   corners:[[15,-10.2,H0],[15,14.2,H0],[15,14.2,H1],[15,-10.2,H1]],
-  crop:[.01,.22,.27,.68],fill:'#8a8478'});
+  crop:[0,0,1,1],fill:'#8a8478'});
  // v19 roof photo panels + gable ends: panels ARE the house, background is sky/trees only
  const roofTex=(typeof HOUSE_TEX!=='undefined')?HOUSE_TEX.wood:null;
  const roofPanel=(corners)=>{if(!(roofTex&&imgReady(roofTex)&&hTex(roofTex,corners.map(c=>projectC(c[0],c[1],c[2])),0,0,512,512,.92,'#33302b')))
@@ -1183,6 +1185,7 @@ function drawHouseExterior(t){
  if(P.y>2)roofPanel([[15,14.2,H1],[-15,14.2,H1],[-15,2,13.9],[15,2,13.9]]);
  if(P.x<-15)hQuad([[-15,-10.2,H1],[-15,14.2,H1],[-15,2,13.9]].map(c=>projectC(c[0],c[1],c[2])),'#8a8478',1);
  if(P.x>15)hQuad([[15,14.2,H1],[15,-10.2,H1],[15,2,13.9]].map(c=>projectC(c[0],c[1],c[2])),'#8a8478',1);
+ if(P.y<-10.2&&roofTex&&imgReady(roofTex))hTex(roofTex,[[-15,-13.8,.35],[15,-13.8,.35],[15,-10.2,.35],[-15,-10.2,.35]].map(c=>projectC(c[0],c[1],c[2])),0,0,512,512,.95,'#4a3b2a'); // v19 porch deck panel
  sides.sort((a,b)=>((b.cx-P.x)**2+(b.cy-P.y)**2)-((a.cx-P.x)**2+(a.cy-P.y)**2));
  for(const sd of sides){
   if(!drawHousePhotoImg(sd.img,sd.corners,sd.crop[0],sd.crop[1],sd.crop[2],sd.crop[3]))
