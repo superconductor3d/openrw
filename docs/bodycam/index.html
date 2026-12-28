@@ -871,7 +871,7 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
    locked-camera ambient loops, sized to house dimensions, matching
    background around, limited playing area unchanged. */
 const WALLVIDS={};
-for(const _n of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']) // v11 all interior stationary videos{try{
+for(const _n of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']){try{ // v11 all interior stationary videos
  const _v=document.createElement('video');_v.src='assets/wallvid-'+_n+'.mp4';
  _v.muted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');
  WALLVIDS[_n]=_v}catch(e){}}
