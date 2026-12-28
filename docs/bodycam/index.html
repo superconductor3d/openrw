@@ -961,7 +961,7 @@ function houseCollides(px,py){
   for(const s of houseWalls(0))if(s.solid&&segDist(px,py,s)<.38)return true;
   return false}
  // outside: house footprint solid except front/back door lanes, yard bounds
- if(px<-16||px>16||py<-26||py>20)return true; // v5 LIMITED map: fence bounds, video dimensions
+ if(px<-14||px>14||py<-26||py>18)return true; // v8 measured video play area: 28m wide fence, yard+house+backyard
  if(px>-11.4&&px<11.4&&py>-10.4&&py<14.4){
   const doorLane=(Math.abs(px)<.8&&(py<-8.6||py>12.6))||(Math.abs(px-7)<.8&&py>12.6);
   if(!doorLane)return true}
@@ -1143,9 +1143,9 @@ function drawHouseInterior(t){
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function drawHouseExterior(t){
  // v8 front stationary-video wall sized to house (26m x 9.5m at facade plane)
- if(P.y<-9&&drawVidPlane('front',[project(-13,-10.2,0),project(13,-10.2,0),project(13,-10.2,9.5),project(-13,-10.2,9.5)],.14,.02,.86,.82)){
+ if(P.y<-9&&drawVidPlane('front',[project(-11,-10.2,0),project(11,-10.2,0),project(11,-10.2,8.6),project(-11,-10.2,8.6)],.14,.02,.86,.82)){
   // video wall is the facade; props/scaffold below still draw
- }else if(P.y>13&&drawVidPlane('backyard',[project(13,14.2,0),project(-13,14.2,0),project(-13,14.2,9.5),project(13,14.2,9.5)],.14,.02,.86,.82)){
+ }else if(P.y>13&&drawVidPlane('backyard',[project(11,14.2,0),project(-11,14.2,0),project(-11,14.2,8.6),project(11,14.2,8.6)],.14,.02,.86,.82)){
  }else{
  // facade (front, y=-10) in pieces around the front door, two storeys
  const F=HOUSE_TEX.facade,iw=imgReady(F)?F.naturalWidth:1024,ih=imgReady(F)?F.naturalHeight:768;
