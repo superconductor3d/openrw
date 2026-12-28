@@ -871,12 +871,12 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
    locked-camera ambient loops, sized to house dimensions, matching
    background around, limited playing area unchanged. */
 const WALLVIDS={};
-for(const _n of['front','hallway','living','backyard']){try{
+for(const _n of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']) // v11 all interior stationary videos{try{
  const _v=document.createElement('video');_v.src='assets/wallvid-'+_n+'.mp4';
  _v.muted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');
  WALLVIDS[_n]=_v}catch(e){}}
 function playWallVids(){for(const k in WALLVIDS){try{const pr=WALLVIDS[k].play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
-window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';window.__bodycamV10='huge-house-small-user-v10';
+window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';window.__bodycamV10='huge-house-small-user-v10';window.__bodycamV11='all-interior-stationary-videos-v11';
 function drawVidPlane(name,pts,fx0,fy0,fx1,fy1){
  const v=WALLVIDS[name];if(!v||v.readyState<2||!v.videoWidth)return false;
  return texQuad(v,[pts[3],pts[2],pts[1],pts[0]],fx0*v.videoWidth,fy0*v.videoHeight,(fx1-fx0)*v.videoWidth,(fy1-fy0)*v.videoHeight,.98,true)}
@@ -1136,7 +1136,11 @@ function drawHouseInterior(t){
  for(const it of items)it.fn();
  // v8 interior stationary-video walls sized to rooms
  if(f===0){drawVidPlane('hallway',[project(-3,7.9,0),project(3,7.9,0),project(3,7.9,3.6),project(-3,7.9,3.6)],0,0,1,1);
-  drawVidPlane('living',[project(-10.9,4,0),project(-10.9,-10,0),project(-10.9,-10,3.6),project(-10.9,4,3.6)],0,0,1,1)}
+  drawVidPlane('living',[project(-10.9,4,0),project(-10.9,-10,0),project(-10.9,-10,4.3),project(-10.9,4,4.3)],0,0,1,1);
+  drawVidPlane('kitchen',[project(10.9,-2,0),project(10.9,-10,0),project(10.9,-10,4.3),project(10.9,-2,4.3)],0,0,1,1);
+  drawVidPlane('entry',[project(-3,-9.9,0),project(3,-9.9,0),project(3,-9.9,4.3),project(-3,-9.9,4.3)],0,0,1,1)}
+ if(f===1)drawVidPlane('bathroom',[project(3,7.9,0),project(11,7.9,0),project(11,7.9,4),project(3,7.9,4)],0,0,1,1);
+ if(f===-1)drawVidPlane('basement',[project(-8,13.9,0),project(8,13.9,0),project(8,13.9,3.4),project(-8,13.9,3.4)],0,0,1,1);
  // interior darkness vignette (bodycam), no sky wash
  const g=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.95);
  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.74)'); // v5 vignette size measured from video corners
