@@ -192,7 +192,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="levelLoad"><div id="levelLoadTitle">LEVEL 2</div><div id="levelLoadWorld">LOADING</div><div id="levelLoadBar"><div id="levelLoadFill"></div></div><div id="levelLoadSave">SAVED ON THIS PHONE · NO SIGN-UP</div></div>
 </div></div>
 <script>
-window.__bodycamV2='engine-copy-v2';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
+window.__bodycamV2='actual-house-v4';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
 let W,H,DPR,overlayCv=null,overlayDirty=true;
 // Both orientations playable. Resize is coalesced to one canvas realloc per
 // animation frame (iOS fires a burst while rotating; reallocating on every
@@ -813,15 +813,277 @@ function drawMoveFrame(img,frameFloat,x,y,w,h,alpha,flat){ // 5x5 sheet, densest
  ctx.restore();return true}
 const FLOAT_Z=.55; // avatar floats above ground, closer to horizon
 
-/* BODYCAM walk-around photo house: connected panorama rooms by position.
-   Yard -> porch -> entry stairs -> living/kitchen -> bedroom/basement.
-   Photo panoramas only, no 3D house geometry. */
-function roomAt(x,y){if(x>36&&y>-12&&y<20)return 6;if(y<-62)return 14;if(x<-36&&y<-20)return 15;if(x>36&&y<-20)return 16;if(y<-34)return 0;if(y<-22)return 1;if(y<-10)return 2;if(y<6)return x<0?3:4;if(y<18)return x<0?7:8;if(y<28)return 9;if(y<38)return 10;if(y<52)return x<0?5:11;if(y<62)return x<0?12:13;return 13}
+/* BODYCAM v4 ACTUAL HOUSE: real footprint, enclosed rooms, doorways,
+   wall collision, stairs between floors. Sky/dirt/mountains exist ONLY
+   outside (yard/porch/backyard). Indoors: ceiling above, photo walls at
+   room scale, wood/tile floor below. Syfy gameplay/AI/gun untouched. */
+const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
+ tile:lazyImg('assets/house-floor-tile-v4.webp',1),
+ ceil:lazyImg('assets/house-ceiling-v4.webp',1),
+ facade:lazyImg('assets/house-facade-v4.webp',1)};
+const HOUSE={floor:0,inside:false,room:'RUINED YARD',zOff:0,cool:0};
+let _floorZ=0; // stair-climb visual offset fed into project()
+const HR=(name,f,x0,y0,x1,y1,pano,fl)=>({name,f,x0,y0,x1,y1,pano,fl:fl||'wood'});
+const HROOMS=[
+ // ground floor
+ HR('ENTRY',0,-3,-10,3,-4,2),HR('LIVING ROOM',0,-11,-10,-3,4,3),
+ HR('KITCHEN',0,3,-10,11,-1,4,'tile'),HR('DINING ROOM',0,3,-1,11,8,7),
+ HR('HALLWAY',0,-3,-4,3,8,8),HR('STAIRS',0,-11,4,-3,10,9),
+ HR('DEN',0,-11,10,-3,14,3),HR('BASEMENT STAIRS',0,-3,8,3,14,9),
+ HR('UTILITY',0,3,8,11,14,7,'tile'),
+ // upstairs
+ HR('UPSTAIRS LANDING',1,-3,-10,3,8,10),HR('BEDROOM',1,-11,-10,-3,4,5),
+ HR('BEDROOM 2',1,3,-10,11,0,11),HR('BATHROOM',1,3,0,11,8,12,'tile'),
+ HR('STAIRS',1,-11,4,-3,10,9),HR('BEDROOM 3',1,-11,10,-3,14,5),
+ HR('ATTIC STAIRS',1,-3,8,3,14,9),HR('NURSERY',1,3,8,11,14,11),
+ // basement
+ HR('BASEMENT',-1,-11,-10,3,8,6,'tile'),HR('STORAGE',-1,3,-10,11,8,6,'tile'),
+ HR('FURNACE ROOM',-1,-11,8,-3,14,6,'tile'),HR('BASEMENT STAIRS',-1,-3,8,3,14,9),
+ HR('LAUNDRY',-1,3,8,11,14,12,'tile'),
+ // attic
+ HR('ATTIC',2,-11,-10,11,8,13),HR('ATTIC STORAGE',2,-11,8,-3,14,13),
+ HR('ATTIC STAIRS',2,-3,8,3,14,9),HR('ATTIC STORAGE',2,3,8,11,14,13)];
+const HD=(f,x,y,a,b)=>({f,x,y,a,b});
+const HDOORS=[
+ HD(0,0,-10,'ENTRY','OUT'),HD(0,-3,-7,'ENTRY','LIVING ROOM'),HD(0,3,-7,'ENTRY','KITCHEN'),
+ HD(0,0,-4,'ENTRY','HALLWAY'),HD(0,3,3,'HALLWAY','DINING ROOM'),HD(0,7,-1,'KITCHEN','DINING ROOM'),
+ HD(0,-3,6,'HALLWAY','STAIRS'),HD(0,-7,4,'LIVING ROOM','STAIRS'),HD(0,0,8,'HALLWAY','BASEMENT STAIRS'),
+ HD(0,7,8,'DINING ROOM','UTILITY'),HD(0,-7,10,'STAIRS','DEN'),HD(0,7,14,'UTILITY','OUT'),
+ HD(1,-3,-6,'UPSTAIRS LANDING','BEDROOM'),HD(1,3,-5,'UPSTAIRS LANDING','BEDROOM 2'),
+ HD(1,3,4,'UPSTAIRS LANDING','BATHROOM'),HD(1,7,0,'BEDROOM 2','BATHROOM'),
+ HD(1,-3,6,'UPSTAIRS LANDING','STAIRS'),HD(1,-7,4,'BEDROOM','STAIRS'),
+ HD(1,0,8,'UPSTAIRS LANDING','ATTIC STAIRS'),HD(1,-7,10,'STAIRS','BEDROOM 3'),
+ HD(1,7,8,'BATHROOM','NURSERY'),
+ HD(-1,3,-2,'BASEMENT','STORAGE'),HD(-1,-7,8,'BASEMENT','FURNACE ROOM'),
+ HD(-1,0,8,'BASEMENT','BASEMENT STAIRS'),HD(-1,7,8,'STORAGE','LAUNDRY'),
+ HD(2,-7,8,'ATTIC','ATTIC STORAGE'),HD(2,0,8,'ATTIC','ATTIC STAIRS'),HD(2,7,8,'ATTIC','ATTIC STORAGE')];
+const HSTAIRS=[ // rect, fromFloor, toFloor, exit edge (hi=north end, lo=south end)
+ {x0:-11,y0:4,x1:-3,y1:10,from:0,to:1,end:'hi'},{x0:-11,y0:4,x1:-3,y1:10,from:1,to:0,end:'lo'},
+ {x0:-3,y0:8,x1:3,y1:14,from:0,to:-1,end:'hi'},{x0:-3,y0:8,x1:3,y1:14,from:-1,to:0,end:'lo'},
+ {x0:-3,y0:8,x1:3,y1:14,from:1,to:2,end:'hi'},{x0:-3,y0:8,x1:3,y1:14,from:2,to:1,end:'lo'}];
+function houseRoomAt(x,y,f){for(const r of HROOMS)if(r.f===f&&x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1)return r;return null}
+function houseInside(x,y){return x>-11&&x<11&&y>-10&&y<14}
+/* wall segments per floor: room edges minus door gaps (1.6m wide) */
+const HWALLS={};
+function houseWalls(f){if(HWALLS[f])return HWALLS[f];const segs=[],seen=new Set();
+ const gaps=HDOORS.filter(d=>d.f===f);
+ for(const r of HROOMS.filter(r=>r.f===f)){
+  const edges=[[r.x0,r.y0,r.x1,r.y0],[r.x1,r.y0,r.x1,r.y1],[r.x1,r.y1,r.x0,r.y1],[r.x0,r.y1,r.x0,r.y0]];
+  for(const[x1,y1,x2,y2]of edges){
+   const horiz=y1===y2,lo=horiz?Math.min(x1,x2):Math.min(y1,y2),hi=horiz?Math.max(x1,x2):Math.max(y1,y2);
+   const cuts=[[lo,hi]];
+   for(const d of gaps){const on=horiz?(d.y===y1&&d.x>lo&&d.x<hi):(d.x===x1&&d.y>lo&&d.y<hi);
+    if(!on)continue;const c=horiz?d.x:d.y;
+    for(let i=cuts.length-1;i>=0;i--){const[a,b]=cuts[i];
+     if(c-1>a&&c+1<b){cuts.splice(i,1,[a,c-1],[c+1,b])}
+     else if(c-1<=a&&c+1>a)cuts[i]=[c+1,b];
+     else if(c+1>=b&&c-1<b)cuts[i]=[a,c-1]}}
+   for(const[a,b]of cuts){if(b-a<.05)continue;
+    const s=horiz?{x1:a,y1,x2:b,y2,room:r}:{x1,y1:a,x2,y2:b,room:r};
+    const key=[s.x1,s.y1,s.x2,s.y2].join(',');
+    segs.push(s); // both sides kept: each room's photo wall
+    if(!seen.has(key)){seen.add(key);s.solid=1}}}}
+ HWALLS[f]=segs;return segs}
+function segDist(px,py,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,L=dx*dx+dy*dy||1;
+ let t=((px-s.x1)*dx+(py-s.y1)*dy)/L;t=Math.max(0,Math.min(1,t));
+ return Math.hypot(px-(s.x1+dx*t),py-(s.y1+dy*t))}
+function houseCollides(px,py){
+ if(HOUSE.inside||houseInside(px,py)){
+  for(const s of houseWalls(HOUSE.floor))if(s.solid&&segDist(px,py,s)<.42)return true;
+  return false}
+ // outside: house footprint solid except front/back door lanes, yard bounds
+ if(px<-26||px>26||py<-46||py>30)return true;
+ if(px>-11.4&&px<11.4&&py>-10.4&&py<14.4){
+  const doorLane=(Math.abs(px)<.8&&(py<-8.6||py>12.6))||(Math.abs(px-7)<.8&&py>12.6);
+  if(!doorLane)return true}
+ for(const postX of[-9,-3,3,9])if(Math.hypot(px-postX,py+13.8)<.4)return true; // porch posts
+ return false}
+function houseLOS(x1,y1,x2,y2,f){
+ const segInt=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]];
+  const den=r[0]*s[1]-r[1]*s[0];if(!den)return false;
+  const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;
+  return t>.02&&t<.98&&u>0&&u<1};
+ for(const s of houseWalls(f))if(s.solid&&segInt([x1,y1],[x2,y2],[s.x1,s.y1],[s.x2,s.y2]))return false;
+ return true}
+/* room graph BFS -> next doorway waypoint for zombies */
+function houseTarget(m){houseStairCheck(m,false);
+ const pf=HOUSE.inside?HOUSE.floor:0,pr=HOUSE.inside?houseRoomAt(P.x,P.y,pf):null;
+ const mf=(m.floor==null?0:m.floor),mr=houseRoomAt(m.x,m.y,mf);
+ if(!mr){ // outside zombie: head for front door, then player
+  if(!HOUSE.inside)return{x:P.x,y:P.y};
+  return Math.hypot(m.x,m.y+10)>2?{x:0,y:-12}:{x:0,y:-8.5}}
+ if(!HOUSE.inside){ // player outside: come out the nearest door
+  if(mf!==0)return{x:-7,y:7};
+  if(mr.name==='ENTRY')return{x:0,y:-12};
+  if(mr.name==='UTILITY')return{x:7,y:16};
+  const nxt=houseNextDoor(mr.name,0,['ENTRY','UTILITY']);return nxt||{x:P.x,y:P.y}}
+ if(mf!==pf){ // other floor: go to the stairs that lead toward player floor
+  const st=HSTAIRS.find(s=>s.from===mf&&(pf>mf?s.to>mf:s.to<mf));
+  if(st){const cx=(st.x0+st.x1)/2,cy=st.end==='hi'?st.y1-1:st.y0+1;
+   if(m.x>st.x0&&m.x<st.x1&&m.y>st.y0&&m.y<st.y1)return{x:cx,y:cy};
+   const nxt=houseNextDoor(mr.name,mf,[houseRoomAt(cx,(st.y0+st.y1)/2,mf)?.name]);return nxt||{x:cx,y:cy}}
+  return{x:P.x,y:P.y}}
+ if(pr&&mr.name===pr.name)return{x:P.x,y:P.y};
+ if(houseLOS(m.x,m.y,P.x,P.y,mf))return{x:P.x,y:P.y};
+ const nxt=pr&&houseNextDoor(mr.name,mf,[pr.name]);return nxt||{x:P.x,y:P.y}}
+function houseNextDoor(fromRoom,f,goals){
+ const adj={};for(const d of HDOORS.filter(d=>d.f===f)){
+  (adj[d.a]=adj[d.a]||[]).push({to:d.b,x:d.x,y:d.y});
+  (adj[d.b]=adj[d.b]||[]).push({to:d.a,x:d.x,y:d.y})}
+ const q=[[fromRoom,null]],seen=new Set([fromRoom]);
+ while(q.length){const[cur,first]=q.shift();
+  if(goals.includes(cur)&&first)return first;
+  for(const e of adj[cur]||[])if(!seen.has(e.to)){seen.add(e.to);
+   let wp=first;
+   if(!wp){const rc=HROOMS.find(r=>r.f===f&&r.name===fromRoom);
+    const cx=rc?(rc.x0+rc.x1)/2:e.x,cy=rc?(rc.y0+rc.y1)/2:e.y;
+    const dl=Math.hypot(e.x-cx,e.y-cy)||1;
+    wp={x:e.x+(e.x-cx)/dl*1.3,y:e.y+(e.y-cy)/dl*1.3}} // through the doorway, not on its line
+   q.push([e.to,wp])}}
+ return null}
+function houseStairCheck(o,isPlayer){
+ const f=isPlayer?HOUSE.floor:(o.floor==null?0:o.floor);
+ for(const st of HSTAIRS){if(st.from!==f)continue;
+  if(o.x<st.x0+.6||o.x>st.x1-.6||o.y<st.y0||o.y>st.y1)continue;
+  const prog=(o.y-st.y0)/(st.y1-st.y0); // 0 south end, 1 north end
+  if(isPlayer)_floorZ=st.end==='hi'?(st.to>st.from?prog*3.2:-prog*2.8):-(1-prog)*3.2;
+  const atEnd=st.end==='hi'?o.y>st.y1-.9:o.y<st.y0+.9;
+  const now=performance.now()/1000;
+  if(atEnd&&(!isPlayer||now>HOUSE.cool)){
+   if(isPlayer){HOUSE.floor=st.to;HOUSE.cool=now+1.2;_floorZ=0;
+    o.y=st.end==='hi'?st.y1-1.1:st.y0+1.1}
+   else{o.floor=st.to;o.y=st.end==='hi'?st.y1-1.1:st.y0+1.1}
+   return true}
+  return false}
+ if(isPlayer)_floorZ=0;return false}
+const HSPAWN=[[0,-8.6],[-7,-6],[7,-6],[0,4],[-7,7],[7,4],[-7,12],[7,11],[0,-6],[-7,0],[7,0]];
+function houseSpawn(m,i,boss){
+ const pts=HSPAWN.filter(([x,y])=>Math.hypot(x-P.x,y-P.y)>(boss?13:9));
+ const pool=pts.length?pts:HSPAWN;
+ const[x,y]=boss?pool.reduce((a,b)=>Math.hypot(b[0]-P.x,b[1]-P.y)>Math.hypot(a[0]-P.x,a[1]-P.y)?b:a,pool[0])
+  :pool[(i*3+((Math.random()*pool.length)|0))%pool.length];
+ m.x=x+(Math.random()-.5)*1.2;m.y=y+(Math.random()-.5)*1.2;
+ m.floor=HOUSE.inside?HOUSE.floor:0;m.h=boss?2.65:1.92;return m}
 let __room=-1;
-function updateRoom(){const r=roomAt(P.x,P.y);if(r===__room)return;__room=r;const base=BGS[r];const w=bgOf(LEVEL);
- Object.assign(w,base,{base:base.name,name:base.name,night:!!base.night,rain:(r<2||r>=14)});
- window.__room=base.name;window.__roomIdx=r;}
-window.__bodycamV3='photo-house-17-areas';
+function updateRoom(){
+ const wasIn=HOUSE.inside;
+ HOUSE.inside=houseInside(P.x,P.y);
+ if(!HOUSE.inside&&HOUSE.floor!==0&&P.y<-10)HOUSE.floor=0;
+ if(HOUSE.inside)houseStairCheck(P,true);else _floorZ=0;
+ let idx,name;
+ if(HOUSE.inside){const r=houseRoomAt(P.x,P.y,HOUSE.floor);
+  idx=r?r.pano:2;name=r?r.name:'HOUSE';HOUSE.room=name}
+ else if(P.y<-14){idx=0;name='RUINED YARD'}
+ else if(P.y<-10){idx=1;name='WHITE HOUSE PORCH'}
+ else if(P.y>14){idx=14;name='BACKYARD'}
+ else{idx=15;name='SIDE OF HOUSE'}
+ HOUSE.room=name;
+ const key=idx*10+HOUSE.floor+(HOUSE.inside?100:0);
+ if(key===__room)return;__room=key;
+ const base=BGS[idx],w=bgOf(LEVEL);
+ Object.assign(w,base,{base:base.name,name:base.name,
+  night:HOUSE.inside?!!base.night:!!base.night,rain:!HOUSE.inside});
+ window.__room=name;window.__roomIdx=idx;window.__houseFloor=HOUSE.floor;
+ window.__inside=HOUSE.inside}
+window.__bodycamV4='actual-house-v4';
+window.__house=HOUSE;
+
+/* ---- v4 house renderer: enclosed interior / exterior facade ---- */
+function hQuad(pts,fill,alpha){if(!pts.every(Boolean))return false;quad(pts,fill,alpha);return true}
+function hTex(img,pts,sx,sy,sw,sh,alpha,fill){
+ if(!pts.every(Boolean))return false;
+ if(fill)quad(pts,fill,1);
+ if(img&&imgReady(img))texQuad(img,pts,sx,sy,sw,sh,alpha==null?1:alpha,true);
+ return true}
+function drawHouseInterior(t){
+ panoTrack.style.visibility='hidden';
+ ctx.fillStyle='#171310';ctx.fillRect(0,0,W,H); // ceiling-dark base, never sky
+ const f=HOUSE.floor,wallH=f===2?2.6:f===-1?2.8:3.2;
+ const items=[];
+ const push=(cx,cy,fn)=>items.push({d:(cx-P.x)**2+(cy-P.y)**2,fn});
+ for(const r of HROOMS.filter(r=>r.f===f)){
+  const pano=BGS[r.pano],floorImg=r.fl==='tile'?HOUSE_TEX.tile:HOUSE_TEX.wood;
+  // floor + ceiling tiles (2.2m photo tiles)
+  for(let x=r.x0;x<r.x1;x+=2.2)for(let y=r.y0;y<r.y1;y+=2.2){
+   const x2=Math.min(r.x1,x+2.2),y2=Math.min(r.y1,y+2.2);
+   push((x+x2)/2,(y+y2)/2,()=>hTex(floorImg,
+    [project(x,y,0),project(x2,y,0),project(x2,y2,0),project(x,y2,0)],
+    0,0,512,512,.97,'#2b2118'));
+   push((x+x2)/2,(y+y2)/2,()=>hTex(HOUSE_TEX.ceil,
+    [project(x,y2,wallH),project(x2,y2,wallH),project(x2,y,wallH),project(x,y,wallH)],
+    0,0,512,512,.9,'#3a352c'))}
+ }
+ // walls: room panorama photo strips at close room scale + door lintels
+ for(const s of houseWalls(f)){
+  const len=Math.hypot(s.x2-s.x1,s.y2-s.y1),n=Math.max(1,Math.ceil(len/2.4));
+  const pano=BGS[s.room.pano];
+  for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
+   const x1=s.x1+(s.x2-s.x1)*a,y1=s.y1+(s.y2-s.y1)*a,x2=s.x1+(s.x2-s.x1)*b,y2=s.y1+(s.y2-s.y1)*b;
+   const sx=((Math.abs(x1*7+y1*13)%1)*1400)|0;
+   push((x1+x2)/2,(y1+y2)/2,()=>{
+    const img=pano.img,iw=imgReady(img)?img.naturalWidth:3200,ih=imgReady(img)?img.naturalHeight:900;
+    hTex(img,[project(x1,y1,0),project(x2,y2,0),project(x2,y2,wallH),project(x1,y1,wallH)],
+     sx%Math.max(1,iw-700),ih*.20,Math.min(700,iw-10),ih*.44,.97,pano.pal[1]);
+    // dark skirting + ceiling shadow line so walls read enclosed
+    hQuad([project(x1,y1,0),project(x2,y2,0),project(x2,y2,.14),project(x1,y1,.14)],'rgba(0,0,0,.55)');
+    hQuad([project(x1,y1,wallH-.16),project(x2,y2,wallH-.16),project(x2,y2,wallH),project(x1,y1,wallH)],'rgba(0,0,0,.45)')})}}
+ for(const d of HDOORS.filter(d=>d.f===f)){ // lintel above each doorway + dark frame
+  const horiz=HROOMS.some(r=>r.f===f&&(d.y===r.y0||d.y===r.y1)&&d.x>r.x0&&d.x<r.x1);
+  const x1=horiz?d.x-1:d.x,y1=horiz?d.y:d.y-1,x2=horiz?d.x+1:d.x,y2=horiz?d.y:d.y+1;
+  push(d.x,d.y,()=>{hQuad([project(x1,y1,2.2),project(x2,y2,2.2),project(x2,y2,wallH),project(x1,y1,wallH)],'#241d16');
+   hQuad([project(x1,y1,2.14),project(x2,y2,2.14),project(x2,y2,2.24),project(x1,y1,2.24)],'rgba(0,0,0,.7)')})}
+ // stair steps in stair rooms on this floor
+ for(const st of HSTAIRS.filter(s=>s.from===f)){
+  const steps=9;
+  for(let i=0;i<steps;i++){const y1=st.y0+(st.y1-st.y0)*i/steps,y2=st.y0+(st.y1-st.y0)*(i+1)/steps;
+   const z=st.end==='hi'?(st.to>st.from?wallH*(i+1)/steps:-2.8*(i+1)/steps):wallH*(1-(i+1)/steps);
+   push((st.x0+st.x1)/2,(y1+y2)/2,()=>hTex(HOUSE_TEX.wood,
+    [project(st.x0+.4,y1,z),project(st.x1-.4,y1,z),project(st.x1-.4,y2,z),project(st.x0+.4,y2,z)],
+    0,0,512,512,.95,'#332619'))}}
+ items.sort((a,b)=>b.d-a.d);
+ for(const it of items)it.fn();
+ // interior darkness vignette (bodycam), no sky wash
+ const g=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.95);
+ g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function drawHouseExterior(t){
+ // facade (front, y=-10) in pieces around the front door, two storeys
+ const F=HOUSE_TEX.facade,iw=imgReady(F)?F.naturalWidth:1024,ih=imgReady(F)?F.naturalHeight:768;
+ const piece=(x1,x2,z1,z2)=>{const sx=(x1+11)/22*iw,sw=(x2-x1)/22*iw;
+  const sy=(1-z2/7)*ih,sh=(z2-z1)/7*ih;
+  hTex(F,[project(x1,-10,z1),project(x2,-10,z1),project(x2,-10,z2),project(x1,-10,z2)],
+   sx,sy,sw,sh,.98,'#8f8a80')};
+ piece(-11,-.8,0,7);piece(.8,11,0,7);piece(-.8,.8,2.3,7);
+ // side + back walls: weathered siding from porch panorama strips
+ const side=BGS[1].img;
+ const wall=(x1,y1,x2,y2)=>{const n=6;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
+  const ax=x1+(x2-x1)*a,ay=y1+(y2-y1)*a,bx=x1+(x2-x1)*b,by=y1+(y2-y1)*b;
+  const img=side,sw2=imgReady(img)?img.naturalWidth:3200,sh2=imgReady(img)?img.naturalHeight:900;
+  hTex(img,[project(ax,ay,0),project(bx,by,0),project(bx,by,6.4),project(ax,ay,6.4)],
+   (i*420)%Math.max(1,sw2-500),sh2*.2,480,sh2*.6,.95,'#7d776c')}};
+ wall(-11,-10,-11,14);wall(11,14,11,-10);wall(11,14,-11,14);
+ // roof: dark gable slabs
+ hQuad([project(-11.6,-10.6,6.4),project(11.6,-10.6,6.4),project(11.6,2,9.2),project(-11.6,2,9.2)],'#2e2a26');
+ hQuad([project(11.6,14.6,6.4),project(-11.6,14.6,6.4),project(-11.6,2,9.2),project(11.6,2,9.2)],'#38332d');
+ hQuad([project(-11.6,-10.6,6.4),project(-11.6,14.6,6.4),project(-11.6,2,9.2)],'#4a443c');
+ hQuad([project(11.6,14.6,6.4),project(11.6,-10.6,6.4),project(11.6,2,9.2)],'#4a443c');
+ // porch: deck, roof, posts, steps
+ for(let x=-11;x<11;x+=2.2)hTex(HOUSE_TEX.wood,
+  [project(x,-14,.12),project(x+2.2,-14,.12),project(x+2.2,-10,.12),project(x,-10,.12)],
+  0,0,512,512,.96,'#3a2d1e');
+ hQuad([project(-11.4,-14.4,3.5),project(11.4,-14.4,3.5),project(11.4,-10,3.9),project(-11.4,-10,3.9)],'#3d3831');
+ hQuad([project(-11.4,-14.4,3.1),project(11.4,-14.4,3.1),project(11.4,-14.4,3.5),project(-11.4,-14.4,3.5)],'#55504a');
+ for(const px of[-9,-3,3,9]){
+  hQuad([project(px-.14,-13.8,.1),project(px+.14,-13.8,.1),project(px+.14,-13.8,3.4),project(px-.14,-13.8,3.4)],'#9a958a');
+  hQuad([project(px-.14,-13.66,.1),project(px-.14,-13.94,.1),project(px-.14,-13.94,3.4),project(px-.14,-13.66,3.4)],'#6e6a62')}
+ hTex(HOUSE_TEX.wood,[project(-1.6,-15.2,0),project(1.6,-15.2,0),project(1.6,-14,.12),project(-1.6,-14,.12)],
+  0,0,512,512,.95,'#332619');
+ // burned trees in the yard (dark tapered silhouettes, exterior only)
+ for(const[tx,ty,th]of[[-18,-24,7],[17,-28,8],[-21,4,7.5],[20,10,8],[14,24,7],[-16,24,8]]){
+  hQuad([project(tx-.35,ty,0),project(tx+.35,ty,0),project(tx+.08,ty,th),project(tx-.08,ty,th)],'#191512');
+  hQuad([project(tx,ty,th*.62),project(tx+1.8,ty,th*.92),project(tx+1.95,ty,th*.98),project(tx,ty,th*.72)],'#191512');
+  hQuad([project(tx,ty,th*.7),project(tx-1.6,ty,th*1.02),project(tx-1.75,ty,th*1.08),project(tx,ty,th*.8)],'#191512')}}
+
 
 
 /* BODYCAM exaggerated fisheye barrel pass + camera damage (04:10 reference) */
@@ -854,7 +1116,7 @@ function matchCountdown(){const el=document.getElementById('matchCount');if(!el)
   else if(n===0)el.textContent='CLEAR THE HOUSE';
   else{clearInterval(iv);el.style.display='none'}},750)}
 
-const P={x:0,y:-46,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
+const P={x:0,y:-38,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const SLIDE={t:-9,until:0,coolUntil:0,dur:.8,vx:0,vy:0,amt:0}; // v131 slide state (squat button while sprinting)
 window.__slide=false;
@@ -880,7 +1142,7 @@ function project(x,y,z){const dx=x-P.x,dy=y-P.y,fov=fovNow();
   const _kneeAge=(_frameT||performance.now()/1000)-KNEE.t,_knee=_kneeAge<.85?Math.sin(Math.min(1,_kneeAge/.85)*Math.PI)*.34*KNEE.amt:0;
   _bobY=-P.land-_knee-(stance===1?.45:stance===2?.85:0)-SLIDE.amt*.62} // knee dip + crouch/prone eye height + v131 slide drop, cached per frame
  const _inv=f/ry;
- let sx=_projHW+rx*_inv,sy=_projHH-(z-1.28-P.z+_bobY)*_inv+P.pitch*f; // chest-mounted camera
+ let sx=_projHW+rx*_inv,sy=_projHH-(z+_floorZ-1.28-P.z+_bobY)*_inv+P.pitch*f; // chest-mounted camera
  const nx=(sx-_projHW)/_projHW,ny=(sy-_projHH)/_projHH,r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.88); // fisheye, less edge blur // fisheye edge stretch, eases off in ADS/scope
  sx=_projHW+(sx-_projHW)*fish;sy=_projHH+(sy-_projHH)*fish;
@@ -909,7 +1171,7 @@ function texTri(img,p,u,alpha){ // affine photo triangle (clipped ground pieces)
  ctx.drawImage(img,0,0);ctx.restore()}
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
 const YARD={x0:-48,x1:48,y0:-60,y1:60}; // v82 MORE LAND: 96x120m playing yard (was 68x84m)
-const inHouse=()=>false; // v106 infinite open world: no house/interior zones anywhere
+const inHouse=()=>HOUSE.inside; // v4 actual house interior
 // --- Rotation-lag fix: pre-rendered sky strip + ground depth bands ---
 // Before: every frame redrew sky gradient + panorama + haze + spires + haze
 // (5 large passes) and ~414 ground cells, each cell a colour fill plus two
@@ -1336,7 +1598,7 @@ function spawnBoss(lv,t){
  PHASE='boss';bossIntroT=t;
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];
  const boss=makeEnemy(0,solo,lv,t);boss.bornT=t;
- const _ba=-P.yaw;boss.x=P.x+Math.sin(_ba)*52;boss.y=P.y+Math.cos(_ba)*52;boss.z=0;boss.leap=''; // v211 way back, starts on the ground
+ houseSpawn(boss,0,true);boss.z=0;boss.leap=''; // v4 boss comes through the house // v211 way back, starts on the ground
  boss.bossForm=''; // v217 all 5 real-video bosss stay themselves, one boss per level, no boss-form override
  if(boss.bossForm==='bossrunner'){boss.unitName='ENFORCER';boss.runUnit=RUNNER_SPECIES[(lv-1)%RUNNER_SPECIES.length]}
  if(boss.bossForm==='bosshostile')boss.unitName='ENFORCER';
@@ -1353,7 +1615,7 @@ function updateRunner(t,dt,m){
  if(m.forceX||m.forceY){m.x+=m.forceX*dt;m.y+=m.forceY*dt;resolveEnemyCollision(m);
   const fd=Math.exp(-6*dt);m.forceX*=fd;m.forceY*=fd;
   if(Math.hypot(m.forceX,m.forceY)<.05){m.forceX=0;m.forceY=0}}
- const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);m.dist=d;
+ const _ht=houseTarget(m);const dx=_ht.x-m.x,dy=_ht.y-m.y,d=Math.hypot(P.x-m.x,P.y-m.y);m.dist=d;m._td=Math.hypot(dx,dy);
  // eased turn toward travel/player, head tracks player separately
  let fd=m.faceTarget-m.faceAng;fd=Math.atan2(Math.sin(fd),Math.cos(fd));
  m.turnVel=damp(m.turnVel||0,Math.max(-2.6,Math.min(2.6,fd*4.2)),5.5,dt);
@@ -1395,12 +1657,12 @@ function updateRunner(t,dt,m){
   if(d<16&&d>7&&t>=m.atkT){m.diveT=t;m.atkT=t+3.4+Math.random()*1.6;m.flyZ=Math.max(1.8,m.flyZ-4.6);
    setTimeout(()=>{if(m.state==='alive')m.flyZ=4.6+Math.random()*2},900)}
   return}
- if(d<7.6&&t>=m.atkT){m.lungeT=t;m.lungeHit=false;m.hitSide*=-1; // v180 lunge from farther
+ if(d<7.6&&t>=m.atkT&&(!HOUSE.inside||houseLOS(m.x,m.y,P.x,P.y,m.floor==null?0:m.floor))){m.lungeT=t;m.lungeHit=false;m.hitSide*=-1; // v180 lunge from farther
   m.atkT=t+1.9+Math.random()*1.1;m.faceTarget=toPlayer;Snd.scream(d,.5);return}
  // run on all fours: sprint far, run-stalk near, erratic strafe weave
  const sprint=d>8.5; // v180 fighter bots run towards user most of the approach
  m.anim=d<3.4?'idle':sprint?'sprint':(Math.abs(m.turnVel||0)>1.5?'strafe':'run'); // v180 turn state
- const top=(sprint?17:10)* // v234 ground bots way faster toward user // v218 ground hostiles run up fast from far spawn
+ const top=(HOUSE.inside?6.8:sprint?17:10)* // v234 ground bots way faster toward user // v218 ground hostiles run up fast from far spawn
   (1+Math.min(.45,(LEVEL-1)*.03))*(m.hp/m.max<.35?1.18:1); // v161 runners slower: sprint 7.6->4.9, run 4.6->3.0 (player+boss stay fast)
  const weave=Math.sin(t*2.3+m.seed*5)*.18; // v180 direct charge, slight weave only
  m.strafeAmt=weave;
@@ -1415,7 +1677,7 @@ function updateRunner(t,dt,m){
  const nearStop=Math.max(.3,Math.min(1,(d-3.2)/4)); // v234 bots close faster // decel into strike range
  m.spd=damp(m.spd||0,top*nearStop,(top*nearStop>(m.spd||0)?5:4.2),dt); // v234 bot accel // smooth accel/decel
  const sp2=Math.max(top*.12,m.spd);m.curSpeed=sp2;
- const step=Math.min(sp2*dt,Math.max(0,d-3.0));
+ const step=Math.min(sp2*dt,Math.max(0,(m._td||d)-.4),Math.max(0,d-1.6)+((m._td||0)>d?9:0));
  m.x+=vx*step;m.y+=vy*step;resolveEnemyCollision(m);m.moving=step>0.001?1:0;
  const prev=m.walkPhase;
  m.walkPhase+=step/(sprint?1.65:1.25); // v180 faster run cycle // v161 bigger stride // stride rate matched to ground speed
@@ -1441,6 +1703,7 @@ function reflectiveShadow(t,m,gx,gy,objW,objH,scale){ // v228 reflective shadow 
  ctx.lineTo(shx+sway*.6+w*.17,gy+objH*.30);ctx.lineTo(shx+sway*.6-w*.17,gy+objH*.30);
  ctx.closePath();ctx.fill();ctx.restore()}
 function drawRunner(t,m){
+ if(HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(Math.hypot(m.x-P.x,m.y-P.y)>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
  if(m.state==='dead'){m.rect=null;return}
  const _hz=m.botKind==='womanb'?((m.z||m.flyZ||4.6)):0;const base=project(m.x,m.y,_hz),top=project(m.x,m.y,_hz+m.h);const gnd=project(m.x,m.y,0); // v208 floating video creature, transparent, no background
@@ -1488,7 +1751,7 @@ function spawnLevel(lv,t){const mix=mixOf(lv);
  // v220 kill 2 flying drones + 2 runners first, then one huge boss per level
  PHASE='bots';WAVE_TOTAL=4;WAVE_QUEUE=0;WAVE_SEQ=0;MONS=[];
  const _wk2=bgOf(lv).kind;const _ground=['man','woman','manb'];;for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['man','woman','manb','man']; // bodycam: 4 ground hostiles, no hostiles // v226 random fighter bots: 2 flying hostiles + 2 random runners first, then boss; v231 gray woman removed
- for(let i=0;i<4;i++)MONS.push(makeRunner(WAVE_SEQ++,lv,t||0,_kinds[i]));
+ for(let i=0;i<4;i++){const _r=makeRunner(WAVE_SEQ++,lv,t||0,_kinds[i]);houseSpawn(_r,i,false);MONS.push(_r)}
  MON=MONS[0];PROJECTILES=[];BOSS_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.unitName:'HOSTILE';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__bossGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__enemy=MON;window.__enemys=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__enemySize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__runnersLeft=4;window.__runnerTotal=4;try{saveLevel(lv);prioritizeLoads(lv);pumpLoads()}catch(e){}} // v266 every level reached saves on this phone
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
@@ -1537,6 +1800,7 @@ function nearestEnemy(){let best=null,bd=1e9;for(const m of MONS){if(m.state!=='
 let TARGET_MON=null; // enemy under the centre reticle (health bar + aim magnet follow THIS, not merely nearest)
 function targetEnemy(){let hit=null,hd=1e9,on=null,od=1e9;
  for(const m of MONS){if(m.state!=='alive'||!m.rect)continue;
+  if(HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))continue;
   if(m.dist<od){od=m.dist;on=m}
   if(Math.abs(W/2-m.rect.x)<m.rect.w*.34&&H/2>m.rect.y+m.rect.h*.04&&H/2<m.rect.baseY-m.rect.h*.01&&m.dist<hd){hd=m.dist;hit=m}}
  if(hit)return hit;
@@ -1607,7 +1871,9 @@ function drawBossSheet(t,m){ // v161 boss runner / boss hostile walker / boss ru
  if(flashA>0&&m.state==='alive'){ctx.save();ctx.globalCompositeOperation='screen';
   ctx.globalAlpha=.35*flashA;ctx.fillStyle='rgb(255,64,40)';ctx.beginPath();
   ctx.ellipse(base.x,base.y-objH*.45,objW*.38,objH*.44,0,0,7);ctx.fill();ctx.restore()}}
-function drawEnemy(t,m){m=m||MON;if(m&&m.runner)return drawRunner(t,m);
+function drawEnemy(t,m){m=m||MON;
+ if(m&&HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(m.dist>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
+ if(m&&m.runner)return drawRunner(t,m);
  if(m&&m.bossForm)return drawBossSheet(t,m); // v161 boss runner/hostile/runing-man boss
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
  if(m.state==='dead'){m.rect=null;return}
@@ -1668,7 +1934,7 @@ function killPlayer(t,killer){if(DEATH.active)return;DEATH.active=true;DEATH.t0=
  msg('THE '+((killer&&killer.unitName)||'ENEMY')+' KILLED YOU');Snd.swipe();Snd.deathSting();Snd.trooperDown()}
 function updateDeath(t){if(!DEATH.active)return;
  if(t-DEATH.t0>=3.9){DEATH.active=false;DEATH.killer=null;DEATH.respawnFade=t;playerHP=PLAYER_MAX_HP;lastDamageT=-99;regenOn=false;
-  P.x=0;P.y=-46;P.vx=0;P.vy=0;P.z=FLOAT_Z;P.vz=0;DODGE.used=false;DODGE.air=false;DODGE.boost=1;P.yaw=0;P.pitch=0;gyroRecenter();
+  P.x=0;P.y=-38;P.vx=0;HOUSE.floor=0;HOUSE.inside=false;P.vy=0;P.z=FLOAT_Z;P.vz=0;DODGE.used=false;DODGE.air=false;DODGE.boost=1;P.yaw=0;P.pitch=0;gyroRecenter();
   spawnLevel(LEVEL,t); // same level restarts fresh on respawn
   Snd.respawnChime();msg('RESPAWNED - ∞ LEVEL '+LEVEL+' · 👤 '+WAVE_TOTAL);
   setTimeout(()=>{if(document.getElementById('msg').textContent.startsWith('RESPAWNED'))msg('')},2400)}}
@@ -1735,7 +2001,9 @@ function jumpOrAirDodge(){if(!playing||DEATH.active)return false;
    Snd.jump();msg('BACK JUMP — TAP JUMP AGAIN TO DOUBLE JUMP');return true}
   Snd.jump();msg('HIGH JUMP — TAP JUMP AGAIN TO DOUBLE JUMP');return true} // jump cancels slide
  return startAirDodge()}
-function hurtPlayer(t,dmg,src){if(DEATH.active||levelNextAt)return false; // v155 nothing can kill after boss cleared
+function hurtPlayer(t,dmg,src){if(DEATH.active||levelNextAt)return false;
+ if(src&&HOUSE.inside&&(src.floor!=null&&src.floor!==HOUSE.floor))return false;
+ if(src&&HOUSE.inside&&!houseLOS(src.x,src.y,P.x,P.y,HOUSE.floor))return false; // v155 nothing can kill after boss cleared
  Snd.userHurt();
  if(t<DODGE.iframeUntil){msg('PERFECT DODGE — NO DAMAGE!');Snd.footstep(true,true);return false} // i-frames: hit passes through
  playerHP=Math.max(0,playerHP-dmg);lastDamageT=t;regenOn=false;
@@ -1776,7 +2044,7 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.runner)return updateRunne
   m.faceAng+=m.turnVel*dt;m.faceTarget=Math.atan2(dy,dx)} // default: face the player
  if(m.boss){m.z=0;if(m.leap)m.leap=''} // v233 stuck to ground all the way, never airborne
  const spdMul=m.fighter?Math.min(1.45,1+LEVEL*.012):levelSpeedMul(LEVEL),enraged=m.hp/m.max<=.35;m.enraged=enraged;m.dashing=t<m.dashUntil;
- const RANGE=m.boss?6.5:(m.range||m.T.range); // v233 closer hold, not too close, keeps following
+ const RANGE=m.boss?2.3:(m.range||m.T.range); // v233 closer hold, not too close, keeps following
  // v114 WOMANB: hover altitude with bob; dive handled in the act branch
  if(m.cls==='womanb'&&m.act!=='dive')m.z=(m.flyZ||6)+Math.sin(t*2.1+m.seed*7)*.55;
  // v114 BOSS POWERS: way more actions/powers EACH ROUND. Unlocks grow
@@ -1888,7 +2156,7 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.runner)return updateRunne
   // v132 SUPER FAST boss run (was ~0.8-1.55 m/s): 6.4-9.2 m/s by type at
   // L1, +55% cap by level, enraged +22%, far sprint +30%, charge 15.5 m/s.
   const _lvlSp=1+.25*(1-Math.exp(-(LEVEL-1)/14)); // v218 already super fast at L1
-  let sp=m.boss?({brute:21,stalker:26,leaper:24,charger:25,spitter:21.5,roarer:22.5}[m.type]||19)*_lvlSp*(enraged?1.12:1) // v218 super fast, faster than your run, follows you
+  let sp=m.boss?(HOUSE.inside?7.6:({brute:21,stalker:26,leaper:24,charger:25,spitter:21.5,roarer:22.5}[m.type]||19))*_lvlSp*(enraged?1.12:1) // v218 super fast, faster than your run, follows you
    :(enraged?m.T.enraged:m.T.speed)*spdMul*(d>25?1+Math.min(1.25,(d-25)/28):1);
   let tang=m.boss?Math.sin(t*.9+m.seed)*.18:(d>18?Math.sin(t*.11+m.seed)*.38:Math.sin(t*.11+m.seed)*.15); // fast circling approach
   if(m.type==='stalker'&&!m.boss)tang=Math.sin(t*2.1+m.seed)*.95;else if(m.type==='stalker')tang=Math.sin(t*2.1+m.seed)*.35; // zigzag stalking, quick direction changes
@@ -1902,7 +2170,7 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.runner)return updateRunne
   const dashing=t<m.dashUntil;
   m.moveMode=(m.type==='spitter'&&!m.boss&&d<11)?4:(dashing||enraged&&d>14)?3:(m.type==='stalker'&&Math.abs(tang)>.38)?(tang<0?1:2):(m.type==='stalker'||m.type==='leaper'||Math.floor(m.walkPhase)%2===0)?0:-1; // prowl/side/charge/retreat, else classic walk
   const dir=m.type==='spitter'&&!m.boss&&d<11?-1:1; // spitter only backs off point-blank
-  const _lead=m.boss?Math.min(1.1,d/16):0,_qx=P.x+P.vx*_lead-m.x,_qy=P.y+P.vy*_lead-m.y,_qd=Math.max(1,Math.hypot(_qx,_qy)); // v218 pursuit: run to where you are heading
+  const _bt=houseTarget(m),_lead=m.boss&&_bt.x===P.x?Math.min(1.1,d/16):0,_qx=_bt.x+P.vx*_lead-m.x,_qy=_bt.y+P.vy*_lead-m.y,_qd=Math.max(1,Math.hypot(_qx,_qy)); // v218 pursuit: run to where you are heading
   let vx=(_qx/_qd-_qy/_qd*tang)*dir,vy=(_qy/_qd+_qx/_qd*tang)*dir;const vl=Math.hypot(vx,vy);vx/=vl;vy/=vl;
   // separation so doubled enemys don't stack into one sprite
   for(const o of MONS){if(o!==m&&o.state==='alive'){const ox=m.x-o.x,oy=m.y-o.y,od=Math.hypot(ox,oy);
@@ -1954,21 +2222,20 @@ function frontClampPoint(x,y,minD,seed){
  const sgn=side>0.001?1:side<-0.001?-1:(Math.sin((seed||0)*12.9898)>=0?1:-1);
  const nf=d*Math.cos(1.047),ns=sgn*d*Math.sin(1.047);
  return[P.x+fx*nf+rx*ns,P.y+fy*nf+ry*ns]}
-function keepEnemiesInFront(){
- for(const m of MONS){
-  if(m.state!=='alive'&&m.state!=='dying')continue;
-  const minD=m.boss?3.0:1.1;
-  const p=frontClampPoint(m.x,m.y,minD,m.seed);m.x=p[0];m.y=p[1];
-  if(m.leap==='warn'||m.leap==='air'){const q=frontClampPoint(m.tx,m.ty,m.boss?7.5:3.2,(m.seed||0)+1);m.tx=q[0];m.ty=q[1]}
-  if(m.leap==='air'){const q=frontClampPoint(m.fx,m.fy,minD,(m.seed||0)+2);m.fx=q[0];m.fy=q[1]}
-  if(m.act==='dive'){const q=frontClampPoint(m.tx,m.ty,3.2,(m.seed||0)+3);m.tx=q[0];m.ty=q[1];
-   const r=frontClampPoint(m.fx,m.fy,minD,(m.seed||0)+4);m.fx=r[0];m.fy=r[1]}
+function keepEnemiesInFront(){ // v4: no front-teleport; zombies stay in the house, pushed out of walls
+ for(const m of MONS){if(m.state!=='alive')continue;
+  const f=m.floor==null?0:m.floor;
+  if(houseInside(m.x,m.y))for(const sg of houseWalls(f))if(sg.solid){
+   const d=segDist(m.x,m.y,sg);if(d<.45){ // push to nearest side
+    const dx=sg.x2-sg.x1,dy=sg.y2-sg.y1,L=Math.hypot(dx,dy)||1;
+    let nx=-dy/L,ny=dx/L;if((m.x-sg.x1)*nx+(m.y-sg.y1)*ny<0){nx=-nx;ny=-ny}
+    m.x+=nx*(.45-d);m.y+=ny*(.45-d)}}
   m.dist=Math.hypot(m.x-P.x,m.y-P.y)}
- window.__frontOnly=true}
+ window.__frontOnly=false}
 function updateEnemys(t,dt){let _mw=0;for(let i=0;i<MONS.length;i++){const m=MONS[i];if(m.boss||m.state!=='dead')MONS[_mw++]=m}MONS.length=_mw; // finished fighters leave the roster, in place
  if(!DEATH.active){ // refill concurrent cap, then boss intro
   let aliveC=0,dyingC=false;for(const m of MONS)if(m.runner){if(m.state==='alive')aliveC++;else if(m.state==='dying')dyingC=true}
-  while(WAVE_QUEUE>0&&aliveC<10){MONS.push(makeRunner(WAVE_SEQ++,LEVEL,t));WAVE_QUEUE--;aliveC++}
+  while(WAVE_QUEUE>0&&aliveC<10){const _r=makeRunner(WAVE_SEQ++,LEVEL,t);houseSpawn(_r,WAVE_SEQ,false);MONS.push(_r);WAVE_QUEUE--;aliveC++}
   const leftC=aliveC+WAVE_QUEUE;
   window.__runnersLeft=leftC;window.__fighterBots=leftC;window.__otherBots=leftC;
   if(leftC<=0&&!bossEnemy()&&!dyingC)spawnBoss(LEVEL,t)}
@@ -2007,7 +2274,7 @@ const _boxCache={};
 // mountains, hills and scenery keep appearing ahead forever in every
 // direction and the same cell always builds the same terrain when revisited.
 // Yard stays empty of scenery (only low solid rock cover, endless too).
-function worldBoxes(kind){
+function worldBoxes(kind){return[]; // v4 house: no arena terrain/mountains/hills anywhere
  const _w=bgOf(LEVEL),CELL=72,pcx=Math.floor(P.x/CELL),pcy=Math.floor(P.y/CELL);
  const _ck=kind+'|'+_w.seed+'|'+pcx+'|'+pcy;
  if(_boxCache[_ck])return _boxCache[_ck];
@@ -2475,7 +2742,7 @@ function drawRealismGrade(t){
  if(!TEST3D)return;const w=bgOf(LEVEL),vf=viewFx(w);
  // moving cloud shadows drifting over the ground
  const _ringW=w.kind==='porch'||w.kind==='yard'||w.kind==='ice'; // v179 ring=v160 cloud shadows
- if(PERF.level<2){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=_ringW?.72+.38*(1-vf.face):.40+.22*(1-vf.face);
+ if(PERF.level<2&&!HOUSE.inside){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=_ringW?.72+.38*(1-vf.face):.40+.22*(1-vf.face);
   if(_cloudSeed!==w.seed){_cloudSeed=w.seed;_cloudHash=[hash(0,w.seed),hash(1,w.seed),hash(2,w.seed)]}
   for(let i=0;i<3;i++){const cx=((_cloudHash[i]*1.6+t*.008*(i+1))%1.6-.3)*W,cy=H*(.50+i*.16)+Math.sin(t*.11+i*2)*H*.02;
    const g=ctx.createRadialGradient(cx,cy,10,cx,cy,W*(_ringW?.34:.30));
@@ -2523,7 +2790,8 @@ function drawYard(t){
  const fov=fovNow();
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const horizonY=H/2+P.pitch*f; // matches project(): far ground line
- drawSky(fov,horizonY); // 1-2 blits of the baked 360 sky strip
+ if(HOUSE.inside){drawHouseInterior(t)}else{
+ drawSky(fov,horizonY); // exterior only: sky over yard/porch
  if(TEST3D&&bgOf(LEVEL).spires&&SPIRES.complete&&SPIRES.naturalWidth&&P.ads<.5){ // depth parallax layer (original plain only)
   const ph=((P.yaw/(Math.PI*2))%1+1)%1,sw2=SPIRES.naturalWidth,sh2=SPIRES.naturalHeight;
   const srcW2=sw2*fov/360;let sx2=((sw2*.5-ph*sw2*1.07-srcW2/2)%sw2+sw2)%sw2;
@@ -2531,8 +2799,8 @@ function drawYard(t){
   let rem=srcW2,destX=0;while(rem>.01){const take=Math.min(rem,sw2-sx2);
    ctx.drawImage(SPIRES,sx2,0,take,sh2,destX,dy2,take*(W/srcW2)+1,dh);
    destX+=take*(W/srcW2);rem-=take;sx2=0}ctx.restore()}
- drawGroundBands(fov); // 42 pattern fills replace ~414 clipped cell draws
- drawWorld3D(t); // 3D buildings/props/streets per world, parallax, solid arena structures
+ drawGroundBands(fov); // exterior dirt/grass ground only
+ drawHouseExterior(t)} // facade/porch/roof/burned trees, no arena scenery
  drawPlayerShadow(t); // v249 shadows everyone (cheap)
  keepEnemiesInFront(); // v231 final guard: nothing renders behind the user
  MON=nearestEnemy();TARGET_MON=targetEnemy();
@@ -2713,7 +2981,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
    ctx.strokeStyle='rgba(255,59,48,'+(.75*k)+')';ctx.lineWidth=5*DPR;ctx.lineCap='round';
    ctx.beginPath();ctx.arc(0,0,R2,-Math.PI/2-.42,-Math.PI/2+.42);ctx.stroke();ctx.restore()}}
  // dark staircase / basement: pistol + flashlight cone (bodycam reference)
- if(inHouse()&&(zoneOf()==='base'||(zoneOf()==='up'&&P.y>8)||(zoneOf()==='ground'&&P.y<-16&&Math.abs(P.x-500)<8))){
+ if(inHouse()&&(HOUSE.floor<0||HOUSE.floor===2)){ // basement/attic flashlight cone
   const cone=ctx.createRadialGradient(W/2,H*.46,H*.05,W/2,H*.46,H*.78);
   cone.addColorStop(0,'rgba(255,244,200,.20)');cone.addColorStop(.5,'rgba(255,240,190,.06)');cone.addColorStop(1,'rgba(0,0,0,.42)');
   ctx.fillStyle=cone;ctx.fillRect(0,0,W,H);
@@ -2998,17 +3266,10 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
  hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
  ctx.restore();
 }
-function collides(px,py){const R=.42; // v106 INFINITE: no play-area edge, only solid terrain stops you
- const _sb=solidBoxes();
- if(_sb.some(b=>Math.abs(P.x-b.x)<b.w/2&&Math.abs(P.y-b.y)<b.d/2)){
-  for(const m of MONS)if(m.state==='alive'&&m.z<2&&Math.hypot(px-m.x,py-m.y)<(m.fighter?.55:2.4)+R)return true;
-  return false} // terrain spawned on you (level change): ghost out, never stuck
- for(const b of _sb){
-  if(b.terrain&&b.terrain!=='ridge'){const ex=(px-b.x)/(b.w/2+R),ey=(py-b.y)/(b.d/2+R);
-   if(ex*ex+ey*ey<1)return true} // elliptical mountain/hill/boulder footprint, no invisible corners
-  else if(circleHitsBox(px,py,R,b))return true} // no walking through rock cover
- for(const m of MONS)if(m.state==='alive'&&m.z<2){const br=m.fighter?.55:2.4; // body: get CLOSE, never through the enemy
-  if(Math.hypot(px-m.x,py-m.y)<br+R)return true}
+function collides(px,py){ // v4 wall collision, doorways pass
+ if(houseCollides(px,py))return true;
+ for(const m of MONS)if(m.state==='alive'&&m.z<2&&(m.floor==null||m.floor===HOUSE.floor||!HOUSE.inside)){
+  const br=m.fighter?.55:1.1;if(Math.hypot(px-m.x,py-m.y)<br+.42)return true}
  return false}
  let last=performance.now(),frameDt=.016,lookVX=0,lookVY=0;
 let frameEMA=16,frameCount=0;
