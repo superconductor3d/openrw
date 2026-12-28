@@ -1010,8 +1010,11 @@ function updateRoom(){
  /* v5 STATIONARY HOUSE: fixed structure, NO panorama/world swapping.
     Exterior backdrop is always the same fixed yard; interior is fixed
     photo walls in world space. Only the room label changes. */
- const base=BGS[0],w=bgOf(LEVEL);
- Object.assign(w,base,{base:base.name,name:base.name,night:false,rain:!HOUSE.inside});
+ /* outside background MAY change between levels to help the look;
+    inside house stays stationary/fixed (stationary rule wins indoors) */
+ const _extPool=[BGS[0],BGS[1],BGS[14],BGS[15]].filter(Boolean);
+ const base=_extPool[Math.abs(LEVEL-1)%_extPool.length]||BGS[0],w=bgOf(LEVEL);
+ Object.assign(w,base,{base:BGS[0].name,name:BGS[0].name,night:false,rain:!HOUSE.inside});
  window.__room=name;window.__roomIdx=idx;window.__houseFloor=HOUSE.floor;
  window.__inside=HOUSE.inside}
 window.__bodycamV4='actual-house-v4';window.__bodycamV5='headon-match-v5';
