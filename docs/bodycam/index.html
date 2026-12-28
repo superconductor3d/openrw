@@ -230,7 +230,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house video, interior pictures, zombies, gun, sound (v14) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
  <div id="levelLoad"><div id="levelLoadTitle">LEVEL 2</div><div id="levelLoadWorld">LOADING</div><div id="levelLoadBar"><div id="levelLoadFill"></div></div><div id="levelLoadSave">SAVED ON THIS PHONE · NO SIGN-UP</div></div>
@@ -410,18 +410,37 @@ function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
 function isBgUrl(u){return u.includes('/bg-')||u.includes('/panorama-')} // v181 Jawanza load EVERYTHING before gameplay: backgrounds (original sizes, no 4K requirement) also download+decode-verify in loading screen
 // v187 fast loading revert (Jawanza: loading very slow): Play gates ONLY on critical L1/current assets downloaded+decoded; all other sheets/audio stream into cache in background during menu/play, imgReady gates prevent black boxes. Newer settings kept.
 function critList(){return LOADQ.filter(i=>i._crit)}
-function gateReady(){const c=critList();return c.length>0&&c.every(i=>i._dl&&i._ready)}
+/* v14 LOAD EVERYTHING FIRST (Jawanza: longer loading screen, load in
+   everything first): gate enumerates EVERY asset class -- all queued
+   images downloaded, critical images decoded/resident, all sound clips
+   downloaded+decoded, all wall posters (interior pictures + exterior),
+   exterior house videos (front/backyard) with data, zombie videos with
+   data, rifle overlay pictures. Timeouts/failures NEVER count as loaded;
+   retries keep running. PLAY ANYWAY escape only after 90s dead wait,
+   labelled with the honest %. */
+let _gateVidTry=0;
+function gateParts(){let done=0,total=0;const add=ok=>{total++;if(ok)done++};
+ for(const i of LOADQ)add(!!i._dl); // every image downloaded
+ for(const i of critList())add(!!(i._dl&&i._ready)); // critical decoded/resident
+ for(const q of SFXQ)add(!!(q.dl&&q.dec)); // every sound downloaded+decoded
+ try{for(const k in WALLPOSTERS){const po=WALLPOSTERS[k];add(!!(po&&po.complete&&po.naturalWidth))}}catch(e){}
+ try{for(const k of['front','backyard']){const v=WALLVIDS[k];
+   add(!!(v&&v.readyState>=2&&v.videoWidth));
+   if(v&&v.paused&&Date.now()-_gateVidTry>1500){_gateVidTry=Date.now();try{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}}catch(e){}
+ try{for(const k of Object.keys(VID_FILE)){const v=_vidPool[k+'#0'];add(!!(v&&v.readyState>=2&&v.videoWidth))}}catch(e){}
+ try{add(!!(RIFLE_HIP_IMG.complete&&RIFLE_HIP_IMG.naturalWidth));add(!!(RIFLE_ADS_IMG.complete&&RIFLE_ADS_IMG.naturalWidth))}catch(e){}
+ return{done,total}}
+function gateReady(){const g=gateParts();return g.total>0&&g.done>=g.total}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
- const crit=critList();
- const critDone=crit.filter(i=>i._dl&&i._ready).length;
- const pct=crit.length?Math.min(100,Math.round(critDone/crit.length*100)):0;
- window.__critDone=critDone;window.__critTotal=crit.length;
- if(pct>=100)pumpSfx();
+ const g=gateParts();
+ const pct=g.total?Math.min(100,Math.floor(g.done/g.total*100)):0;
+ window.__critDone=g.done;window.__critTotal=g.total;window.__gatePct=pct;
+ pumpSfx(); // v14 sounds load during the gate, not after it
  el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block';
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
   const ready=gateReady();
-  const anyway=Date.now()-pageLoadAt>60000;
+  const anyway=Date.now()-pageLoadAt>90000; // v14 long dead-connection escape only, labelled with honest %
   if(b){b.disabled=!ready&&!anyway;b.style.opacity=(ready||anyway)?'1':'.55';
    b.textContent=ready?((window.__level||1)>1?'▶ CONTINUE LEVEL '+(window.__level||1):'▶ PLAY'):anyway?('▶ PLAY ANYWAY '+pct+'%'):('LOADING '+pct+'%')} const _rb=document.getElementById('resetLevel');if(_rb)_rb.style.display=(window.__level||1)>1?'block':'none'}} // v266 saved level on this phone, no sign-up
 setInterval(pumpLoads,500);
@@ -871,13 +890,14 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
    locked-camera ambient loops, sized to house dimensions, matching
    background around, limited playing area unchanged. */
 const WALLVIDS={};
-for(const _n of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']){try{ // v11 all interior stationary videos
+for(const _n of['front','backyard']){try{ // v14 OUTSIDE exterior VIDEO only; inside interior ALL PICTURES (posters), no interior videos
  const _v=document.createElement('video');_v.src='assets/wallvid-'+_n+'.mp4';
  _v.muted=true;_v.defaultMuted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');_v.setAttribute('webkit-playsinline','');_v.setAttribute('muted','');_v.disableRemotePlayback=true;
  WALLVIDS[_n]=_v}catch(e){}}
 function playWallVids(){for(const k in WALLVIDS){try{const v=WALLVIDS[k];v.muted=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof playing!=='undefined'&&playing)playWallVids()});
-window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';window.__bodycamV10='huge-house-small-user-v10';window.__bodycamV11='all-interior-stationary-videos-v11';window.__bodycamV12='whole-front-giant-house-v12';window.__bodycamV13='never-black-poster-fallback-v13';
+window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';window.__bodycamV10='huge-house-small-user-v10';window.__bodycamV11='all-interior-stationary-videos-v11';window.__bodycamV12='whole-front-giant-house-v12';window.__bodycamV13='never-black-poster-fallback-v13';window.__bodycamV14='exterior-video-interior-pictures-load-everything-zoom-v14';
+const RIFLE_HIP_IMG=new Image();RIFLE_HIP_IMG.src='assets/rifle-hip.webp';const RIFLE_ADS_IMG=new Image();RIFLE_ADS_IMG.src='assets/rifle-ads.webp'; // v14 user overlay pictures, gate-loaded
 const WALLPOSTERS={};for(const _pn of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']){const _pi=new Image();_pi.decoding='async';try{_pi.fetchPriority=_pn==='front'?'high':'auto'}catch(e){}_pi.src='assets/wallvid-'+_pn+'-poster.webp';WALLPOSTERS[_pn]=_pi} // v13 eager posters, never black
 function drawVidPlane(name,pts,fx0,fy0,fx1,fy1){
  try{
@@ -1167,7 +1187,9 @@ function drawHouseInterior(t){
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function drawHouseExterior(t){
  // v8 front stationary-video wall sized to house (26m x 9.5m at facade plane)
- if(P.y<-9&&drawVidPlane('front',[project(-15,-10.2,-.5),project(15,-10.2,-.5),project(15,-10.2,12.36),project(-15,-10.2,12.36)],0,0,1,1)){ // v12 whole front incl white sky/trees/grass, full frame no crop
+ const _approach=Math.max(0,Math.min(1,(-10.2-P.y>0?(9.7-(-10.2-P.y))/9.7:1))); // v14 0 at spawn -> 1 at the door
+ const _az=_approach*_approach*(3-2*_approach); // smooth zoom curve
+ if(P.y<-9&&drawVidPlane('front',[project(-15,-10.2,-.5),project(15,-10.2,-.5),project(15,-10.2,12.36),project(-15,-10.2,12.36)],.22*_az,.10*_az,1-.22*_az,1-.18*_az)){ // v14 whole front at spawn, video ZOOMS into porch/door as you run into it (projection growth + centre crop), landscape moves with you
   // video wall is the facade; props/scaffold below still draw
  }else if(P.y>13&&drawVidPlane('backyard',[project(15,14.2,-.5),project(-15,14.2,-.5),project(-15,14.2,12.36),project(15,14.2,12.36)],0,0,1,1)){
  }else{
@@ -3378,7 +3400,12 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
   ctx.restore();
   // v248 3D rounds removed: no ejected brass shells
   ctx.restore();return}
- if(!weapon){ctx.restore();return} // photo gun only: never show the drawn fallback rifle
+ if(!weapon){ // v14 user overlapped on top of the video, guaranteed: rifle picture overlay sized like the video, bobbing with the run
+  const _ri=P.ads>.5?RIFLE_ADS_IMG:RIFLE_HIP_IMG;
+  if(_ri&&_ri.complete&&_ri.naturalWidth){const _vw=Math.min(W*.34,H*.46)*(1+P.ads*.35),_vh=_vw*_ri.naturalHeight/_ri.naturalWidth;
+   const _bob=Math.sin(TRACK.stride)*H*.012*Math.min(1,sp/6);
+   ctx.drawImage(_ri,W/2-_vw/2+(P.ads>.5?0:W*.06),H-_vh*.82+_bob,_vw,_vh)}
+  ctx.restore();return} // photo gun only: never show the drawn fallback rifle
  // pistol (drawn)
  const cx=W/2+bobX*.25,cy=H*(.90-P.ads*.26)+bobY,s=H/1060*(1+P.ads*.3); // straight ahead, a little smaller
  const shR={x:W*1.02,y:H*1.05},shL={x:-W*.02,y:H*1.08};
@@ -3960,7 +3987,7 @@ function goFullscreen(){try{const el=document.documentElement;
   else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
  }catch(e){}}
 document.getElementById('play').onclick=()=>{ // v135 Play can never stick: start the game FIRST, extras best-effort
- if(!gateReady()&&Date.now()-pageLoadAt<=60000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
+ if(!gateReady()&&Date.now()-pageLoadAt<=90000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}try{vid210PlayAll()}catch(e){}try{playWallVids()}catch(e){}
  playAt=Date.now();
