@@ -87,6 +87,17 @@ input,textarea,select{-webkit-user-select:auto;user-select:auto;touch-action:aut
 #introFill{height:100%;width:0;background:linear-gradient(90deg,#19c8ff,#b8f4ff);box-shadow:0 0 14px #35d5ff;transition:width .25s}
 #resetLevel{position:relative;z-index:2;display:none;background:rgba(10,14,18,.55);color:#eaf7ff;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:10px 22px;font:800 14px system-ui;cursor:pointer}
 #play{position:relative;z-index:2;box-shadow:0 0 26px rgba(193,39,45,.65)}
+/* v36 clean loading screen: title, bar + %, big PLAY centered. No book of words. */
+#panel{justify-content:center;gap:20px;padding:24px}
+#panel::after{background:linear-gradient(180deg,rgba(5,7,10,.45),rgba(5,7,10,.15) 45%,rgba(5,7,10,.78))}
+#introTitle{font-size:clamp(36px,8vw,72px)}
+#introTitle small{letter-spacing:.5em;color:#fff;opacity:.85}
+#loadStatus{position:relative;z-index:2;font:800 clamp(13px,2.4vw,17px) monospace;letter-spacing:.35em;color:#fff;text-shadow:0 2px 8px #000;margin-bottom:-8px}
+#introBar{width:min(480px,82vw);height:12px;border-color:rgba(255,255,255,.5)}
+#introFill{background:#c1272d;box-shadow:0 0 14px rgba(193,39,45,.9)}
+#play{font-size:30px!important;padding:20px 72px!important;border-radius:99px;margin:0}
+#panelHint{position:relative;z-index:2;font:700 12px system-ui;letter-spacing:.18em;color:rgba(255,255,255,.75);text-shadow:0 1px 4px #000}
+@media (max-height:500px){#panel{gap:12px}#introTitle{font-size:min(52px,13vh)}#play{font-size:24px!important;padding:14px 56px!important}}
 .card{max-width:640px;width:100%;background:#0d141cd9;border:1px solid #ffffff2a;border-radius:16px;padding:24px}
 h1{margin:0 0 6px;font-size:30px}.sub{color:#aebccb;line-height:1.45}
 button.cta{background:#c1272d;color:#fff;border:0;border-radius:10px;padding:14px 20px;font:800 16px system-ui;cursor:pointer;margin:6px 6px 0 0}
@@ -235,8 +246,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v35, 2D+3D balance: walk around whole house, walk up stairs, parallax depth; v34, exactly like the other 2 videos: red target-zone glow, WAVE: red number, bullet fire/reload, run/crouch figures, gray pistol+rifle slots; v33 the videos: MOVE TO TARGET ZONE, WAVE + timer, XP popups, pistol+rifle slots, dark furnished interior, giant house white sky, zombies OFF; v32 smooth movement, doors open, no crash — dark furnished interior like reference: kitchen dining living stairs hallway bathroom bedroom laundry, walls/hallways at measured dimensions, gap-filler photos every wall/ceiling/floor, clean photo house porch intact no grass overlay, HeadOn POV, GIF rifle, zombies OFF) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v36</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -449,13 +459,13 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  const pct=g.total?Math.min(100,Math.floor(g.done/g.total*100)):0;
  window.__critDone=g.done;window.__critTotal=g.total;window.__gatePct=pct;
  pumpSfx();pumpVerify(); // v14/v19 sounds + decode-verify load during the gate, not after it
- el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block';
+ el.textContent='';el.style.display='none';const _ls=document.getElementById('loadStatus');if(_ls)_ls.textContent=pct>=100?'READY':('LOADING '+pct+'%');
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
   const ready=gateReady();
   const anyway=Date.now()-pageLoadAt>90000; // v14 long dead-connection escape only, labelled with honest %
   if(b){b.disabled=!ready&&!anyway;b.style.opacity=(ready||anyway)?'1':'.55';
-   b.textContent=ready?((window.__level||1)>1?'▶ CONTINUE LEVEL '+(window.__level||1):'▶ PLAY'):anyway?('▶ PLAY ANYWAY '+pct+'%'):('LOADING '+pct+'%')} const _rb=document.getElementById('resetLevel');if(_rb)_rb.style.display=(window.__level||1)>1?'block':'none'}} // v266 saved level on this phone, no sign-up
+   b.textContent=ready?((window.__level||1)>1?'▶ CONTINUE LEVEL '+(window.__level||1):'▶ PLAY'):anyway?('▶ PLAY ANYWAY '+pct+'%'):'▶ PLAY'} const _rb=document.getElementById('resetLevel');if(_rb)_rb.style.display=(window.__level||1)>1?'block':'none'}} // v266 saved level on this phone, no sign-up
 setInterval(pumpLoads,500);
 // generated realistic texture images (original, in assets/)
 const TEX={};// atlas-s3.webp dropped: nothing drew it (143KB dead load)
@@ -1271,7 +1281,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -3781,7 +3791,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v32',W-40*DPR,44*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v36',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
