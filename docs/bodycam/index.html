@@ -876,7 +876,7 @@ for(const _n of['front','hallway','living','backyard']){try{
  _v.muted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');
  WALLVIDS[_n]=_v}catch(e){}}
 function playWallVids(){for(const k in WALLVIDS){try{const pr=WALLVIDS[k].play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
-window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';
+window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';window.__bodycamV10='huge-house-small-user-v10';
 function drawVidPlane(name,pts,fx0,fy0,fx1,fy1){
  const v=WALLVIDS[name];if(!v||v.readyState<2||!v.videoWidth)return false;
  return texQuad(v,[pts[3],pts[2],pts[1],pts[0]],fx0*v.videoWidth,fy0*v.videoHeight,(fx1-fx0)*v.videoWidth,(fy1-fy0)*v.videoHeight,.98,true)}
@@ -1081,7 +1081,7 @@ function drawHouseInterior(t){
   const _sc=Math.max(W/_hb.naturalWidth,H/_hb.naturalHeight);
   ctx.drawImage(_hb,(W-_hb.naturalWidth*_sc)/2,(H-_hb.naturalHeight*_sc)/2,_hb.naturalWidth*_sc,_hb.naturalHeight*_sc);
   ctx.restore()}}catch(e){}
- const f=HOUSE.floor,wallH=f===2?3.0:f===-1?3.0:f===1?3.4:3.6; // v5 TALL ceilings like video
+ const f=HOUSE.floor,wallH=f===2?3.4:f===-1?3.4:f===1?4.0:4.3; // v10 huge house tall ceilings
  const items=[];
  const push=(cx,cy,fn)=>items.push({d:(cx-P.x)**2+(cy-P.y)**2,fn});
  for(const r of HROOMS.filter(r=>r.f===f)){
@@ -1143,17 +1143,17 @@ function drawHouseInterior(t){
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function drawHouseExterior(t){
  // v8 front stationary-video wall sized to house (26m x 9.5m at facade plane)
- if(P.y<-9&&drawVidPlane('front',[project(-11,-10.2,0),project(11,-10.2,0),project(11,-10.2,8.6),project(-11,-10.2,8.6)],.14,.02,.86,.82)){
+ if(P.y<-9&&drawVidPlane('front',[project(-12,-10.2,0),project(12,-10.2,0),project(12,-10.2,10.6),project(-12,-10.2,10.6)],.14,.02,.86,.82)){
   // video wall is the facade; props/scaffold below still draw
  }else if(P.y>13&&drawVidPlane('backyard',[project(11,14.2,0),project(-11,14.2,0),project(-11,14.2,8.6),project(11,14.2,8.6)],.14,.02,.86,.82)){
  }else{
  // facade (front, y=-10) in pieces around the front door, two storeys
  const F=HOUSE_TEX.facade,iw=imgReady(F)?F.naturalWidth:1024,ih=imgReady(F)?F.naturalHeight:768;
- const piece=(x1,x2,z1,z2)=>{const sx=(.13+(x1+11)/22*.65)*iw,sw=(x2-x1)/22*.65*iw; // v9 crop his photo to house
-  const sy=(.16+(1-z2/8.6)*.66)*ih,sh=(z2-z1)/8.6*.66*ih;
+ const piece=(x1,x2,z1,z2)=>{const sx=(.13+(x1+12)/24*.65)*iw,sw=(x2-x1)/24*.65*iw; // v9 crop his photo to house
+  const sy=(.16+(1-z2/10.6)*.66)*ih,sh=(z2-z1)/10.6*.66*ih;
   hTex(F,[project(x1,-10,z1),project(x2,-10,z1),project(x2,-10,z2),project(x1,-10,z2)],
    sx,sy,sw,sh,.98,'#8f8a80')};
- piece(-11,-.8,0,8.6);piece(.8,11,0,8.6);piece(-.8,.8,0,8.6); // v7 full facade incl door, no white gap
+ piece(-12,-.8,0,10.6);piece(.8,12,0,10.6);piece(-.8,.8,0,10.6); // v7 full facade incl door, no white gap
  }
  // side + back walls: weathered siding from porch panorama strips
  const side=BGS[1].img;
@@ -1229,7 +1229,7 @@ function matchCountdown(){const el=document.getElementById('matchCount');if(!el)
   else if(n===0)el.textContent='CLEAR THE YARD — ENTER THE HOUSE';
   else{clearInterval(iv);el.style.display='none'}},750)}
 
-const START_POS={x:0,y:-21.5,yaw:0,pitch:.03}; // v9 start right in front of house, tight house-focused area
+const START_POS={x:0,y:-20.2,yaw:0,pitch:-.09} // v10 right in front, looking up at huge house; // v9 start right in front of house, tight house-focused area
 const P={x:START_POS.x,y:START_POS.y, // v6 spawn like reference frame
 yaw:START_POS.yaw,pitch:START_POS.pitch,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
@@ -1257,7 +1257,7 @@ function project(x,y,z){const dx=x-P.x,dy=y-P.y,fov=fovNow();
   const _kneeAge=(_frameT||performance.now()/1000)-KNEE.t,_knee=_kneeAge<.85?Math.sin(Math.min(1,_kneeAge/.85)*Math.PI)*.34*KNEE.amt:0;
   _bobY=-P.land-_knee-(stance===1?.45:stance===2?.85:0)-SLIDE.amt*.62} // knee dip + crouch/prone eye height + v131 slide drop, cached per frame
  const _inv=f/ry;
- let sx=_projHW+rx*_inv,sy=_projHH-(z+_floorZ-1.28-P.z+_bobY)*_inv+P.pitch*f; // chest-mounted camera
+ let sx=_projHW+rx*_inv,sy=_projHH-(z+_floorZ-.92-P.z+_bobY)*_inv // v10 low chest cam: user small vs house+P.pitch*f; // chest-mounted camera
  const nx=(sx-_projHW)/_projHW,ny=(sy-_projHH)/_projHH,r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.88); // fisheye, less edge blur // fisheye edge stretch, eases off in ADS/scope
  sx=_projHW+(sx-_projHW)*fish;sy=_projHH+(sy-_projHH)*fish;
@@ -1875,7 +1875,7 @@ function spawnLevel(lv,t){const mix=mixOf(lv);
  PHASE='bots';WAVE_TOTAL=4;WAVE_QUEUE=0;WAVE_SEQ=0;MONS=[];
  const _kinds=['man','woman','manb','man'];
  for(let i=0;i<4;i++){const _r=makeRunner(WAVE_SEQ++,lv,t||0,_kinds[i]);
-  _r.x=START_ZOMBIES[i][0];_r.y=START_ZOMBIES[i][1];_r.floor=0;_r.h=1.92;_r.z=0;
+  _r.x=START_ZOMBIES[i][0];_r.y=START_ZOMBIES[i][1];_r.floor=0;_r.h=1.75; // v10 zombies small vs huge house_r.z=0;
   _r.holdUntil=performance.now()/1000+2.3;MONS.push(_r)}
  MON=MONS[0];PROJECTILES=[];BOSS_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.unitName:'HOSTILE';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__bossGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__enemy=MON;window.__enemys=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__enemySize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__runnersLeft=4;window.__runnerTotal=4;try{saveLevel(lv);prioritizeLoads(lv);pumpLoads()}catch(e){}} // v266 every level reached saves on this phone
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
