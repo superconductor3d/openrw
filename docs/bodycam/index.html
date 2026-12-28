@@ -876,7 +876,7 @@ for(const _n of['front','hallway','living','backyard']){try{
  _v.muted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');
  WALLVIDS[_n]=_v}catch(e){}}
 function playWallVids(){for(const k in WALLVIDS){try{const pr=WALLVIDS[k].play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
-window.__bodycamV8='stationary-video-square-house-v8';
+window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';
 function drawVidPlane(name,pts,fx0,fy0,fx1,fy1){
  const v=WALLVIDS[name];if(!v||v.readyState<2||!v.videoWidth)return false;
  return texQuad(v,[pts[3],pts[2],pts[1],pts[0]],fx0*v.videoWidth,fy0*v.videoHeight,(fx1-fx0)*v.videoWidth,(fy1-fy0)*v.videoHeight,.98,true)}
@@ -961,7 +961,7 @@ function houseCollides(px,py){
   for(const s of houseWalls(0))if(s.solid&&segDist(px,py,s)<.38)return true;
   return false}
  // outside: house footprint solid except front/back door lanes, yard bounds
- if(px<-14||px>14||py<-26||py>18)return true; // v8 measured video play area: 28m wide fence, yard+house+backyard
+ if(px<-12||px>12||py<-20||py>16)return true; // v9 shrunk play area: house only, small front strip + inside
  if(px>-11.4&&px<11.4&&py>-10.4&&py<14.4){
   const doorLane=(Math.abs(px)<.8&&(py<-8.6||py>12.6))||(Math.abs(px-7)<.8&&py>12.6);
   if(!doorLane)return true}
@@ -1229,7 +1229,7 @@ function matchCountdown(){const el=document.getElementById('matchCount');if(!el)
   else if(n===0)el.textContent='CLEAR THE YARD — ENTER THE HOUSE';
   else{clearInterval(iv);el.style.display='none'}},750)}
 
-const START_POS={x:1.2,y:-22.5,yaw:0,pitch:-.02}; // v6 start frame: in yard, house fills upper frame
+const START_POS={x:.8,y:-20,yaw:0,pitch:.05}; // v9 start right in front of house, tight house-focused area
 const P={x:START_POS.x,y:START_POS.y, // v6 spawn like reference frame
 yaw:START_POS.yaw,pitch:START_POS.pitch,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
@@ -1868,7 +1868,7 @@ let OBJECTIVE='yard';window.__objective='yard';window.__bodycamV6='start-yard-en
 function resetToStartFrame(){P.x=START_POS.x;P.y=START_POS.y;P.yaw=START_POS.yaw;P.pitch=START_POS.pitch;
  P.vx=0;P.vy=0;P.z=FLOAT_Z;P.vz=0;P.ads=0;HOUSE.floor=0;HOUSE.inside=false;OBJECTIVE='yard';window.__objective='yard';
  try{gyroRecenter()}catch(e){} try{updateRoom()}catch(e){}}
-const START_ZOMBIES=[[3.4,-15.6],[9.6,-16.8],[-4.2,-14.6],[.6,-13.4]]; // v6 figures ahead: pallets, far right, porch left, porch steps
+const START_ZOMBIES=[[2.6,-14.8],[6.8,-15.6],[-3.4,-14.2],[.4,-13.2]]; // porch figures close ahead // v6 figures ahead: pallets, far right, porch left, porch steps
 function spawnLevel(lv,t){const mix=mixOf(lv);
  // v6 route: start yard frame -> clear yard -> enter house -> boss in hallway
  resetToStartFrame();
