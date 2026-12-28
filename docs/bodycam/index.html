@@ -246,7 +246,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v37</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v38</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -452,6 +452,7 @@ function gateParts(){let done=0,total=0;const add=ok=>{total++;if(ok)done++};
  try{add(!!(typeof PANO29!=='undefined'&&PANO29.complete&&PANO29.naturalWidth))}catch(e){}
  try{for(const k of['entry','hallway']){const po=INTERIOR31[k];add(!!(po&&po.complete&&po.naturalWidth))}}catch(e){} // v32 entry+hallway only, rooms lazy
  try{add(!!(RIFLE_HIP_IMG._decoded&&RIFLE_HIP_IMG.naturalWidth));add(!!(RIFLE_ADS_IMG._decoded&&RIFLE_ADS_IMG.naturalWidth))}catch(e){}
+ try{add(!!(typeof GL38!=='undefined'&&GL38.prepared))}catch(e){}
  return{done,total}}
 function gateReady(){const g=gateParts();return g.total>0&&g.done>=g.total}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
@@ -1281,7 +1282,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';window.__bodycamV38='v38-invisible-alignment-tracking-3d-photo-wrap-longer-load';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -1419,17 +1420,7 @@ function gl22BuildExterior(){
  /* ground grass + center path + fence line at limited boundary */
  B.quad('ground',[-46,-34,0],[46,-34,0],[46,40,0],[-46,40,0],[0,0,16,13],.92);
  B.quad('path',[-2.3,-26,.03],[2.3,-26,.03],[2.3,Y0-4.4,.03],[-2.3,Y0-4.4,.03],[.35,0,.65,4],.95);
- /* v28 landscape video banks flanking the path (backyard video, poster fallback),
-    landscape moves/zooms with the camera as the user runs in */
- B.quad('backyard',[-19,-21,0],[-3.2,-21,0],[-3.2,-21,3.2],[-19,-21,3.2],[0,0,1,1],.9);
- B.quad('backyard',[3.2,-21,0],[19,-21,0],[19,-21,3.2],[3.2,-21,3.2],[0,0,1,1],.9);
- /* v28 no fence, no repeated-photo fence: continuous panorama only */
- /* photo tree-line cylinder, white sky above it (clear color) */
- const TR=64,TH=26,SEG=36;
- for(let i=0;i<SEG;i++){const a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2;
-  const p0=[Math.cos(a0)*TR,2+Math.sin(a0)*TR],p1=[Math.cos(a1)*TR,2+Math.sin(a1)*TR];
-  B.quad('trees',[p1[0],p1[1],-1],[p0[0],p0[1],-1],[p0[0],p0[1],TH],[p1[0],p1[1],TH],
-   [i/SEG,0,(i+1)/SEG,1],1)} /* v28 true continuous panorama, one wrap, never tiled */
+ /* v38 no video banks/pano cylinder; photo-wrapped 3D house only */
  return B}
 function gl22BuildInterior(f){
  const B=gl22Builder(),wallH=f===2?3.4:f===-1?3.4:f===1?4.0:4.3;
@@ -1468,9 +1459,10 @@ function gl22Images(){
  if(GL22.imgs)return GL22.imgs;
  const ground=new Image();ground.src='assets/ground-photo-bodycam.webp';
  const pano=new Image();pano.src='assets/bg-pano-continuous-v28.webp'; /* v28 Syfy-method real-photo panorama turning with look, white sky/bare trees/ruined yard, no house in background */
+ const _i31=(typeof INTERIOR31!=='undefined')?INTERIOR31:{};
  GL22.imgs={front:WALLPOSTERS.front,backyard:WALLPOSTERS.backyard,left:WALLPOSTERS.left,
-  right:WALLPOSTERS.right,hallway:WALLPOSTERS.hallway,living:WALLPOSTERS.living,
-  kitchen:WALLPOSTERS.kitchen,entry:WALLPOSTERS.entry,bathroom:WALLPOSTERS.bathroom,
+  right:WALLPOSTERS.right,hallway:_i31.hallway||WALLPOSTERS.hallway,living:_i31.living||WALLPOSTERS.living,
+  kitchen:_i31.kitchen||WALLPOSTERS.kitchen,entry:_i31.entry||WALLPOSTERS.entry,bathroom:_i31.bathroom||WALLPOSTERS.bathroom,
   basement:WALLPOSTERS.basement,wood:HOUSE_TEX.wood,tile:HOUSE_TEX.tile,ceil:HOUSE_TEX.ceil,
   wallLiving:HOUSE_TEX.wallLiving,wallHallway:HOUSE_TEX.wallHallway,
   wallKitchen:HOUSE_TEX.wallKitchen,wallBedroom:HOUSE_TEX.wallBedroom,
@@ -1527,7 +1519,7 @@ function gl22Render(){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.useProgram(GL22.pr);
   /* camera matched to 2D project(): yaw0 faces +y, eye 1.47m (user small) */
-  const eye=[P.x,P.y,1.35+(P.z-FLOAT_Z)+_floorZ*.0]; // v24 HeadOn chest bodycam POV, house towers
+  const eye=[P.x,P.y,1.35+(P.z-FLOAT_Z)+(_floorZ||0)]; // v24 HeadOn chest bodycam POV, house towers
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),sp=Math.sin(P.pitch),cp=Math.cos(P.pitch);
   const fwd=[-sy*cp,cy*cp,sp],right=[cy,sy,0];
   const up=[right[1]*fwd[2]-right[2]*fwd[1],right[2]*fwd[0]-right[0]*fwd[2],right[0]*fwd[1]-right[1]*fwd[0]];
@@ -1555,7 +1547,7 @@ function gl22Render(){
    let img=imgs[k];
    if(k==='trees')img=gl22TreeCanvas()||imgs.ground;
    gl.bindTexture(gl.TEXTURE_2D,gl22Tex(k,img,['ground','roof','wood','path','tile','ceil','wallLiving','wallHallway','wallKitchen','wallBedroom'].includes(k)));
-   if(WALLVIDS[k])gl22VideoTex(k); /* v28 video frame replaces poster only while truly playing */
+   /* v38 still colored photos on 3D models; no video textures */
    const b=bufs[k];gl.bindBuffer(gl.ARRAY_BUFFER,b.buf);
    gl.enableVertexAttribArray(GL22.loc.p);gl.enableVertexAttribArray(GL22.loc.uv);gl.enableVertexAttribArray(GL22.loc.sh);
    gl.vertexAttribPointer(GL22.loc.p,3,gl.FLOAT,false,24,0);
@@ -1573,6 +1565,30 @@ function gl22Render(){
   return true;
  }catch(e){GL22.ok=false;const g=document.getElementById('gl3d');if(g)g.style.display='none';return false}}
 
+/* v38 PREPARE in loading (longer load=fast play): compile shaders, build
+   exterior+interior 3D buffers, upload NPOT-safe photo textures. */
+const GL38={prepared:false};
+function gl38Prepare(){
+ if(GL38.prepared)return true;
+ try{
+  for(const k of['front','backyard','left','right','hallway','entry']){const po=WALLPOSTERS[k];if(po&&!po.src)po.src=po._url}
+  for(const k in HOUSE_TEX){const im=HOUSE_TEX[k];if(im&&im._url&&!im.src)im.src=im._url}
+  if(typeof INTERIOR31!=='undefined')for(const k of['entry','hallway','living','kitchen','bathroom','bedroom','stairs','landing']){
+   const im=INTERIOR31[k];if(im&&!im.src)im.src=im._url}
+  if(!gl22Init()){GL38.prepared=true;window.__gl38='fallback-2d';return true}
+  if(!GL22.ext)GL22.ext=gl22Upload(gl22BuildExterior());
+  if(!GL22.int0)GL22.int0=gl22Upload(gl22BuildInterior(0));
+  const imgs=gl22Images();let ready=0,need=0;
+  for(const k of['front','backyard','left','right','hallway','entry','living','kitchen','wood','ceil','ground']){
+   const img=imgs[k];need++;
+   if(img&&(img.naturalWidth||img.width)){gl22Tex(k,img,['wood','ceil','ground'].includes(k));
+    if(GL22.tex[k]&&GL22.tex[k].ready)ready++}}
+  window.__gl38={ready,need};
+  if(GL22.tex.front&&GL22.tex.front.ready&&ready>=7){GL38.prepared=true;try{updLoad()}catch(e){}}
+  return GL38.prepared;
+ }catch(e){GL38.prepared=true;window.__gl38='fallback-2d';return true}}
+setInterval(()=>{if(!playing)gl38Prepare()},700);
+function gl38Ready(){return GL38.prepared&&GL22.ok&&GL22.tex.front&&GL22.tex.front.ready}
 /* BODYCAM exaggerated fisheye barrel pass + camera damage (04:10 reference) */
 let _fishCv=null;
 function fisheyePass(){return; // v29 strip pass OFF: it smeared/melted the world on phone; bodycam vignette overlay stays
@@ -3498,11 +3514,7 @@ function drawSimpleWorld(t){
    ctx.beginPath();const pw=Math.min(W*.16,dw*.07);
    ctx.moveTo(cx-pw*.35,baseY);ctx.lineTo(cx+pw*.35,baseY);
    ctx.lineTo(cx+pw,H);ctx.lineTo(cx-pw,H);ctx.closePath();ctx.fill();
-   for(let i=0;i<5;i++){const u=(i+((performance.now()/900)%1))/5;
-    const py2=baseY+(H-baseY)*u*u,pr2=(3+u*11)*DPR;
-    ctx.fillStyle='rgba(255,214,90,'+(.35+.45*u)+')';
-    ctx.beginPath();ctx.moveTo(cx,py2-pr2);ctx.lineTo(cx+pr2*.8,py2+pr2*.6);
-    ctx.lineTo(cx-pr2*.8,py2+pr2*.6);ctx.closePath();ctx.fill()}}
+}
   const po=ensurePoster(face.key);
   const vid=null; // v30 exterior video overlay OFF: it misaligned porch posts/rails/steps; clean house photo only
   if(po&&po.complete&&po.naturalWidth)
@@ -3528,13 +3540,16 @@ function drawPhotoFallback(){
   ctx.drawImage(po,W/2-dw/2-pan*dw*.5,horizonY-dh*.82,dw,dh)}
 }
 
-/* v37 TRACKING: door/target marker + distance, edge arrow off-screen,
-   interior next-doorway/stairs tracking via room-graph BFS. */
-function trackTarget37(){
+/* v38 CODE TRACKING = invisible alignment (no marker/arrow/lines):
+   heading+position aligned to door path steps->porch->door, interior
+   doorway/stair alignment. */
+function alignTarget38(){
  if(!HOUSE.inside){
-  if(P.y>14)return{x:7,y:14,label:'DOOR'};
-  if(Math.abs(P.x)>16&&P.y>-8)return{x:Math.sign(P.x)*18,y:-13,label:'FRONT'};
-  return{x:0,y:-10,label:'DOOR'}}
+  if(P.y>14)return{x:19,y:16,label:'CORNER'};
+  if(Math.abs(P.x)>16&&P.y>-8)return{x:Math.sign(P.x)*19,y:-13,label:'FRONT'};
+  if(P.y<-15.5)return{x:0,y:-15,label:'STEPS'};
+  if(P.y<-12.8)return{x:0,y:-12.4,label:'PORCH'};
+  return{x:0,y:-9.8,label:'DOOR'}}
  const room=houseRoomAt(P.x,P.y,HOUSE.floor);
  const rn=room?room.name:'HALLWAY';
  if(rn==='STAIRS')return HOUSE.floor===0?{x:-7,y:9.2,label:'STAIRS UP'}:{x:-7,y:4.8,label:'STAIRS DOWN'};
@@ -3543,38 +3558,14 @@ function trackTarget37(){
  const nxt=houseNextDoor(rn,HOUSE.floor,goals);
  if(nxt)return{x:nxt.x,y:nxt.y,label:HOUSE.floor===0?'STAIRS':'NEXT DOOR'};
  return{x:0,y:2,label:'TARGET ZONE'}}
-function drawTrack37(){
- try{
-  const tg=trackTarget37(),dx=tg.x-P.x,dy=tg.y-P.y;
-  const dist=Math.hypot(dx,dy);
-  const rel=wrapAngle(Math.atan2(-dx,dy)-P.yaw);
-  window.__track37={label:tg.label,dist:+dist.toFixed(1),rel:+rel.toFixed(2),x:tg.x,y:tg.y};
-  if(dist<1.2)return;
-  const f=(W/2)/Math.tan(fovNow()*Math.PI/360);
-  const onScreen=Math.abs(rel)<1.05;
-  const mx=onScreen?W/2-Math.tan(rel)*f:(rel>0?W*.06:W*.94);
-  const my=HOUSE.inside?H*.40:H*.30;
-  const pulse=.75+.25*Math.sin(performance.now()/280);
-  ctx.save();ctx.textAlign='center';
-  ctx.fillStyle='rgba(255,42,32,'+(.92*pulse)+')';
-  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.6*DPR;
-  ctx.beginPath();
-  if(onScreen){const r=9*DPR;ctx.moveTo(mx,my-r);ctx.lineTo(mx+r*.72,my);ctx.lineTo(mx,my+r);ctx.lineTo(mx-r*.72,my);ctx.closePath()}
-  else{const d=rel>0?-1:1,r=13*DPR;ctx.moveTo(mx+d*r,my);ctx.lineTo(mx-d*r*.6,my-r*.75);ctx.lineTo(mx-d*r*.6,my+r*.75);ctx.closePath()}
-  ctx.fill();ctx.stroke();
-  ctx.font='800 '+12*DPR+'px system-ui';
-  ctx.fillStyle='rgba(0,0,0,.55)';
-  const label=tg.label+' '+Math.max(1,Math.round(dist))+'m';
-  const tw=ctx.measureText(label).width+14*DPR;
-  ctx.fillRect(mx-tw/2,my+13*DPR,tw,19*DPR);
-  ctx.fillStyle='#fff';ctx.fillText(label,mx,my+27*DPR);
-  ctx.restore();
- }catch(e){}}
 function drawYard(t){
  const fov=fovNow();
  const f=(W/2)/Math.tan(fov*Math.PI/360);
  const horizonY=H/2+P.pitch*f; // matches project(): far ground line
- drawSimpleWorld(t); // v29 simple 2D pano + photo house; GL world disabled, rifle/HUD on top
+ /* v38 balance: 3D photo-wrapped house/interior + 2D HUD/rifle;
+    GL not ready/failed -> clean 2D photo world, never slabs/black */
+ if(!(gl38Ready()&&gl22Render()))drawSimpleWorld(t);
+ else ctx.clearRect(0,0,W,H);
  drawPlayerShadow(t); // v249 shadows everyone (cheap)
  keepEnemiesInFront(); // v231 final guard: nothing renders behind the user
  MON=nearestEnemy();TARGET_MON=targetEnemy();
@@ -3839,7 +3830,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v37',W-40*DPR,44*DPR);drawTrack37();
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v38',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -4001,18 +3992,21 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
   // Stick up (my+) = forward toward boss, down = back, left (mx-) = left, right = right, at ANY yaw.
   let tx=(mx*c-my*s)*sp,ty=(my*c+mx*s)*sp;
   if(my>.35&&Math.abs(mx)<.55&&sp>0){
-   const tg=trackTarget37(),tdx=tg.x-P.x,tdy=tg.y-P.y,td=Math.hypot(tdx,tdy);
+   const tg=alignTarget38(),tdx=tg.x-P.x,tdy=tg.y-P.y,td=Math.hypot(tdx,tdy);
    const trel=wrapAngle(Math.atan2(-tdx,tdy)-P.yaw);
-   if(td>1.4&&Math.abs(trel)<.9){
-    const blend=.62*(1-Math.abs(trel)/.9);
+   if(td>.7&&Math.abs(trel)<1.15){
+    const blend=.88*(1-Math.abs(trel)/1.6);
     tx=tx*(1-blend)+(tdx/td)*sp*blend;
     ty=ty*(1-blend)+(tdy/td)*sp*blend;
-    const yawPull=trel*Math.min(1,dt*1.1)*.30;
+    const yawPull=trel*Math.min(1,dt*2.4)*.55;
     P.yaw+=yawPull;
     if(GYRO.on)GYRO.targetYaw+=yawPull;
-    window.__track37assist=+blend.toFixed(2);
-   }else window.__track37assist=0;
-  }else window.__track37assist=0;
+    if(!HOUSE.inside&&P.y>-21&&P.y<-9.5&&Math.abs(P.x)<5.5)
+     P.x+=(0-P.x)*Math.min(1,dt*1.9);
+    if(!HOUSE.inside&&P.y<-9.5)P.pitch+=(.10-P.pitch)*Math.min(1,dt*1.2);
+    window.__align38={label:tg.label,dist:+td.toFixed(1),blend:+blend.toFixed(2),x:+P.x.toFixed(2)};
+   }else window.__align38=null;
+  }else window.__align38=null;
    const _nowD=performance.now()/1000;
    if(_nowD<DODGE.until){const _dk=Math.min(1,(_nowD-DODGE.t)/(DODGE.dur||.45)),_dsp=(DODGE.air?25:23.5)*(DODGE.boost||1)*(0.45+0.55*Math.sin(Math.min(1,_dk*1.15)*Math.PI*.72))*(1-_dk*.30); // v240 boost = back jump farther, v149 dodge envelope
     if(DODGE.air){const _dl=Math.hypot(DODGE.vx,DODGE.vy)||1;tx=DODGE.vx/_dl*_dsp;ty=DODGE.vy/_dl*_dsp;P.roll=DODGE.dir*.17*(1-_dk)}
