@@ -204,6 +204,21 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #reloadBtn{width:4.4vw;height:4.4vw;max-width:56px;max-height:56px}
 #stick{width:13vw;height:13vw;max-width:150px;max-height:150px}
 #weaponSlots div{width:9vw;height:8.9vh;max-width:120px}}
+
+/* v6 start/interior frames: HUD positions measured from reference frames */
+@media (orientation:landscape){
+#exitArrow{left:calc(2.2vw + var(--sal));top:calc(3vh + var(--sat));font-size:20px}
+#stick{left:calc(3.2vw + var(--sal));bottom:calc(13vh + var(--sab));width:11.5vw;height:11.5vw;max-width:132px;max-height:132px}
+#nub{left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%)}
+#reloadBtn{left:calc(5.4vw + var(--sal));right:auto;bottom:calc(43vh + var(--sab));width:4.6vw;height:4.6vw}
+#ads{right:calc(8.6vw + var(--sar));bottom:calc(43vh + var(--sab))}
+#fire{right:calc(10.5vw + var(--sar));bottom:calc(23vh + var(--sab))}
+#jump{right:calc(2.2vw + var(--sar));bottom:calc(27vh + var(--sab))}
+#crouch{right:calc(10.5vw + var(--sar));bottom:calc(3vh + var(--sab))}
+#weaponSlots{bottom:calc(4.5vh + var(--sab));gap:8px}
+#weaponSlots div{width:9vw;height:8.9vh;background:rgba(128,132,136,.62);border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.85)}
+#weaponSlots .equipped{background:rgba(150,154,158,.72);border-color:rgba(255,255,255,.4);color:#fff}
+#weaponSlots svg{width:62%;height:62%;fill:none;stroke:rgba(255,255,255,.9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}}
 </style></head><body><div id="wrap">
 <div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3198px"></canvas></div></div>
 <canvas id="game"></canvas>
@@ -213,7 +228,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <div id="stickZone"></div><div id="stick"><div id="nub"></div></div>
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
- <div id="exitArrow">→|</div><div id="weaponSlots"><div>🔒 PISTOL</div><div class="equipped">🔫 RIFLE</div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
+ <div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
@@ -1009,6 +1024,8 @@ let __room=-1;
 function updateRoom(){
  const wasIn=HOUSE.inside;
  HOUSE.inside=houseInside(P.x,P.y);
+ if(HOUSE.inside&&!wasIn&&typeof OBJECTIVE!=='undefined'){OBJECTIVE=bossEnemy()?'hallway':'inside';window.__objective=OBJECTIVE;
+  try{msg(bossEnemy()?'CLEAR THE HALLWAY':'INSIDE — CLEAR THE HOUSE')}catch(e){}}
  if(!HOUSE.inside&&HOUSE.floor!==0&&P.y<-10)HOUSE.floor=0;
  if(HOUSE.inside)houseStairCheck(P,true);else _floorZ=0;
  let idx,name;
@@ -1098,6 +1115,12 @@ function drawHouseInterior(t){
    push((st.x0+st.x1)/2,(y1+y2)/2,()=>hTex(HOUSE_TEX.wood,
     [project(-8.6,y1,z),project(-7.4,y1,z),project(-7.4,y2,z),project(-8.6,y2,z)], // v5 1.2m stair width like video
     0,0,512,512,.95,'#332619'))}}
+ if(f===0){/* v6 END FRAME: shelves right wall of hallway, debris floor, doorway ahead */
+  for(const sy of[-1.5,1.5,4.5])for(let lvl=0;lvl<4;lvl++){const z=.45+lvl*.62;
+   push(2.7,sy,()=>{hQuad([project(2.95,sy-1.3,z),project(2.95,sy+1.3,z),project(2.45,sy+1.3,z),project(2.45,sy-1.3,z)],'#4a3a28');
+    hQuad([project(2.45,sy-1.3,z),project(2.45,sy+1.3,z),project(2.45,sy+1.3,z+.5),project(2.45,sy-1.3,z+.5)],lvl%2?'#3d332a':'#54463a')})}
+  for(const[dx,dy,dw]of[[-1.6,-2,1.4],[1.2,1,1.1],[-.8,4.2,1.6],[1.6,6.4,1.2],[0,-6.5,1.5]])
+   push(dx,dy,()=>hQuad([project(dx-dw/2,dy-.5,.03),project(dx+dw/2,dy-.5,.03),project(dx+dw/2,dy+.5,.03),project(dx-dw/2,dy+.5,.03)],'rgba(52,44,34,.85)'))}
  items.sort((a,b)=>b.d-a.d);
  for(const it of items)it.fn();
  // interior darkness vignette (bodycam), no sky wash
@@ -1141,12 +1164,21 @@ function drawHouseExterior(t){
   for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,ax=x1+(x2-x1)*a,ay=y1+(y2-y1)*a,bx=x1+(x2-x1)*b,by=y1+(y2-y1)*b;
    hQuad([project(ax,ay,0),project(bx,by,0),project(bx,by,1.15),project(ax,ay,1.15)],i%2?'#cfc9ba':'#b8b2a2')}};
  fence(-16,-26,16,-26);fence(16,-26,16,20);fence(16,20,-16,20);fence(-16,20,-16,-26);
- const prop=(x,y,w2,d2,ht,col)=>{hQuad([project(x-w2/2,y-d2/2,ht),project(x+w2/2,y-d2/2,ht),project(x+w2/2,y+d2/2,ht),project(x-w2/2,y+d2/2,ht)],col);
-  hQuad([project(x-w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,ht),project(x-w2/2,y-d2/2,ht)],col)};
- prop(6.5,-19,3.2,2.2,.9,'#8a6f4d'); // pallets
- prop(-5.5,-18,2.6,2,.85,'#5c6658'); // tarp crate
- prop(-8,-22,4,2.6,.35,'#7d7a72'); // concrete ruin slab
- prop(10,-15,2.4,1.6,1.4,'#6e6a62'); // scaffolding block
+ const prop=(x,y,w2,d2,ht,col,top)=>{hQuad([project(x-w2/2,y-d2/2,ht),project(x+w2/2,y-d2/2,ht),project(x+w2/2,y+d2/2,ht),project(x-w2/2,y+d2/2,ht)],top||col);
+  hQuad([project(x-w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,ht),project(x-w2/2,y-d2/2,ht)],col);
+  hQuad([project(x+w2/2,y-d2/2,0),project(x+w2/2,y+d2/2,0),project(x+w2/2,y+d2/2,ht),project(x+w2/2,y-d2/2,ht)],col)};
+ /* v6 START FRAME props, fixed relative positions from reference:
+    tarp crate centre-left, pallets right, scaffold against house right */
+ prop(5.4,-16.9,3.4,2.2,1.05,'#8a6f4d','#a5875e'); // pallets right
+ for(let i=1;i<4;i++)hQuad([project(3.7,-18.02,i*.26),project(7.1,-18.02,i*.26),project(7.1,-18.02,i*.26+.07),project(3.7,-18.02,i*.26+.07)],'rgba(40,28,16,.65)'); // pallet slats
+ prop(-2.4,-16.6,2.9,2.1,1.0,'#59634f','#6d7a5e'); // tarp crate centre-left
+ hQuad([project(-3.85,-17.66,0),project(-.95,-17.66,0),project(-.95,-17.66,.32),project(-3.85,-17.66,.32)],'#7a6a4e'); // crate wood base under tarp
+ prop(-7.5,-19.5,4.2,2.6,.35,'#7d7a72','#8d8a80'); // concrete ruin slab left
+ prop(1.8,-18.6,3.6,1.8,.22,'#6f6a60','#7f7a6e'); // rubble patch centre yard
+ // scaffolding frame against house right (posts + crossbars, not a block)
+ for(const sx of[7.6,10.4])hQuad([project(sx-.07,-12.2,0),project(sx+.07,-12.2,0),project(sx+.07,-12.2,5.6),project(sx-.07,-12.2,5.6)],'#4c4a44');
+ for(const sz of[1.8,3.6,5.5])hQuad([project(7.6,-12.2,sz),project(10.4,-12.2,sz),project(10.4,-12.2,sz+.12),project(7.6,-12.2,sz+.12)],'#5c5952');
+ hQuad([project(7.6,-12.2,.2),project(10.4,-12.2,3.6),project(10.4,-12.2,3.72),project(7.6,-12.2,.32)],'rgba(70,68,60,.8)');
  // burned trees in the yard (dark tapered silhouettes, exterior only)
  for(const[tx,ty,th]of[[-18,-24,7],[17,-28,8],[-21,4,7.5],[20,10,8],[14,24,7],[-16,24,8]]){
   hQuad([project(tx-.35,ty,0),project(tx+.35,ty,0),project(tx+.08,ty,th),project(tx-.08,ty,th)],'#191512');
@@ -1180,13 +1212,14 @@ function cameraDamageFx(){const hpFrac=playerHP/PLAYER_MAX_HP;if(hpFrac>.32||DEA
 
 
 function matchCountdown(){const el=document.getElementById('matchCount');if(!el)return;
- el.style.display='flex';let n=3;el.textContent='STARTING MATCH IN '+n;
+ el.style.display='flex';let n=2;el.textContent='STARTING MATCH IN '+n;
  const iv=setInterval(()=>{n--;if(n>0)el.textContent='STARTING MATCH IN '+n;
-  else if(n===0)el.textContent='CLEAR THE HOUSE';
+  else if(n===0)el.textContent='CLEAR THE YARD — ENTER THE HOUSE';
   else{clearInterval(iv);el.style.display='none'}},750)}
 
-const P={x:0,y:-23, // v5 spawn in bounded yard, house facade ahead like video
-yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
+const START_POS={x:1.6,y:-20.6,yaw:0,pitch:-.02}; // v6 start frame: in yard, house fills upper frame
+const P={x:START_POS.x,y:START_POS.y, // v6 spawn like reference frame
+yaw:START_POS.yaw,pitch:START_POS.pitch,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
 const SLIDE={t:-9,until:0,coolUntil:0,dur:.8,vx:0,vy:0,amt:0}; // v131 slide state (squat button while sprinting)
 window.__slide=false;
@@ -1668,7 +1701,7 @@ function spawnBoss(lv,t){
  PHASE='boss';bossIntroT=t;
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];
  const boss=makeEnemy(0,solo,lv,t);boss.bornT=t;
- houseSpawn(boss,0,true);boss.z=0;boss.leap=''; // v4 boss comes through the house // v211 way back, starts on the ground
+ boss.x=0;boss.y=6.2;boss.floor=0;boss.h=2.65;boss.z=0;boss.leap='';OBJECTIVE='hallway';window.__objective='hallway';try{msg(HOUSE.inside?'CLEAR THE HALLWAY':'ENTER THE HOUSE — IT IS WAITING INSIDE')}catch(e){} // v6 final fight inside dark hallway, shelves right, doorway ahead
  boss.bossForm=''; // v217 all 5 real-video bosss stay themselves, one boss per level, no boss-form override
  if(boss.bossForm==='bossrunner'){boss.unitName='ENFORCER';boss.runUnit=RUNNER_SPECIES[(lv-1)%RUNNER_SPECIES.length]}
  if(boss.bossForm==='bosshostile')boss.unitName='ENFORCER';
@@ -1682,6 +1715,7 @@ function updateRunner(t,dt,m){
  m.dust=m.dust.filter(d=>t-d.t<d.life);
  if(m.state==='dying'){if(t-m.deadT>1.15){m.state='dead';m.rect=null}return}
  if(m.state!=='alive'||dt<=0||DEATH.active){m.moving=0;return}
+ if(m.holdUntil&&t<m.holdUntil){m.moving=0;m.dist=Math.hypot(P.x-m.x,P.y-m.y);return} // v6 figures stand ahead during countdown
  if(m.forceX||m.forceY){m.x+=m.forceX*dt;m.y+=m.forceY*dt;resolveEnemyCollision(m);
   const fd=Math.exp(-6*dt);m.forceX*=fd;m.forceY*=fd;
   if(Math.hypot(m.forceX,m.forceY)<.05){m.forceX=0;m.forceY=0}}
@@ -1773,6 +1807,7 @@ function reflectiveShadow(t,m,gx,gy,objW,objH,scale){ // v228 reflective shadow 
  ctx.lineTo(shx+sway*.6+w*.17,gy+objH*.30);ctx.lineTo(shx+sway*.6-w*.17,gy+objH*.30);
  ctx.closePath();ctx.fill();ctx.restore()}
 function drawRunner(t,m){
+ if(houseInside(m.x,m.y)!==HOUSE.inside){m.rect=null;return} // v6 never seen through facade/walls
  if(HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(Math.hypot(m.x-P.x,m.y-P.y)>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
  if(m.state==='dead'){m.rect=null;return}
@@ -1817,11 +1852,19 @@ function drawPhaseBar(t){ // icons/numbers only, no words
  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
  ctx.restore()}
 
+let OBJECTIVE='yard';window.__objective='yard';window.__bodycamV6='start-yard-end-hallway-v6';
+function resetToStartFrame(){P.x=START_POS.x;P.y=START_POS.y;P.yaw=START_POS.yaw;P.pitch=START_POS.pitch;
+ P.vx=0;P.vy=0;P.z=FLOAT_Z;P.vz=0;P.ads=0;HOUSE.floor=0;HOUSE.inside=false;OBJECTIVE='yard';window.__objective='yard';
+ try{gyroRecenter()}catch(e){} try{updateRoom()}catch(e){}}
+const START_ZOMBIES=[[3.4,-15.6],[9.6,-16.8],[-4.2,-14.6],[.6,-13.4]]; // v6 figures ahead: pallets, far right, porch left, porch steps
 function spawnLevel(lv,t){const mix=mixOf(lv);
- // v220 kill 2 flying drones + 2 runners first, then one huge boss per level
+ // v6 route: start yard frame -> clear yard -> enter house -> boss in hallway
+ resetToStartFrame();
  PHASE='bots';WAVE_TOTAL=4;WAVE_QUEUE=0;WAVE_SEQ=0;MONS=[];
- const _wk2=bgOf(lv).kind;const _ground=['man','woman','manb'];;for(let i=_ground.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const tmp=_ground[i];_ground[i]=_ground[j];_ground[j]=tmp}const _kinds=['man','woman','manb','man']; // bodycam: 4 ground hostiles, no hostiles // v226 random fighter bots: 2 flying hostiles + 2 random runners first, then boss; v231 gray woman removed
- for(let i=0;i<4;i++){const _r=makeRunner(WAVE_SEQ++,lv,t||0,_kinds[i]);houseSpawn(_r,i,false);MONS.push(_r)}
+ const _kinds=['man','woman','manb','man'];
+ for(let i=0;i<4;i++){const _r=makeRunner(WAVE_SEQ++,lv,t||0,_kinds[i]);
+  _r.x=START_ZOMBIES[i][0];_r.y=START_ZOMBIES[i][1];_r.floor=0;_r.h=1.92;_r.z=0;
+  _r.holdUntil=performance.now()/1000+2.3;MONS.push(_r)}
  MON=MONS[0];PROJECTILES=[];BOSS_TRACERS=[];SHOCKWAVES=[];levelNextAt=0;fighterSeq=0;fighterSpawned=4;nextFighterAt=0;nextPowerAt=t?t+1.8:0;powerStarts=[];window.__enemy=MON?MON.unitName:'HOSTILE';window.__otherBots=4;window.__fighterBots=4;window.__fighterSpawned=4;window.__bossGateOpen=false;window.__strikeMap=strikeMapOf(lv).name;window.__enemy=MON;window.__enemys=MONS;window.__level=lv;window.__cycle=cycleOf(lv);window.__bg=bgOf(lv).name;window.__enemySize=MONS[0]?MONS[0].h:0;window.__phase=PHASE;window.__runnersLeft=4;window.__runnerTotal=4;try{saveLevel(lv);prioritizeLoads(lv);pumpLoads()}catch(e){}} // v266 every level reached saves on this phone
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
 let MONS=[],MON=null;spawnLevel(LEVEL,0);
@@ -1855,7 +1898,7 @@ function startLevelLoad(t){if(levelLoading)return;levelLoading=true;_pendingLeve
   if(_levelLoadSpawned&&elap>=_levelLoadMin&&(ready||elap>=_levelLoadMax)){ // v271 mountain min 2.6s/max 8s, other levels min 1.1s/max 5s
    levelLoading=false;window.__levelLoading=false;
    if(el){el.style.opacity='0';setTimeout(()=>{el.style.display='none'},260)}
-   const now=performance.now()/1000;nextPowerAt=now+1.8;
+   const now=performance.now()/1000;nextPowerAt=now+1.8;try{matchCountdown()}catch(e){}
    for(const m of MONS){if(m.plasmaNext!==undefined)m.plasmaNext=Math.max(m.plasmaNext,now+1.5);
     if(m.botCool!==undefined&&m.botCool<1e8)m.botCool=Math.max(m.botCool,now+2)}
    try{clearHoldControls()}catch(e){}
@@ -1943,6 +1986,7 @@ function drawBossSheet(t,m){ // v161 boss runner / boss hostile walker / boss ru
   ctx.globalAlpha=.35*flashA;ctx.fillStyle='rgb(255,64,40)';ctx.beginPath();
   ctx.ellipse(base.x,base.y-objH*.45,objW*.38,objH*.44,0,0,7);ctx.fill();ctx.restore()}}
 function drawEnemy(t,m){m=m||MON;
+ if(m&&houseInside(m.x,m.y)!==HOUSE.inside){m.rect=null;return} // v6 boss hidden inside until you enter
  if(m&&HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(m.dist>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
  if(m&&m.runner)return drawRunner(t,m);
  if(m&&m.bossForm)return drawBossSheet(t,m); // v161 boss runner/hostile/runing-man boss
@@ -2005,7 +2049,7 @@ function killPlayer(t,killer){if(DEATH.active)return;DEATH.active=true;DEATH.t0=
  msg('THE '+((killer&&killer.unitName)||'ENEMY')+' KILLED YOU');Snd.swipe();Snd.deathSting();Snd.trooperDown()}
 function updateDeath(t){if(!DEATH.active)return;
  if(t-DEATH.t0>=3.9){DEATH.active=false;DEATH.killer=null;DEATH.respawnFade=t;playerHP=PLAYER_MAX_HP;lastDamageT=-99;regenOn=false;
-  P.x=0;P.y=-38;P.vx=0;HOUSE.floor=0;HOUSE.inside=false;P.vy=0;P.z=FLOAT_Z;P.vz=0;DODGE.used=false;DODGE.air=false;DODGE.boost=1;P.yaw=0;P.pitch=0;gyroRecenter();
+  P.x=START_POS.x;P.y=START_POS.y;P.vx=0;HOUSE.floor=0;HOUSE.inside=false;P.vy=0;P.z=FLOAT_Z;P.vz=0;DODGE.used=false;DODGE.air=false;DODGE.boost=1;P.yaw=0;P.pitch=0;gyroRecenter();
   spawnLevel(LEVEL,t); // same level restarts fresh on respawn
   Snd.respawnChime();msg('RESPAWNED - ∞ LEVEL '+LEVEL+' · 👤 '+WAVE_TOTAL);
   setTimeout(()=>{if(document.getElementById('msg').textContent.startsWith('RESPAWNED'))msg('')},2400)}}
@@ -2106,6 +2150,7 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.runner)return updateRunne
    spawnImpact(m.x,m.y,1.55*(m.sizeMul||1)+.5,t)} // body crash: dust/debris/shockwave/cracks, buildings tremble
   if(t-m.deadT>3.6){m.state='dead';m.rect=null;m.leap='';m.z=0}return}
  if(m.state!=='alive'||dt<=0||DEATH.active){m.moving=0;return}
+ if(m.boss&&!(HOUSE.inside&&HOUSE.floor===0&&P.y>-5)){m.moving=0;m.dist=Math.hypot(P.x-m.x,P.y-m.y);return} // v6 boss waits in dark hallway until you end up inside
  if(m.forceX||m.forceY){m.x+=m.forceX*dt;m.y+=m.forceY*dt;resolveEnemyCollision(m); // forked-bullet force shoves the boss back
   const fd=Math.exp(-5.5*dt);m.forceX*=fd;m.forceY*=fd;if(Math.hypot(m.forceX,m.forceY)<.05){m.forceX=0;m.forceY=0}}
  const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);m.dist=d;
@@ -3270,7 +3315,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
   const cycParity=Math.abs(Math.floor(TRACK.stride/(Math.PI*2)))%2;
   if(sheet===GUN_STRAIGHT&&P.ads<=.35&&cycParity&&GUN_STRAIGHT2.complete&&GUN_STRAIGHT2.naturalWidth)sheet=GUN_STRAIGHT2;
   else if(sheet===GUN_RUNNING&&cycParity&&GUN_RUNNING2.complete&&GUN_RUNNING2.naturalWidth)sheet=GUN_RUNNING2;
-  const vw=Math.min(W*.74,H*1.02)*(1+P.ads*.08),vh=vw; // smaller, raised toward horizon
+  const vw=Math.min(W*.46,H*.62)*(1+P.ads*.08),vh=vw; // v6 gun low-centre small like reference frames
   const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
   const strafeAmt=Math.max(-1,Math.min(1,TRACK.strafe/2.4))*(P.ads<.35&&!firing&&reloading<=0?1:0);
@@ -3279,7 +3324,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
   const _adsCurve=P.ads*(1-P.ads)*4; // ADS raise/lower arc (peak mid-transition)
   const vx=W/2-vw/2+WM.lagX*W*.030+strafeAmt*W*.020+stepSin*strafeAmt*W*.030
         +Math.sin(TRACK.stride)*W*.012*_sprintK+relDip*W*.018, // weight throw + sprint sway + reload shift
-        vy=H-vh*.94-WM.kick*H*.016+relDip*H*.045+P.ads*H*.26-_adsCurve*H*.018+WM.lagY*H*.020
+        vy=H-vh*.78-WM.kick*H*.016+relDip*H*.045+P.ads*H*.26-_adsCurve*H*.018+WM.lagY*H*.020
         +stepDip*Math.abs(strafeAmt)*H*.038+_sprintK*(H*.035+Math.abs(Math.sin(TRACK.stride))*H*.022)
         +P.land*H*.10; // recoil, reload dip, ADS arc, sprint bob/lower, land dip
   // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
@@ -3898,7 +3943,7 @@ document.getElementById('play').onclick=()=>{ // v135 Play can never stick: star
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}try{vid210PlayAll()}catch(e){}
  playAt=Date.now();
- document.getElementById('panel').style.display='none';try{matchCountdown()}catch(e){}try{if(LEVEL<=1)newWorldDeck();prioritizeLoads(LEVEL)}catch(e){}playing=true;msg(''); // v190 fresh shuffle every Play from L1, RING PORCH first; v266 resumed saved level keeps its preloaded world
+ document.getElementById('panel').style.display='none';try{spawnLevel(LEVEL,performance.now()/1000)}catch(e){}try{matchCountdown()}catch(e){}try{if(LEVEL<=1)newWorldDeck();prioritizeLoads(LEVEL)}catch(e){}playing=true;msg(''); // v190 fresh shuffle every Play from L1, RING PORCH first; v266 resumed saved level keeps its preloaded world
  try{pumpLoads()}catch(e){}
  try{const audioReady=Snd.unlock();if(audioReady&&audioReady.then)audioReady.then(ok=>{if(ok){Snd.uiClick();Snd.start()}}).catch(()=>{})}catch(e){}}; // audio failure never blocks Play
 // Fullscreen is requested once, from the PLAY tap only. Re-requesting
