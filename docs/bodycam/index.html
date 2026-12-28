@@ -1,0 +1,306 @@
+<!doctype html>
+<!-- BODYCAM SHOOTER v1 2026-12-28 separate copy, Syfy untouched -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BODYCAM SHOOTER</title>
+<meta name="description" content="Fisheye bodycam shooter. Ruined yard, white house porch, dark interior stairs. Human enemies run straight at you.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Arial,Helvetica,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:-4%;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 46%,rgba(0,0,0,.30) 70%,rgba(0,0,0,.94) 100%);box-shadow:inset 20px 0 30px rgba(255,0,60,.15),inset -20px 0 30px rgba(0,220,255,.15)}
+#dmg{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 40%,rgba(200,0,0,.55) 100%);opacity:0}
+#hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:17px;text-shadow:0 2px 8px #000;pointer-events:none;z-index:4}
+#rec{color:#ff3b30}
+#cross{position:fixed;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 0 3px #000)}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff}
+#cross:before{left:11px;top:0;width:2px;height:24px}
+#cross:after{top:11px;left:0;height:2px;width:24px}
+#hit{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);font-size:34px;font-weight:900;color:#ffd60a;text-shadow:0 0 8px #000;opacity:0;pointer-events:none;z-index:4}
+#rifleHip,#rifleAds{position:fixed;pointer-events:none;z-index:3;filter:drop-shadow(-8px 8px 12px rgba(0,0,0,.7));will-change:transform,opacity}
+#rifleHip{right:-9vw;bottom:-15vh;width:min(79vw,880px);transform-origin:78% 100%}
+#rifleAds{left:50%;bottom:-33vh;width:min(92vw,980px);transform-origin:50% 100%;opacity:0}
+#reddot{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;background:#ff2a1a;box-shadow:0 0 8px #ff2a1a,0 0 2px #fff;opacity:0;pointer-events:none;z-index:4}
+#flash{position:fixed;left:calc(50% - 45px);top:calc(50% - 70px);width:90px;height:90px;border-radius:50%;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle,#fff 0,#ffd60a 35%,rgba(255,120,0,.55) 60%,transparent 72%)}
+.btn{position:fixed;border:2px solid rgba(255,255,255,.75);background:rgba(0,0,0,.34);color:#fff;border-radius:50%;font-weight:900;z-index:5}
+.btn:active{background:rgba(255,255,255,.35)}
+#fire{right:22px;bottom:126px;width:92px;height:92px;font-size:18px}
+#aim{right:128px;bottom:150px;width:64px;height:64px;font-size:12px}
+#run{right:126px;bottom:66px;width:64px;height:64px;font-size:12px}
+#crouch{right:36px;bottom:34px;width:64px;height:64px;font-size:11px}
+#reload{right:206px;bottom:92px;width:58px;height:58px;font-size:10px}
+#joy{position:fixed;left:26px;bottom:34px;width:124px;height:124px;border:2px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(0,0,0,.22);z-index:5}
+#stick{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
+#slots{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:5}
+.slot{border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.4);color:#fff;font-weight:900;font-size:12px;padding:8px 14px;border-radius:6px}
+.slot.on{border-color:#ffd60a;color:#ffd60a}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.74));z-index:6;text-align:center;padding:20px}
+.screen h1{font-size:min(15vw,96px);letter-spacing:.06em;margin:0;line-height:1.02;text-shadow:4px 0 rgba(255,0,60,.55),-4px 0 rgba(0,220,255,.55),0 8px 24px #000}
+.screen p{margin:10px 0 22px;font-weight:700;text-shadow:0 2px 8px #000;line-height:1.5}
+.big{font-size:27px;font-weight:900;padding:15px 54px;border:3px solid #fff;background:rgba(0,0,0,.55);color:#fff;border-radius:8px}
+#board{display:none}
+#board table{border-collapse:collapse;font-weight:900;font-size:19px;text-shadow:0 2px 8px #000;margin-bottom:22px}
+#board td{padding:6px 22px;border-bottom:1px solid rgba(255,255,255,.35);text-align:left}
+#board td:last-child{text-align:right;color:#ffd60a}
+#msg{position:fixed;left:50%;top:16%;transform:translateX(-50%);font-size:27px;font-weight:900;letter-spacing:.05em;text-shadow:0 3px 10px #000;pointer-events:none;z-index:4;white-space:nowrap}
+@media(orientation:portrait){#rifleHip{width:150vw;right:-52vw;bottom:-6vh}#rifleAds{width:215vw;bottom:-20vh}#fire{bottom:196px}#aim{bottom:220px}}
+</style></head><body>
+<canvas id="game"></canvas><div id="vig"></div><div id="dmg"></div>
+<div id="cross"></div><div id="hit">+</div>
+<div id="hud"><span id="hp">♥ 100</span><span id="scene">RUINED YARD</span><span><span id="rec">● REC</span> <span id="ammo">30 / ∞</span></span></div>
+<div id="msg"></div><div id="flash"></div>
+<img id="rifleHip" src="assets/rifle-hip.webp" alt=""><img id="rifleAds" src="assets/rifle-ads.webp" alt=""><div id="reddot"></div>
+<div id="joy"><div id="stick"></div></div>
+<button class="btn" id="reload">RELOAD</button><button class="btn" id="aim">AIM</button>
+<button class="btn" id="run">RUN</button><button class="btn" id="crouch">CROUCH</button>
+<button class="btn" id="fire">FIRE</button>
+<div id="slots"><button class="slot" id="slot1">1 SEMI</button><button class="slot on" id="slot2">2 AUTO</button></div>
+<div class="screen" id="menu"><h1>BODYCAM<br>SHOOTER</h1>
+<p>Ruined yard · White house porch · Dark interior stairs<br>Left stick move · Drag right side look · Hold AIM for sight · RUN sprint · CROUCH low<br>Human enemies run straight at you. Do not let them reach you.</p>
+<button class="big" id="play">▶ PLAY</button><p style="font-size:12px;opacity:.8">v1 · photo areas, bodycam style</p></div>
+<div class="screen" id="board"><h1 id="boardTitle">DOMINATION</h1>
+<table><tr><td>AREA CLEARED</td><td id="bScene">-</td></tr>
+<tr><td>KILLS</td><td id="bKills">0</td></tr>
+<tr><td>ACCURACY</td><td id="bAcc">0%</td></tr>
+<tr><td>TIME</td><td id="bTime">0s</td></tr>
+<tr><td>HEALTH LEFT</td><td id="bHp">100</td></tr></table>
+<button class="big" id="next">▶ NEXT AREA</button></div>
+<script>
+'use strict';
+/* ===== GUN + MOVEMENT FEEL — tune from Jawanza's reference link =====
+   https://share.google/RI9XAAvfuKwRAndjT (gun + how user moves)      */
+const FEEL={ /* matched to reference: CoD-style rifle + fast arcade move */
+  gunRecoilPx:13, gunRecoilDeg:1.6, gunBobPx:3, adsTime:.16,
+  camBobPx:6, camSwayPx:4, walkBobRate:8, runBobRate:13,
+  turnRate:1.35, lookSens:.0044, pitchSens:.0028, strafeRate:1.15,
+  aimZoom:1.34, runZoomBoost:.14, runSpeedMul:1.85,
+  crouchDrop:.045, crouchSlowEnemy:.82, reloadTime:1.35
+};
+const $=id=>document.getElementById(id);
+const cv=$('game'),ctx=cv.getContext('2d');
+let W=0,H=0;
+function resize(){const dpr=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=window.innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener('resize',resize);resize();
+const scenes=[['RUINED YARD','assets/yard.webp'],['WHITE HOUSE PORCH','assets/porch.webp'],['DARK INTERIOR STAIRS','assets/interior.webp']];
+const imgs=scenes.map((s,i)=>{const im=new Image();if(i===0)im.src=s[1];im.dataset.src=s[1];return im});
+function loadScene(i){const im=imgs[i];if(!im.src)im.src=im.dataset.src}
+/* Enemy videos: generated human runners, alpha packed below color
+   (top half color, bottom half alpha). Playback NEVER paused for speed. */
+const vids=['assets/enemy-man.mp4','assets/enemy-woman.mp4'].map(src=>{
+  const v=document.createElement('video');v.src=src;v.loop=true;v.muted=true;
+  v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';return v});
+const MH=256;
+const mattes=vids.map(()=>({src:document.createElement('canvas'),
+  out:document.createElement('canvas'),mw:0,frame:-1}));
+let frameNo=0;
+function matteFor(vi){
+  const m=mattes[vi],v=vids[vi];
+  if(v.readyState<2||!v.videoWidth)return null;
+  if(m.frame===frameNo)return m.out;
+  const mw=Math.max(2,Math.round(MH*v.videoWidth/(v.videoHeight/2)));
+  if(m.mw!==mw){m.mw=mw;m.src.width=mw;m.src.height=MH*2;m.out.width=mw;m.out.height=MH;
+    m.sx=m.src.getContext('2d',{willReadFrequently:true});
+    m.ox=m.out.getContext('2d',{willReadFrequently:true})}
+  m.frame=frameNo;
+  m.sx.drawImage(v,0,0,mw,MH*2);
+  const im=m.sx.getImageData(0,0,mw,MH*2),d=im.data,half=mw*MH*4;
+  for(let i=0;i<half;i+=4)d[i+3]=d[half+i];
+  /* fill holes in generated alpha matte (dilate 2 passes) */
+  for(let pass=0;pass<2;pass++){const srcA=new Uint8Array(mw*MH);
+    for(let i=0;i<mw*MH;i++)srcA[i]=d[i*4+3];
+    for(let y=1;y<MH-1;y++)for(let x=1;x<mw-1;x++){const i=y*mw+x;
+      d[i*4+3]=Math.max(srcA[i],srcA[i-1],srcA[i+1],srcA[i-mw],srcA[i+mw])}}
+  m.ox.putImageData(im,0,0,0,0,mw,MH);
+  return m.out;
+}
+function aspect(vi){const m=mattes[vi];return m.mw?m.mw/MH:.62}
+/* ---- sound: synthesized, no assets ---- */
+let AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function blip(f0,f1,dur,vol,type){const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||'square';o.frequency.setValueAtTime(f0,ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),ac.currentTime+dur);
+  g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}
+function noise(dur,vol,fc){const ac=audio();if(!ac)return;const n=ac.createBufferSource();
+  const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),ch=b.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  n.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=fc;
+  const g=ac.createGain();g.gain.value=vol;n.connect(f).connect(g).connect(ac.destination);n.start()}
+const sShot=()=>{noise(.16,.5,2600);blip(160,50,.12,.25,'triangle')};
+const sReload=()=>{blip(500,300,.07,.12);setTimeout(()=>blip(700,400,.07,.12),160)};
+const sHit=()=>blip(900,700,.06,.1);
+const sHurt=()=>blip(140,70,.2,.3,'sawtooth');
+/* ---- state ---- */
+let playing=false,scene=0,level=1,hp=100,ammo=30,auto=true;
+let kills=0,need=4,shots=0,hits=0,areaT=0,totalKills=0;
+let yaw=0,pitch=0,moveX=0,moveY=0,zoom=1,aiming=false,running=false,crouching=false;
+let shake=0,recoil=0,bob=0,spawnT=0,last=performance.now(),enemies=[],fireHeld=false,fireT=0;
+let adsAmt=0,reloadT=0,strafeX=0,roll=0,gunLag=0,lastYaw=0;
+function msg(t){$('msg').textContent=t;clearTimeout(msg._t);msg._t=setTimeout(()=>{$('msg').textContent=''},1900)}
+function updateHud(){$('hp').textContent='♥ '+Math.max(0,Math.ceil(hp));
+  $('ammo').textContent=ammo+' / ∞';
+  $('scene').textContent=scenes[scene][0]+' · LV '+level+' · '+kills+'/'+need}
+function spawn(){const side=Math.random()<.5?-1:1;
+  enemies.push({x:side*(.15+Math.random()*.55),d:1,hp:3,v:Math.floor(Math.random()*2),
+    speed:.05+Math.random()*.025+level*.005,hit:0,dead:0,strafe:Math.random()*6.28})}
+function startArea(){loadScene(scene);loadScene((scene+1)%3);enemies=[];kills=0;shots=0;hits=0;areaT=0;
+  spawn();spawn();msg(scenes[scene][0]);updateHud()}
+function start(){playing=true;$('menu').style.display='none';$('board').style.display='none';
+  audio();vids.forEach(v=>{v.play().catch(()=>{})});startArea()}
+$('play').addEventListener('click',start);
+$('next').addEventListener('click',()=>{playing=true;$('board').style.display='none';
+  vids.forEach(v=>{v.play().catch(()=>{})});startArea()});
+function areaClear(){playing=false;totalKills+=kills;
+  $('boardTitle').textContent=hp>=70?'DOMINATION':'AREA CLEAR';
+  $('bScene').textContent=scenes[scene][0];
+  $('bKills').textContent=totalKills;
+  $('bAcc').textContent=(shots?Math.round(hits/shots*100):0)+'%';
+  $('bTime').textContent=Math.round(areaT)+'s';
+  $('bHp').textContent=Math.max(0,Math.ceil(hp));
+  scene=(scene+1)%3;if(scene===0){level++;need+=2}
+  hp=Math.min(100,hp+35);ammo=30;
+  $('board').style.display='flex';updateHud()}
+function gameOver(){msg('YOU DIED — AGAIN');sHurt();hp=100;scene=0;level=1;need=4;totalKills=0;ammo=30;startArea()}
+function pos(e){const s=1-e.d,h=H*(.20+s*.82),w=h*aspect(e.v);
+  return{x:W/2+(e.x-yaw-strafeX*.35)*W*.74,y:H*.60+s*H*.16+(crouching?H*.03:0),w,h}}
+function shoot(){if(!playing||reloadT>0||running)return;
+  if(ammo<=0){reload();return}
+  ammo--;shots++;recoil=1;shake=Math.max(shake,aiming?2.5:4.5);sShot();
+  $('flash').style.opacity=.95;setTimeout(()=>{$('flash').style.opacity=0},55);
+  let best=null,bd=1e9,head=false;
+  for(const e of enemies){if(e.dead)continue;const p=pos(e);
+    const dx=p.x-W/2,dy=p.y-H/2;
+    if(Math.abs(dx)<p.w*(aiming?.26:.34)&&Math.abs(dy)<p.h*.5){const d=Math.hypot(dx,dy);
+      if(d<bd){bd=d;best=e;head=dy<-p.h*.28}}}
+  if(best){hits++;best.hp-=head?2:1;best.hit=.18;sHit();
+    $('hit').style.opacity=1;setTimeout(()=>{$('hit').style.opacity=0},140);
+    if(best.hp<=0){best.dead=.0001;kills++;updateHud();
+      if(kills>=need){setTimeout(areaClear,650)}}}
+  updateHud()}
+function reload(){if(ammo===30||!playing||reloadT>0)return;reloadT=FEEL.reloadTime;sReload();msg('RELOADING')}
+function finishReload(){ammo=30;msg('RELOADED');updateHud()}
+function hold(id,on,off){const el=$(id);
+  el.addEventListener('pointerdown',e=>{e.preventDefault();on()});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,()=>off&&off()))}
+hold('fire',()=>{fireHeld=true;shoot()},()=>{fireHeld=false});
+hold('aim',()=>{aiming=true},()=>{aiming=false});
+hold('run',()=>{running=true},()=>{running=false});
+hold('crouch',()=>{crouching=true},()=>{crouching=false});
+$('reload').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+function setAuto(a){auto=a;$('slot1').classList.toggle('on',!a);$('slot2').classList.toggle('on',a);
+  msg(a?'AUTO FIRE':'SEMI AUTO')}
+$('slot1').addEventListener('click',()=>setAuto(false));
+$('slot2').addEventListener('click',()=>setAuto(true));
+/* ---- look + joystick ---- */
+let joyId=null,lookId=null,lx=0,ly=0;
+window.addEventListener('pointerdown',e=>{
+  if(e.target.closest&&e.target.closest('button,.screen'))return;
+  const r=$('joy').getBoundingClientRect();
+  if(e.clientX<r.right+34&&e.clientY>r.top-34)joyId=e.pointerId;
+  else{lookId=e.pointerId;lx=e.clientX;ly=e.clientY}});
+window.addEventListener('pointermove',e=>{
+  if(e.pointerId===joyId){const r=$('joy').getBoundingClientRect();
+    let dx=(e.clientX-(r.left+62))/48,dy=(e.clientY-(r.top+62))/48;
+    const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+    moveX=dx;moveY=dy;$('stick').style.transform='translate('+(dx*36)+'px,'+(dy*36)+'px)'}
+  if(e.pointerId===lookId){
+    yaw=Math.max(-.65,Math.min(.65,yaw-(e.clientX-lx)*FEEL.lookSens));
+    pitch=Math.max(-.26,Math.min(.26,pitch-(e.clientY-ly)*FEEL.pitchSens));
+    lx=e.clientX;ly=e.clientY}});
+function endPointer(e){
+  if(e.pointerId===joyId){joyId=null;moveX=moveY=0;$('stick').style.transform=''}
+  if(e.pointerId===lookId)lookId=null}
+window.addEventListener('pointerup',endPointer);
+window.addEventListener('pointercancel',endPointer);
+const keys={};
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
+  if(e.key===' '){e.preventDefault();fireHeld=true;shoot()}
+  if(e.key.toLowerCase()==='r')reload()});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;
+  if(e.key===' ')fireHeld=false});
+/* ---- draw ---- */
+function drawEnemy(e){
+  const c=matteFor(e.v);if(!c)return;
+  const p=pos(e);
+  ctx.save();
+  if(e.dead)ctx.globalAlpha=Math.max(0,1-e.dead);
+  if(e.hit>0)ctx.filter='brightness(2.1) saturate(.25)';
+  const sink=e.dead?p.h*.35*e.dead:0;
+  ctx.drawImage(c,p.x-p.w/2,p.y-p.h/2+sink,p.w,p.h);
+  ctx.restore();
+}
+function frame(now){
+  requestAnimationFrame(frame);frameNo++;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(playing){
+    areaT+=dt;
+    const spd=running?FEEL.runSpeedMul:1;
+    yaw=Math.max(-.65,Math.min(.65,yaw-(((keys.a?1:0)-(keys.d?1:0)))*dt*FEEL.turnRate*spd));
+    strafeX=Math.max(-.6,Math.min(.6,strafeX+moveX*dt*FEEL.strafeRate*spd));
+    strafeX*=Math.pow(.12,dt);
+    const yawVel=(yaw-lastYaw)/Math.max(dt,.001);lastYaw=yaw;
+    gunLag+=(Math.max(-1,Math.min(1,yawVel*.22))-gunLag)*Math.min(1,dt*10);
+    roll+=(((running?Math.sin(bob*.5)*.012:0)-moveX*.014-yawVel*.006)-roll)*Math.min(1,dt*8);
+    adsAmt=Math.max(0,Math.min(1,adsAmt+((aiming&&!running&&reloadT<=0)?dt/FEEL.adsTime:-dt/FEEL.adsTime)));
+    if(reloadT>0){reloadT-=dt;if(reloadT<=0)finishReload()}
+    const fwd=(-moveY+(keys.w?1:0)-(keys.s?1:0))*spd;
+    const zTarget=(aiming?FEEL.aimZoom:1)+(running?FEEL.runZoomBoost:0);
+    zoom+=(Math.max(1,Math.min(1.7,zTarget+fwd*.14))-zoom)*Math.min(1,dt*7);
+    if(Math.abs(moveX)+Math.abs(moveY)>.15||running)
+      bob+=dt*(running?FEEL.runBobRate:FEEL.walkBobRate);
+    if(auto&&fireHeld){fireT-=dt;if(fireT<=0){shoot();fireT=.105}}
+    spawnT-=dt;
+    if(spawnT<=0&&enemies.filter(e=>!e.dead).length<3&&
+       kills+enemies.filter(e=>!e.dead).length<need){spawn();spawnT=2.2}
+    let hurt=false;
+    for(const e of enemies){
+      e.hit=Math.max(0,e.hit-dt);
+      if(e.dead){e.dead+=dt*1.5;continue}
+      e.d-=e.speed*dt*(crouching?FEEL.crouchSlowEnemy:1);
+      e.strafe+=dt*2.2;
+      e.x+=(0-e.x)*dt*.14+Math.sin(e.strafe)*dt*.035;
+      if(e.d<=.07){hp-=16*dt;hurt=true;shake=Math.max(shake,3);
+        if(hp<=0){gameOver();break}}
+    }
+    enemies=enemies.filter(e=>e.dead<1);
+    $('dmg').style.opacity=hurt?.85:(hp<35?.4:0);
+    updateHud();
+  }
+  const img=imgs[scene];
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(img.complete&&img.naturalWidth){
+    const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight)*1.14*zoom;
+    const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+    const bobY=Math.sin(bob)*FEEL.camBobPx,bobX=Math.cos(bob*.5)*FEEL.camSwayPx;
+    const ox=(W-dw)/2+(yaw+strafeX*.5)*W*.17+bobX+(Math.random()-.5)*shake;
+    const oy=(H-dh)/2+pitch*H*.22+bobY+(crouching?H*FEEL.crouchDrop:0)+(Math.random()-.5)*shake;
+    ctx.save();ctx.translate(W/2,H/2);ctx.rotate(roll);ctx.translate(-W/2,-H/2);
+    ctx.filter='contrast(1.16) saturate(1.10) brightness(.94)';
+    ctx.drawImage(img,ox,oy,dw,dh);ctx.filter='none';ctx.restore();
+  }
+  enemies.slice().sort((a,b)=>b.d-a.d).forEach(drawEnemy);
+  shake*=Math.pow(.001,dt);recoil*=Math.pow(.00005,dt);
+  const rPhase=reloadT>0?1-reloadT/FEEL.reloadTime:0;
+  const rCant=reloadT>0?Math.sin(Math.min(1,rPhase*1.15)*Math.PI):0;
+  const sprintDrop=running?1:0;
+  const hipY=recoil*FEEL.gunRecoilPx+Math.sin(bob)*FEEL.gunBobPx+(crouching?16:0)
+    +sprintDrop*H*.16+rCant*H*.05;
+  const hipX=gunLag*26+sprintDrop*W*.07-rCant*W*.10;
+  const hipRot=recoil*-FEEL.gunRecoilDeg+gunLag*2.2+sprintDrop*23-rCant*17;
+  $('rifleHip').style.opacity=1-adsAmt;
+  $('rifleHip').style.transform='translate('+hipX+'px,'+hipY+'px) rotate('+hipRot+
+    'deg) scale('+(1+rCant*.14)+')';
+  $('rifleAds').style.opacity=adsAmt;
+  $('rifleAds').style.transform='translateX(calc(-50% + 9vw + '+(gunLag*10)+'px)) translateY('+
+    (recoil*FEEL.gunRecoilPx*.8+(1-adsAmt)*70+Math.sin(bob)*1.6)+'px) rotate('+
+    (recoil*-FEEL.gunRecoilDeg*.7+gunLag*1.2)+'deg) scale('+(0.94+adsAmt*.06)+')';
+  $('reddot').style.opacity=adsAmt;
+  $('cross').style.opacity=1-adsAmt;
+}
+requestAnimationFrame(frame);updateHud();
+if(location.hash==='#test')setTimeout(start,400);
+window.__bc={get state(){return{playing,scene,level,hp,ammo,kills,need,
+  enemies:enemies.length,alive:enemies.filter(e=>!e.dead).length,auto,adsAmt,reloadT,yaw,strafeX}},
+  start,shoot,reload,setAuto,spawn,FEEL};
+</script></body></html>
