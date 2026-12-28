@@ -410,9 +410,20 @@ function critList(){return LOADQ.filter(i=>i._crit)}
    data, rifle overlay pictures. Timeouts/failures NEVER count as loaded;
    retries keep running. PLAY ANYWAY escape only after 90s dead wait,
    labelled with the honest %. */
-let _gateVidTry=0;
+let _gateVidTry=0,_verifyActive=0;
+function pumpVerify(){for(const i of LOADQ){if(_verifyActive>=3)break; // v19 load EVERYTHING: decode-verify every image before gameplay
+  if(!i._dl||i._verified||i._verifyStarted)continue;
+  i._verifyStarted=true;_verifyActive++;
+  const done=ok=>{_verifyActive--;i._verifyStarted=false;if(ok)i._verified=true;updLoad();pumpVerify()};
+  try{fetch(i._url).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+   .then(b=>{if(window.createImageBitmap)return createImageBitmap(b).then(bm=>{try{bm.close()}catch(e){}done(true)});
+    const im=new Image(),u=URL.createObjectURL(b);
+    im.onload=()=>{URL.revokeObjectURL(u);done(!!im.naturalWidth)};
+    im.onerror=()=>{URL.revokeObjectURL(u);done(false)};im.src=u})
+   .catch(()=>setTimeout(()=>done(false),1200))}catch(e){setTimeout(()=>done(false),1200)}}}
 function gateParts(){let done=0,total=0;const add=ok=>{total++;if(ok)done++};
  for(const i of LOADQ)add(!!i._dl); // every image downloaded
+ for(const i of LOADQ)add(!!i._verified); // v19 every image decode-verified before gameplay
  for(const i of critList())add(!!(i._dl&&i._ready)); // critical decoded/resident
  for(const q of SFXQ)add(!!(q.dl&&q.dec)); // every sound downloaded+decoded
  try{for(const k in WALLPOSTERS){const po=WALLPOSTERS[k];add(!!(po&&po.complete&&po.naturalWidth))}}catch(e){}
@@ -424,7 +435,7 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  const g=gateParts();
  const pct=g.total?Math.min(100,Math.floor(g.done/g.total*100)):0;
  window.__critDone=g.done;window.__critTotal=g.total;window.__gatePct=pct;
- pumpSfx(); // v14 sounds load during the gate, not after it
+ pumpSfx();pumpVerify(); // v14/v19 sounds + decode-verify load during the gate, not after it
  el.textContent=pct>=100?'':('LOADING '+pct+'%');el.style.display=pct>=100?'none':'block';
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
@@ -890,7 +901,8 @@ function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD
  try{
   if(!(po&&po.complete&&po.naturalWidth))return false;
   const iw=po.naturalWidth,ih=po.naturalHeight;
-  const N=24,lerpW=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];let ok=false;
+  const N=16,lerpW= // v19 speed: fewer photo strips, same panels
+(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];let ok=false;
   for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N;
    const bl=lerpW(corners[0],corners[1],a),br=lerpW(corners[0],corners[1],b),tr=lerpW(corners[3],corners[2],b),tl=lerpW(corners[3],corners[2],a);
    const pts=[tl,tr,br,bl].map(c=>projectC(c[0],c[1],c[2]));
@@ -1098,8 +1110,8 @@ function drawHouseInterior(t){
  for(const r of HROOMS.filter(r=>r.f===f)){
   const pano=BGS[r.pano],floorImg=r.fl==='tile'?HOUSE_TEX.tile:HOUSE_TEX.wood;
   // floor + ceiling tiles (2.2m photo tiles)
-  for(let x=r.x0;x<r.x1;x+=2.2)for(let y=r.y0;y<r.y1;y+=2.2){
-   const x2=Math.min(r.x1,x+2.2),y2=Math.min(r.y1,y+2.2);
+  for(let x=r.x0;x<r.x1;x+=3.3)for(let y=r.y0;y<r.y1;y+=3.3){ // v19 speed: bigger floor/ceil tiles, fewer quads
+   const x2=Math.min(r.x1,x+3.3),y2=Math.min(r.y1,y+3.3);
    push((x+x2)/2,(y+y2)/2,()=>hTex(floorImg,
     [projectC(x,y,0),projectC(x2,y,0),projectC(x2,y2,0),projectC(x,y2,0)],
     0,0,512,512,.97,'#2b2118'));
@@ -1197,7 +1209,7 @@ function fisheyePass(){if(typeof PERF!=='undefined'&&PERF.level>=2)return;
  if(!_fishCv)_fishCv=document.createElement('canvas');
  if(_fishCv.width!==W||_fishCv.height!==H){_fishCv.width=W;_fishCv.height=H}
  const fc=_fishCv.getContext('2d');fc.drawImage(cv,0,0);
- const N=44,sw=W/N;
+ const N=28,sw=W/N; // v19 speed: fewer fisheye strips, same bend
  for(let i=0;i<N;i++){const u=(i+.5)/N-.5,bend=1+.5*u*u,sh=H*bend; // v7 bend kept, house stays recognizable
   ctx.drawImage(_fishCv,i*sw,0,sw+1,H,i*sw,(H-sh)/2,sw+1,sh)}}
 function cameraDamageFx(){const hpFrac=playerHP/PLAYER_MAX_HP;if(hpFrac>.32||DEATH.active)return;
