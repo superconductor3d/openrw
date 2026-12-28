@@ -355,7 +355,7 @@ function prioritizeLoads(lv){try{
  const bgUrl=typeof bgOf==='function'?bgOf(lv).img._url:'';
  const nextBgUrl=typeof bgOf==='function'?bgOf(lv+1).img._url:'';
  const critUrls=['ground-atlas-bodycam','ground-photo-bodycam','gun-straight-bodycam.webp',
-  'fxwrap-bodycam','fx-tracer','loading-bodycam','death-burst-bodycam']; // v265 explosion sheet crit/resident so boss+bot death explosions actually load and show (was prio50, never resident, imgReady always false)
+  'fxwrap-bodycam','fx-tracer','loading-bodycam','death-burst-bodycam','house-facade-v5','wall-living-v5','wall-hallway-v5','wall-kitchen-v5','wall-bedroom-v5','house-floor-wood-v4','house-floor-tile-v4','house-ceiling-v4','bg-hallway-v5','bg-stairs-v5']; // v7 house photos crit: were never resident, walls rendered as flat fills // v265 explosion sheet crit/resident so boss+bot death explosions actually load and show (was prio50, never resident, imgReady always false)
  if(typeof bgOf==='function'&&bgOf(lv).spires)critUrls.push('bg-yard-pano'); // v190 rocky WOMAN PLAIN later: spires crit only on its level, not L1
  for(const i of LOADQ){const u=i._url;let pr=50,crit=false;
   const _variant=u.includes('-tween-')||u.includes('-q1-')||u.includes('-q3-')||u.includes('-e1-')||u.includes('-e3-')||u.includes('-e5-')||u.includes('-e7-'); // v149 eighth-step variants
@@ -1056,7 +1056,7 @@ function hQuad(pts,fill,alpha){if(!pts.every(Boolean))return false;quad(pts,fill
 function hTex(img,pts,sx,sy,sw,sh,alpha,fill){
  if(!pts.every(Boolean))return false;
  if(fill)quad(pts,fill,1);
- if(img&&imgReady(img))texQuad(img,pts,sx,sy,sw,sh,alpha==null?1:alpha,true);
+ if(img&&imgReady(img))texQuad(img,[pts[3],pts[2],pts[1],pts[0]],sx,sy,sw,sh,alpha==null?1:alpha,true); // v7 bottom-first house quads: was rendering photos upside down
  return true}
 function drawHouseInterior(t){
  panoTrack.style.visibility='hidden';
@@ -1064,7 +1064,7 @@ function drawHouseInterior(t){
  /* house background photo INSIDE the house (his 12:28 go-ahead):
     fixed dark hallway panorama behind the exact-dimension walls,
     stationary, fills gaps, never swaps by room */
- try{const _hb=BGS[8]&&BGS[8].img;if(_hb&&imgReady(_hb)){ctx.save();ctx.globalAlpha=.55;
+ try{const _hb=BGS[8]&&BGS[8].img;if(_hb&&imgReady(_hb)){ctx.save();ctx.globalAlpha=.25; // v7 interior bg photo subtle
   const _sc=Math.max(W/_hb.naturalWidth,H/_hb.naturalHeight);
   ctx.drawImage(_hb,(W-_hb.naturalWidth*_sc)/2,(H-_hb.naturalHeight*_sc)/2,_hb.naturalWidth*_sc,_hb.naturalHeight*_sc);
   ctx.restore()}}catch(e){}
@@ -1116,9 +1116,7 @@ function drawHouseInterior(t){
     [project(-8.6,y1,z),project(-7.4,y1,z),project(-7.4,y2,z),project(-8.6,y2,z)], // v5 1.2m stair width like video
     0,0,512,512,.95,'#332619'))}}
  if(f===0){/* v6 END FRAME: shelves right wall of hallway, debris floor, doorway ahead */
-  for(const sy of[-1.5,1.5,4.5])for(let lvl=0;lvl<4;lvl++){const z=.45+lvl*.62;
-   push(2.7,sy,()=>{hQuad([project(2.95,sy-1.3,z),project(2.95,sy+1.3,z),project(2.45,sy+1.3,z),project(2.45,sy-1.3,z)],'#4a3a28');
-    hQuad([project(2.45,sy-1.3,z),project(2.45,sy+1.3,z),project(2.45,sy+1.3,z+.5),project(2.45,sy-1.3,z+.5)],lvl%2?'#3d332a':'#54463a')})}
+  // v7 shelf slabs removed: wall photo carries shelves right
   for(const[dx,dy,dw]of[[-1.6,-2,1.4],[1.2,1,1.1],[-.8,4.2,1.6],[1.6,6.4,1.2],[0,-6.5,1.5]])
    push(dx,dy,()=>hQuad([project(dx-dw/2,dy-.5,.03),project(dx+dw/2,dy-.5,.03),project(dx+dw/2,dy+.5,.03),project(dx-dw/2,dy+.5,.03)],'rgba(52,44,34,.85)'))}
  items.sort((a,b)=>b.d-a.d);
@@ -1130,11 +1128,11 @@ function drawHouseInterior(t){
 function drawHouseExterior(t){
  // facade (front, y=-10) in pieces around the front door, two storeys
  const F=HOUSE_TEX.facade,iw=imgReady(F)?F.naturalWidth:1024,ih=imgReady(F)?F.naturalHeight:768;
- const piece=(x1,x2,z1,z2)=>{const sx=(x1+11)/22*iw,sw=(x2-x1)/22*iw;
-  const sy=(1-z2/8.6)*ih,sh=(z2-z1)/8.6*ih;
+ const piece=(x1,x2,z1,z2)=>{const sx=(.17+(x1+11)/22*.66)*iw,sw=(x2-x1)/22*.66*iw; // v7 crop photo to house, no sky/grass squash
+  const sy=(.20+(1-z2/8.6)*.58)*ih,sh=(z2-z1)/8.6*.58*ih;
   hTex(F,[project(x1,-10,z1),project(x2,-10,z1),project(x2,-10,z2),project(x1,-10,z2)],
    sx,sy,sw,sh,.98,'#8f8a80')};
- piece(-11,-.8,0,8.6);piece(.8,11,0,8.6);piece(-.8,.8,2.6,8.6);
+ piece(-11,-.8,0,8.6);piece(.8,11,0,8.6);piece(-.8,.8,0,8.6); // v7 full facade incl door, no white gap
  // side + back walls: weathered siding from porch panorama strips
  const side=BGS[1].img;
  const wall=(x1,y1,x2,y2)=>{const n=6;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
@@ -1142,49 +1140,41 @@ function drawHouseExterior(t){
   const img=side,sw2=imgReady(img)?img.naturalWidth:3200,sh2=imgReady(img)?img.naturalHeight:900;
   hTex(img,[project(ax,ay,0),project(bx,by,0),project(bx,by,7.8),project(ax,ay,7.8)],
    (i*420)%Math.max(1,sw2-500),sh2*.2,480,sh2*.6,.95,'#7d776c')}};
- wall(-11,-10,-11,14);wall(11,14,11,-10);wall(11,14,-11,14);
+ if(P.x<-10)wall(-11,-10,-11,14);if(P.x>10)wall(11,14,11,-10);if(P.y>13)wall(11,14,-11,14); // v7 side/back walls culled from front: were occluding facade
  // roof: dark gable slabs
- hQuad([project(-11.6,-10.6,7.8),project(11.6,-10.6,7.8),project(11.6,2,11),project(-11.6,2,11)],'#2e2a26');
- hQuad([project(11.6,14.6,7.8),project(-11.6,14.6,7.8),project(-11.6,2,11),project(11.6,2,11)],'#38332d');
- hQuad([project(-11.6,-10.6,7.8),project(-11.6,14.6,7.8),project(-11.6,2,11)],'#4a443c');
- hQuad([project(11.6,14.6,7.8),project(11.6,-10.6,7.8),project(11.6,2,11)],'#4a443c');
+ if(P.y<-24||Math.abs(P.x)>12){hQuad([project(-11.6,-10.6,7.8),project(11.6,-10.6,7.8),project(11.6,2,11),project(-11.6,2,11)],'#2e2a26');
+ hQuad([project(11.6,14.6,7.8),project(-11.6,14.6,7.8),project(-11.6,2,11),project(11.6,2,11)],'#38332d')} // v7 roof slab culled at start distance, facade photo carries roof
  // porch: deck, roof, posts, steps
- for(let x=-11;x<11;x+=2.2)hTex(HOUSE_TEX.wood,
-  [project(x,-14,.12),project(x+2.2,-14,.12),project(x+2.2,-10,.12),project(x,-10,.12)],
-  0,0,512,512,.96,'#3a2d1e');
- hQuad([project(-11.4,-14.4,4.2),project(11.4,-14.4,4.2),project(11.4,-10,4.6),project(-11.4,-10,4.6)],'#3d3831');
- hQuad([project(-11.4,-14.4,3.8),project(11.4,-14.4,3.8),project(11.4,-14.4,4.2),project(-11.4,-14.4,4.2)],'#55504a');
- for(const px of[-9,-3,3,9]){
-  hQuad([project(px-.14,-13.8,.1),project(px+.14,-13.8,.1),project(px+.14,-13.8,4.1),project(px-.14,-13.8,4.1)],'#9a958a');
-  hQuad([project(px-.14,-13.66,.1),project(px-.14,-13.94,.1),project(px-.14,-13.94,4.1),project(px-.14,-13.66,4.1)],'#6e6a62')}
+ hTex(HOUSE_TEX.wood,[project(-11,-14,.12),project(11,-14,.12),project(11,-10,.12),project(-11,-10,.12)],
+  0,0,512,512,.96,'#3a2d1e'); // v7 single deck quad, no checker triangles
+ // v7 porch roof slab removed: facade photo shows porch roof; slab covered top of frame
+ // v7 geometry posts removed: facade photo carries porch posts
  hTex(HOUSE_TEX.wood,[project(-1.6,-15.2,0),project(1.6,-15.2,0),project(1.6,-14,.12),project(-1.6,-14,.12)],
   0,0,512,512,.95,'#332619');
  // v5 LIMITED boundary: white picket fence + fixed yard props (video)
  const fence=(x1,y1,x2,y2)=>{const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/1.1);
   for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,ax=x1+(x2-x1)*a,ay=y1+(y2-y1)*a,bx=x1+(x2-x1)*b,by=y1+(y2-y1)*b;
-   hQuad([project(ax,ay,0),project(bx,by,0),project(bx,by,1.15),project(ax,ay,1.15)],i%2?'#cfc9ba':'#b8b2a2')}};
- fence(-16,-26,16,-26);fence(16,-26,16,20);fence(16,20,-16,20);fence(-16,20,-16,-26);
+   if(i%2===0)hQuad([project(ax,ay,0),project(ax+(bx-ax)*.45,ay+(by-ay)*.45,0),project(ax+(bx-ax)*.45,ay+(by-ay)*.45,1.05),project(ax,ay,1.05)],'#b8b2a2')}}; // v7 pickets, not solid white band
+ // v7 fence geometry removed: projected through house, pano carries pickets
  const prop=(x,y,w2,d2,ht,col,top)=>{hQuad([project(x-w2/2,y-d2/2,ht),project(x+w2/2,y-d2/2,ht),project(x+w2/2,y+d2/2,ht),project(x-w2/2,y+d2/2,ht)],top||col);
   hQuad([project(x-w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,0),project(x+w2/2,y-d2/2,ht),project(x-w2/2,y-d2/2,ht)],col);
   hQuad([project(x+w2/2,y-d2/2,0),project(x+w2/2,y+d2/2,0),project(x+w2/2,y+d2/2,ht),project(x+w2/2,y-d2/2,ht)],col)};
  /* v6 START FRAME props, fixed relative positions from reference:
     tarp crate centre-left, pallets right, scaffold against house right */
- prop(5.4,-16.9,3.4,2.2,1.05,'#8a6f4d','#a5875e'); // pallets right
- for(let i=1;i<4;i++)hQuad([project(3.7,-18.02,i*.26),project(7.1,-18.02,i*.26),project(7.1,-18.02,i*.26+.07),project(3.7,-18.02,i*.26+.07)],'rgba(40,28,16,.65)'); // pallet slats
- prop(-2.4,-16.6,2.9,2.1,1.0,'#59634f','#6d7a5e'); // tarp crate centre-left
- hQuad([project(-3.85,-17.66,0),project(-.95,-17.66,0),project(-.95,-17.66,.32),project(-3.85,-17.66,.32)],'#7a6a4e'); // crate wood base under tarp
+ prop(6.2,-14.8,3.0,1.8,.85,'#8a6f4d','#a5875e'); // pallets right
+ hTex(HOUSE_TEX.wood,[project(4.7,-15.7,0),project(7.7,-15.7,0),project(7.7,-15.7,.85),project(4.7,-15.7,.85)],0,0,512,512,.95,'#8a6f4d');
+ for(let i=1;i<4;i++)hQuad([project(4.7,-15.72,i*.21),project(7.7,-15.72,i*.21),project(7.7,-15.72,i*.21+.06),project(4.7,-15.72,i*.21+.06)],'rgba(40,28,16,.65)'); // pallet slats
+ prop(-3.8,-15.2,2.3,1.7,.8,'#59634f','#6d7a5e'); // tarp crate centre-left
+ hTex(BGS[0].img,[project(-4.95,-16.05,.25),project(-2.65,-16.05,.25),project(-2.65,-16.05,.8),project(-4.95,-16.05,.8)],1500,330,520,220,.96,'#59634f'); // tarp photo crop
+ hQuad([project(-4.95,-16.06,0),project(-2.65,-16.06,0),project(-2.65,-16.06,.25),project(-4.95,-16.06,.25)],'#7a6a4e'); // crate wood base under tarp
  prop(-7.5,-19.5,4.2,2.6,.35,'#7d7a72','#8d8a80'); // concrete ruin slab left
  prop(1.8,-18.6,3.6,1.8,.22,'#6f6a60','#7f7a6e'); // rubble patch centre yard
  // scaffolding frame against house right (posts + crossbars, not a block)
  for(const sx of[7.6,10.4])hQuad([project(sx-.07,-12.2,0),project(sx+.07,-12.2,0),project(sx+.07,-12.2,5.6),project(sx-.07,-12.2,5.6)],'#4c4a44');
  for(const sz of[1.8,3.6,5.5])hQuad([project(7.6,-12.2,sz),project(10.4,-12.2,sz),project(10.4,-12.2,sz+.12),project(7.6,-12.2,sz+.12)],'#5c5952');
  hQuad([project(7.6,-12.2,.2),project(10.4,-12.2,3.6),project(10.4,-12.2,3.72),project(7.6,-12.2,.32)],'rgba(70,68,60,.8)');
- // burned trees in the yard (dark tapered silhouettes, exterior only)
- for(const[tx,ty,th]of[[-18,-24,7],[17,-28,8],[-21,4,7.5],[20,10,8],[14,24,7],[-16,24,8]]){
-  hQuad([project(tx-.35,ty,0),project(tx+.35,ty,0),project(tx+.08,ty,th),project(tx-.08,ty,th)],'#191512');
-  hQuad([project(tx,ty,th*.62),project(tx+1.8,ty,th*.92),project(tx+1.95,ty,th*.98),project(tx,ty,th*.72)],'#191512');
-  hQuad([project(tx,ty,th*.7),project(tx-1.6,ty,th*1.02),project(tx-1.75,ty,th*1.08),project(tx,ty,th*.8)],'#191512')}}
-
+ // v7 cartoon tree silhouettes removed: pano carries burned trees
+}
 
 
 /* BODYCAM exaggerated fisheye barrel pass + camera damage (04:10 reference) */
@@ -1194,7 +1184,7 @@ function fisheyePass(){if(typeof PERF!=='undefined'&&PERF.level>=2)return;
  if(_fishCv.width!==W||_fishCv.height!==H){_fishCv.width=W;_fishCv.height=H}
  const fc=_fishCv.getContext('2d');fc.drawImage(cv,0,0);
  const N=44,sw=W/N;
- for(let i=0;i<N;i++){const u=(i+.5)/N-.5,bend=1+1.35*u*u,sh=H*bend;
+ for(let i=0;i<N;i++){const u=(i+.5)/N-.5,bend=1+.5*u*u,sh=H*bend; // v7 bend kept, house stays recognizable
   ctx.drawImage(_fishCv,i*sw,0,sw+1,H,i*sw,(H-sh)/2,sw+1,sh)}}
 function cameraDamageFx(){const hpFrac=playerHP/PLAYER_MAX_HP;if(hpFrac>.32||DEATH.active)return;
  const sev=1-hpFrac/.32,t=performance.now()/1000;
@@ -1217,7 +1207,7 @@ function matchCountdown(){const el=document.getElementById('matchCount');if(!el)
   else if(n===0)el.textContent='CLEAR THE YARD — ENTER THE HOUSE';
   else{clearInterval(iv);el.style.display='none'}},750)}
 
-const START_POS={x:1.6,y:-20.6,yaw:0,pitch:-.02}; // v6 start frame: in yard, house fills upper frame
+const START_POS={x:1.2,y:-22.5,yaw:0,pitch:-.02}; // v6 start frame: in yard, house fills upper frame
 const P={x:START_POS.x,y:START_POS.y, // v6 spawn like reference frame
 yaw:START_POS.yaw,pitch:START_POS.pitch,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
@@ -1234,7 +1224,7 @@ const DEATH={active:false,t0:0,respawnFade:0,killer:null,kneeFx:false,bodyFx:fal
 function deathK(t){return DEATH.active?Math.min(1,Math.max(0,(t-DEATH.t0)/3.3)):0}
 // --- world: original map-like grid, LESS buildings, MORE scenery ---
 const CELL=28,items=new Map();
-let curFov=156;function fovNow(){return curFov*fovScale} // smoothed dynamic FOV, aspect-scaled for portrait
+let curFov=88; // v7 house-scale FOV (156 squashed house to a band)function fovNow(){return curFov*fovScale} // smoothed dynamic FOV, aspect-scaled for portrait
 let _projYaw=NaN,_projFov=NaN,_projW=0,_projH=0,_projS=0,_projC=1,_projF=1,_projHW=0,_projHH=0;
 let _frameT=0,_bobFrame=-1,_bobLand=NaN,_bobSlide=NaN,_bobStance=-1,_bobKneeT=NaN,_bobKneeAmt=NaN,_bobY=0;
 function project(x,y,z){const dx=x-P.x,dy=y-P.y,fov=fovNow();
@@ -1366,7 +1356,7 @@ function drawSky(fov,horizonY){
  // Portrait is taller than the strip at angular scale: stretch Y only so
  // the sky always covers the screen at any pitch (no top gap, no redraw).
  const scaleY=Math.max(scaleX,(viewH*1.9)/PANO_H); // full-pitch panorama: sky covers looking fully up/down, no gaps
- const _ringKind=_bg.kind==='porch'||_bg.kind==='yard'||_bg.kind==='ice';const destY=horizonY/DPR-PANO_H*(_ringKind?.55:.88)*scaleY; // v165 planet-through-deck: pano CSS height is 900 (not PANO_H 720) -- old anchor pushed planet band below foreground, deck revealed only gradient; now planet/water band starts AT horizon and fills foreground through transparent deck
+ const _ringKind=_bg.kind==='porch'||_bg.kind==='yard'||_bg.kind==='ice'||_bg.kind==='house';const destY=horizonY/DPR-PANO_H*(_ringKind?.42:.88)*scaleY; // v7 pano horizon aligned, blown sky above // v165 planet-through-deck: pano CSS height is 900 (not PANO_H 720) -- old anchor pushed planet band below foreground, deck revealed only gradient; now planet/water band starts AT horizon and fills foreground through transparent deck
  const srcW=PANO_W*fov/360;
  const phase=((P.yaw/(Math.PI*2))%1+1)%1; // 0..1 around the full 360
  let sx=-PANO_W*phase-srcW/2; // yaw+ = look LEFT: ground+enemy slide RIGHT, background turns WITH the ground (old % precedence pinned sx near 0: sky barely moved)
@@ -1852,7 +1842,7 @@ function drawPhaseBar(t){ // icons/numbers only, no words
  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5*DPR;ctx.strokeRect(bx,by,bw,bh);
  ctx.restore()}
 
-let OBJECTIVE='yard';window.__objective='yard';window.__bodycamV6='start-yard-end-hallway-v6';
+let OBJECTIVE='yard';window.__objective='yard';window.__bodycamV6='start-yard-end-hallway-v6';window.__bodycamV7='house-scale-render-v7';
 function resetToStartFrame(){P.x=START_POS.x;P.y=START_POS.y;P.yaw=START_POS.yaw;P.pitch=START_POS.pitch;
  P.vx=0;P.vy=0;P.z=FLOAT_Z;P.vz=0;P.ads=0;HOUSE.floor=0;HOUSE.inside=false;OBJECTIVE='yard';window.__objective='yard';
  try{gyroRecenter()}catch(e){} try{updateRoom()}catch(e){}}
@@ -3315,7 +3305,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
   const cycParity=Math.abs(Math.floor(TRACK.stride/(Math.PI*2)))%2;
   if(sheet===GUN_STRAIGHT&&P.ads<=.35&&cycParity&&GUN_STRAIGHT2.complete&&GUN_STRAIGHT2.naturalWidth)sheet=GUN_STRAIGHT2;
   else if(sheet===GUN_RUNNING&&cycParity&&GUN_RUNNING2.complete&&GUN_RUNNING2.naturalWidth)sheet=GUN_RUNNING2;
-  const vw=Math.min(W*.46,H*.62)*(1+P.ads*.08),vh=vw; // v6 gun low-centre small like reference frames
+  const vw=Math.min(W*.34,H*.46)*(1+P.ads*.08),vh=vw; // v7 gun low small like video, not giant centre
   const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
   const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
   const strafeAmt=Math.max(-1,Math.min(1,TRACK.strafe/2.4))*(P.ads<.35&&!firing&&reloading<=0?1:0);
@@ -3324,7 +3314,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||
   const _adsCurve=P.ads*(1-P.ads)*4; // ADS raise/lower arc (peak mid-transition)
   const vx=W/2-vw/2+WM.lagX*W*.030+strafeAmt*W*.020+stepSin*strafeAmt*W*.030
         +Math.sin(TRACK.stride)*W*.012*_sprintK+relDip*W*.018, // weight throw + sprint sway + reload shift
-        vy=H-vh*.78-WM.kick*H*.016+relDip*H*.045+P.ads*H*.26-_adsCurve*H*.018+WM.lagY*H*.020
+        vy=H-vh*.70-WM.kick*H*.016+relDip*H*.045+P.ads*H*.26-_adsCurve*H*.018+WM.lagY*H*.020
         +stepDip*Math.abs(strafeAmt)*H*.038+_sprintK*(H*.035+Math.abs(Math.sin(TRACK.stride))*H*.022)
         +P.land*H*.10; // recoil, reload dip, ADS arc, sprint bob/lower, land dip
   // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
@@ -3411,7 +3401,7 @@ window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;_frameT=now/1000;try{updateRoom()}catch(e){}
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
  PERF.update(Math.min(50,dt*1000)); // adaptive scaler: DPR/detail/props/fx tiers
- curFov=damp(curFov,156+Math.min(20,speed()*2.4)*(1-P.ads)+SLIDE.amt*11*(1-P.ads)-((scopeOn&&!weapon)?P.ads*47.333:P.ads*46),5,dt); // v128 1.5x scope; v131 slide FOV kick
+ curFov=damp(curFov,88+Math.min(8,speed()*1.2)*(1-P.ads)+SLIDE.amt*6*(1-P.ads)-P.ads*34,5,dt); // v7 // v128 1.5x scope; v131 slide FOV kick
  if(playing&&!levelLoading&&innerWidth>=innerHeight){ // landscape only: portrait = rotate prompt, game paused; v266 load screen pauses gameplay
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch+lookVY*dt));
