@@ -246,7 +246,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v38</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v39</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -1282,7 +1282,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';window.__bodycamV38='v38-invisible-alignment-tracking-3d-photo-wrap-longer-load';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';window.__bodycamV38='v38-invisible-alignment-tracking-3d-photo-wrap-longer-load';window.__bodycamV39='v39-sealed-2d-interior-3d-move-no-side-push-centerline-align';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -2511,7 +2511,6 @@ function updateShockwaves(t){for(const w of SHOCKWAVES){const r=(t-w.t0)*15;w.r=
    if(DEATH.active){}
    else if(airHeight()>1.0||SLIDE.amt>.25||t<DODGE.iframeUntil)msg('SHOCKWAVE DODGED — KEEP MOVING!');
    else{const d=Math.max(1,Math.hypot(P.x-w.x,P.y-w.y));
-    P.vx+=(P.x-w.x)/d*7;P.vy+=(P.y-w.y)/d*7; // ring throws you back
     hurtPlayer(t,Math.round(36*Math.min(1.9,levelDmgMul(LEVEL))),w.src);
     if(!DEATH.active)msg('SHOCKWAVE HIT — JUMP OR SLIDE IT!')}}}
  SHOCKWAVES=SHOCKWAVES.filter(w=>(t-w.t0)*15<40)}
@@ -2531,7 +2530,8 @@ let KNEE={t:-9,amt:0}; // user knee-buckle: eye-height dip, gun pose untouched
 const JUMP_V=13.4,JUMP_G=20.5; // v141 higher jump ~4.4m apex (v81 was 11.8/~3.4m)
 const airHeight=()=>Math.max(0,P.z-FLOAT_Z);
 const DODGE={t:-9,until:0,coolUntil:0,iframeUntil:0,dir:1,air:false,used:false,vx:0,vy:0,dur:.45,boost:1}; // v240 side-step + double jump with i-frames, boost>1 = back jump farther
-function startDodge(dir){const t=performance.now()/1000,air=P.z>FLOAT_Z+.05;
+function startDodge(dir){return false; // v39 Syfy side-dodge REMOVED (pushed user right/left)
+const t=performance.now()/1000,air=P.z>FLOAT_Z+.05;
  if(!playing||DEATH.active||t<DODGE.coolUntil||(air&&DODGE.used))return false;
  DODGE.dir=dir<0?-1:1;DODGE.t=t;DODGE.air=air;DODGE.boost=1;DODGE.dur=air?.50:.45;
  DODGE.until=t+DODGE.dur;DODGE.iframeUntil=t+(air?.58:.52);DODGE.coolUntil=t+(air?.85:.80);
@@ -2539,7 +2539,8 @@ function startDodge(dir){const t=performance.now()/1000,air=P.z>FLOAT_Z+.05;
  DODGE.vx=_rx*DODGE.dir*_sp;DODGE.vy=_ry*DODGE.dir*_sp;P.vx=DODGE.vx;P.vy=DODGE.vy; // instant dash launch
  if(air){DODGE.used=true;P.vz=Math.max(P.vz,4.8);P.roll=DODGE.dir*.17;Snd.jump();msg('AIR DODGE — I-FRAMES!')}
  else{P.slide=Math.max(P.slide,.45);Snd.footstep(true,true);msg('SIDE DASH — I-FRAMES!')}return true}
-function startAirDodge(){const t=performance.now()/1000; // v240 DOUBLE JUMP: tap jump again mid-air
+function startAirDodge(){return false; // v39 Syfy air-dodge REMOVED
+const t=performance.now()/1000; // v240 DOUBLE JUMP: tap jump again mid-air
  if(!playing||DEATH.active||P.z<=FLOAT_Z+.05||DODGE.used)return false;
  let mx=move.x,my=move.y; // joystick direction; WASD fallback; neutral = forward
  if(Math.hypot(mx,my)<.12){mx=(keys.d?1:0)-(keys.a?1:0);my=(keys.w?1:0)-(keys.s?1:0)}
@@ -2683,7 +2684,6 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.runner)return updateRunne
    if(d<=reach&&airHeight()>1.35){msg('HIGH JUMP — '+m.T.name+' SWIPED UNDER YOU!');Snd.swipe()}
    else if(d<=reach&&t<DODGE.iframeUntil){msg('PERFECT DODGE — '+m.T.name+' MISSED!');Snd.swipe()}
    else if(d<=reach){HIT_FX={t,side:m.hitSide};m.shakeT=t;Snd.swipe();
-    const kd=Math.max(1,d);P.vx+=(P.x-m.x)/kd*2.4;P.vy+=(P.y-m.y)/kd*2.4; // knocked back by the hit
     hurtPlayer(t,m.hitDmg,m);
     if(!DEATH.active)msg(m.unitName+' '+m.T.name+' HIT YOU — RUN')}
    else msg('YOU DODGED THE '+m.T.name+'!')}}
@@ -3390,6 +3390,8 @@ for(const _r of['kitchen','dining','living','entry','stairs','hallway','laundry'
   const _im=new Image();_im.decoding='async';_im._url='assets/interior-'+_r+_suf+'-v31.webp';
   if((_r==='entry'||_r==='hallway')&&_suf==='')_im.src=_im._url; // v32 lazy rooms: 50 photos resident crashed phone
   INTERIOR31[_r+_suf]=_im}}
+const INTERIOR39={};for(const _r of['entry','living','kitchen']){const _im=new Image();_im.decoding='async';_im.src='assets/interior-'+_r+'-v39.webp';INTERIOR39[_r]=_im}
+function _sealed39(key){return INTERIOR39[key==='kitchen'?'kitchen':(key==='living'||key==='dining')?'living':'entry']}
 let _intCur='';function ensureInterior31(key){if(key===_intCur)return;const prev=_intCur;_intCur=key;
  for(const k in INTERIOR31){const im=INTERIOR31[k],room=k.replace(/-(ceiling|floor|wall-left|wall-right)$/,'');
   if(room===key||room===prev||k==='entry'||k==='hallway'){if(!im.src)im.src=im._url}
@@ -3440,14 +3442,11 @@ function drawSimpleInterior(){
  const _stairProg=Math.max(-1,Math.min(1,(_floorZ||0)/3.6)); // v35 eye rises walking up stairs
  const bob=Math.sin(TRACK.stride)*H*.004*Math.min(1,speed()/7)+_stairProg*H*.05;
  const zoom=1.10+Math.max(0,_ry)*.38+Math.abs(_stairProg)*.22+Math.min(.18,speed()*.02); // walk forward = into photo depth
- const ceil=INTERIOR31[key+'-ceiling'],flr=INTERIOR31[key+'-floor'];
- const wl=INTERIOR31[key+'-wall-left'],wr=INTERIOR31[key+'-wall-right'];
- if(ceil&&ceil.complete&&ceil.naturalWidth)ctx.drawImage(ceil,0,0,W,H*.20);
- if(flr&&flr.complete&&flr.naturalWidth)ctx.drawImage(flr,0,H*.80,W,H*.20);
- if(wl&&wl.complete&&wl.naturalWidth)ctx.drawImage(wl,0,0,W*(.16+Math.max(0,-_rx)*.10),H);
- if(wr&&wr.complete&&wr.naturalWidth)ctx.drawImage(wr,W*(.84-Math.max(0,_rx)*.10),0,W*(.16+Math.max(0,_rx)*.10),H);
+ /* v39 SEALED interior: ONE regenerated dark furnished photo fills frame
+    (2D look that looked good) + 3D spatial position/stairs/doors function.
+    No ceiling/floor/side strips, no GL interior, cannot see outside. */
  ctx.save();ctx.translate(0,bob);
- if(!_coverPan(INTERIOR31[key],pan,zoom,-_rx*.55,-_stairProg*.5))_coverPan(INTERIOR31.hallway,pan,zoom,-_rx*.55,-_stairProg*.5); window.__v35={inside:true,floor:HOUSE.floor,room:key,x:+P.x.toFixed(1),y:+P.y.toFixed(1),floorZ:+(_floorZ||0).toFixed(2),rx:+_rx.toFixed(2),ry:+_ry.toFixed(2)};
+ if(!_coverPan(_sealed39(key),pan,zoom,-_rx*.55,-_stairProg*.5)&&!_coverPan(INTERIOR31[key],pan,zoom,-_rx*.55,-_stairProg*.5))_coverPan(INTERIOR31.hallway,pan,zoom,-_rx*.55,-_stairProg*.5); window.__v35={inside:true,floor:HOUSE.floor,room:key,x:+P.x.toFixed(1),y:+P.y.toFixed(1),floorZ:+(_floorZ||0).toFixed(2),rx:+_rx.toFixed(2),ry:+_ry.toFixed(2)};
  ctx.restore();
  drawDoorPanel32(W/2,H*.86,W*.17,H*.62,DOOR32.inner); // v32 interior door opens ahead
  ctx.fillStyle='rgba(8,6,5,.22)';ctx.fillRect(0,0,W,H);
@@ -3564,7 +3563,7 @@ function drawYard(t){
  const horizonY=H/2+P.pitch*f; // matches project(): far ground line
  /* v38 balance: 3D photo-wrapped house/interior + 2D HUD/rifle;
     GL not ready/failed -> clean 2D photo world, never slabs/black */
- if(!(gl38Ready()&&gl22Render()))drawSimpleWorld(t);
+ if(HOUSE.inside||!(gl38Ready()&&gl22Render()))drawSimpleWorld(t); // v39 GL exterior photo-wrap only; sealed 2D interior
  else ctx.clearRect(0,0,W,H);
  drawPlayerShadow(t); // v249 shadows everyone (cheap)
  keepEnemiesInFront(); // v231 final guard: nothing renders behind the user
@@ -3830,7 +3829,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v38',W-40*DPR,44*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v39',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -3968,7 +3967,7 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
   if(LEVEL!==lastLevelSeen){if(lastLevelSeen)clearHoldControls();lastLevelSeen=LEVEL} // level change stops held fire
   firing=(fireBtnHeld||adsHeld||keys.mouse2)?1:0; // v126 SCOPE+SHOOT together: holding scope fires scoped rounds; fire button alone = hip fire as before
   P.ads=damp(P.ads,(keys.mouse2||adsHeld)?1:0,7,dt); // responsive ADS, damped
-  updateAimAssist(dt); // target aid: gentle magnet to boss while ADS/firing
+  AIM.assist=0;AIM.lockMon=null; // v39 auto-target magnet REMOVED
   // Analog joystick: drag direction = move direction (up forward, down back,
   // left left, right right). Magnitude = speed: near center normal walk,
   // pushed all the way up = sprint really fast.
@@ -3983,7 +3982,6 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
    mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
    sp=.3+Math.pow(mag,1.35)*5.9; // v32 HeadOn speed: walk->6.2 sprint (11.25 was glitchy/uncontrollable indoors)
    if(my<-.25)sp*=.85; // v32 backpedal slower, controlled
-   else if(Math.abs(mx)>Math.abs(my))sp*=1.05; // v141 faster side-step strafe
    sp*=(1-P.ads*.32)*(stance===1?.5:1)} // v141 less ADS slowdown: move while scoped
   else{mx=0;my=0}
   P.sprint=(sp>3.2&&Math.abs(my)>.25)?1:0;
@@ -3992,28 +3990,20 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
   // Stick up (my+) = forward toward boss, down = back, left (mx-) = left, right = right, at ANY yaw.
   let tx=(mx*c-my*s)*sp,ty=(my*c+mx*s)*sp;
   if(my>.35&&Math.abs(mx)<.55&&sp>0){
+   /* v39 ALIGNING code (replaces Syfy side-push): velocity points ONLY
+      along spawn->steps->porch->door->entry center line / next doorway.
+      No lateral push, no position snap, lateral stick ignored in cone. */
    const tg=alignTarget38(),tdx=tg.x-P.x,tdy=tg.y-P.y,td=Math.hypot(tdx,tdy);
    const trel=wrapAngle(Math.atan2(-tdx,tdy)-P.yaw);
-   if(td>.7&&Math.abs(trel)<1.15){
-    const blend=.88*(1-Math.abs(trel)/1.6);
-    tx=tx*(1-blend)+(tdx/td)*sp*blend;
-    ty=ty*(1-blend)+(tdy/td)*sp*blend;
-    const yawPull=trel*Math.min(1,dt*2.4)*.55;
-    P.yaw+=yawPull;
-    if(GYRO.on)GYRO.targetYaw+=yawPull;
-    if(!HOUSE.inside&&P.y>-21&&P.y<-9.5&&Math.abs(P.x)<5.5)
-     P.x+=(0-P.x)*Math.min(1,dt*1.9);
-    if(!HOUSE.inside&&P.y<-9.5)P.pitch+=(.10-P.pitch)*Math.min(1,dt*1.2);
-    window.__align38={label:tg.label,dist:+td.toFixed(1),blend:+blend.toFixed(2),x:+P.x.toFixed(2)};
-   }else window.__align38=null;
-  }else window.__align38=null;
-   const _nowD=performance.now()/1000;
-   if(_nowD<DODGE.until){const _dk=Math.min(1,(_nowD-DODGE.t)/(DODGE.dur||.45)),_dsp=(DODGE.air?25:23.5)*(DODGE.boost||1)*(0.45+0.55*Math.sin(Math.min(1,_dk*1.15)*Math.PI*.72))*(1-_dk*.30); // v240 boost = back jump farther, v149 dodge envelope
-    if(DODGE.air){const _dl=Math.hypot(DODGE.vx,DODGE.vy)||1;tx=DODGE.vx/_dl*_dsp;ty=DODGE.vy/_dl*_dsp;P.roll=DODGE.dir*.17*(1-_dk)}
-    else{tx=c*DODGE.dir*_dsp+(-s)*my*2.2;ty=s*DODGE.dir*_dsp+c*my*2.2;P.roll=DODGE.dir*.09*(1-_dk)}}
-   if(_nowD<SLIDE.until){const _sk=(_nowD-SLIDE.t)/SLIDE.dur;SLIDE.amt=Math.sin(Math.min(1,_sk)*Math.PI); // v131 slide burst, decaying
-    const _ssp=17*Math.sin(Math.min(1,_sk*1.12)*Math.PI*.62)*(1-_sk*.42);tx=SLIDE.vx*_ssp;ty=SLIDE.vy*_ssp} // v149 slide friction decay
-   else SLIDE.amt=0;
+   if(td>.45&&Math.abs(trel)<1.15){
+    tx=(tdx/td)*sp;ty=(tdy/td)*sp;
+    const yawPull=trel*Math.min(1,dt*3.2);
+    P.yaw+=yawPull;if(GYRO.on)GYRO.targetYaw+=yawPull;
+    if(!HOUSE.inside)P.pitch+=(.10-P.pitch)*Math.min(1,dt*1.2);
+    window.__align39={label:tg.label,dist:+td.toFixed(1),x:+P.x.toFixed(2),sidePush:0};
+   }else window.__align39=null;
+  }else window.__align39=null;
+   SLIDE.amt=0; // v39 dodge/slide side-push velocity REMOVED
   // Natural momentum: velocity steers toward target with limited acceleration,
   // so starting, stopping and turning arc smoothly instead of snapping.
   // Exponential-damped velocity (own version of CodePen FPS smoothing):
@@ -4423,7 +4413,6 @@ function setStick(dx,dy){/* v32 no dy distortion */const m=Math.hypot(dx,dy);if(
  // Screen directions, exact: push UP = forward (toward the boss at spawn),
  // DOWN = backward, LEFT = go left, RIGHT = go right. Analog magnitude kept.
  const _prevMx=move.x;move.x=dx;move.y=-dy;
-  if(Math.abs(dx)>.95&&Math.abs(dx)>Math.abs(dy)*1.6&&Math.abs(_prevMx)<.4)startDodge(dx<0?-1:1); // v32 hard flick only, no accidental dodge // v73 NO dodge button: flick joystick/touchpad sideways to dodge
  const nr=stick.clientWidth/2;nub.style.left=(nr+dx*(nr-18))+'px';nub.style.top=(nr+dy*(nr-18))+'px'} // v17 nub centred at idle
 const stickZone=document.getElementById('stickZone');let stickOrigin=null;
 function stickDown(e){e.preventDefault();e.stopPropagation();
@@ -4485,7 +4474,7 @@ function crouchTap(){const t=performance.now()/1000; // v131 squat button: slide
  stance=(stance+1)%3;msg(stance===1?'CROUCH':stance===2?'PRONE':'STANDING');setTimeout(()=>msg(''),1200)}
 bind('crouch',crouchTap); // squat: slide at speed / crouch-prone cycle when slow
 bind('reloadBtn',()=>reload());
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='c'&&!e.repeat)crouchTap();if(k==='q')startDodge(-1);if(k==='e')startDodge(1)}); // C = squat/slide same as button
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='c'&&!e.repeat)crouchTap();/* v39 q/e side-dodge removed */}); // C = squat/slide same as button
 function applyButtonPrefs(){const op=localStorage.getItem('bodycam-btn-opacity-v5')||'80',
  sz=localStorage.getItem('bodycam-btn-size-v5')||'92';
  document.getElementById('btnOpacity').value=op;document.getElementById('btnSize').value=sz;
