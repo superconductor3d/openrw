@@ -867,6 +867,19 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
  facade:lazyImg('assets/house-facade-v5.webp',1),
  wallLiving:lazyImg('assets/wall-living-v5.webp',1),wallHallway:lazyImg('assets/wall-hallway-v5.webp',1),
  wallKitchen:lazyImg('assets/wall-kitchen-v5.webp',1),wallBedroom:lazyImg('assets/wall-bedroom-v5.webp',1)};
+/* v8 LARGE STATIONARY VIDEOS arranged as square-house walls (his 12:47):
+   locked-camera ambient loops, sized to house dimensions, matching
+   background around, limited playing area unchanged. */
+const WALLVIDS={};
+for(const _n of['front','hallway','living','backyard']){try{
+ const _v=document.createElement('video');_v.src='assets/wallvid-'+_n+'.mp4';
+ _v.muted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');
+ WALLVIDS[_n]=_v}catch(e){}}
+function playWallVids(){for(const k in WALLVIDS){try{const pr=WALLVIDS[k].play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
+window.__bodycamV8='stationary-video-square-house-v8';
+function drawVidPlane(name,pts,fx0,fy0,fx1,fy1){
+ const v=WALLVIDS[name];if(!v||v.readyState<2||!v.videoWidth)return false;
+ return texQuad(v,[pts[3],pts[2],pts[1],pts[0]],fx0*v.videoWidth,fy0*v.videoHeight,(fx1-fx0)*v.videoWidth,(fy1-fy0)*v.videoHeight,.98,true)}
 function houseWallTex(room){const n=room.name;
  if(/KITCHEN|DINING|UTILITY|BATHROOM|LAUNDRY/.test(n))return HOUSE_TEX.wallKitchen;
  if(/BEDROOM|NURSERY|ATTIC/.test(n))return HOUSE_TEX.wallBedroom;
@@ -1121,11 +1134,19 @@ function drawHouseInterior(t){
    push(dx,dy,()=>hQuad([project(dx-dw/2,dy-.5,.03),project(dx+dw/2,dy-.5,.03),project(dx+dw/2,dy+.5,.03),project(dx-dw/2,dy+.5,.03)],'rgba(52,44,34,.85)'))}
  items.sort((a,b)=>b.d-a.d);
  for(const it of items)it.fn();
+ // v8 interior stationary-video walls sized to rooms
+ if(f===0){drawVidPlane('hallway',[project(-3,7.9,0),project(3,7.9,0),project(3,7.9,3.6),project(-3,7.9,3.6)],0,0,1,1);
+  drawVidPlane('living',[project(-10.9,4,0),project(-10.9,-10,0),project(-10.9,-10,3.6),project(-10.9,4,3.6)],0,0,1,1)}
  // interior darkness vignette (bodycam), no sky wash
  const g=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.95);
  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.74)'); // v5 vignette size measured from video corners
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function drawHouseExterior(t){
+ // v8 front stationary-video wall sized to house (26m x 9.5m at facade plane)
+ if(P.y<-9&&drawVidPlane('front',[project(-13,-10.2,0),project(13,-10.2,0),project(13,-10.2,9.5),project(-13,-10.2,9.5)],.14,.02,.86,.82)){
+  // video wall is the facade; props/scaffold below still draw
+ }else if(P.y>13&&drawVidPlane('backyard',[project(13,14.2,0),project(-13,14.2,0),project(-13,14.2,9.5),project(13,14.2,9.5)],.14,.02,.86,.82)){
+ }else{
  // facade (front, y=-10) in pieces around the front door, two storeys
  const F=HOUSE_TEX.facade,iw=imgReady(F)?F.naturalWidth:1024,ih=imgReady(F)?F.naturalHeight:768;
  const piece=(x1,x2,z1,z2)=>{const sx=(.17+(x1+11)/22*.66)*iw,sw=(x2-x1)/22*.66*iw; // v7 crop photo to house, no sky/grass squash
@@ -1133,6 +1154,7 @@ function drawHouseExterior(t){
   hTex(F,[project(x1,-10,z1),project(x2,-10,z1),project(x2,-10,z2),project(x1,-10,z2)],
    sx,sy,sw,sh,.98,'#8f8a80')};
  piece(-11,-.8,0,8.6);piece(.8,11,0,8.6);piece(-.8,.8,0,8.6); // v7 full facade incl door, no white gap
+ }
  // side + back walls: weathered siding from porch panorama strips
  const side=BGS[1].img;
  const wall=(x1,y1,x2,y2)=>{const n=6;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;
@@ -1244,8 +1266,8 @@ function quad(pts,fill,alpha){for(let i=0;i<pts.length;i++)if(!pts[i])return;ctx
  ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();
  ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=fill;ctx.fill();ctx.globalAlpha=1}
 // draw image texture mapped onto a 3D quad (affine approx)
-function texQuad(img,pts,sx,sy,sw,sh,alpha,noFill){if(!img.complete||!img.naturalWidth||!pts[0]||!pts[1]||!pts[2]||!pts[3])return false;
- sx=((sx%img.naturalWidth)+img.naturalWidth)%img.naturalWidth;sy=((sy%img.naturalHeight)+img.naturalHeight)%img.naturalHeight;sw=Math.min(sw,img.naturalWidth-sx);sh=Math.min(sh,img.naturalHeight-sy);if(sw<4||sh<4)return false; // v148 source rect always inside sheet: no out-of-bounds tan fill
+function texQuad(img,pts,sx,sy,sw,sh,alpha,noFill){const _iw=img.naturalWidth||img.videoWidth||0,_ih=img.naturalHeight||img.videoHeight||0;if(!_iw||!pts[0]||!pts[1]||!pts[2]||!pts[3])return false;
+ sx=((sx%_iw)+_iw)%_iw;sy=((sy%_ih)+_ih)%_ih;sw=Math.min(sw,_iw-sx);sh=Math.min(sh,_ih-sy); // v8 video wallsif(sw<4||sh<4)return false; // v148 source rect always inside sheet: no out-of-bounds tan fill
  const[p0,p1,,p3]=pts;if(!noFill)quad(pts,'#4c463c',alpha==null?1:alpha); // colour fill under photo: no missing-colour gaps
  ctx.save();ctx.beginPath();
  ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.clip();
@@ -3931,7 +3953,7 @@ function goFullscreen(){try{const el=document.documentElement;
 document.getElementById('play').onclick=()=>{ // v135 Play can never stick: start the game FIRST, extras best-effort
  if(!gateReady()&&Date.now()-pageLoadAt<=60000){pumpLoads();pumpSfx();return} // v170 everything downloaded+decoded+prepared; PLAY ANYWAY only after 120s dead connection
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
- try{enableGyro()}catch(e){}try{vid210PlayAll()}catch(e){}
+ try{enableGyro()}catch(e){}try{vid210PlayAll()}catch(e){}try{playWallVids()}catch(e){}
  playAt=Date.now();
  document.getElementById('panel').style.display='none';try{spawnLevel(LEVEL,performance.now()/1000)}catch(e){}try{matchCountdown()}catch(e){}try{if(LEVEL<=1)newWorldDeck();prioritizeLoads(LEVEL)}catch(e){}playing=true;msg(''); // v190 fresh shuffle every Play from L1, RING PORCH first; v266 resumed saved level keeps its preloaded world
  try{pumpLoads()}catch(e){}
