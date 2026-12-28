@@ -185,8 +185,8 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" class="fill"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Clear 4 hostiles, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — hostiles inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Fast loading — essentials first, the rest streams in behind · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
  <div id="levelLoad"><div id="levelLoadTitle">LEVEL 2</div><div id="levelLoadWorld">LOADING</div><div id="levelLoadBar"><div id="levelLoadFill"></div></div><div id="levelLoadSave">SAVED ON THIS PHONE · NO SIGN-UP</div></div>
@@ -580,7 +580,7 @@ function anim200Row(m,t){ // v205 100 scenes/enemy: 10 angles x 10 timeline phas
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&!m.bossForm&&((m.boss&&['boss','man','woman','manb','womanb'].includes(m.unit))||(m.fighter&&['womanb','man','woman','manb'].includes(m.botKind))))} // v218 real videos only: 5 bosss + 4 hostiles, no fake/other enemy videos
 function vid209Key(m){return m._vid||(m._vid=((Math.round((m.seed||0)*7)+(m.boss?1:0))%2?'woman':'man'))} // v218 unit/hostile video
-const VID_FILE={'man':'enemy-man-v2.mp4','woman':'enemy-woman-v2.mp4'} // bodycam: hostile videos pending swap, stacked color/alpha 480x960
+const VID_FILE={'man':'enemy-man-v2.mp4','woman':'enemy-woman-v2.mp4'} // bodycam: zombie videos pending swap, stacked color/alpha 480x960
 // v209 REAL VIDEOS: boss-boss = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other enemys use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -846,6 +846,13 @@ function cameraDamageFx(){const hpFrac=playerHP/PLAYER_MAX_HP;if(hpFrac>.32||DEA
   ctx.fillStyle='rgba(255,60,60,.95)';ctx.textAlign='center';
   ctx.fillText('⚠ REPLACE CAMERA',W/2,H*.16);ctx.textAlign='left'}
  ctx.restore()}
+
+
+function matchCountdown(){const el=document.getElementById('matchCount');if(!el)return;
+ el.style.display='flex';let n=3;el.textContent='STARTING MATCH IN '+n;
+ const iv=setInterval(()=>{n--;if(n>0)el.textContent='STARTING MATCH IN '+n;
+  else if(n===0)el.textContent='CLEAR THE HOUSE';
+  else{clearInterval(iv);el.style.display='none'}},750)}
 
 const P={x:0,y:-46,yaw:0,pitch:0,vx:0,vy:0,z:FLOAT_Z,vz:0,ads:0,sprint:0,slide:0,bob:0,bobAmt:0,breath:0,land:0,roll:0};
 const TRACK={fwd:0,strafe:0,turn:0,lastYaw:0,lastX:0,lastY:0,stride:0,strafeStride:0,lean:0,breath:0}; // live movement tracking for every photo element
@@ -1886,7 +1893,7 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.runner)return updateRunne
   let tang=m.boss?Math.sin(t*.9+m.seed)*.18:(d>18?Math.sin(t*.11+m.seed)*.38:Math.sin(t*.11+m.seed)*.15); // fast circling approach
   if(m.type==='stalker'&&!m.boss)tang=Math.sin(t*2.1+m.seed)*.95;else if(m.type==='stalker')tang=Math.sin(t*2.1+m.seed)*.35; // zigzag stalking, quick direction changes
   if(m.cls==='runner'){tang=Math.sin(t*1.3+m.seed)*.18;if(d>7)sp*=1.18} // runners charge straight at the user
-  if(m.cls==='hostile'){tang=Math.sin(t*2.2+m.seed)*.55;sp*=.8+.45*Math.max(0,Math.sin(t*2.2+m.seed))} // hostile lurch: shamble, surge, shamble
+  if(m.cls==='zombie'){tang=Math.sin(t*2.2+m.seed)*.55;sp*=.8+.45*Math.max(0,Math.sin(t*2.2+m.seed))} // zombie lurch: shamble, surge, shamble
   if(m.type==='charger'||m.cls==='runner'||m.boss){ // ground dash bursts
    if(t<m.dashUntil){sp=m.boss?30*_lvlSp:(m.cls==='runner'?6.4:3.4)*spdMul;tang=0} // v132 charge dash
    else if(m.type==='charger'&&d>15&&d<32&&t>=m.dashT&&claimPower(t,1.6)){m.dashUntil=t+.8;m.dashT=t+(m.fighter?Math.max(6,9-LEVEL*.3):Math.max(4,7-LEVEL*.3)); // v124 dash bursts rarer, staggered
@@ -2831,7 +2838,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  mm.beginPath();mm.moveTo(0,-6);mm.lineTo(4.5,5);mm.lineTo(-4.5,5);mm.closePath();mm.fill();mm.restore();
  for(const m of MONS){if(m.state!=='alive')continue; // boss: big red diamond; fighter bots: smaller orange diamonds
   const mxx=Math.max(10,Math.min(122,mx(m.x))),myy=Math.max(10,Math.min(122,my(m.y))),ms=m.fighter?2.6:4;
-  mm.save();mm.translate(mxx,myy);mm.rotate(Math.PI/4);mm.fillStyle=m.fighter?({runner:'#ffb02a',shooter:'#38e6ff',hostile:'#8fe63c',womanb:'#ff3ce6'}[m.cls]||'#ff8a2a'):'#ff3b30';
+  mm.save();mm.translate(mxx,myy);mm.rotate(Math.PI/4);mm.fillStyle=m.fighter?({runner:'#ffb02a',shooter:'#38e6ff',zombie:'#8fe63c',womanb:'#ff3ce6'}[m.cls]||'#ff8a2a'):'#ff3b30';
   mm.fillRect(-ms,-ms,ms*2,ms*2);mm.strokeStyle='rgba(255,255,255,.85)';mm.lineWidth=1;mm.strokeRect(-ms,-ms,ms*2,ms*2);mm.restore()}
  mm.fillStyle='rgba(255,255,255,.9)';mm.font='700 10px system-ui';mm.beginPath();mm.moveTo(66,6);mm.lineTo(70,15);mm.lineTo(62,15);mm.closePath();mm.fill()
 }
@@ -3559,7 +3566,7 @@ document.getElementById('play').onclick=()=>{ // v135 Play can never stick: star
  try{goFullscreen()}catch(e){} // inside the tap: auto-fullscreen needs the user activation
  try{enableGyro()}catch(e){}try{vid210PlayAll()}catch(e){}
  playAt=Date.now();
- document.getElementById('panel').style.display='none';try{if(LEVEL<=1)newWorldDeck();prioritizeLoads(LEVEL)}catch(e){}playing=true;msg(''); // v190 fresh shuffle every Play from L1, RING PORCH first; v266 resumed saved level keeps its preloaded world
+ document.getElementById('panel').style.display='none';try{matchCountdown()}catch(e){}try{if(LEVEL<=1)newWorldDeck();prioritizeLoads(LEVEL)}catch(e){}playing=true;msg(''); // v190 fresh shuffle every Play from L1, RING PORCH first; v266 resumed saved level keeps its preloaded world
  try{pumpLoads()}catch(e){}
  try{const audioReady=Snd.unlock();if(audioReady&&audioReady.then)audioReady.then(ok=>{if(ok){Snd.uiClick();Snd.start()}}).catch(()=>{})}catch(e){}}; // audio failure never blocks Play
 // Fullscreen is requested once, from the PLAY tap only. Re-requesting
