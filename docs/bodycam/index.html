@@ -873,23 +873,33 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
 const WALLVIDS={};
 for(const _n of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']){try{ // v11 all interior stationary videos
  const _v=document.createElement('video');_v.src='assets/wallvid-'+_n+'.mp4';
- _v.muted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');
+ _v.muted=true;_v.defaultMuted=true;_v.loop=true;_v.playsInline=true;_v.preload='auto';_v.setAttribute('playsinline','');_v.setAttribute('webkit-playsinline','');_v.setAttribute('muted','');_v.disableRemotePlayback=true;
  WALLVIDS[_n]=_v}catch(e){}}
-function playWallVids(){for(const k in WALLVIDS){try{const pr=WALLVIDS[k].play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
-window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';window.__bodycamV10='huge-house-small-user-v10';window.__bodycamV11='all-interior-stationary-videos-v11';window.__bodycamV12='whole-front-giant-house-v12';
-const WALLPOSTERS={front:lazyImg('assets/wallvid-front-poster.webp',0),hallway:lazyImg('assets/wallvid-hallway-poster.webp',1),living:lazyImg('assets/wallvid-living-poster.webp',1),backyard:lazyImg('assets/wallvid-backyard-poster.webp',1)};
+function playWallVids(){for(const k in WALLVIDS){try{const v=WALLVIDS[k];v.muted=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof playing!=='undefined'&&playing)playWallVids()});
+window.__bodycamV8='stationary-video-square-house-v8';window.__bodycamV9='tight-house-focus-v9';window.__bodycamV10='huge-house-small-user-v10';window.__bodycamV11='all-interior-stationary-videos-v11';window.__bodycamV12='whole-front-giant-house-v12';window.__bodycamV13='never-black-poster-fallback-v13';
+const WALLPOSTERS={};for(const _pn of['front','hallway','living','backyard','kitchen','bathroom','entry','basement']){const _pi=new Image();_pi.decoding='async';try{_pi.fetchPriority=_pn==='front'?'high':'auto'}catch(e){}_pi.src='assets/wallvid-'+_pn+'-poster.webp';WALLPOSTERS[_pn]=_pi} // v13 eager posters, never black
 function drawVidPlane(name,pts,fx0,fy0,fx1,fy1){
- const v=WALLVIDS[name];let src=null,iw=0,ih=0;
- if(v&&v.readyState<2||!v||!v.videoWidth){const po=WALLPOSTERS[name];if(po&&imgReady(po)){src=po;iw=po.naturalWidth;ih=po.naturalHeight}}
- if(!src&&v&&v.videoWidth){src=v;iw=v.videoWidth;ih=v.videoHeight}
- if(!src||!pts.every(Boolean))return false;
- /* v12 subdivided strips: single affine quad stretched/pixelated the
-    whole front; 24 strips follow project()+fisheye per strip */
- const N=24,lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});let ok=false;
- for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N;
-  const bl=lerp(pts[0],pts[1],a),br=lerp(pts[0],pts[1],b),tr=lerp(pts[3],pts[2],b),tl=lerp(pts[3],pts[2],a);
-  if(texQuad(src,[tl,tr,br,bl],(fx0+(fx1-fx0)*a)*iw,fy0*ih,(fx1-fx0)/N*iw,(fy1-fy0)*ih,.99,true))ok=true}
- return ok}
+ try{
+  if(!pts||!pts.every(Boolean))return false;
+  const v=WALLVIDS[name],po=WALLPOSTERS[name];
+  const posterOk=!!(po&&po.complete&&po.naturalWidth);
+  // v13 iOS: a video with metadata but no playing frame drawImages BLACK
+  // (and can throw). Only draw video when actually playing with data;
+  // otherwise the poster image IS the wall. World never black.
+  const vidOk=!!(v&&v.videoWidth&&v.readyState>=3&&!v.paused&&!v.ended&&v.currentTime>0);
+  let src=null,iw=0,ih=0;
+  if(vidOk){src=v;iw=v.videoWidth;ih=v.videoHeight}
+  else if(posterOk){src=po;iw=po.naturalWidth;ih=po.naturalHeight}
+  if(!src)return false;
+  const N=24,lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});let ok=false;
+  for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N;
+   const bl=lerp(pts[0],pts[1],a),br=lerp(pts[0],pts[1],b),tr=lerp(pts[3],pts[2],b),tl=lerp(pts[3],pts[2],a);
+   try{if(texQuad(src,[tl,tr,br,bl],(fx0+(fx1-fx0)*a)*iw,fy0*ih,(fx1-fx0)/N*iw,(fy1-fy0)*ih,.99,true))ok=true}catch(e){}}
+  if(!ok&&posterOk&&src!==po){ // video strips failed: poster single quad
+   try{ok=texQuad(po,[pts[3],pts[2],pts[1],pts[0]],fx0*po.naturalWidth,fy0*po.naturalHeight,(fx1-fx0)*po.naturalWidth,(fy1-fy0)*po.naturalHeight,.99,true)}catch(e){}}
+  return ok;
+ }catch(e){return false}}
 function houseWallTex(room){const n=room.name;
  if(/KITCHEN|DINING|UTILITY|BATHROOM|LAUNDRY/.test(n))return HOUSE_TEX.wallKitchen;
  if(/BEDROOM|NURSERY|ATTIC/.test(n))return HOUSE_TEX.wallBedroom;
@@ -1272,7 +1282,7 @@ function texQuad(img,pts,sx,sy,sw,sh,alpha,noFill){const _iw=img.naturalWidth||i
  ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.clip();
  ctx.globalAlpha=alpha==null?1:alpha;
  ctx.transform((p1.x-p0.x)/sw,(p1.y-p0.y)/sw,(p3.x-p0.x)/sh,(p3.y-p0.y)/sh,p0.x,p0.y);
- ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);ctx.restore();return true}
+ try{ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh)}catch(e){ctx.restore();return false}ctx.restore();return true}
 function texTri(img,p,u,alpha){ // affine photo triangle (clipped ground pieces)
  const den=(u[1][0]-u[0][0])*(u[2][1]-u[0][1])-(u[2][0]-u[0][0])*(u[1][1]-u[0][1]);
  if(!den||!img.complete||!img.naturalWidth)return;
@@ -3018,7 +3028,7 @@ function updateAimAssist(dt){AIM.assist=0;
  AIM.locked=!!r&&Math.abs(W/2-r.x)<r.w*.34&&H/2>r.y+r.h*.04&&H/2<r.baseY-r.h*.01}
 let _grassCx=null,_grassCy=null,_grassOff=null,_ashHash=null,_grainSeed=null,_grainPos=null,_sheenHash=null,_sheenGrad=null,_sheenH=0,_hud=null,_hudLast={};
 function draw(){const t=performance.now()/1000;_frameT=t;
- drawYard(t); // open scenery: ground + sky, no house
+ try{drawYard(t)}catch(e){try{const _po=WALLPOSTERS.front;ctx.fillStyle='#3a3f3a';ctx.fillRect(0,0,W,H);if(_po&&_po.complete&&_po.naturalWidth){const _sc=Math.max(W/_po.naturalWidth,H/_po.naturalHeight),_dw=_po.naturalWidth*_sc,_dh=_po.naturalHeight*_sc;ctx.drawImage(_po,(W-_dw)/2,(H-_dh)/2,_dw,_dh)}}catch(e2){}} // v13 never black // open scenery: ground + sky, no house
  drawRealismGrade(t); // sun glare/cloud shadows/haze/grade over world only
  drawRain3D(t); // 3D rain, every level (always raining)
  // tracers
@@ -3187,7 +3197,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  // was 7 full-screen gradient fills every frame, now one blit, rebuilt on resize)
  {const _rk2=bgOf(LEVEL).kind;if(overlayDirty||!overlayCv||overlayCv.width!==W||overlayCv.height!==H||_overlayRing!==(_rk2==='porch'||_rk2==='yard'||_rk2==='ice'))buildOverlay()}
  if(!(scopeOn&&!weapon&&P.ads>.35))ctx.drawImage(overlayCv,0,0);
- fisheyePass();cameraDamageFx();
+ try{fisheyePass()}catch(e){}try{cameraDamageFx()}catch(e){}
  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5*DPR;const bm=18*DPR,bl=34*DPR;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
@@ -3505,7 +3515,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   if(breathHeld){breathT2-=dt;if(breathT2<=0)breathHeld=0}Snd.update(dt);
  }
 
- draw()}
+ try{draw()}catch(e){}}
 
 // --- Bodycam procedural audio: WebAudio synthesis only, no samples ---
 const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGain=null,windGain=null,windFilter=null,unlockEl=null;
