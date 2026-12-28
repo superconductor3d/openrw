@@ -223,7 +223,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v25, colored photos on 3D house, HeadOn POV, zombies OFF for layout, door into new level) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v26, colored photos on 3D house, HeadOn POV, GIF rifle, realistic gun sound/effects, zombies OFF for layout) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -379,7 +379,7 @@ function prioritizeLoads(lv){try{
 // cache at level/close-range need (iPhone residency: decoding all 409
 // sheets resident = eviction/black rectangles, v146). Failures retry
 // forever and never count as done.
-const SFX_NAMES=['gunshot','roar','footstep','burst','death','rain','thunder','battle-ambience','distant-boom','flyover','alarm','energy-blast','rubble','reload','armor','slam','user-hurt','user-reload','user-taunt','user-victory','user-jumpland','user-breathing'];
+const SFX_NAMES=['footstep','rain','thunder','rubble','reload','user-hurt','user-reload','user-jumpland','user-breathing']; // v26 realistic only: no monster/Syfy samples
 const SFXQ=SFX_NAMES.map(name=>({name,url:'assets/sfx-'+name+'.mp3',dl:false,dec:false,buf:null,bytes:null,tried:0,started:false}));
 window.__sfxBufs={};let _sfxActive=0;
 function pumpSfx(){for(const q of SFXQ){if(_sfxActive>=4)break;
@@ -570,7 +570,7 @@ const TRACER2_ENEMY=lazyImg('assets/fx-tracer2-enemy-bodycam.webp',1);
 // 15 light pool. Transparent, slight transparency, procedural layer stays
 // underneath as fallback while it streams in (tier 1).
 const FXWRAP=lazyImg('assets/fxwrap-bodycam.webp',1); // v143 cell-border fade
-function fxWrap(idx,cx,cy,w,h,alpha,ang,comp){
+function fxWrap(idx,cx,cy,w,h,alpha,ang,comp){return;/* v26 Syfy photo fx removed */
  if(!imgReady(FXWRAP)||alpha<=0||w<1||h<1)return false;
  const cw=FXWRAP.naturalWidth/4,ch=FXWRAP.naturalHeight/4;
  ctx.save();if(comp)ctx.globalCompositeOperation=comp;
@@ -1254,7 +1254,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -1922,7 +1922,7 @@ function losClearTall(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),n=Math.max(2,
 let TRACER_FX=[];
 function spawnTracerFx(x,y,z,enemy,size){TRACER_FX.push({x,y,z,t:performance.now()/1000,enemy:!!enemy,size:size||1});
  if(TRACER_FX.length>24)TRACER_FX.shift()}
-function tracerCell(img,row,col,cx,cy,w,h,alpha,ang){if(!imgReady(img)||alpha<=0)return;
+function tracerCell(img,row,col,cx,cy,w,h,alpha,ang){return;/* v26 Syfy tracer fx removed, realistic flash/smoke in drawAvatar */if(!imgReady(img)||alpha<=0)return;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/2;
  ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(cx,cy);if(ang)ctx.rotate(ang);
  // v129 3D depth layers: wide faint halo copy offset up (parallax) + main
@@ -1931,7 +1931,7 @@ function tracerCell(img,row,col,cx,cy,w,h,alpha,ang){if(!imgReady(img)||alpha<=0
  ctx.globalAlpha=Math.min(1,alpha)*.85;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w/2,-h/2,w,h);
  ctx.globalAlpha=Math.min(1,alpha)*.65;ctx.drawImage(img,col*cw,row*ch,cw,ch,-w*.31,-h*.31,w*.62,h*.62);
  ctx.restore()}
-function tracer2Cell(img,row,col,cx,cy,w,h,alpha,ang){if(!imgReady(img)||alpha<=0)return;
+function tracer2Cell(img,row,col,cx,cy,w,h,alpha,ang){return;/* v26 Syfy tracer fx removed */if(!imgReady(img)||alpha<=0)return;
  const cw=img.naturalWidth/5,ch=img.naturalHeight/4,cc=Math.min(4,Math.max(0,col|0));
  ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(cx,cy);if(ang)ctx.rotate(ang);
  // v129 3D depth layers: halo copy offset up + main 85% + core copy
@@ -3509,7 +3509,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
   // v188 second bloom pass removed (bloomPass already runs in world draw)
   }
  // RIFLE SCOPE overlay: circular lens, reticle, reflection (no sway)
- if(scopeOn&&!weapon&&P.ads>.55){const a=Math.min(1,(P.ads-.55)/.45);
+ if(false){const a=0; // v26 no Syfy scope lens: GIF holographic sight is the ADS
   scopeSway.x=0;scopeSway.y=0; // scope locked centre, no sway
   const cx2=W/2,cy2=H/2,R=Math.min(W,H)*.492;
   ctx.save();ctx.globalAlpha=a;
@@ -3537,7 +3537,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
   for(let i=0;i<12;i++){const ax=(_ashHash[i*2]*W+t*16*DPR)%W,ay=(_ashHash[i*2+1]*H+t*22*DPR)%H;ctx.fillRect(ax,ay,2*DPR,2*DPR)}}
  // muzzle light spills onto room/yard + fine bodycam grain (quality pass)
  if(flash>0){const mx=(scopeOn&&!weapon&&P.ads>.55)?W/2:W*.56,my=(scopeOn&&!weapon&&P.ads>.55)?H/2:H*.72;const mg=ctx.createRadialGradient(mx,my,10,mx,my,H*.75);
-  mg.addColorStop(0,'rgba(150,240,255,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(90,200,255,'+(.10*flash)+')');mg.addColorStop(1,'rgba(0,0,0,0)');
+  mg.addColorStop(0,'rgba(255,190,110,'+(.28*flash)+')');mg.addColorStop(.45,'rgba(255,150,70,'+(.10*flash)+')'); // v26 warm realistic muzzle lightmg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
   fxWrap(15,mx,my,H*.95,H*.95,.5*flash,0,'screen')} // v142 photo light pool in muzzle spill
  const gseed=(frameCount/3)|0; // grain updates at 20Hz seeded, not random every frame (flicker)
@@ -3556,7 +3556,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v25',W-40*DPR,44*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v26',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -3612,154 +3612,43 @@ function hand(x,y,r){ctx.save();ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.85,-.4
  else{ctx.fillStyle='#8a5a3b';ctx.fillRect(x-r,y-r,r*2,r*2)}ctx.restore();
  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5*DPR;
  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x-r*.5+i*r*.33,y-r*.15,r*.22,3.4,6);ctx.stroke()}} // fingers
-function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);if(sp>.35||firing||reloading>0)_idleSince=t; // activity resets idle-inspect timer
- // SCOPE: gun/arms photo fades out as ADS rises and is fully gone before
- // the scope lens fades in (ads .55) -- scoped view is reticle + zoom only,
- // no photo blocking the bottom of the lens or the black diagonal arm.
- // Scope itself stays toggled on until AIM is tapped again (adsHeld).
- const scopeFade=(scopeOn&&!weapon)?Math.max(0,Math.min(1,(.22-P.ads)/.07)):1; // v208 gun solid or gone, no ghost band // gone by ads .35, lens starts .55: no diagonal arm/stripe in scope
- if(scopeFade<=0)return; // fully scoped: draw no gun photo at all
- const scopeAlpha=scopeFade*scopeFade*(3-2*scopeFade); // smoothstep fade
- ctx.save();ctx.globalAlpha*=scopeAlpha;
- const bobY=0,bobX=0; // no sway: gun/avatar locked straight ahead
- // PHOTO arms + hands + rifle (poses: idle/walk/sprint/ADS/fire/reload), centered stable
- const straightReady=imgReady(GUN_STRAIGHT); // v17 resident check: complete-but-evicted sheet drew nothing and blocked fallback
- const runningReady=imgReady(GUN_RUNNING);
- if(!weapon&&straightReady){
-  const cyc=((TRACK.stride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
-  let poseF,sheet=GUN_STRAIGHT; // straight-forward only standing/shooting; other angles running only
-  if(reloading>0){const rp=Math.min(.999,1-reloading/reloadDur);if(GUN_RELOAD.complete&&GUN_RELOAD.naturalWidth){sheet=GUN_RELOAD;poseF=rp*24.999}else poseF=10+rp*4.999} // reload straight; fallback straight aim frames, never side
-  else if(SLIDE.amt>.02&&GUN_SLIDE.complete&&GUN_SLIDE.naturalWidth){sheet=GUN_SLIDE;poseF=Math.min(.999,(t-SLIDE.t)/SLIDE.dur)*24.999} // v131 slide animation (shooting/auto-lock still work during slide)
-  else if(firing||flash>.05){if(GUN_FIRE.complete&&GUN_FIRE.naturalWidth){sheet=GUN_FIRE;poseF=(t*18)%24.999}else poseF=10+Math.min(.999,1-flash)*4.999} // shooting: new straight frames only, continuous cross-faded cycle
-  else if(GUN_USER2.complete&&GUN_USER2.naturalWidth&&t-lastDamageT<.45){sheet=GUN_USER2;poseF=15+Math.min(.999,(t-lastDamageT)/.45)*4.999} // hurt flinch -> recover centre
-  else if(GUN_USER5.complete&&GUN_USER5.naturalWidth&&!DEATH.active&&aliveEnemys().length===0&&(t%2.6)>=1.1&&(t%2.6)<2.2){sheet=GUN_USER5;poseF=20+Math.min(.999,((t%2.6)-1.1)/1.1)*4.999} // VICTORY rifle raise after grenade throw
-  else if(GUN_USER5.complete&&GUN_USER5.naturalWidth&&stance===2&&Math.abs(TRACK.strafe)>.8){sheet=GUN_USER5;poseF=10+cyc*4.999} // PRONE ROLL sideways
-  else if(GUN_USER5.complete&&GUN_USER5.naturalWidth&&P.z>FLOAT_Z+.08&&Math.abs(TRACK.strafe)>.7){sheet=GUN_USER5;poseF=cyc*4.999} // AIR-STRAFE twist
-  else if(GUN_USER5.complete&&GUN_USER5.naturalWidth&&stance===1&&sp>2.6&&sp<=4.2){sheet=GUN_USER5;poseF=5+cyc*4.999} // CROUCH-SPRINT advance (faster = slide)
-  else if(GUN_USER5.complete&&GUN_USER5.naturalWidth&&playerHP<180&&sp>.35&&!P.sprint){sheet=GUN_USER5;poseF=15+cyc*4.999} // WOUNDED LIMP walk, recovers as health regens
-  else if(GUN_USER6.complete&&GUN_USER6.naturalWidth&&P.sprint&&sp>2.5&&Math.abs(Math.floor(TRACK.stride/(Math.PI*2)))%2===1){sheet=GUN_USER6;poseF=cyc*4.999} // SPRINT-START burst, alternating stride cycles
-  else if(GUN_USER6.complete&&GUN_USER6.naturalWidth&&stance===1&&sp<.35&&P.ads>.12){sheet=GUN_USER6;poseF=5+Math.min(.999,P.ads)*4.999} // COVER BRACE / peek
-  else if(GUN_USER6.complete&&GUN_USER6.naturalWidth&&sp<.12&&t-_idleSince>12&&(t%14)>10.5){sheet=GUN_USER6;poseF=20+Math.min(.999,((t%14)-10.5)/2.4)*4.999} // MAG CHECK when idle long
-  else if(GUN_USER6.complete&&GUN_USER6.naturalWidth&&sp<.12&&t-_idleSince>3&&t-_idleSince<=6){sheet=GUN_USER6;poseF=10+(((t-_idleSince-3)/3)%1)*4.999} // LOW-READY scan
-  else if(GUN_USER6.complete&&GUN_USER6.naturalWidth&&sp>.35&&sp<=1.6&&Math.abs(Math.floor(TRACK.stride/(Math.PI*2)))%2===1&&P.ads<.35){sheet=GUN_USER6;poseF=15+cyc*4.999} // HIGH-READY advance, alternating cycles
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&t>=DODGE.t&&t<DODGE.until+.28){sheet=GUN_USER4;poseF=15+Math.min(.999,(t-DODGE.t)/((DODGE.dur||.45)+.28))*4.999} // dodge-roll recovery -> centre
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&P.z>FLOAT_Z+.35&&P.vz>2&&sp>4.5){sheet=GUN_USER4;poseF=20+Math.min(.999,(P.z-FLOAT_Z)/2.6)*4.999} // vault/climb at speed
-  else if(GUN_USER2.complete&&GUN_USER2.naturalWidth&&(P.z>FLOAT_Z+.08||P.land>.025)){sheet=GUN_USER2;poseF=P.land>.025?3.5+Math.min(.999,P.land/.09)*1.499:(P.vz>0?Math.min(.999,1-P.vz/7.2)*1.999:2+Math.min(.999,-P.vz/7.2)*1.999)} // jump rise/float/fall/land
-  else if(GUN_USER2.complete&&GUN_USER2.naturalWidth&&stance===2&&sp>.25){sheet=GUN_USER2;poseF=10+cyc*4.999} // prone run
-  else if(GUN_USER2.complete&&GUN_USER2.naturalWidth&&stance===1&&sp>.25){sheet=GUN_USER2;poseF=5+cyc*4.999} // crouch-walk
-  else if(GUN_USER2.complete&&GUN_USER2.naturalWidth&&P.sprint&&sp>1&&sp<=3.6){sheet=GUN_USER2;poseF=20+cyc*4.999} // sprint-to-stop settle
-  else if(GUN_USER3.complete&&GUN_USER3.naturalWidth&&stance===1&&sp>3.2){sheet=GUN_USER3;poseF=cyc*4.999} // SLIDE: sprint into crouch
-  else if(GUN_USER3.complete&&GUN_USER3.naturalWidth&&MON&&MON.state==='alive'&&MON.dist<7.5&&!firing&&(t%1.5)<.75){sheet=GUN_USER3;poseF=5+Math.min(.999,(t%1.5)/.75)*4.999} // MELEE rifle-butt strike when a enemy is on you
-  else if(GUN_USER3.complete&&GUN_USER3.naturalWidth&&!DEATH.active&&aliveEnemys().length===0&&(t%2.6)<1.1){sheet=GUN_USER3;poseF=10+Math.min(.999,(t%2.6)/1.1)*4.999} // GRENADE/flare throw on level clear
-  else if(GUN_USER3.complete&&GUN_USER3.naturalWidth&&P.ads>.12&&P.ads<.35&&Math.abs(TRACK.strafe)>.5){sheet=GUN_USER3;poseF=15+Math.min(.999,Math.abs(TRACK.strafe)/2.4)*4.999} // LEAN PEEK while aiming + strafing
-  else if(GUN_USER3.complete&&GUN_USER3.naturalWidth&&sp<.12&&t-_idleSince>6&&(t%9)<2.4){sheet=GUN_USER3;poseF=20+Math.min(.999,(t%9)/2.4)*4.999} // READY/INSPECT check when idle
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&Math.abs(TRACK.turn)>1.6&&P.ads<.35){sheet=GUN_USER4;poseF=(TRACK.turn>0?5:10)+Math.min(.999,Math.abs(TRACK.turn)/4.2)*4.999} // fast turn left/right, arms lag then recover
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&TRACK.fwd<-1.2&&Math.abs(TRACK.fwd)>Math.abs(TRACK.strafe)){sheet=GUN_USER4;poseF=cyc*4.999} // backpedal retreat cycle
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&P.land>.04&&sp>3){sheet=GUN_USER4;poseF=15+Math.min(.999,P.land/.14)*4.999} // LANDING ROLL at speed -> recover centre
-  else if(GUN_USER2.complete&&GUN_USER2.naturalWidth&&P.z>FLOAT_Z+.5&&P.vz<-4.5){sheet=GUN_USER2;poseF=2.5+Math.min(.999,-P.vz/11)*2.499} // FAST FALL brace
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&sp>3&&Math.abs(TRACK.turn)>1.15&&P.ads<.35){sheet=GUN_USER4;poseF=(TRACK.turn>0?5:10)+Math.min(.999,Math.abs(TRACK.turn)/4.2)*4.999} // SPRINT TURN, arms lag/recover
-  else if(GUN_USER5.complete&&GUN_USER5.naturalWidth&&stance===1&&Math.abs(TRACK.strafe)>.6){sheet=GUN_USER5;poseF=5+(((TRACK.strafeStride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2))*4.999} // CROUCH-STRAFE shuffle
-  else if(GUN_USER2.complete&&GUN_USER2.naturalWidth&&stance===2&&TRACK.fwd<-.8){sheet=GUN_USER2;poseF=10+(1-cyc)*4.999} // PRONE BACK-CRAWL (reverse cycle)
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&TRACK.fwd<-1&&Math.abs(TRACK.strafe)>.7){sheet=GUN_USER4;poseF=cyc*4.999} // DIAGONAL BACKPEDAL retreat
-  else if(GUN_USER3.complete&&GUN_USER3.naturalWidth&&P.ads>.12&&P.ads<.6&&sp>.35){sheet=GUN_USER3;poseF=15+Math.min(.999,(Math.abs(TRACK.strafe)+sp*.35)/3.2)*4.999} // ADS WALK lean, weapon up moving
-  else if(GUN_USER4.complete&&GUN_USER4.naturalWidth&&sp<.35&&Math.abs(TRACK.turn)>.65&&P.ads<.35){sheet=GUN_USER4;poseF=(TRACK.turn>0?5:10)+Math.min(.999,Math.abs(TRACK.turn)/3.4)*4.999} // IDLE LOOK turn, arms follow
-  else if(TRACK.fwd>1.4&&Math.abs(TRACK.strafe)>1.1&&P.ads<.35&&((GUN_STRAFE.complete&&GUN_STRAFE.naturalWidth)||(GUN_STRAFE2.complete&&GUN_STRAFE2.naturalWidth))){
-   // DIAGONAL SPRINT: side-step sheets driven by combined stride
-   const scyc2=((TRACK.strafeStride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
-   sheet=(GUN_STRAFE2.complete&&GUN_STRAFE2.naturalWidth)?GUN_STRAFE2:GUN_STRAFE;
-   poseF=(TRACK.strafe<0?0:10)+scyc2*9.999}
-  else if(GUN_USER6.complete&&GUN_USER6.naturalWidth&&TRACK.fwd>.5&&Math.abs(TRACK.strafe)>.5&&P.ads<.35){sheet=GUN_USER6;poseF=15+cyc*4.999} // DIAGONAL WALK high-ready
-  else if(Math.abs(TRACK.strafe)>.5&&Math.abs(TRACK.strafe)>Math.abs(TRACK.fwd)*.7&&P.ads<.35&&((GUN_STRAFE.complete&&GUN_STRAFE.naturalWidth)||(GUN_STRAFE2.complete&&GUN_STRAFE2.naturalWidth))){
-   // DRAMATIC SIDE-STEP: 50 generated frames across two sheets, alternating
-   // every cycle (strong push uses the new dramatic sheet). Left = 0-9,
-   // right = 10-19, low recovery row 20-24 dips in at each cycle peak.
-   const scyc=((TRACK.strafeStride%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI*2);
-   const cycN=Math.abs(Math.floor(TRACK.strafeStride/(Math.PI*2)));
-   const dramatic=(Math.abs(TRACK.strafe)>2.1||cycN%2===1)&&GUN_STRAFE2.complete&&GUN_STRAFE2.naturalWidth;
-   sheet=dramatic?GUN_STRAFE2:((GUN_STRAFE.complete&&GUN_STRAFE.naturalWidth)?GUN_STRAFE:GUN_STRAFE2);
-   poseF=(TRACK.strafe<0?0:10)+scyc*9.999;
-   if(dramatic&&scyc>.42&&scyc<.62)poseF=20+((scyc-.42)/.2)*4.999} // low crouch-step recovery at the dip
-  else if(P.sprint&&sp>2.5&&runningReady){sheet=GUN_RUNNING;poseF=cyc*24.999} // RUNNING photos only while sprinting
-  else if(straightReady){sheet=GUN_STRAIGHT;                          // mainly straight forward
-   if(P.z>FLOAT_Z+.08)poseF=15.5+Math.min(.999,P.z*.6);               // airborne straight
-   else if(stance===2)poseF=16.5;                                     // prone straight
-   else if(stance===1)poseF=15.2+cyc*.8;                              // crouch straight
-   else if(P.ads>.35)poseF=10+P.ads*4.999;                            // aim straight, sight centred frames 10-14
-   else if(sp>.35)poseF=5+cyc*4.999;                                  // walk straight frames 5-9
-   else poseF=(Math.sin(t*1.6)*.5+.5)*4.999}                          // idle straight breathing frames 0-4
-  const cycParity=Math.abs(Math.floor(TRACK.stride/(Math.PI*2)))%2;
-  if(sheet===GUN_STRAIGHT&&P.ads<=.35&&cycParity&&GUN_STRAIGHT2.complete&&GUN_STRAIGHT2.naturalWidth)sheet=GUN_STRAIGHT2;
-  else if(sheet===GUN_RUNNING&&cycParity&&GUN_RUNNING2.complete&&GUN_RUNNING2.naturalWidth)sheet=GUN_RUNNING2;
-  const vw=Math.min(W*.34,H*.46)*(1+P.ads*.08),vh=vw; // v7 gun low small like video, not giant centre
-  const insp=0,rel=reloading>0?1-reloading/reloadDur:0; // no idle inspect tilt: gun stays straight
-  const relDip=reloading>0?Math.sin(Math.min(1,rel)*Math.PI):0; // staged reload: dip, cant, rise
-  const strafeAmt=Math.max(-1,Math.min(1,TRACK.strafe/2.4))*(P.ads<.35&&!firing&&reloading<=0?1:0);
-  const stepPhase=TRACK.strafeStride,stepSin=Math.sin(stepPhase),stepDip=Math.pow(Math.abs(stepSin),1.5);
-  const _sprintK=(P.sprint&&sp>2.5&&P.ads<.35)?Math.min(1,sp/9):0; // v171 sprint lower+bob
-  const _adsCurve=P.ads*(1-P.ads)*4; // ADS raise/lower arc (peak mid-transition)
-  const vx=W/2-vw/2+WM.lagX*W*.030+strafeAmt*W*.020+stepSin*strafeAmt*W*.030
-        +Math.sin(TRACK.stride)*W*.012*_sprintK+relDip*W*.018, // weight throw + sprint sway + reload shift
-        vy=H-vh*.70-WM.kick*H*.016+relDip*H*.045+P.ads*H*.26-_adsCurve*H*.018+WM.lagY*H*.020
-        +stepDip*Math.abs(strafeAmt)*H*.038+_sprintK*(H*.035+Math.abs(Math.sin(TRACK.stride))*H*.022)
-        +P.land*H*.10; // recoil, reload dip, ADS arc, sprint bob/lower, land dip
-  // FLEX frames: 25 photos x 8 procedural in-betweens = ~200 effective poses.
-  // Squash/stretch, shoulder roll, crouch/prone/jump/land body flex, breathing
-  // scale -- all interpolated per frame, gun axis stays straight ahead.
-  const flexY=1+Math.sin(P.bob*2)*.018*run-(stance===1?.05:stance===2?.10:0)
-    +(P.z>FLOAT_Z+.08?.03:0)-P.land*.55+Math.sin(t*1.6)*.006*(1-run)-stepDip*Math.abs(strafeAmt)*.045;
-  const flexX=1-Math.sin(P.bob*2)*.010*run+(stance===2?.04:0)+P.land*.30+stepDip*Math.abs(strafeAmt)*.030;
-  const dipY=(stance===1?H*.045:stance===2?H*.10:0)+(P.z>FLOAT_Z+.08?-H*.02:0)+P.land*H*.35+SLIDE.amt*H*.05; // v131 gun drops with slide
-  const strafeRoll=strafeAmt*.052+stepSin*Math.abs(strafeAmt)*.030-SLIDE.amt*.085+relDip*.06+_sprintK*Math.sin(TRACK.stride)*.035; // v171 reload cant + sprint roll // lean into step; v131 slide cant, recovers to level
-  ctx.save();ctx.translate(W/2,H+dipY);ctx.rotate(strafeRoll);
-  const ws=1+WM.kick*.01;ctx.scale(ws*flexX,ws*flexY);ctx.translate(-W/2,-H);
-  // corner shoulder masses removed (floating corner images)
-  // Smooth animation: cross-fade sheet changes and pose wraps/jumps over
-  // 140ms instead of snapping; within a sheet, adjacent frames cross-fade
-  // in drawMoveFrame and the spring eases small pose changes.
-  if(AIAnim.sheet!==sheet||Math.abs(poseF-AIAnim.pose)>3){
-   if(AIAnim.sheet&&AIAnim.sheet!==sheet||Math.abs(poseF-AIAnim.pose)>3){
-    AIAnim.prevSheet=AIAnim.sheet||sheet;AIAnim.prevPose=AIAnim.pose;AIAnim.trans=0}
-   AIAnim.sheet=sheet;AIAnim.pose=poseF;AIAnim.vel=0}
-  const drawPose=AIAnim.blend(poseF,frameDt,(firing||flash>.05)?260:110);
-  if(AIAnim.trans!=null&&AIAnim.trans<1&&AIAnim.prevSheet){
-   AIAnim.trans=Math.min(1,AIAnim.trans+frameDt/.09); // v171 shorter crossfade: less ghosting/smear
-   const e=AIAnim.trans*AIAnim.trans*(3-2*AIAnim.trans);
-   drawMoveFrame(AIAnim.prevSheet,AIAnim.prevPose,vx,vy,vw,vh,scopeAlpha,1); // v208 solid gun, no double-fade ghost
-   drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,e*scopeAlpha,1);
-   if(AIAnim.trans>=1)AIAnim.prevSheet=null;
-  }else if(!drawMoveFrame(sheet,drawPose,vx,vy,vw,vh,scopeAlpha,1)){const _ri2=P.ads>.5?RIFLE_ADS_IMG:RIFLE_HIP_IMG;if(_ri2&&_ri2.complete&&_ri2.naturalWidth){const _vw2=Math.min(W*.34,H*.46),_vh2=_vw2*_ri2.naturalHeight/_ri2.naturalWidth;ctx.drawImage(_ri2,W/2-_vw2/2+W*.06,H-_vh2*.82,_vw2,_vh2)}} // v17 sheet drew nothing -> rifle overlay guaranteed
-  // corner sleeve/ghost-gun detail photos removed (floating corner images)
-  ctx.restore();
-  // v248 3D rounds removed: no ejected brass shells
-  ctx.restore();return}
- if(!weapon){ // v14 user overlapped on top of the house photo, guaranteed: rifle picture overlay sized like the video, bobbing with the run
-  const _ri=P.ads>.5?RIFLE_ADS_IMG:RIFLE_HIP_IMG;
-  if(_ri&&_ri.complete&&_ri.naturalWidth){const _vw=Math.min(W*.34,H*.46)*(1+P.ads*.35),_vh=_vw*_ri.naturalHeight/_ri.naturalWidth;
-   const _bob=Math.sin(TRACK.stride)*H*.012*Math.min(1,sp/6);
-   ctx.drawImage(_ri,W/2-_vw/2+(P.ads>.5?0:W*.06),H-_vh*.82+_bob,_vw,_vh)}
-  ctx.restore();return} // photo gun only: never show the drawn fallback rifle
- // pistol (drawn)
- const cx=W/2+bobX*.25,cy=H*(.90-P.ads*.26)+bobY,s=H/1060*(1+P.ads*.3); // straight ahead, a little smaller
- const shR={x:W*1.02,y:H*1.05},shL={x:-W*.02,y:H*1.08};
- const grip={x:cx-26*s,y:cy-78*s},fore={x:cx-8*s,y:cy-238*s};
- limb(shR.x,shR.y,grip.x+34*s,grip.y+46*s,W*.07,TEX.avatar,512,0);   // right arm sleeve
- limb(shL.x,shL.y,fore.x-30*s,fore.y+40*s,W*.065,TEX.avatar,512,0);   // left arm sleeve
- ctx.save();ctx.translate(cx,cy);if(weapon){ctx.translate(-W*.03,-H*.10);ctx.scale(.58,.58)}ctx.rotate(firing?Math.random()*.006:0); // straight ahead
- ctx.fillStyle='#15181c';
- ctx.fillRect(-13*s,-330*s,25*s,330*s);ctx.fillRect(-20*s,-218*s,40*s,122*s);
- ctx.fillRect(-8*s,-120*s,18*s,88*s);ctx.fillRect(-34*s,-98*s,30*s,54*s);
- ctx.fillRect(-5*s,-394*s,10*s,68*s);
- ctx.fillStyle='#23282e';ctx.fillRect(-16*s,-272*s,34*s,27*s);
- if(P.ads>.35){ctx.strokeStyle='#1c1f23';ctx.lineWidth=5*s;ctx.beginPath();ctx.arc(0,-286*s,26*s,0,7);ctx.stroke();
-   ctx.fillStyle='#ff2222';ctx.beginPath();ctx.arc(0,-286*s,4.5*s,0,7);ctx.fill();
-   ctx.fillStyle='rgba(255,40,40,.35)';ctx.beginPath();ctx.arc(0,-286*s,10*s,0,7);ctx.fill()} // red dot
-  ctx.fillStyle='#39424c';for(let i=0;i<6;i++)ctx.fillRect(-13*s,-320*s+i*20*s,25*s,4*s); // rails
- if(flash>0){ctx.fillStyle='rgba(255,190,60,.95)';ctx.beginPath();
-  ctx.moveTo(0,-400*s);ctx.lineTo(40*s,-456*s);ctx.lineTo(6*s,-440*s);ctx.lineTo(-36*s,-460*s);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(255,240,180,.85)';ctx.beginPath();ctx.arc(0,-432*s,27*s,0,7);ctx.fill();
-  fxWrap(14,0,-432*s,190*s,190*s,.95,0,'screen')} // v142 photo muzzle star over drawn flash (gun untouched)
- ctx.restore();
- hand(grip.x,grip.y,24*s);hand(fore.x,fore.y,22*s); // realistic skin-textured hands
+function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
+ /* v26 GIF rifle: holographic sight + gloved hands. Hip: lower-right,
+    barrel toward center. ADS: sight dead center like the GIF.
+    No Syfy gun sheets. Realistic muzzle flash + smoke, no energy fx. */
+ if(weapon)return; // rifle only for now, layout focus
+ const hip=RIFLE_HIP_IMG,ads=RIFLE_ADS_IMG;
+ const bob=Math.sin(TRACK.stride)*H*.010*run,bobX=Math.cos(TRACK.stride*.5)*W*.004*run;
+ const sprintK=(P.sprint&&sp>2.5&&P.ads<.35)?Math.min(1,sp/9):0;
+ const rel=reloading>0?Math.sin(Math.min(1,1-reloading/reloadDur)*Math.PI):0;
+ const kick=(typeof WM!=='undefined'?WM.kick:0);
+ ctx.save();
+ // hip rifle bottom-right, large like GIF/HeadOn
+ if(hip&&hip.complete&&hip.naturalWidth&&P.ads<.92){
+  const vw=Math.min(W*.62,H*1.05),vh=vw*hip.naturalHeight/hip.naturalWidth;
+  const x=W-vw*.92+bobX+rel*W*.03,y=H-vh*.78+bob+sprintK*H*.06+rel*H*.10+kick*H*.012;
+  ctx.save();ctx.translate(x+vw/2,y+vh/2);ctx.rotate(.06*sprintK+rel*.35-kick*.02);
+  ctx.globalAlpha=1-Math.max(0,(P.ads-.55)/.37);
+  ctx.drawImage(hip,-vw/2,-vh/2,vw,vh);ctx.restore()}
+ // ADS rifle: holographic sight centered, hands bottom, like GIF
+ if(ads&&ads.complete&&ads.naturalWidth&&P.ads>.08){
+  const vw=Math.min(W*.52,H*.95)*(0.82+P.ads*.18),vh=vw*ads.naturalHeight/ads.naturalWidth;
+  const x=W/2-vw/2+bobX*(1-P.ads),y=H*.52-vh*.30+bob*(1-P.ads)+kick*H*.02;
+  ctx.save();ctx.globalAlpha=Math.min(1,(P.ads-.08)/.35);
+  ctx.drawImage(ads,x,y,vw,vh);ctx.restore()}
+ // realistic muzzle flash + smoke (warm, brief), no Syfy energy bolt
+ if(flash>.05){
+  const mx=P.ads>.5?W/2:W*.60,my=P.ads>.5?H*.46:H*.58,r=H*.055*flash+8;
+  const g=ctx.createRadialGradient(mx,my,1,mx,my,r*2.4);
+  g.addColorStop(0,'rgba(255,246,200,'+(.95*flash)+')');
+  g.addColorStop(.35,'rgba(255,170,60,'+(.75*flash)+')');
+  g.addColorStop(1,'rgba(255,120,30,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(mx,my,r*2.4,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(255,210,130,'+(.8*flash)+')';ctx.lineWidth=Math.max(2,H*.004);
+  for(let i=0;i<5;i++){const a=-.5+i*.25;ctx.beginPath();ctx.moveTo(mx,my);
+   ctx.lineTo(mx+Math.cos(a)*r*2.1,my+Math.sin(a)*r*1.2-r*.6);ctx.stroke()}
+  ctx.fillStyle='rgba(200,200,200,'+(.16*flash)+')';
+  ctx.beginPath();ctx.arc(mx+r*.7,my-r*.9,r*1.15,0,7);ctx.fill()}
  ctx.restore();
 }
 function collides(px,py){ // v4 wall collision, doorways pass
@@ -3952,7 +3841,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(.20,{type:'bandpass',freq:235,freq2:120,q:2.2,gain:.30*v,pan,echo:.22*v,when:when+.012}); // receiver resonance
   noise(.030,{type:'bandpass',freq:1250,q:5,gain:.20*v,pan,when:when+.055}); // bolt cycle
   noise(.024,{type:'bandpass',freq:760,q:6,gain:.14*v,pan,when:when+.105}); // action close
-  if(dist===0){playSample('gunshot',.55,0,pitch);noise(.04,{type:'bandpass',freq:2900,q:8,gain:.045,pan:rnd(-.14,.14),when:.16});
+  if(dist===0){/* v26 realistic synth gun only */noise(.04,{type:'bandpass',freq:2900,q:8,gain:.045,pan:rnd(-.14,.14),when:.16});
    noise(.018,{type:'highpass',freq:5200,gain:.5*v,pan,attack:.0005,when}); // v171 punchy crack transient (original synth, CoD-style)
    noise(.03,{type:'bandpass',freq:3800,q:9,gain:.07,pan:rnd(.1,.3),when:.19})}} // Suno layer + shell tink on ground
  function dry(){noise(.035,{type:'bandpass',freq:2100,q:8,gain:.30});noise(.03,{type:'bandpass',freq:640,q:7,gain:.18,when:.035})} // v171 crisp dry click
@@ -4017,18 +3906,18 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function updateButton(){const b=document.getElementById('soundBtn');if(b)b.textContent=muted?'🔇 MUTED':'🔊 SOUND'}
  function toggle(){ensure();muted=!muted;localStorage.setItem('bodycam-muted',muted?'1':'0');
   if(master)master.gain.setTargetAtTime(muted?0:volume,ac.currentTime,.03);updateButton();if(!muted)hit(false)}
- function zap(dist=0,pan=0){if(!ensure())return;const v=dist?clamp(16/(dist+8),.05,.5):.6; // NO buzzing tracer: heavy boom + tearing noise only
+ function zap(dist=0,pan=0){return;/* v26 monster sound removed */if(!ensure())return;const v=dist?clamp(16/(dist+8),.05,.5):.6; // NO buzzing tracer: heavy boom + tearing noise only
   noise(.34,{type:'lowpass',freq:900,freq2:70,gain:.55*v,pan,echo:.45*v,rate:.6});
   noise(.22,{type:'bandpass',freq:1100,freq2:260,q:1.1,gain:.28*v,pan,echo:.35*v});
   tone(.34,{freq:104,freq2:36,gain:.5*v,pan,echo:.4*v})}
- function scream(dist=12,big=1){if(!ensure())return;const v=clamp(30/(dist+8),.18,1)*big; // LOUD scary scream: throat formants over breath noise, no buzzing oscillator
+ function scream(dist=12,big=1){return;/* v26 monster sound removed */if(!ensure())return;const v=clamp(30/(dist+8),.18,1)*big; // LOUD scary scream: throat formants over breath noise, no buzzing oscillator
   noise(1.05,{type:'bandpass',freq:1450,freq2:520,q:7,gain:.62*v,echo:.65,attack:.05,rate:.82});
   noise(.95,{type:'bandpass',freq:2250,freq2:820,q:9,gain:.34*v,echo:.6,attack:.07,when:.04,rate:.9});
   noise(1.15,{type:'bandpass',freq:720,freq2:260,q:3.2,gain:.42*v,echo:.6,attack:.08,rate:.7});
   tone(1.0,{type:'triangle',freq:392,freq2:147,gain:.20*v,echo:.55,attack:.06});
   tone(.9,{freq:98,freq2:43,gain:.34*v,echo:.5,attack:.05})}
- function shriek(){scream(rnd(18,42),.9)} // distant scary scream, loud in the mix
- function roar(big=1,unit){if(!ensure())return;const v=big; // unit-flavored roar: formant layers pitched by unit
+ function shriek(){return} // v26 monster sound removed // distant scary scream, loud in the mix
+ function roar(big=1,unit){return;/* v26 monster sound removed */if(!ensure())return;const v=big; // unit-flavored roar: formant layers pitched by unit
   const sp=(unit||(typeof MON!=='undefined'&&MON?MON.unit:''))||'';
   const base={boss:1,woman:1.35,manb:1.18,man:.72,hostile:.88,womanb:.8}[sp]||1;
   playSample('roar',.8*v,0,base)
@@ -4045,7 +3934,7 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   tone(.8,{type:'sine',freq:90,freq2:210,gain:.12,echo:.25,attack:.15})} // boss launches: rising whoosh
  function landSlam(){playSample('slam',.8);explosion(0,26);roar(.8); // ground slam + roar on landing
   noise(.5,{type:'lowpass',freq:240,freq2:50,gain:.5,echo:.4,rate:.5})}
- function swipe(){noise(.34,{type:'bandpass',freq:1800,freq2:320,q:1.4,gain:.42,echo:.2,attack:.03,rate:1.15});
+ function swipe(){return;/* v26 monster sound removed */noise(.34,{type:'bandpass',freq:1800,freq2:320,q:1.4,gain:.42,echo:.2,attack:.03,rate:1.15});
   tone(.22,{type:'sine',freq:340,freq2:90,gain:.16,attack:.02})} // claw swipe whoosh
  function deathSting(){tone(1.4,{type:'triangle',freq:220,freq2:36,gain:.30,echo:.55,attack:.02});
   tone(1.2,{type:'triangle',freq:110,freq2:28,gain:.34,echo:.5,when:.05});
@@ -4055,14 +3944,14 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
   noise(.9,{type:'lowpass',freq:420,freq2:900,gain:.10,echo:.45,attack:.25,rate:.5})} // respawn: low swell, no chime
  function scopeSnd(on){noise(.09,{type:'bandpass',freq:on?1400:950,q:6,gain:.20}); // scope click
   noise(.24,{type:'bandpass',freq:on?420:900,freq2:on?900:420,q:1.2,gain:.07,attack:.05,when:.03})} // zoom whoosh, no tone
- function enemyDeathRoar(big=1.2){if(!ensure())return;const v=big;playSample('death',.8); // LOUD dying roar + Suno layer if present
+ function enemyDeathRoar(big=1.2){return;/* v26 monster sound removed */if(!ensure())return;const v=big;playSample('death',.8); // LOUD dying roar + Suno layer if present
   tone(2.1,{type:'triangle',freq:96,freq2:34,gain:.5*v,echo:.65,attack:.06});
   tone(1.9,{type:'triangle',freq:143,freq2:48,gain:.34*v,echo:.6,attack:.05,when:.04});
   tone(1.6,{type:'triangle',freq:64,freq2:27,gain:.30*v,echo:.55,attack:.04,when:.02});
   tone(1.3,{type:'triangle',freq:238,freq2:71,gain:.20*v,echo:.5,attack:.08,when:.1});
   noise(2.0,{type:'bandpass',freq:640,freq2:130,q:.7,gain:.42*v,echo:.6,attack:.09,rate:.55});
   noise(1.2,{type:'lowpass',freq:320,freq2:55,gain:.4*v,echo:.5,attack:.15,when:.25,rate:.5})}
- function projectileCharge(){scream(16,.75); // enemy screams as it charges -- NO buzzing tracer charge
+ function projectileCharge(){return; // enemy screams as it charges -- NO buzzing tracer charge
   noise(.65,{type:'bandpass',freq:520,freq2:240,q:1.4,gain:.20,echo:.45,attack:.10,rate:.65})}
  function projectileLaunch(){playSample('burst',.65);noise(.55,{type:'lowpass',freq:1100,freq2:65,gain:.65,echo:.55,rate:.55}); // LOUD boom, no tracer zap
   noise(.42,{type:'bandpass',freq:900,freq2:220,q:1,gain:.34,echo:.5,rate:.7});
@@ -4118,8 +4007,8 @@ const Snd=(()=>{let ac=null,master=null,comp=null,noiseBuf=null,verb=null,verbGa
  function iceCrackle(){noise(rnd(.08,.2),{type:'bandpass',freq:rnd(2400,4200),q:6,gain:rnd(.02,.05),pan:rnd(-1,1),echo:.4,attack:.005})} // frozen-world ambience tick
  let _userHurtT=0,_breathSampleT=0;
  function userHurt(){const now=performance.now()/1000;if(now-_userHurtT<1.6)return;_userHurtT=now;playSample('user-hurt',.8)} // throttled player pain grunt
- function userTaunt(){playSample('user-taunt',.9)} // boss intro / occasional
- function userVictory(){playSample('user-victory',.9)} // level clear
+ function userTaunt(){return;/* v26 monster sound removed */playSample('user-taunt',.9)} // boss intro / occasional
+ function userVictory(){return;/* v26 monster sound removed */playSample('user-victory',.9)} // level clear
  function runnerStep(dist=20){if(!ensure())return;const v=clamp(14/(dist+6),.04,.34);
   noise(.07,{type:'lowpass',freq:520,freq2:140,gain:v,rate:rnd(.9,1.25)}); // scuttling feet
   noise(.05,{type:'bandpass',freq:rnd(1100,1900),q:1.4,gain:v*.5,when:.03})}
