@@ -1030,6 +1030,13 @@ function hTex(img,pts,sx,sy,sw,sh,alpha,fill){
 function drawHouseInterior(t){
  panoTrack.style.visibility='hidden';
  ctx.fillStyle='#171310';ctx.fillRect(0,0,W,H); // ceiling-dark base, never sky
+ /* house background photo INSIDE the house (his 12:28 go-ahead):
+    fixed dark hallway panorama behind the exact-dimension walls,
+    stationary, fills gaps, never swaps by room */
+ try{const _hb=BGS[8]&&BGS[8].img;if(_hb&&imgReady(_hb)){ctx.save();ctx.globalAlpha=.55;
+  const _sc=Math.max(W/_hb.naturalWidth,H/_hb.naturalHeight);
+  ctx.drawImage(_hb,(W-_hb.naturalWidth*_sc)/2,(H-_hb.naturalHeight*_sc)/2,_hb.naturalWidth*_sc,_hb.naturalHeight*_sc);
+  ctx.restore()}}catch(e){}
  const f=HOUSE.floor,wallH=f===2?3.0:f===-1?3.0:f===1?3.4:3.6; // v5 TALL ceilings like video
  const items=[];
  const push=(cx,cy,fn)=>items.push({d:(cx-P.x)**2+(cy-P.y)**2,fn});
