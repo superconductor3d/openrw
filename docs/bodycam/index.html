@@ -30,8 +30,6 @@
 <link rel="preload" as="image" href="assets/gun-straight-bodycam.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/bg-yard-v5.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/ground-atlas-bodycam.webp" fetchpriority="high">
-<link rel="preload" as="video" href="assets/enemy-man-v2.mp4" fetchpriority="high">
-<link rel="preload" as="video" href="assets/enemy-woman-v2.mp4">
 <style>
 /* v175 no blue highlight/Copy menu on tap (Jawanza phone video): nothing selectable, no iOS callout */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
@@ -223,7 +221,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="jump" aria-label="Jump or double jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7M5 20l7-7 7 7"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 6l7 7 7-7M5 12l7 7 7-7"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9M19 3v5h-5"/></svg></button>
  <div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
  <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>WALK THE HOUSE · YARD → PORCH → STAIRS → ROOMS · ∞ LEVELS</small></div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play" style="font-size:28px;padding:22px 54px;border-radius:99px">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="loadout" style="position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px"><div style="border:2px solid #ffb347;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔫 RIFLE<br><small style="color:#ffb347">EQUIPPED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 2<br><small>LOCKED</small></div><div style="border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#9aa;padding:8px 14px;border-radius:8px;font:700 13px monospace;text-align:center">🔒 SLOT 3<br><small>LOCKED</small></div></div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
-  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v31, dark furnished interior like reference: kitchen dining living stairs hallway bathroom bedroom laundry, walls/hallways at measured dimensions, gap-filler photos every wall/ceiling/floor, clean photo house porch intact no grass overlay, HeadOn POV, GIF rifle, zombies OFF) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
+  <div class="small" style="position:relative;z-index:2;text-align:center;color:#cfe3f2;text-shadow:0 1px 3px #000">⏳ Loading EVERYTHING first — house still photos, interior pictures, zombies, gun, sound (v32, smooth movement, doors open, no crash — dark furnished interior like reference: kitchen dining living stairs hallway bathroom bedroom laundry, walls/hallways at measured dimensions, gap-filler photos every wall/ceiling/floor, clean photo house porch intact no grass overlay, HeadOn POV, GIF rifle, zombies OFF) · 🔊 Sound starts on PLAY · Clear 4 zombies, then the Enforcer · Walk the whole house: yard, porch, entry, living, kitchen, dining, hallway, up the stairs, landing, bedrooms, bathroom, attic, basement, backyard — zombies inside too · Faster every level · Infinite levels · Level saves on this phone, no sign-up · iPhone silent switch OFF</div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -238,11 +236,11 @@ function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
  // 142deg horizontal is right in landscape but absurd in portrait (162deg
  // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
  const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
-function rs(){const w=innerWidth,h=innerHeight,d=Math.min(1,devicePixelRatio||1); // v227 much faster pixel cap
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(.9,devicePixelRatio||1); // v32 pixel cap: phone crash/glitch fix, look kept
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';overlayDirty=true} // v269 high-res smoothing
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true} // v32 medium smoothing, less jank // v269 high-res smoothing
 function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
  requestAnimationFrame(()=>{resizeQueued=false;rs()});
  setTimeout(rs,280)} // iOS settles final size after the rotation animation
@@ -323,7 +321,7 @@ function syncResident(){
    try{i.removeAttribute('src')}catch(e){}}}}
  updLoad()}
 function pumpLoads(){LOADQ.sort((a,b)=>((a._crit?0:1)-(b._crit?0:1))||(a._prio-b._prio)||(a._seq-b._seq));
- for(const i of LOADQ){if(loadActive>=(playing?2:6))break;if(playing&&i._prio>20)continue; // v245 hidden downloads pause during play, current+next only
+ for(const i of LOADQ){if(loadActive>=(playing?1:3))break;if(playing&&!i._crit)continue; // v32 no background download/decode storm during play // v245 hidden downloads pause during play, current+next only
   if(i._dl||i._dlStarted)continue;
   i._dlStarted=true;loadActive++;
   const retry=()=>{loadActive--;i._dlStarted=false;i._tried++;
@@ -411,7 +409,7 @@ function critList(){return LOADQ.filter(i=>i._crit)}
    retries keep running. PLAY ANYWAY escape only after 90s dead wait,
    labelled with the honest %. */
 let _gateVidTry=0,_verifyActive=0;
-function pumpVerify(){for(const i of LOADQ){if(_verifyActive>=3)break; // v19 load EVERYTHING: decode-verify every image before gameplay
+function pumpVerify(){return; /* v32 decode-verifying EVERY image churned ~550MB and crashed phone; critical-only gate */ for(const i of LOADQ){if(_verifyActive>=3)break; // v19 load EVERYTHING: decode-verify every image before gameplay
   if(!i._dl||i._verified||i._verifyStarted)continue;
   i._verifyStarted=true;_verifyActive++;
   const done=ok=>{_verifyActive--;i._verifyStarted=false;if(ok)i._verified=true;updLoad();pumpVerify()};
@@ -422,14 +420,12 @@ function pumpVerify(){for(const i of LOADQ){if(_verifyActive>=3)break; // v19 lo
     im.onerror=()=>{URL.revokeObjectURL(u);done(false)};im.src=u})
    .catch(()=>setTimeout(()=>done(false),1200))}catch(e){setTimeout(()=>done(false),1200)}}}
 function gateParts(){let done=0,total=0;const add=ok=>{total++;if(ok)done++};
- for(const i of LOADQ)add(!!i._dl); // every image downloaded
- for(const i of LOADQ)add(!!i._verified); // v19 every image decode-verified before gameplay
- for(const i of critList())add(!!(i._dl&&i._ready)); // critical decoded/resident
+ for(const i of critList())add(!!(i._dl&&i._ready)); // v32 critical decoded/resident only; rest streams on demand
  for(const q of SFXQ)add(!!(q.dl&&q.dec)); // every sound downloaded+decoded
- try{for(const k in WALLPOSTERS){const po=WALLPOSTERS[k];add(!!(po&&po.complete&&po.naturalWidth))}}catch(e){}
- try{for(const k of Object.keys(VID_FILE)){const v=_vidPool[k+'#0'];add(!!(v&&v.readyState>=2&&v.videoWidth))}}catch(e){}
+ try{const po=WALLPOSTERS.front;add(!!(po&&po.complete&&po.naturalWidth))}catch(e){} // v32 front only
+ /* v32 zombie videos not gated/warmed: zombies OFF */
  try{add(!!(typeof PANO29!=='undefined'&&PANO29.complete&&PANO29.naturalWidth))}catch(e){}
- try{for(const k in INTERIOR31){const po=INTERIOR31[k];add(!!(po&&po.complete&&po.naturalWidth))}}catch(e){}
+ try{for(const k of['entry','hallway']){const po=INTERIOR31[k];add(!!(po&&po.complete&&po.naturalWidth))}}catch(e){} // v32 entry+hallway only, rooms lazy
  try{add(!!(RIFLE_HIP_IMG._decoded&&RIFLE_HIP_IMG.naturalWidth));add(!!(RIFLE_ADS_IMG._decoded&&RIFLE_ADS_IMG.naturalWidth))}catch(e){}
  return{done,total}}
 function gateReady(){const g=gateParts();return g.total>0&&g.done>=g.total}
@@ -694,7 +690,7 @@ function vid210PlayAll(){for(const k in _vidPool)vid210Play(_vidPool[k])}
 function vid209For(m){return vid209El(vid209Key(m),0)}
 function vid209Ready(m){if(!vid211Real(m))return false;const v=vid209For(m);return v.readyState>=2&&v.videoWidth>=480}
 // warm every unit video during loading so Play starts with enemys ready
-for(const _vk of Object.keys(VID_FILE))vid209El(_vk,0); // v246 restored warm/play all, red cannot freeze paused
+/* v32 zombies OFF: do not warm/play zombie videos (crash/perf); they load on demand if zombies return */
 const _vidLuts=[];
 function _vidLut(k){if(_vidLuts[k])return _vidLuts[k];const br=k===0?1.55:k===1?1.0:1.12,bo=k===0?10:0,lut=new Uint8ClampedArray(256);
  for(let i=0;i<256;i++){let v=i*br+bo;v=(v-128)*1.24+128;lut[i]=Math.max(0,Math.min(255,v))}return _vidLuts[k]=lut}
@@ -897,8 +893,12 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
 window.__bodycamV15='no-house-videos-still-photos-zoom-walk-in-v15';window.__bodycamV17='v17-gun-fallback-touch-stick-watchdog';window.__bodycamV18='v18-fovnow-comment-fix-rifle-last';window.__bodycamV19='v19-geometry-photo-box-near-clip-white-sky';window.__bodycamV20='v20-corners-aligned-trim-straight-edges';window.__bodycamV21='v21-pouch-rounded-warp-corners-no-blinds-door-level';
 const RIFLE_HIP_IMG=new Image();RIFLE_HIP_IMG.src='assets/rifle-hip.webp';const RIFLE_ADS_IMG=new Image();RIFLE_ADS_IMG.src='assets/rifle-ads.webp';for(const _ri of[RIFLE_HIP_IMG,RIFLE_ADS_IMG]){const _done=()=>{_ri._decoded=!!_ri.naturalWidth;try{updLoad()}catch(e){}};if(_ri.decode)_ri.decode().then(_done).catch(()=>{_ri.onload=_done});else _ri.onload=_done} // v18 rifle decoded/resident before Play, not just downloaded
 const WALLPOSTERS={};for(const _pn of['front','hallway','living','backyard','kitchen','bathroom','entry','basement','left','right']){const _pi=new Image();_pi.decoding='async';try{_pi.fetchPriority=_pn==='front'?'high':'auto'}catch(e){}
- _pi.src=_pn==='front'?'assets/house-flat-front-v19.webp':_pn==='backyard'?'assets/house-flat-back-v19.webp':_pn==='left'?'assets/house-flat-left-v19.webp':_pn==='right'?'assets/house-flat-right-v19.webp':'assets/house-photo-'+_pn+'-v15.webp'; // v19 flat elevation photos of each side on 3D house box
+ _pi._url=_pn==='front'?'assets/house-flat-front-v19.webp':_pn==='backyard'?'assets/house-flat-back-v19.webp':_pn==='left'?'assets/house-flat-left-v19.webp':_pn==='right'?'assets/house-flat-right-v19.webp':'assets/house-photo-'+_pn+'-v15.webp';
+ if(_pn==='front')_pi.src=_pi._url; // v32 lazy: other sides decode on demand, released after
  WALLPOSTERS[_pn]=_pi}
+let _posterCur='front';function ensurePoster(k){const po=WALLPOSTERS[k];if(!po)return null;
+ if(k!==_posterCur){for(const n in WALLPOSTERS){if(n!=='front'&&n!==k&&WALLPOSTERS[n].src)WALLPOSTERS[n].removeAttribute('src')}_posterCur=k}
+ if(!po.src)po.src=po._url;return po}
 function texQuadExact(img,pts,u1,v0,u2,v1){ // v21 two exact triangles: no affine strip blinds/gaps
  if(pts.some(pt=>pt.ry!==undefined&&pt.ry<.55))return texQuad(img,pts,Math.min(u1,u2),v0,Math.abs(u2-u1),v1-v0,1,true); // near clip path
  const uv=[[u1,v0],[u2,v0],[u2,v1],[u1,v1]];
@@ -975,9 +975,9 @@ function houseWalls(f){if(HWALLS[f])return HWALLS[f];const segs=[],seen=new Set(
    for(const d of gaps){const on=horiz?(d.y===y1&&d.x>lo&&d.x<hi):(d.x===x1&&d.y>lo&&d.y<hi);
     if(!on)continue;const c=horiz?d.x:d.y;
     for(let i=cuts.length-1;i>=0;i--){const[a,b]=cuts[i];
-     if(c-.55>a&&c+.55<b){cuts.splice(i,1,[a,c-.55],[c+.55,b])}
-     else if(c-.55<=a&&c+.55>a)cuts[i]=[c+.55,b];
-     else if(c+.55>=b&&c-.55<b)cuts[i]=[a,c-.55]}}
+     if(c-.78>a&&c+.78<b){cuts.splice(i,1,[a,c-.78],[c+.78,b])}
+     else if(c-.78<=a&&c+.78>a)cuts[i]=[c+.78,b];
+     else if(c+.78>=b&&c-.78<b)cuts[i]=[a,c-.78]}}
    for(const[a,b]of cuts){if(b-a<.05)continue;
     const s=horiz?{x1:a,y1,x2:b,y2,room:r}:{x1,y1:a,x2,y2:b,room:r};
     const key=[s.x1,s.y1,s.x2,s.y2].join(',');
@@ -989,10 +989,10 @@ function segDist(px,py,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,L=dx*dx+dy*dy||1;
  return Math.hypot(px-(s.x1+dx*t),py-(s.y1+dy*t))}
 function houseCollides(px,py){
  if(HOUSE.inside){
-  for(const s of houseWalls(HOUSE.floor))if(s.solid&&segDist(px,py,s)<.38)return true;
+  for(const s of houseWalls(HOUSE.floor))if(s.solid&&segDist(px,py,s)<.30)return true; // v32 slimmer body, less sticking
   return false}
  if(houseInside(px,py)){
-  const lane=(Math.abs(px)<.55&&py<-8.6)||(Math.abs(px-7)<.55&&py>12.6);
+  const lane=(Math.abs(px)<.85&&py<-8.6)||(Math.abs(px-7)<.85&&py>12.6); // v32 door lane wide, walk in
   if(!lane)return true;
   for(const s of houseWalls(0))if(s.solid&&segDist(px,py,s)<.38)return true;
   return false}
@@ -1256,7 +1256,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -3324,8 +3324,13 @@ function _feathered(img){const k=img.src;if(_featherCache[k])return _featherCach
 const INTERIOR31={};
 for(const _r of['kitchen','dining','living','entry','stairs','hallway','laundry','landing','bathroom','bedroom']){
  for(const _suf of['','-ceiling','-floor','-wall-left','-wall-right']){
-  const _im=new Image();_im.decoding='async';
-  _im.src='assets/interior-'+_r+_suf+'-v31.webp';INTERIOR31[_r+_suf]=_im}}
+  const _im=new Image();_im.decoding='async';_im._url='assets/interior-'+_r+_suf+'-v31.webp';
+  if((_r==='entry'||_r==='hallway')&&_suf==='')_im.src=_im._url; // v32 lazy rooms: 50 photos resident crashed phone
+  INTERIOR31[_r+_suf]=_im}}
+let _intCur='';function ensureInterior31(key){if(key===_intCur)return;const prev=_intCur;_intCur=key;
+ for(const k in INTERIOR31){const im=INTERIOR31[k],room=k.replace(/-(ceiling|floor|wall-left|wall-right)$/,'');
+  if(room===key||room===prev||k==='entry'||k==='hallway'){if(!im.src)im.src=im._url}
+  else if(im.src)im.removeAttribute('src')}} // current+previous room resident only
 function _roomKey31(room){
  if(/KITCHEN/.test(room))return'kitchen';
  if(/DINING|UTILITY/.test(room))return'dining';
@@ -3344,9 +3349,26 @@ function _coverPan(img,pan,zoom){
  const cx=Math.max(sw/2,Math.min(iw-sw/2,iw/2+pan*(iw-sw)/2));
  const cy=Math.max(sh/2,Math.min(ih-sh/2,ih/2+P.pitch*ih*.18));
  try{ctx.drawImage(img,cx-sw/2,cy-sh/2,sw,sh,0,0,W,H);return true}catch(e){return false}}
+/* v32 DOORS OPEN: front + interior doors swing open as user approaches */
+const DOOR32={front:0,inner:0,innerKey:''};
+function _doorAmt(cur,target,dt){return cur+(target-cur)*Math.min(1,dt*4.5)}
+function updateDoors32(dt){const fd=Math.hypot(P.x,P.y+10);
+ DOOR32.front=_doorAmt(DOOR32.front,fd<4.2?1:0,dt);
+ let best=1e9,bk='';if(typeof HDOORS!=='undefined')for(const d of HDOORS){if(d.f!==HOUSE.floor)continue;
+  const dd=Math.hypot(P.x-d.x,P.y-d.y);if(dd<best){best=dd;bk=d.f+':'+d.x+','+d.y}}
+ DOOR32.innerKey=bk;DOOR32.inner=_doorAmt(DOOR32.inner,best<2.8?1:0,dt);
+ window.__door32={front:+DOOR32.front.toFixed(2),inner:+DOOR32.inner.toFixed(2),key:bk}}
+function drawDoorPanel32(cx,baseY,w,h,open){ // dark opening + swinging panel (foreshortened)
+ if(open<=.02||w<6||h<10)return;const ow=w*Math.min(1,open*1.15);
+ ctx.fillStyle='rgba(5,4,3,.92)';ctx.fillRect(cx-w/2,baseY-h,w,h);
+ const pw=Math.max(2,w-ow);ctx.save();
+ ctx.translate(cx-w/2,baseY);ctx.transform(1,0,-.35*open,1,0,0);
+ ctx.fillStyle='#4a3826';ctx.fillRect(0,-h,pw,h);
+ ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=Math.max(1,w*.03);ctx.strokeRect(pw*.12,-h*.92,pw*.76,h*.38);ctx.strokeRect(pw*.12,-h*.46,pw*.76,h*.38);
+ ctx.fillStyle='#c9a86a';ctx.beginPath();ctx.arc(Math.max(3,pw-4),-h*.48,Math.max(1.5,w*.035),0,7);ctx.fill();ctx.restore()}
 function drawSimpleInterior(){
  panoTrack.style.visibility='hidden';
- const room=(HOUSE.room||'').toUpperCase(),key=_roomKey31(room);
+ const room=(HOUSE.room||'').toUpperCase(),key=_roomKey31(room);ensureInterior31(key);
  ctx.fillStyle='#100d0a';ctx.fillRect(0,0,W,H);
  const pan=Math.max(-1,Math.min(1,-wrapAngle(P.yaw)/1.2));
  const bob=Math.sin(TRACK.stride)*H*.004*Math.min(1,speed()/7);
@@ -3360,6 +3382,7 @@ function drawSimpleInterior(){
  ctx.save();ctx.translate(0,bob);
  if(!_coverPan(INTERIOR31[key],pan,zoom))_coverPan(INTERIOR31.hallway,pan,zoom);
  ctx.restore();
+ drawDoorPanel32(W/2,H*.86,W*.17,H*.62,DOOR32.inner); // v32 interior door opens ahead
  ctx.fillStyle='rgba(8,6,5,.22)';ctx.fillRect(0,0,W,H);
  const g=ctx.createRadialGradient(W/2,H/2,H*.22,W/2,H/2,H*1.02);
  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.72,'rgba(0,0,0,.38)');g.addColorStop(1,'rgba(0,0,0,.88)');
@@ -3425,10 +3448,11 @@ function drawSimpleWorld(t){
    ctx.beginPath();const pw=Math.min(W*.16,dw*.07);
    ctx.moveTo(cx-pw*.35,baseY);ctx.lineTo(cx+pw*.35,baseY);
    ctx.lineTo(cx+pw,H);ctx.lineTo(cx-pw,H);ctx.closePath();ctx.fill()}
-  const po=WALLPOSTERS[face.key];
+  const po=ensurePoster(face.key);
   const vid=null; // v30 exterior video overlay OFF: it misaligned porch posts/rails/steps; clean house photo only
   if(po&&po.complete&&po.naturalWidth)
    ctx.drawImage(_feathered(po),cx-dw/2,baseY-dh,dw,dh); // feathered edges: no white rectangle
+  if(face.key==='front')drawDoorPanel32(cx,baseY-dh*.20,dw*.062,dh*.40,DOOR32.front); // v32 front door opens
  }
 }
 
@@ -3545,7 +3569,7 @@ let _grassCx=null,_grassCy=null,_grassOff=null,_ashHash=null,_grainSeed=null,_gr
 function draw(){const t=performance.now()/1000;_frameT=t;
  try{drawYard(t)}catch(e){try{const _po=WALLPOSTERS.front;ctx.fillStyle='#3a3f3a';ctx.fillRect(0,0,W,H);if(_po&&_po.complete&&_po.naturalWidth){const _sc=Math.max(W/_po.naturalWidth,H/_po.naturalHeight),_dw=_po.naturalWidth*_sc,_dh=_po.naturalHeight*_sc;ctx.drawImage(_po,(W-_dw)/2,(H-_dh)/2,_dw,_dh)}}catch(e2){}} // v13 never black // open scenery: ground + sky, no house
  drawRealismGrade(t); // sun glare/cloud shadows/haze/grade over world only
- drawRain3D(t); // 3D rain, every level (always raining)
+ if(!HOUSE.inside)drawRain3D(t); // v32 no rain cost indoors
  // tracers
  tracers=tracers.filter(tr=>t-tr.t<.22); // v123 tracer bolt frames play out
  for(const tr of tracers){const age=(t-tr.t)/.22,scoped=scopeOn&&!weapon&&P.ads>.55;
@@ -3717,7 +3741,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v31',W-40*DPR,44*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v32',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -3825,8 +3849,8 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:1,detail:1,prop:52,fx:.7,real:.8},{dpr:.92,detail:.65,prop:46,fx:.45,real:.6},
-        {dpr:.85,detail:.4,prop:40,fx:.25,real:.4},{dpr:.75,detail:.2,prop:32,fx:0,real:.15}], // v269 high res tiers, adaptive scaler still drops fast on lag
+ tiers:[{dpr:.9,detail:1,prop:52,fx:.7,real:.8},{dpr:.82,detail:.65,prop:46,fx:.45,real:.6},
+        {dpr:.72,detail:.4,prop:40,fx:.25,real:.4},{dpr:.62,detail:.2,prop:32,fx:0,real:.15}], // v32 lower tiers, // v269 high res tiers, adaptive scaler still drops fast on lag
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
@@ -3834,13 +3858,13 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   const load=Math.max(this.ema,this.spike*.8);
   if(load>16.8&&this.level<3&&this.cool===0){this.level+=load>26?2:1;if(this.level>3)this.level=3;
    this.cool=10;this.apply()} // v234 drops tier sooner // drop fast (was 90-frame cooldown: ~3s to bottom tier)
-  else if(load<16.5&&this.level>0&&this.cool===0){this.level--;this.cool=240;this.apply()}}, // recover slow
+  else if(load<12&&this.level>0&&this.cool===0){this.level--;this.cool=900;this.apply()}}, // v32 no tier oscillation flicker
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
-   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality=this.level<=1?'high':'medium';overlayDirty=true}}};
+   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
 window.__perf=PERF;
 function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.display==='none')playing=true; // v17 watchdog: panel gone = game running, movement never locked
- const dt=Math.min(.05,(now-last)/1000);last=now;frameDt=dt;_frameT=now/1000;try{updateRoom()}catch(e){}
+ const dt=Math.min(.033,(now-last)/1000);last=now;frameDt=dt;_frameT=now/1000;try{updateRoom();updateDoors32(dt)}catch(e){} // v32 dt cap: frame drop no longer lunges player
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
  PERF.update(Math.min(50,dt*1000)); // adaptive scaler: DPR/detail/props/fx tiers
  curFov=damp(curFov,(HOUSE.inside?100:120)+Math.min(8,speed()*1.2)*(1-P.ads)+SLIDE.amt*6*(1-P.ads)-P.ads*34,5,dt); // v7 // v128 1.5x scope; v131 slide FOV kick
@@ -3867,9 +3891,9 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
   let sp=0;
   if(m>.05){const mag=(m-.05)/.95; // deadzone, then 0..1 push
    mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
-   sp=.35+Math.pow(mag,1.18)*10.9; // v141 mobility up: gentle walk near center -> 11.25 fast free run at full push (was 8.65)
-   if(my<-.25)sp*=1.02;
-   else if(Math.abs(mx)>Math.abs(my))sp*=1.16; // v141 faster side-step strafe
+   sp=.3+Math.pow(mag,1.35)*5.9; // v32 HeadOn speed: walk->6.2 sprint (11.25 was glitchy/uncontrollable indoors)
+   if(my<-.25)sp*=.85; // v32 backpedal slower, controlled
+   else if(Math.abs(mx)>Math.abs(my))sp*=1.05; // v141 faster side-step strafe
    sp*=(1-P.ads*.32)*(stance===1?.5:1)} // v141 less ADS slowdown: move while scoped
   else{mx=0;my=0}
   P.sprint=(sp>3.2&&Math.abs(my)>.25)?1:0;
@@ -3888,11 +3912,12 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
   // so starting, stopping and turning arc smoothly instead of snapping.
   // Exponential-damped velocity (own version of CodePen FPS smoothing):
   // responsive start, smooth arc turns, quick clean stop, same feel any fps.
-  const lam=P.z>FLOAT_Z+.05?4.5:(m>.05?(my<-.25?15:10.5):13); // v149 weightier accel/stop, same top speeds
+  const lam=P.z>FLOAT_Z+.05?4.5:(m>.05?18:22); // v32 responsive start, clean stop, no drift // v149 weightier accel/stop, same top speeds
   P.vx=damp(P.vx,tx,lam,dt);P.vy=damp(P.vy,ty,lam,dt)
-  const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt; // axis-separated: slide along walls, never through
-  if(!collides(nx,P.y))P.x=nx;else P.vx*=.25;
-  if(!collides(P.x,ny))P.y=ny;else P.vy*=.25;
+  {const steps=Math.max(1,Math.ceil(dt/.0083)),sdt=dt/steps; // v32 substeps: no wall tunneling/sticking at low fps
+   for(let si=0;si<steps;si++){const nx=P.x+P.vx*sdt,ny=P.y+P.vy*sdt;
+    if(!collides(nx,P.y))P.x=nx;else P.vx=0; // slide along wall, tangential velocity kept
+    if(!collides(P.x,ny))P.y=ny;else P.vy=0}}
   {const fv=-P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)+P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=(fv+Math.abs(st)*.38*(fv<0?-1:1))*dt*2.35; // signed stride, diagonal movement counts toward cycle rate
@@ -4288,11 +4313,11 @@ addEventListener('pointerdown',()=>{try{const sel=getSelection();if(sel&&!sel.is
 document.querySelectorAll('img').forEach(im=>{im.draggable=false});
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');
 const pointers=new Map();
-function setStick(dx,dy){if(dy>0)dy*=1.45;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+function setStick(dx,dy){/* v32 no dy distortion */const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
  // Screen directions, exact: push UP = forward (toward the boss at spawn),
  // DOWN = backward, LEFT = go left, RIGHT = go right. Analog magnitude kept.
  const _prevMx=move.x;move.x=dx;move.y=-dy;
-  if(Math.abs(dx)>.80&&Math.abs(dx)>Math.abs(dy)*1.2&&Math.abs(_prevMx)<.65)startDodge(dx<0?-1:1); // v73 NO dodge button: flick joystick/touchpad sideways to dodge
+  if(Math.abs(dx)>.95&&Math.abs(dx)>Math.abs(dy)*1.6&&Math.abs(_prevMx)<.4)startDodge(dx<0?-1:1); // v32 hard flick only, no accidental dodge // v73 NO dodge button: flick joystick/touchpad sideways to dodge
  const nr=stick.clientWidth/2;nub.style.left=(nr+dx*(nr-18))+'px';nub.style.top=(nr+dy*(nr-18))+'px'} // v17 nub centred at idle
 const stickZone=document.getElementById('stickZone');let stickOrigin=null;
 function stickDown(e){e.preventDefault();e.stopPropagation();
@@ -4302,7 +4327,7 @@ function stickDown(e){e.preventDefault();e.stopPropagation();
  stick.style.left=(e.clientX-42)+'px';stick.style.top=(e.clientY-42)+'px';stick.style.bottom='auto';
  setStick(0,0)}
 function moveStick(e){if(!stickOrigin)return;
- setStick((e.clientX-stickOrigin.x)/42,(e.clientY-stickOrigin.y)/42)}
+ setStick((e.clientX-stickOrigin.x)/56,(e.clientY-stickOrigin.y)/56)} // v32 gentler stick radius
 stickZone.addEventListener('pointerdown',stickDown);
 // v17 touch fallback: if iOS drops pointer events, raw touch still drives stick
 const _touchStick=(e)=>{const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
