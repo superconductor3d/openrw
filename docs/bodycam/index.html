@@ -195,6 +195,15 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
 #minimap,#compass,#healthWrap,#ammo,#mapLabel{display:none!important}
 #exitArrow{position:absolute;left:calc(18px + var(--sal));top:calc(14px + var(--sat));color:rgba(255,255,255,.9);font:800 22px system-ui;text-shadow:0 1px 4px #000;z-index:4;pointer-events:none}
 .btn{border-color:rgba(255,255,255,.55)!important;background:rgba(10,15,20,.10)!important}
+
+/* v5 bodycam sized exactly as video (measured 1560x720 frame) */
+@media (orientation:landscape){
+#fire{width:7.6vw;height:7.6vw;max-width:96px;max-height:96px}
+#ads{width:4.6vw;height:4.6vw;max-width:60px;max-height:60px}
+#jump,#crouch{width:5vw;height:5vw;max-width:64px;max-height:64px}
+#reloadBtn{width:4.4vw;height:4.4vw;max-width:56px;max-height:56px}
+#stick{width:13vw;height:13vw;max-width:150px;max-height:150px}
+#weaponSlots div{width:9vw;height:8.9vh;max-width:120px}}
 </style></head><body><div id="wrap">
 <div id="pano"><div id="panoTrack"><canvas id="panoA" width="3200" height="900"></canvas><canvas id="panoB" width="3200" height="900" style="left:3198px"></canvas></div></div>
 <canvas id="game"></canvas>
@@ -1093,7 +1102,7 @@ function drawHouseInterior(t){
  for(const it of items)it.fn();
  // interior darkness vignette (bodycam), no sky wash
  const g=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.95);
- g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.62)'); // v5 crushed dark interior like reference
+ g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.74)'); // v5 vignette size measured from video corners
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
 function drawHouseExterior(t){
  // facade (front, y=-10) in pieces around the front door, two storeys
@@ -1153,7 +1162,7 @@ function fisheyePass(){if(typeof PERF!=='undefined'&&PERF.level>=2)return;
  if(_fishCv.width!==W||_fishCv.height!==H){_fishCv.width=W;_fishCv.height=H}
  const fc=_fishCv.getContext('2d');fc.drawImage(cv,0,0);
  const N=44,sw=W/N;
- for(let i=0;i<N;i++){const u=(i+.5)/N-.5,bend=1+1.15*u*u,sh=H*bend;
+ for(let i=0;i<N;i++){const u=(i+.5)/N-.5,bend=1+1.35*u*u,sh=H*bend;
   ctx.drawImage(_fishCv,i*sw,0,sw+1,H,i*sw,(H-sh)/2,sw+1,sh)}}
 function cameraDamageFx(){const hpFrac=playerHP/PLAYER_MAX_HP;if(hpFrac>.32||DEATH.active)return;
  const sev=1-hpFrac/.32,t=performance.now()/1000;
@@ -2038,7 +2047,7 @@ function startDodge(dir){const t=performance.now()/1000,air=P.z>FLOAT_Z+.05;
  DODGE.until=t+DODGE.dur;DODGE.iframeUntil=t+(air?.58:.52);DODGE.coolUntil=t+(air?.85:.80);
  const _rx=Math.cos(P.yaw),_ry=Math.sin(P.yaw),_sp=air?20.5:17;
  DODGE.vx=_rx*DODGE.dir*_sp;DODGE.vy=_ry*DODGE.dir*_sp;P.vx=DODGE.vx;P.vy=DODGE.vy; // instant dash launch
- if(air){DODGE.used=true;P.vz=Math.max(P.vz,4.8);P.roll=DODGE.dir*.13;Snd.jump();msg('AIR DODGE — I-FRAMES!')}
+ if(air){DODGE.used=true;P.vz=Math.max(P.vz,4.8);P.roll=DODGE.dir*.17;Snd.jump();msg('AIR DODGE — I-FRAMES!')}
  else{P.slide=Math.max(P.slide,.45);Snd.footstep(true,true);msg('SIDE DASH — I-FRAMES!')}return true}
 function startAirDodge(){const t=performance.now()/1000; // v240 DOUBLE JUMP: tap jump again mid-air
  if(!playing||DEATH.active||P.z<=FLOAT_Z+.05||DODGE.used)return false;
@@ -2051,7 +2060,7 @@ function startAirDodge(){const t=performance.now()/1000; // v240 DOUBLE JUMP: ta
  DODGE.until=t+.50;DODGE.iframeUntil=t+.58;DODGE.coolUntil=t+.85;
  DODGE.boost=my<-.25?1.5:1; // v240 back double jump goes farther
  DODGE.vx=(mx*_c-my*_s)*20.5;DODGE.vy=(my*_c+mx*_s)*20.5;P.vx=DODGE.vx*DODGE.boost;P.vy=DODGE.vy*DODGE.boost;
- P.vz=JUMP_V*.96;P.roll=DODGE.dir*.13;Snd.jump();msg(my<-.25?'DOUBLE BACK JUMP — FARTHER!':'DOUBLE JUMP!');return true}
+ P.vz=JUMP_V*.96;P.roll=DODGE.dir*.17;Snd.jump();msg(my<-.25?'DOUBLE BACK JUMP — FARTHER!':'DOUBLE JUMP!');return true}
 function jumpOrAirDodge(){if(!playing||DEATH.active)return false;
  if(P.z<=FLOAT_Z+.01){stance=0;SLIDE.until=0;SLIDE.amt=0;P.vz=JUMP_V;DODGE.used=false;DODGE.boost=1;
   let mx=move.x,my=move.y;
@@ -3393,7 +3402,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   let tx=(mx*c-my*s)*sp,ty=(my*c+mx*s)*sp;
    const _nowD=performance.now()/1000;
    if(_nowD<DODGE.until){const _dk=Math.min(1,(_nowD-DODGE.t)/(DODGE.dur||.45)),_dsp=(DODGE.air?25:23.5)*(DODGE.boost||1)*(0.45+0.55*Math.sin(Math.min(1,_dk*1.15)*Math.PI*.72))*(1-_dk*.30); // v240 boost = back jump farther, v149 dodge envelope
-    if(DODGE.air){const _dl=Math.hypot(DODGE.vx,DODGE.vy)||1;tx=DODGE.vx/_dl*_dsp;ty=DODGE.vy/_dl*_dsp;P.roll=DODGE.dir*.13*(1-_dk)}
+    if(DODGE.air){const _dl=Math.hypot(DODGE.vx,DODGE.vy)||1;tx=DODGE.vx/_dl*_dsp;ty=DODGE.vy/_dl*_dsp;P.roll=DODGE.dir*.17*(1-_dk)}
     else{tx=c*DODGE.dir*_dsp+(-s)*my*2.2;ty=s*DODGE.dir*_dsp+c*my*2.2;P.roll=DODGE.dir*.09*(1-_dk)}}
    if(_nowD<SLIDE.until){const _sk=(_nowD-SLIDE.t)/SLIDE.dur;SLIDE.amt=Math.sin(Math.min(1,_sk)*Math.PI); // v131 slide burst, decaying
     const _ssp=17*Math.sin(Math.min(1,_sk*1.12)*Math.PI*.62)*(1-_sk*.42);tx=SLIDE.vx*_ssp;ty=SLIDE.vy*_ssp} // v149 slide friction decay
