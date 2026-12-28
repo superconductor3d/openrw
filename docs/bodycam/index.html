@@ -580,7 +580,7 @@ function anim200Row(m,t){ // v205 100 scenes/enemy: 10 angles x 10 timeline phas
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&!m.bossForm&&((m.boss&&['boss','man','woman','manb','womanb'].includes(m.unit))||(m.fighter&&['womanb','man','woman','manb'].includes(m.botKind))))} // v218 real videos only: 5 bosss + 4 hostiles, no fake/other enemy videos
 function vid209Key(m){return m._vid||(m._vid=((Math.round((m.seed||0)*7)+(m.boss?1:0))%2?'woman':'man'))} // v218 unit/hostile video
-const VID_FILE={'man':'enemy-man-v2.mp4','woman':'enemy-woman-v2.mp4'} // bodycam: zombie videos pending swap, stacked color/alpha 480x960
+const VID_FILE={'man':'enemy-man-v2.mp4','woman':'enemy-zombie-woman.mp4'} // bodycam: zombie woman in, zombie man regenerating, stacked color/alpha 480x960
 // v209 REAL VIDEOS: boss-boss = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other enemys use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
