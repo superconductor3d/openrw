@@ -247,7 +247,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="bcStamp"></div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v126</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v127</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -483,6 +483,7 @@ function gateParts(){let done=0,total=0;const add=ok=>{total++;if(ok)done++};
  for(const q of SFXQ)add(!!(q.dl&&q.dec)); // every sound downloaded + decoded
  for(const u of _fullCollect())if(_keep.has(u))add(!!_fullQ[u].dl); // v126 outside photos only in first gate; rooms load on enter
  try{add(!!(RIFLE_HIP_IMG._decoded&&RIFLE_HIP_IMG.naturalWidth));add(!!(RIFLE_ADS_IMG._decoded&&RIFLE_ADS_IMG.naturalWidth))}catch(e){}
+ if(PART126.cur==='OUTSIDE')add(!!window.__houseBaked127); // v127 loading longer: house view pre-baked before PLAY
  return{done,total}}
 function gateReady(){const g=gateParts();return g.total>0&&g.done>=g.total}
 function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
@@ -493,7 +494,7 @@ function updLoad(){const el=document.getElementById('loadpct');if(!el)return;
  el.textContent='';el.style.display='none';const _ls=document.getElementById('loadStatus');if(_ls)_ls.textContent=pct>=100?'READY':('LOADING '+pct+'%');
  const _f=document.getElementById('introFill');if(_f)_f.style.width=pct+'%';
  if(!playing){const b=document.getElementById('play');
-  const ready=gateReady();try{bakeFx124()}catch(e){} // v124 bake fx overlays during loading, however long it takes // v122 no escape: PLAY only at 100% entire game loaded
+  try{bakeHouse127()}catch(e){} const ready=gateReady();try{bakeFx124()}catch(e){} // v127 pre-bake house in loading // v124 bake fx overlays during loading, however long it takes // v122 no escape: PLAY only at 100% entire game loaded
   if(b){b.disabled=!ready;b.style.opacity=ready?'1':'.55';
    b.textContent=ready?((window.__level||1)>1?'▶ CONTINUE LEVEL '+(window.__level||1):'▶ PLAY'):('LOADING '+pct+'%')} const _rb=document.getElementById('resetLevel');if(_rb)_rb.style.display=(window.__level||1)>1?'block':'none'}} // v266 saved level on this phone, no sign-up
 setInterval(pumpLoads,500);setInterval(()=>{if(!playing)updLoad()},700); // v73 gate %/anyway tick even with no load events
@@ -962,7 +963,8 @@ function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD
  try{
   if(!(po&&po.complete&&po.naturalWidth))return false;
   const iw=po.naturalWidth,ih=po.naturalHeight;
-  const N=4 /* v120 exterior angles smooth: more subdivisions, no choppy edges/corners/surfaces */,lerpW=
+  const _cp=corners.map(c=>projectC(c[0],c[1],c[2]));if(_cp.every(pt=>pt.ry<.55)||_cp.every(pt=>pt.x<-80)||_cp.every(pt=>pt.x>W+80)||_cp.every(pt=>pt.y<-80)||_cp.every(pt=>pt.y>H+80))return false; // v127 cull offscreen house pieces
+  const N=2 /* v127 cheaper house draw (was 4): segments already split at posts/bands, same photo/look */,lerpW=
 (a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];let ok=false;
   for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,oa=Math.max(0,a-.25/N),ob=Math.min(1,b+.25/N); // v21 overlap strips: no blinds gaps
    const bl=lerpW(corners[0],corners[1],oa),br=lerpW(corners[0],corners[1],ob),tr=lerpW(corners[3],corners[2],ob),tl=lerpW(corners[3],corners[2],oa);
@@ -971,6 +973,25 @@ function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD
   return ok;
  }catch(e){return false}}
 function drawHousePhoto(name,corners,fx0,fy0,fx1,fy1){return drawHousePhotoImg(WALLPOSTERS[name],corners,fx0,fy0,fx1,fy1)}
+/* v127 PRE-BAKE HOUSE VIEW IN LOADING (Jawanza freeze viewing house):
+   decode + rasterize front/side/back/ground/gap photos to a small
+   offscreen canvas while loading screen is up, however long it takes,
+   so first house view does no decode/raster stall in play. */
+let _bake127Tries=0;
+function bakeHouse127(){if(window.__houseBaked127)return;_bake127Tries++;
+ const imgs=[WALLPOSTERS.front,WALLPOSTERS.left,WALLPOSTERS.backyard];
+ for(const k of['left','backyard']){const po=WALLPOSTERS[k];if(po&&!po.src)po.src=po._url}
+ try{if(typeof LAND50!=='undefined'){imgs.push(LAND50.grass,LAND50.concrete)}}catch(e){}
+ try{if(typeof GAP53!=='undefined')imgs.push(GAP53.foundation,GAP53.roof)}catch(e){}
+ try{if(typeof GAP61!=='undefined')imgs.push(GAP61.siding)}catch(e){}
+ const ready=imgs.filter(i=>i&&i.complete&&i.naturalWidth);
+ if(WALLPOSTERS.front.complete&&WALLPOSTERS.front.naturalWidth&&ready.length>=Math.min(4,imgs.length)){
+  const c=document.createElement('canvas');c.width=512;c.height=384;const g=c.getContext('2d');
+  for(const im of ready){try{g.drawImage(im,0,0,512,384)}catch(e){}}
+  try{g.getImageData(0,0,1,1)}catch(e){}
+  window.__houseBaked127=ready.length;return}
+ if(_bake127Tries>60)window.__houseBaked127='fallback'; // never stuck loading forever on a failed photo
+}
 /* v55 INVISIBLE WALLS + SOLID PANORAMA BEHIND (Jawanza): walls looked like
    blinds -- photos in strips/stacks. Root: every wall segment was drawn as
    up to 12 overlapping photo strips over a second wainscot layer. Fix his
@@ -1008,7 +1029,7 @@ function drawSolidQuad55(img,corners,fx0,fy0,fx1,fy1){return drawSolidPano55(img
    Photo is texture-mapped to the world plane itself (subdivided exact
    triangles, uv from world position) so it cannot slide/bounce/zoom
    relative to its wall/floor -- only the camera moves, like HeadOn/BODYCAM. */
-function drawLocked82(img,polys,mapPoly,fx0,fy0,fx1,fy1){
+function drawLocked82(img,polys,mapPoly,fx0,fy0,fx1,fy1,sub){ // v127 sub=[N,M] override: ground cells cheap
  try{
   if(!(img&&img.complete&&img.naturalWidth)){for(const poly of polys)quad(poly.map(c=>projectC(c[0],c[1],c[2])),'#3a3128',1);return false}
   const iw=img.naturalWidth,ih=img.naturalHeight;
@@ -1020,7 +1041,8 @@ function drawLocked82(img,polys,mapPoly,fx0,fy0,fx1,fy1){
   let ok=false;
   for(const poly of polys){
    // subdivide along u in world space: perspective-correct enough, locked
-   const N=flat?6:10,M=flat?6:3,lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+   const N=sub?sub[0]:(flat?6:6),M=sub?sub[1]:(flat?6:2); // v127 walls 6x2 (was 10x3) same locked photo, fewer tris
+   const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
    for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i/N,b=(i+1)/N,oa=Math.max(0,a-.3/N),ob=Math.min(1,b+.3/N),va=j/M,vb=(j+1)/M,ova=Math.max(0,va-.3/M),ovb=Math.min(1,vb+.3/M);
     const bl=lerp(lerp(poly[0],poly[1],oa),lerp(poly[3],poly[2],oa),ova),br=lerp(lerp(poly[0],poly[1],ob),lerp(poly[3],poly[2],ob),ova),tr=lerp(lerp(poly[0],poly[1],ob),lerp(poly[3],poly[2],ob),ovb),tl=lerp(lerp(poly[0],poly[1],oa),lerp(poly[3],poly[2],oa),ovb);
     const pts=[tl,tr,br,bl].map(c=>projectC(c[0],c[1],c[2]));
@@ -1028,7 +1050,7 @@ function drawLocked82(img,polys,mapPoly,fx0,fy0,fx1,fy1){
     if(texQuadExact(img,pts,uOf(tl)*iw,vOf(tl)*ih,uOf(tr)*iw,vOf(bl)*ih))ok=true}} /* v83 flat ceiling/floor grid: no triangle fan seams */
   return ok;
  }catch(e){return false}}
-function drawLockedQuad82(img,corners,fx0,fy0,fx1,fy1){return drawLocked82(img,[corners],corners,fx0,fy0,fx1,fy1)}
+function drawLockedQuad82(img,corners,fx0,fy0,fx1,fy1,sub){return drawLocked82(img,[corners],corners,fx0,fy0,fx1,fy1,sub)}
 function houseWallTex(room){const n=room.name;
  if(/KITCHEN|DINING|UTILITY|BATHROOM|LAUNDRY/.test(n))return HOUSE_TEX.wallKitchen;
  if(/BEDROOM|NURSERY|ATTIC/.test(n))return HOUSE_TEX.wallBedroom;
@@ -2000,7 +2022,7 @@ function texTri(img,p,u,alpha){ // affine photo triangle (clipped ground pieces)
  const d=((u[1][0]-u[0][0])*(p[2].y-p[0].y)-(u[2][0]-u[0][0])*(p[1].y-p[0].y))/den;
  ctx.save();ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.clip();
  ctx.globalAlpha=alpha;ctx.transform(a,b,c,d,p[0].x-a*u[0][0]-c*u[0][1],p[0].y-b*u[0][0]-d*u[0][1]);
- ctx.drawImage(img,-8,-8,img.naturalWidth+16,img.naturalHeight+16);ctx.restore()} // v107 tri oversize seals gaps // v106 tri oversize seals gaps
+ const _u0=Math.max(0,Math.min(u[0][0],u[1][0],u[2][0])-8),_v0=Math.max(0,Math.min(u[0][1],u[1][1],u[2][1])-8),_u1=Math.min(img.naturalWidth,Math.max(u[0][0],u[1][0],u[2][0])+8),_v1=Math.min(img.naturalHeight,Math.max(u[0][1],u[1][1],u[2][1])+8);ctx.drawImage(img,_u0,_v0,_u1-_u0,_v1-_v0,_u0,_v0,_u1-_u0,_v1-_v0);ctx.restore()} // v127 SOURCE-RECT ONLY: was full-image draw per triangle (thousands/frame ground+house = freeze viewing house); uv bbox +8px pad seals gaps, same look
 // --- ONE HOUSE + YARD + INTERIOR (tight map, all quality here) ---
 const YARD={x0:-86,x1:86,y0:-78,y1:78}; // v46 increased playing area // v82 MORE LAND: 96x120m playing yard (was 68x84m)
 const inHouse=()=>HOUSE.inside; // v4 actual house interior
@@ -3879,9 +3901,9 @@ function drawSimpleWorld(t){
    ctx.save();ctx.beginPath();ctx.rect(0,horizonY,W,H-horizonY);ctx.clip();
    for(const c of cells){const gx=c[1],gy=c[2];
     const pts=[projectC(gx-.38,gy-.38,0),projectC(gx+CS+.38,gy-.38,0),projectC(gx+CS+.38,gy+CS+.38,0),projectC(gx-.38,gy+CS+.38,0)]; // v107 ground overlap no seams // v106 ground cells overlap: no seam gaps
-    if(pts.every(pt=>pt.ry<.8))continue;if(pts.every(pt=>pt.x<-40)||pts.every(pt=>pt.x>W+40)||pts.every(pt=>pt.y<H*.3))continue; // v52 offscreen cull
+    if(pts.every(pt=>pt.ry<1.2))continue;if(pts.every(pt=>pt.x<-40)||pts.every(pt=>pt.x>W+40)||pts.every(pt=>pt.y<-40)||pts.every(pt=>pt.y>H+40))continue; // v127 cull behind/offscreen ground cells
     const u=((Math.round(gx/CS)%2)+2)%2,v=((Math.round(gy/CS)%2)+2)%2;
-    const _lt=(Math.abs(gx+2)<2&&gy<-10)?LAND50.concrete:LAND50.grass;if(_lt.complete&&_lt.naturalWidth)drawLockedQuad82(_lt,[[gx-.38,gy-.38,0],[gx+CS+.38,gy-.38,0],[gx+CS+.38,gy+CS+.38,0],[gx-.38,gy+CS+.38,0]],0,0,1,1) /* v109 solid ground subdiv no streak */ /* v80 ground seam: one yard texture, narrow blended path, no mud split */} // v50 concrete path/grass yard/mud edges, seamless full tiles no streaks
+    const _lt=(Math.abs(gx+2)<2&&gy<-10)?LAND50.concrete:LAND50.grass;if(_lt.complete&&_lt.naturalWidth)drawLockedQuad82(_lt,[[gx-.38,gy-.38,0],[gx+CS+.38,gy-.38,0],[gx+CS+.38,gy+CS+.38,0],[gx-.38,gy+CS+.38,0]],0,0,1,1,[2,2]) /* v127 ground 2x2 subdiv was 6x6 */ /* v109 solid ground subdiv no streak */ /* v80 ground seam: one yard texture, narrow blended path, no mud split */} // v50 concrete path/grass yard/mud edges, seamless full tiles no streaks
    ctx.restore()}
  }else{ctx.fillStyle='#5b5a4c';ctx.fillRect(0,horizonY,W,H-horizonY)}
  // --- v43 3D HOUSE (photo-wrapped volume) + 2D panorama background outside ---
@@ -4314,7 +4336,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v126',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v127',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
