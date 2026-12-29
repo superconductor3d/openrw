@@ -246,7 +246,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v52</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v53</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -933,7 +933,7 @@ function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD
  try{
   if(!(po&&po.complete&&po.naturalWidth))return false;
   const iw=po.naturalWidth,ih=po.naturalHeight;
-  const N=Math.max(3,Math.min(24,Math.round(Math.abs(fx1-fx0)*64))),lerpW= // v52 adaptive strips (was 56 every quad = thousands of draws, freeze/glitch); exact triangles keep edges straight
+  const N=Math.max(2,Math.min(12,Math.round(Math.abs(fx1-fx0)*28))),lerpW= // v53 way faster: half the photo strips, exact triangles keep edges straight
 (a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];let ok=false;
   for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,oa=Math.max(0,a-.35/N),ob=Math.min(1,b+.35/N); // v21 overlap strips: no blinds gaps
    const bl=lerpW(corners[0],corners[1],oa),br=lerpW(corners[0],corners[1],ob),tr=lerpW(corners[3],corners[2],ob),tl=lerpW(corners[3],corners[2],oa);
@@ -1104,7 +1104,7 @@ function updateRoom(){
  HOUSE.inside=houseInside(P.x,P.y);
  if(HOUSE.inside&&!wasIn){if(P.y<-9&&Math.abs(P.x)<2){P.x=-6.5;P.y=-6.8;P.yaw=0;P.pitch=.05;window.__v50enter='LIVING ROOM'} // v50 as soon as you enter house you enter living room, no outside glitch
   if(typeof OBJECTIVE!=='undefined'){OBJECTIVE=bossEnemy()?'hallway':'inside';window.__objective=OBJECTIVE;
-  try{msg(bossEnemy()?'CLEAR THE HALLWAY':'INSIDE — LIVING ROOM — NEW LEVEL')}catch(e){}window.__doorLevel=LEVEL}}
+  ROOM_LEVEL=1;window.__roomLevel=1;window.__roomLevelName='LIVING ROOM';try{msg(bossEnemy()?'CLEAR THE HALLWAY':'LEVEL 1 — LIVING ROOM')}catch(e){}window.__doorLevel=1;window.__v53doorLevel=1}} // v53 door/level1 at top of stairs
  if(!HOUSE.inside&&HOUSE.floor!==0&&P.y<-10)HOUSE.floor=0;
  if(HOUSE.inside)houseStairCheck(P,true);else _floorZ=0;
  let idx,name;
@@ -1292,7 +1292,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';window.__bodycamV38='v38-invisible-alignment-tracking-3d-photo-wrap-longer-load';window.__bodycamV39='v39-sealed-2d-interior-3d-move-no-side-push-centerline-align';window.__bodycamV40='v40-room-levels-pano-interior-door-aligned-ground-no-freeze';window.__bodycamV41='v41-clean-photo-exterior-big-rooms-360-turn-porch-steps-door-aligned';window.__bodycamV42='v42-expanded-plane-hallway-zoom-functional-doors-no-door-image-house-alone-3d-back';window.__bodycamV43='v43-3d-flooring-2d-pano-inside-3d-house-2d-pano-outside-bigger-field';window.__bodycamV44='v44-open-hallway-levels-more-rooms-bigger-rooms-free-run';window.__bodycamV45='v45-invisible-3d-floor-panorama-interior-underneath';window.__bodycamV46='v46-bigger-area-3d-house-smooth-3d-land-less-2d';window.__bodycamV47='v47-more-3d-elements-outside-porch-roof-props';window.__bodycamV48='v48-3d-interior-walls-panorama-mapped-levels';window.__bodycamV49='v49-realism-balance-walls-locked-floor-separate-no-overlap';window.__bodycamV50='v50-landscape-ground-real-stairs-photo-over-3d-enter-living-hallway-levels-steady-walls-floor-ceiling';window.__bodycamV51='v51-new-interiors-matched-doors-faster-gyro-stable-one-photo-wrapped-3d-porch';window.__bodycamV52='v52-exterior-glitch-fix-porch-posts-roof-foundation-ground-processing';const LAND50={grass:(()=>{const i=new Image();i.src='assets/landscape-grass-v50.webp';return i})(),concrete:(()=>{const i=new Image();i.src='assets/landscape-concrete-v50.webp';return i})(),mud:(()=>{const i=new Image();i.src='assets/landscape-mud-v50.webp';return i})()};/* v50 vision-detected staircase in photos: entry photo staircase right side (x .78-1.0), stairs photo staircase center; 3D staircase matched to that position/slope, PHOTO mapped OVER the 3D staircase (not 3D over photo). All staircases take you to other rooms/levels. */const STAIR50_DETECT={entry:{x0:.78,x1:1,y0:.18,y1:.92},stairs:{x0:.3,x1:.72,y0:.12,y1:.95}};const FLOOR49={wood:(()=>{const i=new Image();i.src='assets/floor-wood-v49.webp';return i})(),tile:(()=>{const i=new Image();i.src='assets/floor-tile-v49.webp';return i})()};const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';window.__bodycamV38='v38-invisible-alignment-tracking-3d-photo-wrap-longer-load';window.__bodycamV39='v39-sealed-2d-interior-3d-move-no-side-push-centerline-align';window.__bodycamV40='v40-room-levels-pano-interior-door-aligned-ground-no-freeze';window.__bodycamV41='v41-clean-photo-exterior-big-rooms-360-turn-porch-steps-door-aligned';window.__bodycamV42='v42-expanded-plane-hallway-zoom-functional-doors-no-door-image-house-alone-3d-back';window.__bodycamV43='v43-3d-flooring-2d-pano-inside-3d-house-2d-pano-outside-bigger-field';window.__bodycamV44='v44-open-hallway-levels-more-rooms-bigger-rooms-free-run';window.__bodycamV45='v45-invisible-3d-floor-panorama-interior-underneath';window.__bodycamV46='v46-bigger-area-3d-house-smooth-3d-land-less-2d';window.__bodycamV47='v47-more-3d-elements-outside-porch-roof-props';window.__bodycamV48='v48-3d-interior-walls-panorama-mapped-levels';window.__bodycamV49='v49-realism-balance-walls-locked-floor-separate-no-overlap';window.__bodycamV50='v50-landscape-ground-real-stairs-photo-over-3d-enter-living-hallway-levels-steady-walls-floor-ceiling';window.__bodycamV51='v51-new-interiors-matched-doors-faster-gyro-stable-one-photo-wrapped-3d-porch';window.__bodycamV52='v52-exterior-glitch-fix-porch-posts-roof-foundation-ground-processing';window.__bodycamV53='v53-short-roof-porch-auto-stairs-door-grounded-gapfill-faster';const GAP53={foundation:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-foundation-siding-v53.webp';return i})(),roof:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-roof-shingles-v53.webp';return i})()}; /* v53 generated gap-fill photos: foundation/siding skirt to ground + roof shingles, realism, no see-through gaps */const LAND50={grass:(()=>{const i=new Image();i.src='assets/landscape-grass-v50.webp';return i})(),concrete:(()=>{const i=new Image();i.src='assets/landscape-concrete-v50.webp';return i})(),mud:(()=>{const i=new Image();i.src='assets/landscape-mud-v50.webp';return i})()};/* v50 vision-detected staircase in photos: entry photo staircase right side (x .78-1.0), stairs photo staircase center; 3D staircase matched to that position/slope, PHOTO mapped OVER the 3D staircase (not 3D over photo). All staircases take you to other rooms/levels. */const STAIR50_DETECT={entry:{x0:.78,x1:1,y0:.18,y1:.92},stairs:{x0:.3,x1:.72,y0:.12,y1:.95}};const FLOOR49={wood:(()=>{const i=new Image();i.src='assets/floor-wood-v49.webp';return i})(),tile:(()=>{const i=new Image();i.src='assets/floor-tile-v49.webp';return i})()};const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -3590,7 +3590,7 @@ function drawSimpleWorld(t){
      moving under the player; 2D gradient/row effects removed. */
   ctx.fillStyle='#6a6248';ctx.fillRect(0,horizonY,W,H-horizonY);
   if(LAND50.grass.complete&&LAND50.grass.naturalWidth){ // v50 generated landscape images fix ground outside
-   const cells=[],R=52,CS=6; // v52 fewer bigger ground cells
+   const cells=[],R=40,CS=8; // v53 way faster ground: fewer, bigger cells, nearer radius
    const gx0=Math.floor((P.x-R)/CS)*CS,gy0=Math.floor((P.y-R)/CS)*CS;
    for(let gx=gx0;gx<P.x+R;gx+=CS)for(let gy=gy0;gy<P.y+R;gy+=CS){
     if(gx>-18&&gx<18&&gy>-13&&gy<17)continue; // house footprint: no land through house
@@ -3635,6 +3635,17 @@ function drawSimpleWorld(t){
       else seg(a,b,2.6,4.5,fa,fb,fy(4.5),fy(2.6))} // center door lower half
      seg(-HX,-2.7,0,2.6,0,(-2.7+HX)/(2*HX),fy(2.6),1);seg(2.7,HX,0,2.6,(2.7+HX)/(2*HX),1,fy(2.6),1); // foundation skirt, steps gap center
      window.__v51={porch:'one-photo-wrapped-3d',posts:posts51.map(v=>+v.toFixed(1)),parts:'posts,rails,deck,steps,porch-roof,door,foundation'}}}}}
+ /* v53 GROUNDED house, gaps filled: generated foundation/siding skirt
+    photo wraps base to the ground on every visible side + contact
+    shadow apron -- house no longer floats, no see-through gaps. */
+ {const HX=16.8,HY0=-11,HY1=15;
+  quad([[-HX-1.2,HY0-2.2,.02],[HX+1.2,HY0-2.2,.02],[HX+1.2,HY1+1.2,.02],[-HX-1.2,HY1+1.2,.02]].map(c=>projectC(c[0],c[1],c[2])),'rgba(20,18,14,.55)',.55);
+  if(GAP53.foundation.complete&&GAP53.foundation.naturalWidth){
+   if(P.y<2)drawHousePhotoImg(GAP53.foundation,[[-HX,HY0-.07,0],[HX,HY0-.07,0],[HX,HY0-.07,2.65],[-HX,HY0-.07,2.65]],0,0,1,1);
+   if(P.y>2)drawHousePhotoImg(GAP53.foundation,[[HX,HY1+.07,0],[-HX,HY1+.07,0],[-HX,HY1+.07,2.65],[HX,HY1+.07,2.65]],0,0,1,1);
+   if(P.x<-HX)drawHousePhotoImg(GAP53.foundation,[[-HX-.07,HY1,0],[-HX-.07,HY0,0],[-HX-.07,HY0,2.65],[-HX-.07,HY1,2.65]],0,0,1,1);
+   if(P.x>HX)drawHousePhotoImg(GAP53.foundation,[[HX+.07,HY0,0],[HX+.07,HY1,0],[HX+.07,HY1,2.65],[HX+.07,HY0,2.65]],0,0,1,1)}
+  window.__v53={grounded:true,gapsFilled:true,porchDepth:1.7,roofShort:true}}
  /* v51 ONE PHOTO-WRAPPED 3D PORCH (Jawanza): every porch part recognized
     in the front photo -- 6 posts, rails+balusters, deck, center steps,
     porch roof+fascia, center door, foundation -- built as ONE 3D porch
@@ -3642,7 +3653,7 @@ function drawSimpleWorld(t){
     Photo porch erased from wall plane above: never two porches. */
  if(P.y<2){const po=WALLPOSTERS.front;
   if(po&&po.complete&&po.naturalWidth){
-   const HX=16.8,posts=[.025,.215,.395,.585,.775,.955],px=posts.map(f=>-HX+f*2*HX),PY=-14.4,DZ=2.6,TZ=7.78; // v52 porch roof underside at photo height
+   const HX=16.8,posts=[.025,.215,.395,.585,.775,.955],px=posts.map(f=>-HX+f*2*HX),PY=-12.7,DZ=2.6,TZ=7.78; // v53 porch SHORTENED: depth 3.4m->1.7m, correct proportion
    const W3=(corners,fx0,fy0,fx1,fy1)=>drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1);
    // deck top (photo deck boards wrapped on 3D deck)
    W3([[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],.02,.80,.98,.85);
@@ -3654,10 +3665,10 @@ function drawSimpleWorld(t){
     W3([[x-.11,PY,DZ],[x+.11,PY,DZ],[x+.11,PY,TZ],[x-.11,PY,TZ]],f-.007,.50,f+.007,.82); // v52 post .22m real width, photo slice only (was .6m white slab)
     W3([[x+.11,PY,DZ],[x+.11,PY+.5,DZ],[x+.11,PY+.5,TZ],[x+.11,PY,TZ]],f,.50,f+.008,.82)} // v52 shaded side, not 1.2m white face
    // porch roof: fascia front + roof slab top + underside (photo wrapped)
-   W3([[-HX-.3,PY-.3,TZ],[HX+.3,PY-.3,TZ],[HX+.3,PY-.3,TZ+.62],[-HX-.3,PY-.3,TZ+.62]],.01,.435,.99,.475); // v52 fascia slice = actual porch roof band
-   quad([[-HX-.3,PY-.3,TZ],[HX+.3,PY-.3,TZ],[HX+.3,-11,TZ],[ -HX-.3,-11,TZ]].map(c=>projectC(c[0],c[1],c[2])),'#4a4238',.96); // v52 dark underside, no white/red roof slab top
+   W3([[-HX-.15,PY-.15,TZ],[HX+.15,PY-.15,TZ],[HX+.15,PY-.15,TZ+.34],[-HX-.15,PY-.15,TZ+.34]],.01,.435,.99,.475); // v53 porch roof shortened/thinner fascia
+   quad([[-HX-.15,PY-.15,TZ],[HX+.15,PY-.15,TZ],[HX+.15,-11,TZ],[ -HX-.15,-11,TZ]].map(c=>projectC(c[0],c[1],c[2])),'#4a4238',.96); // v52 dark underside, no white/red roof slab top
    // center steps: 4 photo-wrapped treads/risers descending from deck
-   for(let i=0;i<4;i++){const sy0=PY-(4-i)*.55,sy1=sy0+.55,sz=DZ*(i+1)/4;
+   for(let i=0;i<4;i++){const sy0=PY-(4-i)*.45,sy1=sy0+.45,sz=DZ*(i+1)/4; // v53 shorter steps run
     W3([[-2.7,sy0,sz],[2.7,sy0,sz],[2.7,sy1,sz],[-2.7,sy1,sz]],.42,.87+i*.03,.58,.90+i*.03);
     W3([[-2.7,sy0,sz-DZ/4],[2.7,sy0,sz-DZ/4],[2.7,sy0,sz],[-2.7,sy0,sz]],.42,.90+i*.025,.58,.93+i*.025)}
    // center door on wall plane (photo door, aligned, opens functionally)
@@ -3665,10 +3676,10 @@ function drawSimpleWorld(t){
    window.__v51porch={one:true,posts:6,rails:true,deck:true,steps:4,roof:true,door:true}}}
  /* v46 EXTERIOR MORE 3D: roof prism + gables, foundation, porch deck/
     steps geometry and side depth shading over the photo-wrapped volume. */
- {const HX=16.8,HY0=-11,HY1=15,HH=14.8,RZ=16.9,RY=2; // v50 roof not giant slab
+ {const HX=16.8,HY0=-11,HY1=15,HH=14.8,RZ=15.9,RY=2; // v53 roof SHORTENED: ridge 16.9->15.9, shallower/shorter roof
   const Q=(pts,fill,alpha)=>quad(pts.map(c=>projectC(c[0],c[1],c[2])),fill,alpha);
-  if(P.y<RY)Q([[-HX-.35,HY0-.35,HH],[HX+.35,HY0-.35,HH],[HX+.35,RY,RZ],[-HX-.35,RY,RZ]],'#3d3833',.96);
-  if(P.y>RY)Q([[HX+.35,HY1+.35,HH],[-HX-.35,HY1+.35,HH],[-HX-.35,RY,RZ],[HX+.35,RY,RZ]],'#332f2b',.96);
+  if(P.y<RY){if(!(GAP53.roof.complete&&GAP53.roof.naturalWidth&&drawHousePhotoImg(GAP53.roof,[[-HX-.2,HY0-.2,HH],[HX+.2,HY0-.2,HH],[HX+.2,RY,RZ],[-HX-.2,RY,RZ]],0,0,1,1)))Q([[-HX-.2,HY0-.2,HH],[HX+.2,HY0-.2,HH],[HX+.2,RY,RZ],[-HX-.2,RY,RZ]],'#3d3833',.96)} // v53 generated shingles on shortened roof
+  if(P.y>RY){if(!(GAP53.roof.complete&&GAP53.roof.naturalWidth&&drawHousePhotoImg(GAP53.roof,[[HX+.2,HY1+.2,HH],[-HX-.2,HY1+.2,HH],[-HX-.2,RY,RZ],[HX+.2,RY,RZ]],0,0,1,1)))Q([[HX+.2,HY1+.2,HH],[-HX-.2,HY1+.2,HH],[-HX-.2,RY,RZ],[HX+.2,RY,RZ]],'#332f2b',.96)}
   if(P.x<-HX)Q([[-HX,HY0,HH],[-HX,HY1,HH],[-HX,RY,RZ]],'#cfc8b8',.92);
   if(P.x>HX)Q([[HX,HY1,HH],[HX,HY0,HH],[HX,RY,RZ]],'#bfb7a6',.92);
   // foundation skirt + porch deck/steps (front only, aligned center door)
@@ -3689,14 +3700,14 @@ function drawSimpleWorld(t){
    if(P.x>x1)Q([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],side);
    Q([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],top)};
   // main roof eave overhang + fascia (front/back/sides)
-  if(P.y<2){Q([[-HX-1,HY0-1,HH-.55],[HX+1,HY0-1,HH-.55],[HX+1,HY0-1,HH+.15],[-HX-1,HY0-1,HH+.15]],'#2e2a26');
-   Q([[-HX-1,HY0-1,HH-.55],[HX+1,HY0-1,HH-.55],[HX+.7,HY0-.7,HH],[ -HX-.7,HY0-.7,HH]],'#45403a')}
-  if(P.y>2)Q([[HX+1,HY1+1,HH-.55],[-HX-1,HY1+1,HH-.55],[-HX-1,HY1+1,HH+.15],[HX+1,HY1+1,HH+.15]],'#2a2723');
-  if(P.x<-HX)Q([[-HX-1,HY1+1,HH-.55],[-HX-1,HY0-1,HH-.55],[-HX-1,HY0-1,HH+.15],[-HX-1,HY1+1,HH+.15]],'#38332e');
-  if(P.x>HX)Q([[HX+1,HY0-1,HH-.55],[HX+1,HY1+1,HH-.55],[HX+1,HY1+1,HH+.15],[HX+1,HY0-1,HH+.15]],'#332f2a');
+  if(P.y<2){Q([[-HX-.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH+.05],[-HX-.35,HY0-.35,HH+.05]],'#2e2a26');
+   Q([[-HX-.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH-.3],[HX+.7,HY0-.7,HH],[ -HX-.7,HY0-.7,HH]],'#45403a')}
+  if(P.y>2)Q([[HX+.35,HY1+.35,HH-.3],[-HX-.35,HY1+.35,HH-.3],[-HX-.35,HY1+.35,HH+.05],[HX+.35,HY1+.35,HH+.05]],'#2a2723');
+  if(P.x<-HX)Q([[-HX-.35,HY1+.35,HH-.3],[-HX-.35,HY0-.35,HH-.3],[-HX-.35,HY0-.35,HH+.05],[-HX-.35,HY1+.35,HH+.05]],'#38332e');
+  if(P.x>HX)Q([[HX+.35,HY0-.35,HH-.3],[HX+.35,HY1+.35,HH-.3],[HX+.35,HY1+.35,HH+.05],[HX+.35,HY0-.35,HH+.05]],'#332f2a');
   // chimney 3D box + cap
-  BOX(-9.2,.8,17.6,-7.4,2.6,20.6,'#5a4a42','#6e5a50','#5f4e45');
-  BOX(-9.5,.5,20.6,-7.1,2.9,21,'#3d3833','#45403a','#3d3833');
+  BOX(-9.2,.8,15.5,-7.4,2.6,18.1,'#5a4a42','#6e5a50','#5f4e45');
+  BOX(-9.5,.5,18.1,-7.1,2.9,18.5,'#3d3833','#45403a','#3d3833');
   // foundation skirt sides/back (front done v46)
   // v50 foundation slab removed: photo foundation only, no overlap slab
   if(P.y<HY0+6){ // v49 photo porch only, 3D double porch removed
@@ -3749,9 +3760,9 @@ function alignTarget38(){
  if(!HOUSE.inside){
   if(P.y>14)return{x:19,y:16,label:'CORNER'};
   if(Math.abs(P.x)>16&&P.y>-8)return{x:Math.sign(P.x)*19,y:-13,label:'FRONT'};
-  if(P.y<-15.5)return{x:0,y:-15,label:'STEPS'};
-  if(P.y<-12.8)return{x:0,y:-12.4,label:'PORCH'};
-  return{x:0,y:-9.8,label:'DOOR'}}
+  if(P.y<-14.3)return{x:0,y:-13.7,label:'STEPS'}; // v53 short porch steps
+  if(P.y<-11.9)return{x:0,y:-11.5,label:'PORCH'};
+  return{x:0,y:-9.4,label:'DOOR'}}
  const room=houseRoomAt(P.x,P.y,HOUSE.floor);
  const rn=room?room.name:'HALLWAY';
  if(rn==='STAIRS')return HOUSE.floor===0?{x:-7,y:9.2,label:'STAIRS UP'}:{x:-7,y:4.8,label:'STAIRS DOWN'};
@@ -4031,7 +4042,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v52',W-40*DPR,44*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v53',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -4139,14 +4150,14 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:.8,detail:1,prop:52,fx:.7,real:.8},{dpr:.72,detail:.65,prop:46,fx:.45,real:.6},
-        {dpr:.62,detail:.4,prop:40,fx:.25,real:.4},{dpr:.55,detail:.2,prop:32,fx:0,real:.15}], // v40 faster tiers
+ tiers:[{dpr:.72,detail:.8,prop:40,fx:.5,real:.6},{dpr:.64,detail:.5,prop:34,fx:.3,real:.45},
+        {dpr:.55,detail:.3,prop:28,fx:.15,real:.3},{dpr:.48,detail:.15,prop:22,fx:0,real:.12}], // v53 way faster processing tiers
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
   if(this.cool>0)this.cool--;
   const load=Math.max(this.ema,this.spike*.8);
-  if(load>16.8&&this.level<3&&this.cool===0){this.level+=load>26?2:1;if(this.level>3)this.level=3;
+  if(load>15&&this.level<3&&this.cool===0){this.level+=load>26?2:1;if(this.level>3)this.level=3;
    this.cool=10;this.apply()} // v234 drops tier sooner // drop fast (was 90-frame cooldown: ~3s to bottom tier)
   else if(load<12&&this.level>0&&this.cool===0){this.level--;this.cool=900;this.apply()}}, // v32 no tier oscillation flicker
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
@@ -4193,13 +4204,13 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
   // Camera basis, same as project(): forward=(-s,c), right=(c,s).
   // Stick up (my+) = forward toward boss, down = back, left (mx-) = left, right = right, at ANY yaw.
   let tx=(mx*c-my*s)*sp,ty=(my*c+mx*s)*sp;
-  if(my>.35&&Math.abs(mx)<.55&&sp>0){
+  if(my>.25&&Math.abs(mx)<.75&&sp>0){ // v53 joystick up/forward auto-aligns up stairs into door
    /* v39 ALIGNING code (replaces Syfy side-push): velocity points ONLY
       along spawn->steps->porch->door->entry center line / next doorway.
       No lateral push, no position snap, lateral stick ignored in cone. */
    const tg=alignTarget38(),tdx=tg.x-P.x,tdy=tg.y-P.y,td=Math.hypot(tdx,tdy);
    const trel=wrapAngle(Math.atan2(-tdx,tdy)-P.yaw);
-   if(td>.45&&(!HOUSE.inside||td<3.5)&&Math.abs(trel)<(HOUSE.inside?.55:1.15)){ // v44 free run; align only at open hallway
+   if(td>.45&&(!HOUSE.inside||td<3.5)&&Math.abs(trel)<(HOUSE.inside?.55:1.4)){ // v44 free run; align only at open hallway
     tx=(tdx/td)*sp;ty=(tdy/td)*sp;
     const yawPull=trel*Math.min(1,dt*3.2);
     P.yaw+=yawPull;if(GYRO.on)GYRO.targetYaw+=yawPull;
@@ -4218,6 +4229,11 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
    for(let si=0;si<steps;si++){const nx=P.x+P.vx*sdt,ny=P.y+P.vy*sdt;
     if(!collides(nx,P.y))P.x=nx;else P.vx=0; // slide along wall, tangential velocity kept
     if(!collides(P.x,ny))P.y=ny;else P.vy=0}}
+  { /* v53 AUTO STAIRS+DOOR: joystick forward carries user up porch
+       steps (eye rises with steps) across porch and into the door;
+       door at top of stairs = LEVEL 1 living room. */
+    if(!HOUSE.inside&&Math.abs(P.x)<3.2&&P.y>-14.6&&P.y<-9.2)_floorZ=Math.max(0,Math.min(1,(P.y+14.5)/1.8))*2.6*.42;
+    window.__v53auto={floorZ:+(_floorZ||0).toFixed(2),y:+P.y.toFixed(2),inside:HOUSE.inside}}
   {const fv=-P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)+P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
    TRACK.stride+=(fv+Math.abs(st)*.38*(fv<0?-1:1))*dt*2.35; // signed stride, diagonal movement counts toward cycle rate
