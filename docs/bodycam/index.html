@@ -246,7 +246,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v54</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v55</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -942,6 +942,39 @@ function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD
   return ok;
  }catch(e){return false}}
 function drawHousePhoto(name,corners,fx0,fy0,fx1,fy1){return drawHousePhotoImg(WALLPOSTERS[name],corners,fx0,fy0,fx1,fy1)}
+/* v55 INVISIBLE WALLS + SOLID PANORAMA BEHIND (Jawanza): walls looked like
+   blinds -- photos in strips/stacks. Root: every wall segment was drawn as
+   up to 12 overlapping photo strips over a second wainscot layer. Fix his
+   way: the 3D wall is an invisible collision/tracking plane only; ONE solid
+   panorama draw sits behind it, matched exactly to the wall's projected
+   dimensions (bbox of the wall corners) and tracked with the wall every
+   frame (same projection), clipped to the wall shape incl. door gaps.
+   No strips, no stacks, no second layer: one solid wall. */
+function drawSolidPano55(img,clipPolys,mapPoly,fx0,fy0,fx1,fy1){
+ try{
+  if(!(img&&img.complete&&img.naturalWidth))return false;
+  const proj=poly=>{let pts=poly.map(c=>projectC(c[0],c[1],c[2]));
+   if(pts.some(pt=>pt.ry<.55)){pts=clipCamPoly(pts,null)}return pts};
+  const mp=proj(mapPoly);if(mp.length<3)return false;
+  let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
+  for(const pt of mp){if(!isFinite(pt.x)||!isFinite(pt.y))return false;
+   bx0=Math.min(bx0,pt.x);by0=Math.min(by0,pt.y);bx1=Math.max(bx1,pt.x);by1=Math.max(by1,pt.y)}
+  const bw=bx1-bx0,bh=by1-by0;if(bw<4||bh<4)return false;
+  const iw=img.naturalWidth,ih=img.naturalHeight;
+  let sx=fx0*iw,sy=fy0*ih,sw=(fx1-fx0)*iw,sh=(fy1-fy0)*ih;
+  // crop source to the visible part of the wall bbox: never rasterize a
+  // huge off-screen draw when standing close to the wall
+  const vx0=Math.max(bx0,-4),vy0=Math.max(by0,-4),vx1=Math.min(bx1,W+4),vy1=Math.min(by1,H+4);
+  if(vx1-vx0<2||vy1-vy0<2)return false;
+  sx+=sw*(vx0-bx0)/bw;sw*= (vx1-vx0)/bw;sy+=sh*(vy0-by0)/bh;sh*=(vy1-vy0)/bh;
+  ctx.save();ctx.beginPath();
+  for(const poly of clipPolys){const pts=proj(poly);if(pts.length<3)continue;
+   ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath()}
+  ctx.clip();
+  ctx.drawImage(img,sx,sy,sw,sh,vx0,vy0,vx1-vx0,vy1-vy0); // ONE solid draw
+  ctx.restore();return true;
+ }catch(e){try{ctx.restore()}catch(_){}return false}}
+function drawSolidQuad55(img,corners,fx0,fy0,fx1,fy1){return drawSolidPano55(img,[corners],corners,fx0,fy0,fx1,fy1)}
 function houseWallTex(room){const n=room.name;
  if(/KITCHEN|DINING|UTILITY|BATHROOM|LAUNDRY/.test(n))return HOUSE_TEX.wallKitchen;
  if(/BEDROOM|NURSERY|ATTIC/.test(n))return HOUSE_TEX.wallBedroom;
@@ -949,6 +982,21 @@ function houseWallTex(room){const n=room.name;
  return HOUSE_TEX.wallLiving}
 const HOUSE={floor:0,inside:false,room:'RUINED YARD',zOff:0,cool:0};
 let _floorZ=0; // stair-climb visual offset fed into project()
+/* v55 ACTUAL STEPS (Jawanza): user walks up the actual steps -- eye/body
+   rises TREAD BY TREAD, not a smooth ramp. On each tread the body is flat
+   at that tread's height; the rise to the next tread happens as the foot
+   plants on it (first 40% of the tread depth, smoothstep), then flat
+   across the tread. Same going down. Footstep sound per tread change. */
+let _tread55='';function treadRise55(prog,total,n,label){
+ prog=Math.max(0,Math.min(1,prog));
+ const idx=Math.min(n-1,Math.floor(prog*n)),frac=prog*n-idx;
+ const lift=frac<.4?(()=>{const t=frac/.4;return t*t*(3-2*t)})():1;
+ const z=total*(idx+lift)/n,tread=prog>=1?n:idx+1;
+ const key=label+':'+tread;
+ if(key!==_tread55){const first=_tread55==='';_tread55=key;
+  if(!first&&prog>0&&prog<1){try{Snd.footstep(false,false)}catch(e){}}}
+ window.__v55steps={label,tread,of:n,z:+z.toFixed(2)};
+ return z}
 const HR=(name,f,x0,y0,x1,y1,pano,fl)=>({name,f,x0,y0,x1,y1,pano,fl:fl||'wood'});
 const HROOMS=[
  // ground floor
@@ -1080,7 +1128,9 @@ function houseStairCheck(o,isPlayer){
  for(const st of HSTAIRS){if(st.from!==f)continue;
   if(o.x<st.x0+.6||o.x>st.x1-.6||o.y<st.y0||o.y>st.y1)continue;
   const prog=(o.y-st.y0)/(st.y1-st.y0); // 0 south end, 1 north end
-  if(isPlayer)_floorZ=st.end==='hi'?(st.to>st.from?prog*3.6:-prog*3.0):-(1-prog)*3.4;
+  if(isPlayer){const pd=Math.max(0,Math.min(1,(o.y-(st.y0+.4))/((st.y1-st.y0)-.8))); // v55 aligned to drawn staircase treads
+   _floorZ=st.end==='hi'?(st.to>st.from?treadRise55(pd,3.6,12,'stairs-up'):-treadRise55(pd,3.0,12,'stairs-down'))
+    :-treadRise55(1-pd,3.4,12,'stairs-down')} // v55 tread by tread, eye/body rises each step
   const atEnd=st.end==='hi'?o.y>st.y1-.9:o.y<st.y0+.9;
   const now=performance.now()/1000;
   if(atEnd&&(!isPlayer||now>HOUSE.cool)){
@@ -1292,7 +1342,7 @@ function drawHouseExterior(t){
    tree line, grass/path ground, interior photo rooms. Mild barrel in
    shader (dramatic bodycam, geometry does not melt). If WebGL fails:
    GL22.ok=false and the old panorama/photo fallback draws, never black. */
-window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';window.__bodycamV38='v38-invisible-alignment-tracking-3d-photo-wrap-longer-load';window.__bodycamV39='v39-sealed-2d-interior-3d-move-no-side-push-centerline-align';window.__bodycamV40='v40-room-levels-pano-interior-door-aligned-ground-no-freeze';window.__bodycamV41='v41-clean-photo-exterior-big-rooms-360-turn-porch-steps-door-aligned';window.__bodycamV42='v42-expanded-plane-hallway-zoom-functional-doors-no-door-image-house-alone-3d-back';window.__bodycamV43='v43-3d-flooring-2d-pano-inside-3d-house-2d-pano-outside-bigger-field';window.__bodycamV44='v44-open-hallway-levels-more-rooms-bigger-rooms-free-run';window.__bodycamV45='v45-invisible-3d-floor-panorama-interior-underneath';window.__bodycamV46='v46-bigger-area-3d-house-smooth-3d-land-less-2d';window.__bodycamV47='v47-more-3d-elements-outside-porch-roof-props';window.__bodycamV48='v48-3d-interior-walls-panorama-mapped-levels';window.__bodycamV49='v49-realism-balance-walls-locked-floor-separate-no-overlap';window.__bodycamV50='v50-landscape-ground-real-stairs-photo-over-3d-enter-living-hallway-levels-steady-walls-floor-ceiling';window.__bodycamV51='v51-new-interiors-matched-doors-faster-gyro-stable-one-photo-wrapped-3d-porch';window.__bodycamV52='v52-exterior-glitch-fix-porch-posts-roof-foundation-ground-processing';window.__bodycamV53='v53-short-roof-porch-auto-stairs-door-grounded-gapfill-faster';window.__bodycamV54='v54-pano-only-on-3d-walls-no-overlap-floors-fixed-gapfill-steady-tracking';const GAP54={floorWood:(()=>{const i=new Image();i.decoding='async';i.src='assets/floor-wood-v54.webp';return i})(),floorTile:(()=>{const i=new Image();i.decoding='async';i.src='assets/floor-tile-v54.webp';return i})(),wall:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-wall-wainscot-v54.webp';return i})(),ceiling:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-ceiling-v54.webp';return i})()}; /* v54 generated gap-fill photos: separate wood/tile floors, wainscot wall, ceiling */const GAP53={foundation:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-foundation-siding-v53.webp';return i})(),roof:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-roof-shingles-v53.webp';return i})()}; /* v53 generated gap-fill photos: foundation/siding skirt to ground + roof shingles, realism, no see-through gaps */const LAND50={grass:(()=>{const i=new Image();i.src='assets/landscape-grass-v50.webp';return i})(),concrete:(()=>{const i=new Image();i.src='assets/landscape-concrete-v50.webp';return i})(),mud:(()=>{const i=new Image();i.src='assets/landscape-mud-v50.webp';return i})()};/* v50 vision-detected staircase in photos: entry photo staircase right side (x .78-1.0), stairs photo staircase center; 3D staircase matched to that position/slope, PHOTO mapped OVER the 3D staircase (not 3D over photo). All staircases take you to other rooms/levels. */const STAIR50_DETECT={entry:{x0:.78,x1:1,y0:.18,y1:.92},stairs:{x0:.3,x1:.72,y0:.12,y1:.95}};const FLOOR49={wood:(()=>{const i=new Image();i.src='assets/floor-wood-v49.webp';return i})(),tile:(()=>{const i=new Image();i.src='assets/floor-tile-v49.webp';return i})()};const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
+window.__bodycamV22='v22-real-webgl-house-no-strips-door-level';window.__bodycamV23='v23-npot-texture-fix-photo-fallback';window.__bodycamV24='v24-colored-photo-textures-headon-pov';window.__bodycamV25='v25-zombies-off-layout-focus';window.__bodycamV26='v26-gif-rifle-realistic-fx-sound-no-syfy';window.__bodycamV27='v27-gif-feel-headon-look';window.__bodycamV28='v28-syfy-pano-videos-house-landscape';window.__bodycamV29='v29-simplify-2d-pano-photo-house-no-gl';window.__bodycamV30='v30-clean-house-no-grass-overlay-porch-intact';window.__bodycamV31='v31-dark-furnished-interior-measured-walls-gapfill';window.__bodycamV32='v32-perf-movement-doors-open-no-crash';window.__bodycamV33='v33-exactly-like-videos-headon-hud';window.__bodycamV34='v34-exactly-like-other-2-videos';window.__bodycamV35='v35-2d3d-balance-walk-around-stairs';window.__bodycamV36='v36-clean-loading-screen-no-book';window.__bodycamV37='v37-door-tracking-straight-walk-assist';window.__bodycamV38='v38-invisible-alignment-tracking-3d-photo-wrap-longer-load';window.__bodycamV39='v39-sealed-2d-interior-3d-move-no-side-push-centerline-align';window.__bodycamV40='v40-room-levels-pano-interior-door-aligned-ground-no-freeze';window.__bodycamV41='v41-clean-photo-exterior-big-rooms-360-turn-porch-steps-door-aligned';window.__bodycamV42='v42-expanded-plane-hallway-zoom-functional-doors-no-door-image-house-alone-3d-back';window.__bodycamV43='v43-3d-flooring-2d-pano-inside-3d-house-2d-pano-outside-bigger-field';window.__bodycamV44='v44-open-hallway-levels-more-rooms-bigger-rooms-free-run';window.__bodycamV45='v45-invisible-3d-floor-panorama-interior-underneath';window.__bodycamV46='v46-bigger-area-3d-house-smooth-3d-land-less-2d';window.__bodycamV47='v47-more-3d-elements-outside-porch-roof-props';window.__bodycamV48='v48-3d-interior-walls-panorama-mapped-levels';window.__bodycamV49='v49-realism-balance-walls-locked-floor-separate-no-overlap';window.__bodycamV50='v50-landscape-ground-real-stairs-photo-over-3d-enter-living-hallway-levels-steady-walls-floor-ceiling';window.__bodycamV51='v51-new-interiors-matched-doors-faster-gyro-stable-one-photo-wrapped-3d-porch';window.__bodycamV52='v52-exterior-glitch-fix-porch-posts-roof-foundation-ground-processing';window.__bodycamV53='v53-short-roof-porch-auto-stairs-door-grounded-gapfill-faster';window.__bodycamV54='v54-pano-only-on-3d-walls-no-overlap-floors-fixed-gapfill-steady-tracking';window.__bodycamV55='v55-invisible-walls-solid-panorama-behind-no-blinds-strips-actual-steps-tread-by-tread';const GAP54={floorWood:(()=>{const i=new Image();i.decoding='async';i.src='assets/floor-wood-v54.webp';return i})(),floorTile:(()=>{const i=new Image();i.decoding='async';i.src='assets/floor-tile-v54.webp';return i})(),wall:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-wall-wainscot-v54.webp';return i})(),ceiling:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-ceiling-v54.webp';return i})()}; /* v54 generated gap-fill photos: separate wood/tile floors, wainscot wall, ceiling */const GAP53={foundation:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-foundation-siding-v53.webp';return i})(),roof:(()=>{const i=new Image();i.decoding='async';i.src='assets/gap-roof-shingles-v53.webp';return i})()}; /* v53 generated gap-fill photos: foundation/siding skirt to ground + roof shingles, realism, no see-through gaps */const LAND50={grass:(()=>{const i=new Image();i.src='assets/landscape-grass-v50.webp';return i})(),concrete:(()=>{const i=new Image();i.src='assets/landscape-concrete-v50.webp';return i})(),mud:(()=>{const i=new Image();i.src='assets/landscape-mud-v50.webp';return i})()};/* v50 vision-detected staircase in photos: entry photo staircase right side (x .78-1.0), stairs photo staircase center; 3D staircase matched to that position/slope, PHOTO mapped OVER the 3D staircase (not 3D over photo). All staircases take you to other rooms/levels. */const STAIR50_DETECT={entry:{x0:.78,x1:1,y0:.18,y1:.92},stairs:{x0:.3,x1:.72,y0:.12,y1:.95}};const FLOOR49={wood:(()=>{const i=new Image();i.src='assets/floor-wood-v49.webp';return i})(),tile:(()=>{const i=new Image();i.src='assets/floor-tile-v49.webp';return i})()};const ZOMBIES_OFF=true; // Jawanza: remove zombies for now, focus gameplay layout until fixed
 const GL22={ok:false,tried:false,tex:{},bufs:{},floor:-99};
 function gl22Init(){
  if(GL22.tried)return GL22.ok;GL22.tried=true;
@@ -1678,7 +1728,7 @@ function projectRaw(x,y,z,behind){const dx=x-P.x,dy=y-P.y,fov=fovNow();
   _bobFrame=frameCount;_bobLand=P.land;_bobSlide=SLIDE.amt;_bobStance=stance;_bobKneeT=KNEE.t;_bobKneeAmt=KNEE.amt;
   const _kneeAge=(_frameT||performance.now()/1000)-KNEE.t,_knee=_kneeAge<.85?Math.sin(Math.min(1,_kneeAge/.85)*Math.PI)*.34*KNEE.amt:0;
   _bobY=-P.land-_knee-(stance===1?.45:stance===2?.85:0)-SLIDE.amt*.62} // knee dip + crouch/prone eye height + v131 slide drop, cached per frame
- const _inv=f/Math.max(ry,.55),_cz=z+_floorZ-.92-P.z+_bobY;
+ const _inv=f/Math.max(ry,.55),_cz=z-(_floorZ||0)-.92-P.z+_bobY; // v55 eye/body HEIGHT: climbing steps raises eye, world drops below (was +_floorZ: eye sank, interior compensated to no-op)
  let sx=_projHW+rx*_inv,sy=_projHH-_cz*_inv+P.pitch*f; // v10 low chest cam: user small vs house
  const nx=(sx-_projHW)/_projHW,ny=(sy-_projHH)/_projHH,r2=nx*nx+ny*ny;
  const fish=1+.16*r2*(1-P.ads*.88); // fisheye edge stretch, eases off in ADS/scope
@@ -3485,7 +3535,7 @@ let _cam50=null;function drawSimpleInterior(){
     invisible 3D floor (v45) and sealed look kept -- no see-through. */
  {const _im=_sealed39(key);
   if(_rr&&_im&&_im.complete&&_im.naturalWidth){
-   const z0=-(_floorZ||0),z1=z0+3.6,x0=_rr.x0-.4,x1=_rr.x1+.4,y0=_rr.y0-.4,y1=_rr.y1+.4; // v54 walls extend past corners: no corner gaps
+   const z0=0,z1=3.6,x0=_rr.x0-.4,x1=_rr.x1+.4,y0=_rr.y0-.4,y1=_rr.y1+.4; // v55 room fixed in world; eye rises tread by tread via _floorZ, walls/floor drop below, ceiling nears // v54 walls extend past corners: no corner gaps
    const walls=[
     {c:[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],fx:[.28,.72],axis:'x',at:y1},   // north: photo center/hallway
     {c:[[x1,y0,z0],[x0,y0,z0],[x0,y0,z1],[x1,y0,z1]],fx:[.78,1.0],axis:'x',at:y0},   // south: photo right slice
@@ -3502,7 +3552,7 @@ let _cam50=null;function drawSimpleInterior(){
       texQuad(_fl,pts,0,0,_fl.naturalWidth,_fl.naturalHeight,1,true)}}
     else quad([[x0-2,y0-2,z0],[x1+2,y0-2,z0],[x1+2,y1+2,z0],[x0-2,y1+2,z0]].map(c=>projectC(c[0],c[1],c[2])),'#241a12',1)}
    /* v54 ceiling gap-fill photo on the 3D ceiling plane, drawn before walls */
-   if(GAP54.ceiling.complete&&GAP54.ceiling.naturalWidth)drawHousePhotoImg(GAP54.ceiling,[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],0,0,1,1);
+   if(GAP54.ceiling.complete&&GAP54.ceiling.naturalWidth)drawSolidQuad55(GAP54.ceiling,[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],0,0,1,1); // v55 solid ceiling, no strips
    else quad([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(c=>projectC(c[0],c[1],c[2])),'#17120e',1);
    walls.sort((a,b)=>{const d=w=>Math.hypot((w.c[0][0]+w.c[2][0])/2-P.x,(w.c[0][1]+w.c[2][1])/2-P.y);return d(b)-d(a)});
    const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
@@ -3522,18 +3572,21 @@ let _cam50=null;function drawSimpleInterior(){
     for(const g of gaps){const ta=(g-.55-lo)/(hi-lo),tb=(g+.55-lo)/(hi-lo);
      const rec=[lerp3(w.c[0],w.c[1],ta),lerp3(w.c[0],w.c[1],tb),lerp3(w.c[3],w.c[2],tb),lerp3(w.c[3],w.c[2],ta)].map(c=>[c[0]+_n54[0]*1.4,c[1]+_n54[1]*1.4,c[2]]);
      rec[2][2]=rec[3][2]=z0+2.35;
-     if(GAP54.wall.complete&&GAP54.wall.naturalWidth)drawHousePhotoImg(GAP54.wall,rec,0,0,1,1);
+     if(GAP54.wall.complete&&GAP54.wall.naturalWidth)drawSolidQuad55(GAP54.wall,rec,0,0,1,1); // v55 solid recess, no strips
      quad(rec.map(c=>projectC(c[0],c[1],c[2])),'rgba(5,4,3,.62)',.62)}
     const cuts=[lo];for(const g of gaps.sort((a,b)=>a-b)){cuts.push(g-.5,g+.5)}cuts.push(hi);
+    /* v55 invisible wall: segments+lintels are only the tracking/clip shape.
+       ONE solid panorama behind, matched exactly to this wall's dimensions
+       and tracked with it -- continuous across door gaps, no strips/stacks,
+       no wainscot second layer underneath. */
+    const _polys55=[];
     for(let i=0;i<cuts.length;i+=2){const a=Math.max(lo,cuts[i]),b=Math.min(hi,cuts[i+1]);if(b-a<.12)continue;
      const ta=(a-lo)/(hi-lo),tb=(b-lo)/(hi-lo);
-     const seg=[lerp3(w.c[0],w.c[1],ta),lerp3(w.c[0],w.c[1],tb),lerp3(w.c[3],w.c[2],tb),lerp3(w.c[3],w.c[2],ta)];
-     if(GAP54.wall.complete&&GAP54.wall.naturalWidth)drawHousePhotoImg(GAP54.wall,seg,ta,0,tb,1); // v54 gap-fill wall under pano segment, sealed
-     drawHousePhotoImg(_im,seg,w.fx[0]+(w.fx[1]-w.fx[0])*ta,.07,w.fx[0]+(w.fx[1]-w.fx[0])*tb,.8)} // v49 wall crop only, floor separate below
+     _polys55.push([lerp3(w.c[0],w.c[1],ta),lerp3(w.c[0],w.c[1],tb),lerp3(w.c[3],w.c[2],tb),lerp3(w.c[3],w.c[2],ta)])}
     for(const g of gaps){const ta=(g-.5-lo)/(hi-lo),tb=(g+.5-lo)/(hi-lo);
      const lin=[lerp3(w.c[0],w.c[1],ta),lerp3(w.c[0],w.c[1],tb),lerp3(w.c[3],w.c[2],tb),lerp3(w.c[3],w.c[2],ta)];
-     lin[0][2]=lin[1][2]=z0+2.1;
-     drawHousePhotoImg(_im,lin,w.fx[0]+(w.fx[1]-w.fx[0])*ta,.07,w.fx[0]+(w.fx[1]-w.fx[0])*tb,.34)}
+     lin[0][2]=lin[1][2]=z0+2.1;_polys55.push(lin)}
+    drawSolidPano55(_im,_polys55,w.c,w.fx[0],.07,w.fx[1],.8); // v55 one solid wall
     // baseboard + crown trim on 3D wall
     const Q=(pts,fill,a)=>quad(pts.map(c=>projectC(c[0],c[1],c[2])),fill,a);
     Q([w.c[0],w.c[1],[w.c[1][0],w.c[1][1],z0+.16],[w.c[0][0],w.c[0][1],z0+.16]],'#2e2118',.85);
@@ -3546,13 +3599,13 @@ let _cam50=null;function drawSimpleInterior(){
       rooms/levels (houseStairCheck floor transition). */
    if(/STAIRS|ENTRY/.test(room)){const _sx0=-8.6,_sx1=-5.4,_sy0=4.4,_sy1=9.8,_det=STAIR50_DETECT.stairs;
     for(let i=11;i>=0;i--){const t0=i/12,t1=(i+1)/12,yy0=_sy0+(_sy1-_sy0)*t0,yy1=_sy0+(_sy1-_sy0)*t1,zz=z0+3.6*t1;
-     drawHousePhotoImg(_im,[[_sx0,yy0,zz],[_sx1,yy0,zz],[_sx1,yy1,zz],[_sx0,yy1,zz]],_det.x0,_det.y1-(_det.y1-_det.y0)*t1,_det.x1,_det.y1-(_det.y1-_det.y0)*t0);
-     drawHousePhotoImg(_im,[[_sx0,yy0,z0+3.6*t0],[_sx1,yy0,z0+3.6*t0],[_sx1,yy0,zz],[_sx0,yy0,zz]],_det.x0,_det.y1-(_det.y1-_det.y0)*t1,_det.x1,_det.y1-(_det.y1-_det.y0)*t0)}
+     drawSolidQuad55(_im,[[_sx0,yy0,zz],[_sx1,yy0,zz],[_sx1,yy1,zz],[_sx0,yy1,zz]],_det.x0,_det.y1-(_det.y1-_det.y0)*t1,_det.x1,_det.y1-(_det.y1-_det.y0)*t0); // v55 solid tread, no strips
+     drawSolidQuad55(_im,[[_sx0,yy0,z0+3.6*t0],[_sx1,yy0,z0+3.6*t0],[_sx1,yy0,zz],[_sx0,yy0,zz]],_det.x0,_det.y1-(_det.y1-_det.y0)*t1,_det.x1,_det.y1-(_det.y1-_det.y0)*t0)} // v55 solid riser, no strips
     const Q50=(pts,fill,a)=>quad(pts.map(c=>projectC(c[0],c[1],c[2])),fill,a);
     Q50([[_sx0-.12,_sy0,z0+.9],[_sx0-.12,_sy1,z0+4.4],[_sx0+.05,_sy1,z0+4.4],[_sx0+.05,_sy0,z0+.9]],'#3a2a1c',.9);
     Q50([[_sx1-.05,_sy0,z0+.9],[_sx1-.05,_sy1,z0+4.4],[_sx1+.12,_sy1,z0+4.4],[_sx1+.12,_sy0,z0+.9]],'#33261a',.9)}
    // v54 ceiling is the generated photo plane drawn before walls above
-   window.__v48={inside:true,walls3d:true,panoMapped:true,room:key,level:LEVEL};window.__v49={inside:true,wallFloorLocked:true,floorSeparate:true,zoom:+zoom.toFixed(2),room:key};window.__v54={inside:true,panoOnlyOnWalls:true,noBackdrop:true,floorsFixed:true,gapsFilled:true,steadyTracking:true,room:key}}}
+   window.__v48={inside:true,walls3d:true,panoMapped:true,room:key,level:LEVEL};window.__v49={inside:true,wallFloorLocked:true,floorSeparate:true,zoom:+zoom.toFixed(2),room:key};window.__v54={inside:true,panoOnlyOnWalls:true,noBackdrop:true,floorsFixed:true,gapsFilled:true,steadyTracking:true,room:key};window.__v55={inside:true,invisibleWalls:true,solidPanoramaBehind:true,noStrips:true,room:key}}}
  /* v45 INVISIBLE 3D FLOOR indoors (Jawanza): movement/collision plane
     only, Syfy space-world method. No floor texture/gradient drawn over
     the panorama, so the panorama photo floor and rest of interior show
@@ -4053,7 +4106,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v54',W-40*DPR,44*DPR);
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v55',W-40*DPR,44*DPR);
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -4243,7 +4296,11 @@ function loop(now){requestAnimationFrame(loop);if(!playing&&document.getElementB
   { /* v53 AUTO STAIRS+DOOR: joystick forward carries user up porch
        steps (eye rises with steps) across porch and into the door;
        door at top of stairs = LEVEL 1 living room. */
-    if(!HOUSE.inside&&Math.abs(P.x)<3.2&&P.y>-14.6&&P.y<-9.2)_floorZ=Math.max(0,Math.min(1,(P.y+14.5)/1.8))*2.6*.42;
+    if(!HOUSE.inside){ // v55 walk up the ACTUAL porch steps tread by tread
+     if(Math.abs(P.x)<2.7&&P.y>-14.5&&P.y<-12.7)_floorZ=treadRise55((P.y+14.5)/1.8,2.6,4,'porch-steps'); // 4 treads, .45m deep, .65m rise each, to deck height
+     else if(Math.abs(P.x)<2.7&&P.y>=-12.7&&P.y<-9.2)_floorZ=2.6; // flat across porch deck to the door
+     else if(_floorZ&&Math.abs(P.x)>=2.7)_floorZ=0; // stepped off the steps sideways: back to ground
+     else if(P.y<=-14.5)_floorZ=0}
     window.__v53auto={floorZ:+(_floorZ||0).toFixed(2),y:+P.y.toFixed(2),inside:HOUSE.inside}}
   {const fv=-P.vx*Math.sin(P.yaw)+P.vy*Math.cos(P.yaw),st=P.vx*Math.cos(P.yaw)+P.vy*Math.sin(P.yaw);
    TRACK.fwd=fv;TRACK.strafe=st;TRACK.turn=(P.yaw-TRACK.lastYaw)/Math.max(dt,.001);TRACK.lastYaw=P.yaw;
