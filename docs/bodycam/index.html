@@ -248,12 +248,12 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="bcStamp"></div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v143</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v145</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
 <script>
-window.__bodycamV143='v143-half-alien-fisheye-zombie-replaces-shambling-capped-front-slow-';window.__bodycamV142='v142-capped-zombies-front-cone-min-dist-death-visible-free-move-clear-buffer-grounded-no-slabs';window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
+window.__bodycamV145='v145-outside-smaller-inside-bigger-faster-house-grounded';window.__bodycamV144='v144-house-not-floating-foundation-low-porch-support-steps-grounded';window.__bodycamV143='v143-half-alien-fisheye-zombie-replaces-shambling-capped-front-slow-';window.__bodycamV142='v142-capped-zombies-front-cone-min-dist-death-visible-free-move-clear-buffer-grounded-no-slabs';window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
 let W,H,DPR,overlayCv=null,overlayDirty=true;
 // Both orientations playable. Resize is coalesced to one canvas realloc per
 // animation frame (iOS fires a burst while rotating; reallocating on every
@@ -1126,8 +1126,12 @@ const HSTAIRS=[ // rect, fromFloor, toFloor, exit edge (hi=north end, lo=south e
  {x0:-11,y0:4,x1:-3,y1:10,from:0,to:1,end:'hi'},{x0:-11,y0:4,x1:-3,y1:10,from:1,to:0,end:'lo'},
  {x0:-3,y0:8,x1:3,y1:14,from:0,to:-1,end:'hi'},{x0:-3,y0:8,x1:3,y1:14,from:-1,to:0,end:'lo'},
  {x0:-3,y0:8,x1:3,y1:14,from:1,to:2,end:'hi'},{x0:-3,y0:8,x1:3,y1:14,from:2,to:1,end:'lo'}];
+/* v145 INSIDE BIGGER: rooms/doors/stairs scaled 1.6x wide, 1.5x deep from front door (entry stays aligned) */
+for(const r of HROOMS){r.x0*=1.6;r.x1*=1.6;r.y0=-10+(r.y0+10)*1.5;r.y1=-10+(r.y1+10)*1.5}
+for(const d of HDOORS){d.x*=1.6;d.y=-10+(d.y+10)*1.5}
+for(const st of HSTAIRS){st.x0*=1.6;st.x1*=1.6;st.y0=-10+(st.y0+10)*1.5;st.y1=-10+(st.y1+10)*1.5}
 function houseRoomAt(x,y,f){for(const r of HROOMS)if(r.f===f&&x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1)return r;return null}
-function houseInside(x,y){return (x>-23&&x<23&&y>-10&&y<14)||(Math.abs(x)<1.6&&y>-11.4&&y<=-10)} // v142 threshold lane matches collision lane, no invisible stuck wall
+function houseInside(x,y){return (x>-37&&x<37&&y>-10&&y<26) /* v145 inside bigger */||(Math.abs(x)<1.6&&y>-11.4&&y<=-10)} // v142 threshold lane matches collision lane, no invisible stuck wall
 /* wall segments per floor: room edges minus door gaps (v40 0.9m, correct door size) */
 const HWALLS={};
 function houseWalls(f){if(HWALLS[f])return HWALLS[f];const segs=[],seen=new Set();
@@ -1162,7 +1166,7 @@ function houseCollides(px,py){
   for(const s of houseWalls(0))if(s.solid&&segDist(px,py,s)<.38)return true;
   return false}
  // outside: house footprint solid except front/back door lanes, yard bounds
- if(px<-86||px>86||py<-78||py>78)return true; // v46 increased playing area // v43 bigger playing field outside // v19 outside limited to front/back/sides of giant house
+ if(px<-34||px>34||py<-32||py>38)return true; // v145 outside playing area SMALLER: house yard only, front/back/sides // v43 bigger playing field outside // v19 outside limited to front/back/sides of giant house
  if(px>-17.05&&px<17.05&&py>-11.25&&py<15.25){ // v142 footprint = wall plane + .25, walk close around sides/back free
   const doorLane=(Math.abs(px)<1.6&&py<-8.6)||(Math.abs(px-7)<1.6&&py>12.6); // v142 walk in front/back door, no threshold stuck
   if(!doorLane)return true}
@@ -1300,7 +1304,7 @@ function drawHouseInterior(t){
  panoTrack.style.visibility='hidden';
  ctx.fillStyle='#171310';ctx.fillRect(0,0,W,H); // ceiling-dark base, never sky
  /* v19 no background photo indoors: interior photo panels ARE the walls */
- const f=HOUSE.floor,wallH=f===2?3.4:f===-1?3.4:f===1?4.0:4.3; // v10 huge house tall ceilings
+ const f=HOUSE.floor,wallH=f===2?4.2:f===-1?4.2:f===1?5.0:5.4; // v145 inside bigger: taller ceilings // v10 huge house tall ceilings
  const items=[];
  const push=(cx,cy,fn)=>items.push({d:(cx-P.x)**2+(cy-P.y)**2,fn});
  for(const r of HROOMS.filter(r=>r.f===f)){
@@ -3980,7 +3984,7 @@ function drawSimpleWorld(t){
      moving under the player; 2D gradient/row effects removed. */
   ctx.fillStyle='#6a6248';ctx.fillRect(0,horizonY,W,H-horizonY);
   if(LAND50.grass.complete&&LAND50.grass.naturalWidth){ // v50 generated landscape images fix ground outside
-   const cells=[],R=25,CS=5; /* v128 fewer ground cells */ // v53 way faster ground: fewer, bigger cells, nearer radius
+   const cells=[],R=20,CS=5; /* v145 smaller outside = fewer ground cells, faster */ /* v128 fewer ground cells */ // v53 way faster ground: fewer, bigger cells, nearer radius
    const gx0=Math.floor((P.x-R)/CS)*CS,gy0=Math.floor((P.y-R)/CS)*CS;
    for(let gx=gx0;gx<P.x+R;gx+=CS)for(let gy=gy0;gy<P.y+R;gy+=CS){
     cells.push([Math.hypot(gx+CS/2-P.x,gy+CS/2-P.y),gx,gy])} // v142 ground under house too: no seam rectangle, house draws over it
@@ -4030,10 +4034,10 @@ function drawSimpleWorld(t){
  {const HX=16.8,HY0=-11,HY1=15;
   quad([[-HX-.5,HY0-.9,.02],[HX+.5,HY0-.9,.02],[HX+.5,HY1+.5,.02],[-HX-.5,HY1+.5,.02]].map(c=>projectC(c[0],c[1],c[2])),'rgba(20,18,14,.35)',.35); // v142 tight contact shadow, no floating apron slab
   if(GAP53.foundation.complete&&GAP53.foundation.naturalWidth){
-   if(P.y<HY0)drawHousePhotoImg(GAP53.foundation,[[-HX,HY0-.07,0],[HX,HY0-.07,0],[HX,HY0-.07,2.65],[-HX,HY0-.07,2.65]],0,0,1,1); // v142 foundation only on the face you are in front of, no side/back slabs
-   if(P.y>HY1)drawHousePhotoImg(GAP53.foundation,[[HX,HY1+.07,0],[-HX,HY1+.07,0],[-HX,HY1+.07,2.65],[HX,HY1+.07,2.65]],0,0,1,1);
-   if(P.x<-HX)drawHousePhotoImg(GAP53.foundation,[[-HX-.07,HY1,0],[-HX-.07,HY0,0],[-HX-.07,HY0,2.65],[-HX-.07,HY1,2.65]],0,0,1,1);
-   if(P.x>HX)drawHousePhotoImg(GAP53.foundation,[[HX+.07,HY0,0],[HX+.07,HY1,0],[HX+.07,HY1,2.65],[HX+.07,HY0,2.65]],0,0,1,1)}
+   if(P.y<HY0)drawHousePhotoImg(GAP53.foundation,[[-HX,HY0-.07,0],[HX,HY0-.07,0],[HX,HY0-.07,1.1],[-HX,HY0-.07,1.1]],0,0,1,1); // v142 foundation only on the face you are in front of, no side/back slabs
+   if(P.y>HY1)drawHousePhotoImg(GAP53.foundation,[[HX,HY1+.07,0],[-HX,HY1+.07,0],[-HX,HY1+.07,1.1],[HX,HY1+.07,1.1]],0,0,1,1);
+   if(P.x<-HX)drawHousePhotoImg(GAP53.foundation,[[-HX-.07,HY1,0],[-HX-.07,HY0,0],[-HX-.07,HY0,1.1],[-HX-.07,HY1,1.1]],0,0,1,1);
+   if(P.x>HX)drawHousePhotoImg(GAP53.foundation,[[HX+.07,HY0,0],[HX+.07,HY1,0],[HX+.07,HY1,1.1],[HX+.07,HY0,1.1]],0,0,1,1)}
   window.__v53={grounded:true,gapsFilled:true,porchDepth:1.7,roofShort:true}}
  /* v51 ONE PHOTO-WRAPPED 3D PORCH (Jawanza): every porch part recognized
     in the front photo -- 6 posts, rails+balusters, deck, center steps,
@@ -4045,7 +4049,14 @@ function drawSimpleWorld(t){
    const HX=16.8,posts=[.025,.215,.395,.585,.775,.955],px=posts.map(f=>-HX+f*2*HX),PY=-12.7,DZ=2.6,TZ=7.78; // v53 porch SHORTENED: depth 3.4m->1.7m, correct proportion
    const W3=(corners,fx0,fy0,fx1,fy1)=>drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1);const _pp73=img57('porch-post-v136.webp');const W73=c=>drawHousePhotoImg(_pp73,c,0,0,1,1); // v73 generated porch wood exact post/rail planes
    // deck top (photo deck boards wrapped on 3D deck)
-   W3([[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],.02,.80,.98,.85);
+   if(typeof GAP61!=='undefined'&&GAP61.porchwood.complete&&GAP61.porchwood.naturalWidth)drawHousePhotoImg(GAP61.porchwood,[[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],0,0,1,1);else W3([[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],.02,.80,.98,.85); // v145 deck boards photo, no gray slab
+   /* v144 house NOT floating: porch deck support skirt to ground + center steps deck->ground */
+   if(typeof GAP53!=='undefined'&&GAP53.foundation.complete&&GAP53.foundation.naturalWidth){
+    drawHousePhotoImg(GAP53.foundation,[[-HX,PY,0],[-2.7,PY,0],[-2.7,PY,DZ],[-HX,PY,DZ]],0,0,.42,1);
+    drawHousePhotoImg(GAP53.foundation,[[2.7,PY,0],[HX,PY,0],[HX,PY,DZ],[2.7,PY,DZ]],.58,0,1,1);
+    for(let _st=0;_st<5;_st++){const _z=DZ*(1-_st/5),_y=PY-_st*.62;
+     W3([[-2.7,_y-.62,_z-.52],[2.7,_y-.62,_z-.52],[2.7,_y,_z-.52],[-2.7,_y,_z-.52]],.42,.80,.58,.85); // tread
+     W3([[-2.7,_y-.62,_z-.52],[2.7,_y-.62,_z-.52],[2.7,_y-.62,_z],[-2.7,_y-.62,_z]],.42,.85,.58,.90)}} // riser
    /* v73 3D rails/posts removed: double white/tan slabs in real frame; photo porch one thing */
    window.__v51porch={one:true,posts:6,rails:true,deck:true,steps:4,roof:true,door:true}}}
  /* v46 EXTERIOR MORE 3D: roof prism + gables, foundation, porch deck/
@@ -4529,7 +4540,7 @@ requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.
  _frameT=now/1000;try{updateRoom();updateDoors32(dt)}catch(e){} // v32 dt cap: frame drop no longer lunges player
  frameEMA=frameEMA*.95+dt*1000*.05;frameCount++;
  if(playing&&document.getElementById('panel').style.display==='none')PERF.update(Math.min(100,rawDt*1000)); // v123 PERF reads real frame time, only during play (loading decode jank no longer drops tier before PLAY)
- curFov=damp(curFov,(HOUSE.inside?128:120)+(HOUSE.inside?0:Math.min(8,speed()*1.2)*(1-P.ads)+SLIDE.amt*6*(1-P.ads))-P.ads*34,5,dt); // v82 no speed zoom inside // v7 // v128 1.5x scope; v131 slide FOV kick
+ curFov=damp(curFov,(HOUSE.inside?138:120) /* v145 inside bigger POV */+(HOUSE.inside?0:Math.min(8,speed()*1.2)*(1-P.ads)+SLIDE.amt*6*(1-P.ads))-P.ads*34,5,dt); // v82 no speed zoom inside // v7 // v128 1.5x scope; v131 slide FOV kick
  if(playing&&!levelLoading&&innerWidth>=innerHeight){ // landscape only: portrait = rotate prompt, game paused; v266 load screen pauses gameplay
   // smooth look inertia
   P.yaw+=lookVX*dt;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch+lookVY*dt));
@@ -4554,7 +4565,7 @@ requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.
   let sp=0;
   if(m>.05){const mag=(m-.05)/.95; // deadzone, then 0..1 push
    mx/=m;my/=m; // pure direction; speed comes from magnitude curve below
-   sp=.45+Math.pow(mag,1.18)*7.35;if(HOUSE.inside)sp*=1.3; // v123 faster: top 6.2->7.8 outside, 8.7->10.1 inside; partial stick push no longer crawls
+   sp=.45+Math.pow(mag,1.18)*7.35;if(HOUSE.inside)sp*=1.55; // v145 inside faster (top ~12.1) // v123 faster: top 6.2->7.8 outside, 8.7->10.1 inside; partial stick push no longer crawls
    if(my<-.25)sp*=.85; // v32 backpedal slower, controlled
    sp*=(1-P.ads*.32)*(stance===1?.5:1)} // v141 less ADS slowdown: move while scoped
   else{mx=0;my=0}
