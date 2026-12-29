@@ -248,12 +248,12 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="bcStamp"></div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v141</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v142</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
 <script>
-window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
+window.__bodycamV142='v142-capped-zombies-front-cone-min-dist-death-visible-free-move-clear-buffer-grounded-no-slabs';window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
 let W,H,DPR,overlayCv=null,overlayDirty=true;
 // Both orientations playable. Resize is coalesced to one canvas realloc per
 // animation frame (iOS fires a burst while rotating; reallocating on every
@@ -263,11 +263,11 @@ function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
  // 142deg horizontal is right in landscape but absurd in portrait (162deg
  // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
  const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
-function rs(){const w=innerWidth,h=innerHeight,d=Math.min(.58,devicePixelRatio||1) /* v128 super fast buffer */; // v125 buffer .58->.66 sharper (memory freed elsewhere), tiers still drop if slow
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(.85,devicePixelRatio||1) /* v142 clarity: .85 buffer (was .58 = blurry), PERF tiers drop only if slow, fast/no-crash */; // v125 buffer .58->.66 sharper (memory freed elsewhere), tiers still drop if slow
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true} // v128 medium smoothing costly high off // v111 smooth real high smoothing, no choppy // v269 high-res smoothing
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';overlayDirty=true} // v142 high smoothing, clear like screenshots // v111 smooth real high smoothing, no choppy // v269 high-res smoothing
 function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
  requestAnimationFrame(()=>{resizeQueued=false;rs()});
  setTimeout(rs,280)} // iOS settles final size after the rotation animation
@@ -975,9 +975,9 @@ function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD
   if(!(po&&po.complete&&po.naturalWidth))return false;
   const iw=po.naturalWidth,ih=po.naturalHeight;
   const _cp=corners.map(c=>projectC(c[0],c[1],c[2]));if(_cp.every(pt=>pt.ry<.55)||_cp.every(pt=>pt.x<-80)||_cp.every(pt=>pt.x>W+80)||_cp.every(pt=>pt.y<-80)||_cp.every(pt=>pt.y>H+80))return false; // v127 cull offscreen house pieces
-  const N=2 /* v127 cheaper house draw (was 4): segments already split at posts/bands, same photo/look */,lerpW=
+  const N=4 /* v142 clarity: 4 subdiv strips, perspective-true photo, less smear (was 2) */,lerpW=
 (a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];let ok=false;
-  for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,oa=Math.max(0,a-.25/N),ob=Math.min(1,b+.25/N); // v21 overlap strips: no blinds gaps
+  for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,oa=Math.max(0,a-.12/N),ob=Math.min(1,b+.12/N); // v142 smaller overlap: no blinds gaps, less double-draw blur
    const bl=lerpW(corners[0],corners[1],oa),br=lerpW(corners[0],corners[1],ob),tr=lerpW(corners[3],corners[2],ob),tl=lerpW(corners[3],corners[2],oa);
    const pts=[tl,tr,br,bl].map(c=>projectC(c[0],c[1],c[2]));
    try{if(texQuadExact(po,pts,(fx0+(fx1-fx0)*oa)*iw-1,fy0*ih,(fx0+(fx1-fx0)*ob)*iw+1,fy1*ih))ok=true}catch(e){}}
@@ -1127,7 +1127,7 @@ const HSTAIRS=[ // rect, fromFloor, toFloor, exit edge (hi=north end, lo=south e
  {x0:-3,y0:8,x1:3,y1:14,from:0,to:-1,end:'hi'},{x0:-3,y0:8,x1:3,y1:14,from:-1,to:0,end:'lo'},
  {x0:-3,y0:8,x1:3,y1:14,from:1,to:2,end:'hi'},{x0:-3,y0:8,x1:3,y1:14,from:2,to:1,end:'lo'}];
 function houseRoomAt(x,y,f){for(const r of HROOMS)if(r.f===f&&x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1)return r;return null}
-function houseInside(x,y){return (x>-23&&x<23&&y>-10&&y<14)||(Math.abs(x)<1.3&&y>-11.4&&y<=-10)} // v50 sealed threshold: inside before outside can show through
+function houseInside(x,y){return (x>-23&&x<23&&y>-10&&y<14)||(Math.abs(x)<1.6&&y>-11.4&&y<=-10)} // v142 threshold lane matches collision lane, no invisible stuck wall
 /* wall segments per floor: room edges minus door gaps (v40 0.9m, correct door size) */
 const HWALLS={};
 function houseWalls(f){if(HWALLS[f])return HWALLS[f];const segs=[],seen=new Set();
@@ -1140,9 +1140,9 @@ function houseWalls(f){if(HWALLS[f])return HWALLS[f];const segs=[],seen=new Set(
    for(const d of gaps){const on=horiz?(d.y===y1&&d.x>lo&&d.x<hi):(d.x===x1&&d.y>lo&&d.y<hi);
     if(!on)continue;const c=horiz?d.x:d.y;
     for(let i=cuts.length-1;i>=0;i--){const[a,b]=cuts[i];
-     if(c-.82>a&&c+.82<b){cuts.splice(i,1,[a,c-.82],[c+.82,b])}
-     else if(c-.82<=a&&c+.82>a)cuts[i]=[c+.82,b];
-     else if(c+.82>=b&&c-.82<b)cuts[i]=[a,c-.82]}}
+     if(c-1>a&&c+1<b){cuts.splice(i,1,[a,c-1],[c+1,b])} // v142 2m door openings, never stuck in doorways
+     else if(c-1<=a&&c+1>a)cuts[i]=[c+1,b];
+     else if(c+1>=b&&c-1<b)cuts[i]=[a,c-1]}}
    for(const[a,b]of cuts){if(b-a<.05)continue;
     const s=horiz?{x1:a,y1,x2:b,y2,room:r}:{x1,y1:a,x2,y2:b,room:r};
     const key=[s.x1,s.y1,s.x2,s.y2].join(',');
@@ -1157,14 +1157,14 @@ function houseCollides(px,py){
   for(const s of houseWalls(HOUSE.floor))if(s.solid&&segDist(px,py,s)<.04)return true; // v43 bigger inside field // v35 slimmer, no sticking // v32 slimmer body, less sticking
   return false}
  if(houseInside(px,py)){
-  const lane=(Math.abs(px)<.85&&py<-8.2)||(Math.abs(px-7)<.85&&py>12.6); // v32 door lane wide, walk in
+  const lane=(Math.abs(px)<1.6&&py<-8.2)||(Math.abs(px-7)<1.6&&py>12.6); // v142 door lanes wide, walk in/out free
   if(!lane)return true;
   for(const s of houseWalls(0))if(s.solid&&segDist(px,py,s)<.38)return true;
   return false}
  // outside: house footprint solid except front/back door lanes, yard bounds
  if(px<-86||px>86||py<-78||py>78)return true; // v46 increased playing area // v43 bigger playing field outside // v19 outside limited to front/back/sides of giant house
- if(px>-17.2&&px<17.2&&py>-11.2&&py<15.2){ // v35 wider side/back corridors // v19 photo-box footprint solid: camera never clips inside/behind walls
-  const doorLane=(Math.abs(px)<1.0&&py<-8.6)||(Math.abs(px-7)<1.0&&py>12.6); // v21 walk in front door
+ if(px>-17.05&&px<17.05&&py>-11.25&&py<15.25){ // v142 footprint = wall plane + .25, walk close around sides/back free
+  const doorLane=(Math.abs(px)<1.6&&py<-8.6)||(Math.abs(px-7)<1.6&&py>12.6); // v142 walk in front/back door, no threshold stuck
   if(!doorLane)return true}
  return false}
 function houseLOS(x1,y1,x2,y2,f){
@@ -1246,15 +1246,14 @@ function freeRoam131(name){if(typeof LEVEL==='undefined'||typeof spawnLevel!=='f
  if(_visited131.has(name))return;_visited131.add(name);
  const now=performance.now()/1000;if(now-_free131At<6)return; // one advance per part, no spam
  if(typeof FINAL_LEVEL!=='undefined'&&LEVEL>=FINAL_LEVEL)return; // boss round: free roam, no skip past boss
- _free131At=now;LEVEL=LEVEL+1;try{saveLevel(LEVEL)}catch(e){}
- try{spawnLevel(LEVEL,now)}catch(e){}
- try{msg('FREE ROAM — ROUND '+LEVEL+' · '+name)}catch(e){}
+ _free131At=now; // v142 free roam: exploring NEVER advances the round or spawns more zombies; only clearing the capped round advances
+ try{msg('FREE ROAM — '+name+' · ROUND '+LEVEL)}catch(e){}
  window.__freeRoam131={level:LEVEL,room:name,visited:[..._visited131]}}
 function updateRoom(){
  const wasIn=HOUSE.inside;
  HOUSE.inside=houseInside(P.x,P.y);
  if(!HOUSE.inside&&P.y<-12)window.__v50in=0;
- if(HOUSE.inside&&!window.__v50in&&P.y<-8.4&&Math.abs(P.x)<2){window.__v50in=1;P.x=-6.5;P.y=-6.8;P.yaw=0;P.pitch=.05;window.__v50enter='LIVING ROOM'} // v123 entry fix: straight walk-in flips inside at the threshold (y -11.4), old teleport only fired landing y<-9 on that same frame, then door lane ended y -8.6 and player stuck at the door
+ if(HOUSE.inside&&!window.__v50in&&P.y<-8.4&&Math.abs(P.x)<2){window.__v50in=1;window.__v50enter='ENTRY'} // v142 no entry teleport: walk in free, entry -> living room through the door
  if(HOUSE.inside&&!wasIn){ // v50 as soon as you enter house you enter living room, no outside glitch
   if(typeof OBJECTIVE!=='undefined'){OBJECTIVE=bossEnemy()?'hallway':'inside';window.__objective=OBJECTIVE;
   ROOM_LEVEL=1;window.__roomLevel=1;window.__roomLevelName='LIVING ROOM';try{msg(bossEnemy()?'CLEAR THE HALLWAY':'LEVEL 1 — LIVING ROOM')}catch(e){}window.__doorLevel=1;window.__v53doorLevel=1}} // v53 door/level1 at top of stairs
@@ -1810,8 +1809,8 @@ function gl22Render(){
  if(!gl22Init())return false;
  try{
   const gl=GL22.gl,cv3=GL22.cv;
-  const w=Math.max(2,Math.round(innerWidth*Math.min(.75,devicePixelRatio||1))); // v40 GL res cap: freeze fix
-  const h=Math.max(2,Math.round(innerHeight*Math.min(.75,devicePixelRatio||1)));
+  const w=Math.max(2,Math.round(innerWidth*Math.min(1,devicePixelRatio||1))); // v142 GL clarity cap 1.0
+  const h=Math.max(2,Math.round(innerHeight*Math.min(1,devicePixelRatio||1)));
   if(cv3.width!==w||cv3.height!==h){cv3.width=w;cv3.height=h}
   cv3.style.display='block';
   if(!GL22.ext)GL22.ext=gl22Upload(gl22BuildExterior());
@@ -1919,7 +1918,7 @@ function fisheyePass(){ // v124 MAKE IT FAST: .85-res frame copy, no ctx.filter,
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
  /* v140 Jawanza: fisheye lens OFF screen -- no barrel warp strips.
     Fog, bloom, mist, glass shine and heavy shadows kept below. */
- if(typeof PERF==='undefined'||PERF.level<1){ctx.globalCompositeOperation='screen';ctx.globalAlpha=.06;ctx.drawImage(_fishCv,-W*.014,-H*.014,W*1.028,H*1.028);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'} // v128 bloom top tiers only
+ if(typeof PERF==='undefined'||PERF.level<1){ctx.globalCompositeOperation='screen';ctx.globalAlpha=.03;ctx.drawImage(_fishCv,-W*.014,-H*.014,W*1.028,H*1.028);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'} // v128 bloom top tiers only
  bakeFx124();ctx.drawImage(_lensCv,0,0,W,H); // baked fog/shadows/glass, scaled blit
  const t=performance.now()/1000,mx=((t*9)%(W*1.4))-W*.2,mw=W*.84;
  /* v141 fog/mist off */
@@ -1956,8 +1955,8 @@ function updateHud33(){try{
  let room='';try{if(inside){const r=houseRoomAt(P.x,P.y,HOUSE.floor);room=r?(r.name||r.id||''):''}}catch(e){}
  if(room&&room!==HUD33.lastRoom){if(HUD33.lastRoom)xpPopup('+25 XP · '+String(room).toUpperCase());HUD33.lastRoom=room}
  const left=Math.max(0,300-Math.floor((performance.now()-HUD33.t0)/1000));
- if(left<=0){HUD33.t0=performance.now();HUD33.wave++;xpPopup('WAVE '+HUD33.wave)}
- if(wv)wv.textContent=HUD33.wave;
+ if(left<=0){HUD33.t0=performance.now()} // v142 no endless wave counter: HUD shows the capped round
+ if(wv)wv.textContent=(typeof LEVEL!=='undefined'?LEVEL:1);
  if(tm)tm.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
 }catch(e){}}
 setInterval(updateHud33,250);
@@ -2267,7 +2266,7 @@ const CYCLE_VARIANTS=[ // character animation cycle per background
  {hue:165,sx:.9,sy:1.1,stride:1.28,name:'REAPER'}];
 const _levelParam=new URLSearchParams(location.search).get('level');
 let _savedLevel=1;try{_savedLevel=Math.max(1,Math.min(999,parseInt(localStorage.getItem('bodycam-shooter-level'))||1))}catch(e){}
-let LEVEL=Math.max(1,Math.min(999,parseInt(_levelParam)||_savedLevel)),levelNextAt=0,PROJECTILES=[]; // v266 ?level=N previews any world, otherwise resume saved level from this phone, no sign-up
+let LEVEL=Math.max(1,Math.min(5,parseInt(_levelParam)||_savedLevel)),levelNextAt=0,PROJECTILES=[]; // v142 rounds are 1-5 only (2,4,8,16,boss), saved level clamped // v266 ?level=N previews any world, otherwise resume saved level from this phone, no sign-up
 function saveLevel(lv){if(_levelParam)return;try{localStorage.setItem('bodycam-shooter-level',String(lv))}catch(e){}window.__savedLevel=lv}
 window.__savedLevel=_levelParam?null:LEVEL;
 function levelCount(lv){return 1} // v69 ONE very realistic enemy every level -- overrides doubling
@@ -2488,7 +2487,8 @@ function spawnBoss(lv,t){
  PHASE='boss';bossIntroT=t;
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];
  const boss=makeEnemy(0,solo,lv,t);boss.bornT=t;boss.zkind='boss';boss._vid='toxic';boss.unitName='BOSS ZOMBIE';boss.hp=boss.max=6500;boss.toxicNext=t+2.5;
- boss.x=HOUSE.inside?0:0;boss.y=HOUSE.inside?6.2:-13.5;boss.floor=HOUSE.inside?HOUSE.floor:0;boss.h=3.35;boss.z=0;boss.leap='';OBJECTIVE='hallway';window.__objective='hallway';try{msg('BOSS ZOMBIE — FINAL LEVEL')}catch(e){} // v6 final fight inside dark hallway, shelves right, doorway ahead
+ {const _bp=frontSpot(11,0);if(houseInside(_bp.x,_bp.y)===HOUSE.inside&&(!HOUSE.inside||houseLOS(_bp.x,_bp.y,P.x,P.y,HOUSE.floor))){boss.x=_bp.x;boss.y=_bp.y}else{boss.x=0;boss.y=HOUSE.inside?6.2:-13.5}}boss.floor=HOUSE.inside?HOUSE.floor:0;boss.h=3.35; // v142 boss in front, 11m, not in face
+ boss.z=0;boss.leap='';OBJECTIVE='hallway';window.__objective='hallway';try{msg('BOSS ZOMBIE — FINAL LEVEL')}catch(e){} // v6 final fight inside dark hallway, shelves right, doorway ahead
  boss.bossForm=''; // v217 all 5 real-video bosss stay themselves, one boss per level, no boss-form override
  if(boss.bossForm==='bossrunner'){boss.unitName='ENFORCER';boss.runUnit=RUNNER_SPECIES[(lv-1)%RUNNER_SPECIES.length]}
  if(boss.bossForm==='bosshostile')boss.unitName='ENFORCER';
@@ -2506,12 +2506,20 @@ function dressZombie(m,i,total){m.zkind=zombieKind(i,total);m.unitName=m.zkind==
  m.h=m.zkind==='crawl'?.82:m.zkind==='toxic'?2.55:1.78;m.z=0;m.flyZ=0;m.botKind='man';
  const base=m.zkind==='crawl'?260:m.zkind==='toxic'?1500:520;m.hp=m.max=Math.round(base*(1+(LEVEL-1)*.18));
  m.toxicNext=performance.now()/1000+2.5+Math.random()*2.5;return m}
-function zombieSpawnPos(m,i){if(HOUSE.inside){houseSpawn(m,i,false);return}
- const pts=[[2.6,-14.8],[-3.4,-14.2],[6.8,-15.6],[.4,-13.2],[-7,-16],[9,-14],[-10,-13],[12,-16]];
- const pt=pts[i%pts.length];m.x=pt[0]+(Math.random()-.5);m.y=pt[1]+(Math.random()-.5);m.floor=0}
+function frontSpot(dist,ang){const a=-P.yaw+ang;return{x:P.x+Math.sin(a)*dist,y:P.y+Math.cos(a)*dist}} // v142 point in front view cone
+function zombieSpawnPos(m,i){ // v142 always spawn IN FRONT of the user, 9-13m, never behind, never in face
+ const offs=[0,-.45,.45,-.8,.8,-.25,.25];
+ for(const dist of[11,9.5,13,8])for(const off of offs){const pt=frontSpot(dist,off+((i%3)-1)*.12);
+  if(houseInside(pt.x,pt.y)!==HOUSE.inside)continue;
+  if(HOUSE.inside&&(houseCollides(pt.x,pt.y)||!houseLOS(pt.x,pt.y,P.x,P.y,HOUSE.floor)))continue;
+  if(!HOUSE.inside&&(pt.x<-80||pt.x>80||pt.y<-72||pt.y>72))continue;
+  m.x=pt.x;m.y=pt.y;m.floor=HOUSE.inside?HOUSE.floor:0;return}
+ if(HOUSE.inside){houseSpawn(m,i,false);return}
+ const pts=[[2.6,-14.8],[-3.4,-14.2],[6.8,-15.6],[.4,-13.2]];
+ const pt=pts[i%pts.length];m.x=pt[0];m.y=pt[1];m.floor=0}
 function updateZombieSlow(t,dt,m){ // v129 ALL zombies really slow, no lunge/fly/dash
  m.dust=m.dust.filter(d=>t-d.t<d.life);
- if(m.state==='dying'){if(t-m.deadT>1.15){m.state='dead';m.rect=null}return}
+ if(m.state==='dying'){if(t-m.deadT>(m.zkind==='boss'?3.2:2.4)){m.state='dead';m.rect=null}return} // v142 death stays visible, no instant disappear
  if(m.state!=='alive'||dt<=0||DEATH.active){m.moving=0;return}
  if(m.holdUntil&&t<m.holdUntil){m.moving=0;m.dist=Math.hypot(P.x-m.x,P.y-m.y);return}
  const _ht=houseTarget(m),dx=_ht.x-m.x,dy=_ht.y-m.y,d=Math.hypot(P.x-m.x,P.y-m.y),td=Math.hypot(dx,dy);m.dist=d;m.faceTarget=Math.atan2(dy,dx);m.faceAng=m.faceTarget;
@@ -2520,18 +2528,19 @@ function updateZombieSlow(t,dt,m){ // v129 ALL zombies really slow, no lunge/fly
   m.toxicNext=t+(m.zkind==='boss'?2.8:4.2)+Math.random()*1.6;
   PROJECTILES.push({fx:m.x,fy:m.y,fz:m.h*.72,tx:P.x+(P.vx||0)*.25,ty:P.y+(P.vy||0)*.25,t0:t,dur:Math.max(.8,d/13),src:m,done:false,colRGB:'80,255,90',toxic:true,dmgMul:m.zkind==='boss'?1.5:1});
   try{Snd.projectileLaunch()}catch(e){}}
- if(d<2.1&&t>=m.atkT){m.atkT=t+1.8;m.moving=0;m.curSpeed=0;try{Snd.swipe()}catch(e){}
+ if(d<4.1&&t>=m.atkT){m.atkT=t+1.8;m.moving=0; // v142 swipe from 4.1m, body never reaches the face
+  m.curSpeed=0;try{Snd.swipe()}catch(e){}
   hurtPlayer(t,m.zkind==='boss'?34:m.zkind==='toxic'?24:m.zkind==='crawl'?12:16,m);return}
  const top=m.zkind==='crawl'?.38:m.zkind==='boss'?.5:m.zkind==='toxic'?.48:.68; // really slow m/s
  let vx=td>0?dx/td:0,vy=td>0?dy/td:0;
  for(const o of MONS){if(o!==m&&o.state==='alive'){const ox=m.x-o.x,oy=m.y-o.y,od=Math.hypot(ox,oy);
   if(od>0&&od<2.2){vx+=ox/od*.3;vy+=oy/od*.3}}}
- const vl=Math.hypot(vx,vy)||1,step=Math.min(top*dt,Math.max(0,td-.5));
+ const vl=Math.hypot(vx,vy)||1,_minD=m.zkind==='boss'?5:m.zkind==='toxic'?4.2:3.6,step=Math.min(top*dt,Math.max(0,td-.5),Math.max(0,d-_minD)); // v142 stop at min distance
  m.x+=vx/vl*step;m.y+=vy/vl*step;m.moving=step>.001?1:0;m.curSpeed=top;m.spd=top;m.walkPhase+=step*.8}
 function updateRunner(t,dt,m){
  if(m.zkind)return updateZombieSlow(t,dt,m);
  m.dust=m.dust.filter(d=>t-d.t<d.life);
- if(m.state==='dying'){if(t-m.deadT>1.15){m.state='dead';m.rect=null}return}
+ if(m.state==='dying'){if(t-m.deadT>2.4){m.state='dead';m.rect=null}return} // v142 death visible
  if(m.state!=='alive'||dt<=0||DEATH.active){m.moving=0;return}
  if(m.holdUntil&&t<m.holdUntil){m.moving=0;m.dist=Math.hypot(P.x-m.x,P.y-m.y);return} // v6 figures stand ahead during countdown
  if(m.forceX||m.forceY){m.x+=m.forceX*dt;m.y+=m.forceY*dt;resolveEnemyCollision(m);
@@ -2625,8 +2634,8 @@ function reflectiveShadow(t,m,gx,gy,objW,objH,scale){ // v228 reflective shadow 
  ctx.lineTo(shx+sway*.6+w*.17,gy+objH*.30);ctx.lineTo(shx+sway*.6-w*.17,gy+objH*.30);
  ctx.closePath();ctx.fill();ctx.restore()}
 function drawRunner(t,m){
- if(houseInside(m.x,m.y)!==HOUSE.inside){m.rect=null;return} // v6 never seen through facade/walls
- if(HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(Math.hypot(m.x-P.x,m.y-P.y)>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
+ if(m.state!=='dying'&&houseInside(m.x,m.y)!==HOUSE.inside){m.rect=null;return} // v142 dying always drawn in front, never disappears mid-kill
+ if(m.state!=='dying'&&HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(Math.hypot(m.x-P.x,m.y-P.y)>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
  if(m.state==='dead'){m.rect=null;return}
  const _hz=0;const base=project(m.x,m.y,_hz),top=project(m.x,m.y,_hz+m.h);const gnd=project(m.x,m.y,0); // v208 floating video creature, transparent, no background
@@ -2640,13 +2649,14 @@ function drawRunner(t,m){
  if(gnd&&m.zkind){ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(gnd.x,_contactY,objW*.34,Math.max(2,objW*.06),0,0,7);ctx.fill();ctx.restore()}else if(gnd)reflectiveShadow(t,m,gnd.x,_contactY,objW*.62,objH,1); // v228 natural reflective shadow, fighter bots too
  if(!vid209Ready(m)){ // plain dark silhouette until real video resident, no red circle
   ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#14181f';ctx.beginPath();ctx.ellipse(base.x,base.y-objH*.42,objW*.34,objH*.42,0,0,7);ctx.fill();ctx.restore();return}
- let alpha=m.state==='dying'?Math.max(0,1-(t-m.deadT)/.18):1; // v265 bot body gone into explosion fast, no falling
+ let alpha=m.state==='dying'?Math.max(0,1-Math.max(0,(t-m.deadT)-1.5)/.9):1; // v142 body stays visible 1.5s dying, then fades
  const _pa=enemyAnim(t,m);
  const bob=m.botKind==='womanb'?Math.sin(t*2.2+m.seed)*objH*.008:0;
  const roll=(m.strafeAmt||0)*.06+Math.sin(m.walkPhase*Math.PI*2)*.02*(m.moving?1:0)+_pa.tilt+_pa.lean;
  ctx.save();ctx.translate(base.x,_contactY+bob);ctx.rotate(roll);ctx.scale(_pa.sx,_pa.sy);
  drawAnim200(img,m,t,alpha,objW,objH,0);
- if(m.state==='dying'&&imgReady(BOSS_DEATH_EXP)){const _dk=Math.min(.999,Math.max(0,(t-m.deadT)/1.15)),_df=Math.floor(_dk*48),_ds=Math.max(objW,objH)*1.35;ctx.save();ctx.globalAlpha=_dk>.82?Math.max(0,1-(_dk-.82)/.18):1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(BOSS_DEATH_EXP,(_df%8)*224,Math.floor(_df/8)*224,224,224,-_ds/2,-objH*.5-_ds/2,_ds,_ds);ctx.restore()} // v265 bots explode too, Jawanza GIF sheet, black background removed
+ if(m.state==='dying'&&imgReady(BOSS_DEATH_EXP)){const _dk=Math.min(.999,Math.max(0,(t-m.deadT)/2.2)),_df=Math.floor(_dk*48),_ds=Math.max(objW,objH)*1.2;ctx.save();ctx.globalAlpha=(_dk>.82?Math.max(0,1-(_dk-.82)/.18):1)*.8;ctx.imageSmoothingEnabled=true; // v142 explosion over visible body, slower
+  ctx.imageSmoothingQuality='high';ctx.drawImage(BOSS_DEATH_EXP,(_df%8)*224,Math.floor(_df/8)*224,224,224,-_ds/2,-objH*.5-_ds/2,_ds,_ds);ctx.restore()} // v265 bots explode too, Jawanza GIF sheet, black background removed
  ctx.restore();
  const flashA=Math.max(0,1-(t-m.hitT)/.16);
  if(flashA>0&&m.state==='alive'){ctx.save();ctx.globalCompositeOperation='screen';
@@ -2678,7 +2688,7 @@ const START_ZOMBIES=[[2.6,-14.8],[6.8,-15.6],[-3.4,-14.2],[.4,-13.2]]; // porch 
 function spawnLevel(lv,t){const mix=mixOf(lv);
  resetToStartFrame();
  const total=zombieCount(lv);PHASE=lv>=FINAL_LEVEL?'boss':'bots';WAVE_TOTAL=total;WAVE_QUEUE=total;WAVE_SEQ=0;MONS=[];
- const first=Math.min(4,total);
+ const first=Math.min(3,total); // v142 max 3 concurrent, low
  for(let i=0;i<first;i++){const _r=dressZombie(makeRunner(WAVE_SEQ,lv,t||0,'man'),WAVE_SEQ,total);WAVE_SEQ++;WAVE_QUEUE--;
   if(i<START_ZOMBIES.length&&lv===1){_r.x=START_ZOMBIES[i][0];_r.y=START_ZOMBIES[i][1];_r.floor=0}
   else zombieSpawnPos(_r,i);
@@ -2692,7 +2702,7 @@ function spawnLevel(lv,t){const mix=mixOf(lv);
  if(lv>=FINAL_LEVEL)spawnBoss(lv,t||performance.now()/1000);
  try{msg(lv>=FINAL_LEVEL?'FINAL LEVEL — BOSS ZOMBIE':'LEVEL '+lv+' — '+total+' ZOMBIES')}catch(e){}}
 let SHOCKWAVES=[]; // v132 expanding ground rings: jump, slide, or dodge over them (declared before first spawnLevel call)
-let MONS=[],MON=null;spawnLevel(LEVEL,0);
+let MONS=[],MON=null;spawnLevel(LEVEL,0);window.__P=P;window.__getMons=()=>MONS;window.__getQueue=()=>WAVE_QUEUE;window.__getTotal=()=>WAVE_TOTAL; // v142 verify hooks
 // v16 NO NEW LEVELS LOADING (Jawanza 13:39): no level-loading screens
 // between areas. Everything preloaded in the initial longer load;
 // moving around the house switches interior levels/rooms instantly and
@@ -2703,7 +2713,7 @@ window.__bodycamV16='no-level-loading-seamless-house-switch-v16';
 let levelLoading=false;
 function startLevelLoad(t){
  const _px=P.x,_py=P.y,_yaw=P.yaw,_pitch=P.pitch,_fl=HOUSE.floor,_in=HOUSE.inside,_obj=typeof OBJECTIVE!=='undefined'?OBJECTIVE:null;
- LEVEL=LEVEL+1;saveLevel(LEVEL);
+ LEVEL=LEVEL>=FINAL_LEVEL?1:LEVEL+1;saveLevel(LEVEL); // v142 boss cleared = game clear, restart round 1 (was endless boss rounds past 5)
  try{spawnLevel(LEVEL,performance.now()/1000)}catch(e){}
  P.x=_px;P.y=_py;P.yaw=_yaw;P.pitch=_pitch;HOUSE.floor=_fl;HOUSE.inside=_in;
  if(_obj){try{OBJECTIVE=_obj;window.__objective=_obj}catch(e){}}
@@ -2713,7 +2723,7 @@ function startLevelLoad(t){
  for(const m of MONS){if(m.plasmaNext!==undefined)m.plasmaNext=Math.max(m.plasmaNext,now+1.5);
   if(m.botCool!==undefined&&m.botCool<1e8)m.botCool=Math.max(m.botCool,now+2)}
  try{Snd.enemyDeathRoar(.9);Snd.levelUp()}catch(e){}
- msg('LEVEL '+LEVEL+' · SAME HOUSE · KEEP MOVING');
+ msg(LEVEL===1?'GAME CLEAR — ROUND 1 · 2 ZOMBIES':'LEVEL '+LEVEL+' · SAME HOUSE · KEEP MOVING');
 }
 function aliveEnemys(){return MONS.filter(m=>m.state==='alive')}
 function nearestEnemy(){let best=null,bd=1e9;for(const m of MONS){if(m.state!=='alive')continue;
@@ -2794,8 +2804,8 @@ function drawBossSheet(t,m){ // v161 boss runner / boss hostile walker / boss ru
   ctx.globalAlpha=.35*flashA;ctx.fillStyle='rgb(255,64,40)';ctx.beginPath();
   ctx.ellipse(base.x,base.y-objH*.45,objW*.38,objH*.44,0,0,7);ctx.fill();ctx.restore()}}
 function drawEnemy(t,m){if(ZOMBIES_OFF)return;m=m||MON;
- if(m&&houseInside(m.x,m.y)!==HOUSE.inside){m.rect=null;return} // v6 boss hidden inside until you enter
- if(m&&HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(m.dist>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
+ if(m&&m.state!=='dying'&&houseInside(m.x,m.y)!==HOUSE.inside){m.rect=null;return} // v142 dying boss always visible in front
+ if(m&&m.state!=='dying'&&HOUSE.inside&&((m.floor!=null&&m.floor!==HOUSE.floor)||(m.dist>2.2&&!houseLOS(m.x,m.y,P.x,P.y,HOUSE.floor)))){m.rect=null;return}
  if(m&&m.runner)return drawRunner(t,m);
  if(m&&m.bossForm)return drawBossSheet(t,m); // v161 boss runner/hostile/runing-man boss
  m.dist=Math.hypot(m.x-P.x,m.y-P.y);
@@ -2809,7 +2819,7 @@ function drawEnemy(t,m){if(ZOMBIES_OFF)return;m=m||MON;
  const ltReady=ENEMY_LEAPTURN&&ENEMY_LEAPTURN.complete&&ENEMY_LEAPTURN.naturalWidth;
  const walkOn=leapFrame<0&&m.moving&&m.state==='alive'&&(walk25||(ENEMY_WALK&&ENEMY_WALK.complete&&ENEMY_WALK.naturalWidth));
  const hitK=(m.state==='alive'&&t-m.hitAnimT<m.hitAnimDur)?(t-m.hitAnimT)/m.hitAnimDur:-1; // melee hit animation phase
- const objH=Math.min(Math.max(4,ground.y-top.y),H*.94),objW=objH*({boss:.84,woman:.74,manb:.80,man:.80,hostile:.72,womanb:.92}[m.unit]||.72); // v220 huge boss cap .94, full body still formed on screen
+ const objH=Math.min(Math.max(4,ground.y-top.y),H*.80),objW=objH*({boss:.84,woman:.74,manb:.80,man:.80,hostile:.72,womanb:.92}[m.unit]||.72); // v220 huge boss cap .94, full body still formed on screen
  if(objH<4||base.x<-objW||base.x>W+objW){m.rect=null;return}
  const contactY=Math.min(H*.975,ground.y+objH*(m.unit==='woman'?.34:.045)); // v238 woman brought down, leg side of video touches floor, hands plant on deck not floating; v234 feet sunk into platform contact
  m.rect={x:base.x,y:contactY-objH,w:objW*.82,h:objH,baseY:contactY}; // hit rect = hostile body, not empty cell
@@ -2817,7 +2827,7 @@ function drawEnemy(t,m){if(ZOMBIES_OFF)return;m=m||MON;
  reflectiveShadow(t,m,ground.x,contactY,objW,objH,1); // v234 shadow locked under feet on platform
  const _unit360=null; // v209 video boss
  let alpha=1;let sink=0,tilt=0;
- if(m.state==='dying'){alpha*=Math.max(0,1-(t-m.deadT)/.22)} // v258 boss body gone into explosion, no falling/sink
+ if(m.state==='dying'){alpha*=Math.max(0,1-Math.max(0,(t-m.deadT)-2.1)/1.1)} // v142 boss body visible dying 2.1s, then fades
  else alpha=1; // v214 full formed always, no spawn fade
  const _pa=enemyAnim(t,m);const breathe=1; // v211 stable
  const flinch=Math.max(0,1-(t-m.hitT)/.25);let dx=0,dy=0; // v211 feet stay planted, no bob/tilt
@@ -2829,7 +2839,8 @@ function drawEnemy(t,m){if(ZOMBIES_OFF)return;m=m||MON;
  SPRITE_TINT=(m.state==='alive'&&_flashA>0)?{color:'rgb(255,64,40)',alpha:.55*_flashA}:null; // v227 no constant fake tint on bosss, hit flash only
  if(alpha>.01&&!drawAnim200(_unit360,m,t,alpha,objW,objH,dy))vid210Fallback(objW,objH,alpha);
  SPRITE_TINT=null; // tint was silhouette-masked per frame in drawSprite3D
- if(m.boss&&m.state==='dying'&&imgReady(BOSS_DEATH_EXP)){const _dk=Math.min(.999,Math.max(0,(t-m.deadT)/2.35)),_df=Math.floor(_dk*48),_ds=objH*1.28;ctx.save();ctx.globalAlpha=_dk>.86?Math.max(0,1-(_dk-.86)/.14):1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(BOSS_DEATH_EXP,(_df%8)*224,Math.floor(_df/8)*224,224,224,-_ds/2,-objH*.52-_ds/2,_ds,_ds);ctx.restore()} // v258 explosion replaces falling, background removed
+ if(m.boss&&m.state==='dying'&&imgReady(BOSS_DEATH_EXP)){const _dk=Math.min(.999,Math.max(0,(t-m.deadT)/3.0)),_df=Math.floor(_dk*48),_ds=objH*1.15;ctx.save();ctx.globalAlpha=(_dk>.86?Math.max(0,1-(_dk-.86)/.14):1)*.8;ctx.imageSmoothingEnabled=true; // v142
+  ctx.imageSmoothingQuality='high';ctx.drawImage(BOSS_DEATH_EXP,(_df%8)*224,Math.floor(_df/8)*224,224,224,-_ds/2,-objH*.52-_ds/2,_ds,_ds);ctx.restore()} // v258 explosion replaces falling, background removed
  ctx.restore();
  // v227 fake boss effects removed: no power rings/armor bubble/charge orb
  // landing screen shake (CSS transform on canvas: ground+gun shake, sky layer stable)
@@ -2952,7 +2963,8 @@ function drawProjectiles(t){for(const pr of PROJECTILES){const k=Math.min(1,(t-p
    ctx.strokeStyle='rgba(60,255,80,.85)';ctx.lineWidth=Math.max(3,9*DPR);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();
    ctx.strokeStyle='rgba(220,255,180,.95)';ctx.lineWidth=Math.max(1,3*DPR);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.restore()}}
   else drawBeam3D(bx,by,bz,hx,hy,hz,TRACER_ENEMY,.9,.5,t)}}
-function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.zkind==='boss'){if(m.state==='dying'){if(t-m.deadT>2.35){m.state='dead';m.rect=null}return}return updateZombieSlow(t,dt,m)}if(m&&m.runner)return updateRunner(t,dt,m);
+function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.zkind==='boss'){if(m.state==='dying'){if(t-m.deadT>3.2){m.state='dead';m.rect=null}return}return updateZombieSlow(t,dt,m)} // v142 boss death visible
+ if(m&&m.runner)return updateRunner(t,dt,m);
  m.dust=m.dust.filter(d=>t-d.t<d.life);
  if(m.state==='dying'){if(m.boss){m.z=0;if(t-m.deadT>2.35){m.state='dead';m.rect=null;m.leap=''}return} // v258 boss explodes, falling deleted
   const k=(t-m.deadT)/3.6;m.z=(m.flyZ||0)*Math.max(0,1-k*2.4); // hostiles crash down
@@ -3102,7 +3114,7 @@ function updateEnemy(t,dt,m){m=m||MON;dt=dt||0;if(m&&m.zkind==='boss'){if(m.stat
   // separation so doubled enemys don't stack into one sprite
   for(const o of MONS){if(o!==m&&o.state==='alive'){const ox=m.x-o.x,oy=m.y-o.y,od=Math.hypot(ox,oy);
    const sepR=o.boss?7.5:m.fighter?2.4:6;if(od>0&&od<sepR){vx+=ox/od*.55;vy+=oy/od*.55}}}
-  const vl2=Math.hypot(vx,vy);vx/=vl2;vy/=vl2;
+  const vl2=Math.hypot(vx,vy)||1;vx/=vl2;vy/=vl2; // v142 no NaN position
   // animation smoothing: velocity eases into turns (no direction snaps),
   // stride phase below is driven by the actual smoothed step distance
   const _turnL=m.boss?11:7;m.svx=damp(m.svx==null?vx:m.svx,vx,_turnL,dt);m.svy=damp(m.svy==null?vy:m.svy,vy,_turnL,dt);
@@ -3149,20 +3161,37 @@ function frontClampPoint(x,y,minD,seed){
  const sgn=side>0.001?1:side<-0.001?-1:(Math.sin((seed||0)*12.9898)>=0?1:-1);
  const nf=d*Math.cos(1.047),ns=sgn*d*Math.sin(1.047);
  return[P.x+fx*nf+rx*ns,P.y+fy*nf+ry*ns]}
-function keepEnemiesInFront(){ // v4: no front-teleport; zombies stay in the house, pushed out of walls
- for(const m of MONS){if(m.state!=='alive')continue;
-  const f=m.floor==null?0:m.floor;
-  if(houseInside(m.x,m.y))for(const sg of houseWalls(f))if(sg.solid){
-   const d=segDist(m.x,m.y,sg);if(d<.45){ // push to nearest side
-    const dx=sg.x2-sg.x1,dy=sg.y2-sg.y1,L=Math.hypot(dx,dy)||1;
-    let nx=-dy/L,ny=dx/L;if((m.x-sg.x1)*nx+(m.y-sg.y1)*ny<0){nx=-nx;ny=-ny}
-    m.x+=nx*(.45-d);m.y+=ny*(.45-d)}}
+function keepEnemiesInFront(){ // v142 zombies ALWAYS in front view cone, min distance, never behind, never in face; dying stay visible in front too
+ for(const m of MONS){if(m.state!=='alive'&&m.state!=='dying')continue;
+  if(!isFinite(m.x)||!isFinite(m.y)){const pt=frontSpot(9,(((m.seed||1)*7)%1-.5)*.8);m.x=pt.x;m.y=pt.y;m.floor=HOUSE.inside?HOUSE.floor:0} // v142 zombie never disappears: NaN position re-fronts
+  if(houseInside(m.x,m.y)!==HOUSE.inside){ // other side of house: navigates doors, never drawn through walls
+   if(Math.hypot(m.x-P.x,m.y-P.y)>18){const pt=frontSpot(11,(((m.seed*7)%1)-.5)*.8);
+    if(houseInside(pt.x,pt.y)===HOUSE.inside&&(!HOUSE.inside||houseLOS(pt.x,pt.y,P.x,P.y,HOUSE.floor))){m.x=pt.x;m.y=pt.y;m.floor=HOUSE.inside?HOUSE.floor:0}} // v142 far unseen zombie re-fronts, never lost behind house
+   else continue}
+  if(HOUSE.inside&&(m.floor!=null&&m.floor!==HOUSE.floor))continue;
+  const minD=m.zkind==='boss'?5:m.zkind==='toxic'?4.2:3.6;
+  const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy);
+  const fx=-Math.sin(P.yaw),fy=Math.cos(P.yaw);
+  const fwd=dx*fx+dy*fy,side=dx*Math.cos(P.yaw)+dy*Math.sin(P.yaw);
+  const ang=Math.atan2(side,fwd),maxAng=.96; // +-55deg cone, inside the 120deg view
+  const needSwing=fwd<=0||Math.abs(ang)>maxAng||d<minD;
+  if(needSwing){
+   const keepD=Math.max(minD,Math.min(13,d||minD));
+   const wantAng=Math.max(-maxAng,Math.min(maxAng,(ang||(m.seed%2?.5:-.5))+(((m.seed*7)%1)-.5)*.55)); // v142 spread zombies in cone, no stacking on one spot
+   let placed=false;
+   for(const dd of[keepD,9,7,5.5,minD+.4])for(const aa of[wantAng,0,-.45,.45,-.8,.8]){
+    const pt=frontSpot(dd,aa);
+    if(houseInside(pt.x,pt.y)!==HOUSE.inside)continue;
+    if(HOUSE.inside&&(houseCollides(pt.x,pt.y)||!houseLOS(pt.x,pt.y,P.x,P.y,HOUSE.floor)))continue;
+    m.x=pt.x;m.y=pt.y;placed=true;break}
+   if(!placed&&d<minD&&d>0){m.x=P.x+dx/d*minD;m.y=P.y+dy/d*minD} // at worst push straight back off the face
+  }
   m.dist=Math.hypot(m.x-P.x,m.y-P.y)}
- window.__frontOnly=false}
+ window.__frontOnly=true;window.__zombieMinDist=3.6}
 function updateEnemys(t,dt){if(ZOMBIES_OFF){if(MONS.length)MONS.length=0;MON=null;window.__runnersLeft=0;return} // v25 layout only, no zombieslet _mw=0;for(let i=0;i<MONS.length;i++){const m=MONS[i];if(m.boss||m.state!=='dead')MONS[_mw++]=m}MONS.length=_mw; // finished fighters leave the roster, in place
  if(!DEATH.active){ // refill concurrent cap, then boss intro
   let aliveC=0,dyingC=false;for(const m of MONS)if(m.runner){if(m.state==='alive')aliveC++;else if(m.state==='dying')dyingC=true}
-  while(WAVE_QUEUE>0&&aliveC<4){const _r=dressZombie(makeRunner(WAVE_SEQ,LEVEL,t,'man'),WAVE_SEQ,WAVE_TOTAL);WAVE_SEQ++;zombieSpawnPos(_r,WAVE_SEQ);_r.z=0;MONS.push(_r);WAVE_QUEUE--;aliveC++} // v129 max 4 concurrent = fast, rest queue
+  if(WAVE_QUEUE>0&&aliveC<3&&t>=(window.__nextZombieAt||0)){window.__nextZombieAt=t+2.5;const _r=dressZombie(makeRunner(WAVE_SEQ,LEVEL,t,'man'),WAVE_SEQ,WAVE_TOTAL);WAVE_SEQ++;zombieSpawnPos(_r,WAVE_SEQ);_r.z=0;_r.holdUntil=t+.6;MONS.push(_r);WAVE_QUEUE--;aliveC++} // v142 capped: max 3 alive, ONE refill every 2.5s, total per round fixed 2/4/8/16, no endless respawn
   const leftC=aliveC+WAVE_QUEUE;
   window.__runnersLeft=leftC;window.__fighterBots=leftC;window.__otherBots=leftC;
   if(leftC<=0&&LEVEL>=FINAL_LEVEL&&!bossEnemy()&&!dyingC)spawnBoss(LEVEL,t)}
@@ -3702,7 +3731,7 @@ function bloomPass(w){ // v227 BLOOM: stronger, much cheaper (tiny buffer, one s
  g.drawImage(cv,0,0,bw,bh);try{g.filter='none'}catch(e){}
  ctx.save();ctx.globalCompositeOperation='screen';ctx.imageSmoothingEnabled=true;
  const _bf=.85+.65*viewFx(w||bgOf(LEVEL)).face; // bloom flares facing the sun, settles turning away
- ctx.globalAlpha=Math.min(.62,.52*_bf);ctx.drawImage(_bloomCv,-W*.012,-H*.012,W*1.024,H*1.024); // v227 one strong bloom pass
+ ctx.globalAlpha=Math.min(.34,.28*_bf);ctx.drawImage(_bloomCv,-W*.012,-H*.012,W*1.024,H*1.024); // v142 bloom kept, wash halved so it stops blurring the frame
  ctx.restore()}
 function drawPlayerShadow(t){ // v249 user shadow too, cheap: sun-offset projected ellipse, 2 quads only
  const w=bgOf(LEVEL),vf=viewFx(w),air=airHeight();
@@ -3939,7 +3968,7 @@ function drawSimpleWorld(t){
  if(HOUSE.inside){drawSimpleInterior();return}
  panoTrack.style.visibility='hidden';
  const fov=fovNow(),f=(W/2)/Math.tan(fov*Math.PI/360);
- const horizonY=Math.max(H*.18,Math.min(H*.82,H*.58+P.pitch*H*.45));
+ const horizonY=Math.max(H*.12,Math.min(H*.88,H/2+P.pitch*f)); // v142 horizon = projection horizon, ground/pano seam gone
  // --- Syfy 2D panorama background turning with yaw (no GL cylinder) ---
  ctx.fillStyle='#e9eae5';ctx.fillRect(0,0,W,H);
  if(PANO29.complete&&PANO29.naturalWidth){
@@ -3961,10 +3990,9 @@ function drawSimpleWorld(t){
    const cells=[],R=25,CS=5; /* v128 fewer ground cells */ // v53 way faster ground: fewer, bigger cells, nearer radius
    const gx0=Math.floor((P.x-R)/CS)*CS,gy0=Math.floor((P.y-R)/CS)*CS;
    for(let gx=gx0;gx<P.x+R;gx+=CS)for(let gy=gy0;gy<P.y+R;gy+=CS){
-    if(gx>-18&&gx<18&&gy>-13&&gy<17)continue; // house footprint: no land through house
-    cells.push([Math.hypot(gx+CS/2-P.x,gy+CS/2-P.y),gx,gy])}
-   /* v52 no sort */
-   ctx.save();ctx.beginPath();ctx.rect(0,horizonY,W,H-horizonY);ctx.clip();
+    cells.push([Math.hypot(gx+CS/2-P.x,gy+CS/2-P.y),gx,gy])} // v142 ground under house too: no seam rectangle, house draws over it
+   cells.sort((a,b)=>b[0]-a[0]); // v142 far-to-near painter order, no cell seam slabs
+   ctx.save();
    for(const c of cells){const gx=c[1],gy=c[2];
     const pts=[projectC(gx-.38,gy-.38,0),projectC(gx+CS+.38,gy-.38,0),projectC(gx+CS+.38,gy+CS+.38,0),projectC(gx-.38,gy+CS+.38,0)]; // v107 ground overlap no seams // v106 ground cells overlap: no seam gaps
     if(pts.every(pt=>pt.ry<1.2))continue;if(pts.every(pt=>pt.x<-40)||pts.every(pt=>pt.x>W+40)||pts.every(pt=>pt.y<-40)||pts.every(pt=>pt.y>H+40))continue; // v127 cull behind/offscreen ground cells
@@ -4007,10 +4035,10 @@ function drawSimpleWorld(t){
     photo wraps base to the ground on every visible side + contact
     shadow apron -- house no longer floats, no see-through gaps. */
  {const HX=16.8,HY0=-11,HY1=15;
-  quad([[-HX-1.2,HY0-2.2,.02],[HX+1.2,HY0-2.2,.02],[HX+1.2,HY1+1.2,.02],[-HX-1.2,HY1+1.2,.02]].map(c=>projectC(c[0],c[1],c[2])),'rgba(20,18,14,.55)',.55);
+  quad([[-HX-.5,HY0-.9,.02],[HX+.5,HY0-.9,.02],[HX+.5,HY1+.5,.02],[-HX-.5,HY1+.5,.02]].map(c=>projectC(c[0],c[1],c[2])),'rgba(20,18,14,.35)',.35); // v142 tight contact shadow, no floating apron slab
   if(GAP53.foundation.complete&&GAP53.foundation.naturalWidth){
-   if(P.y<2)drawHousePhotoImg(GAP53.foundation,[[-HX,HY0-.07,0],[HX,HY0-.07,0],[HX,HY0-.07,2.65],[-HX,HY0-.07,2.65]],0,0,1,1);
-   if(P.y>2)drawHousePhotoImg(GAP53.foundation,[[HX,HY1+.07,0],[-HX,HY1+.07,0],[-HX,HY1+.07,2.65],[HX,HY1+.07,2.65]],0,0,1,1);
+   if(P.y<HY0)drawHousePhotoImg(GAP53.foundation,[[-HX,HY0-.07,0],[HX,HY0-.07,0],[HX,HY0-.07,2.65],[-HX,HY0-.07,2.65]],0,0,1,1); // v142 foundation only on the face you are in front of, no side/back slabs
+   if(P.y>HY1)drawHousePhotoImg(GAP53.foundation,[[HX,HY1+.07,0],[-HX,HY1+.07,0],[-HX,HY1+.07,2.65],[HX,HY1+.07,2.65]],0,0,1,1);
    if(P.x<-HX)drawHousePhotoImg(GAP53.foundation,[[-HX-.07,HY1,0],[-HX-.07,HY0,0],[-HX-.07,HY0,2.65],[-HX-.07,HY1,2.65]],0,0,1,1);
    if(P.x>HX)drawHousePhotoImg(GAP53.foundation,[[HX+.07,HY0,0],[HX+.07,HY1,0],[HX+.07,HY1,2.65],[HX+.07,HY0,2.65]],0,0,1,1)}
   window.__v53={grounded:true,gapsFilled:true,porchDepth:1.7,roofShort:true}}
@@ -4019,7 +4047,7 @@ function drawSimpleWorld(t){
     porch roof+fascia, center door, foundation -- built as ONE 3D porch
     matched to the photo positions, photo wrapped around the 3D model.
     Photo porch erased from wall plane above: never two porches. */
- if(P.y<2){const po=WALLPOSTERS.front;
+ if(P.y<-9&&Math.abs(P.x)<22.8){const po=WALLPOSTERS.front; // v142 porch deck only from the front, no floating slab from side/back
   if(po&&po.complete&&po.naturalWidth){
    const HX=16.8,posts=[.025,.215,.395,.585,.775,.955],px=posts.map(f=>-HX+f*2*HX),PY=-12.7,DZ=2.6,TZ=7.78; // v53 porch SHORTENED: depth 3.4m->1.7m, correct proportion
    const W3=(corners,fx0,fy0,fx1,fy1)=>drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1);const _pp73=img57('porch-post-v136.webp');const W73=c=>drawHousePhotoImg(_pp73,c,0,0,1,1); // v73 generated porch wood exact post/rail planes
@@ -4031,11 +4059,10 @@ function drawSimpleWorld(t){
     steps geometry and side depth shading over the photo-wrapped volume. */
  {const HX=16.8,HY0=-11,HY1=15,HH=14.8,RZ=15.9,RY=2; // v53 roof SHORTENED: ridge 16.9->15.9, shallower/shorter roof
   const Q=(pts,fill,alpha)=>quad(pts.map(c=>projectC(c[0],c[1],c[2])),fill,alpha);
-  if(P.y<RY&&P.y>HY0){if(!(GAP53.roof.complete&&GAP53.roof.naturalWidth&&drawHousePhotoImg(GAP53.roof,[[-HX-.2,HY0-.2,HH],[HX+.2,HY0-.2,HH],[HX+.2,RY,RZ],[-HX-.2,RY,RZ]],0,0,1,1)))Q([[-HX-.2,HY0-.2,HH],[HX+.2,HY0-.2,HH],[HX+.2,RY,RZ],[-HX-.2,RY,RZ]],'#3d3833',.96)} // v53 generated shingles on shortened roof
-  if(P.y>RY){if(!(GAP53.roof.complete&&GAP53.roof.naturalWidth&&drawHousePhotoImg(GAP53.roof,[[HX+.2,HY1+.2,HH],[-HX-.2,HY1+.2,HH],[-HX-.2,RY,RZ],[HX+.2,RY,RZ]],0,0,1,1)))Q([[HX+.2,HY1+.2,HH],[-HX-.2,HY1+.2,HH],[-HX-.2,RY,RZ],[HX+.2,RY,RZ]],'#332f2b',.96)}
+  // v142 3D roof panels removed: read as floating dark slab over the photo roofline; photo carries the roof, gables fill sides
   if(P.x<-HX){if(!(GAP61.siding.complete&&drawHousePhotoImg(GAP61.siding,[[-HX,HY0,HH],[-HX,HY1,HH],[-HX,RY,RZ],[-HX,RY,RZ]],0,0,1,1)))Q([[-HX,HY0,HH],[-HX,HY1,HH],[-HX,RY,RZ]],'#cfc8b8',.92)} // v61 gable gap filled siding photo
   if(P.x>HX){if(!(GAP61.siding.complete&&drawHousePhotoImg(GAP61.siding,[[HX,HY1,HH],[HX,HY0,HH],[HX,RY,RZ],[HX,RY,RZ]],0,0,1,1)))Q([[HX,HY1,HH],[HX,HY0,HH],[HX,RY,RZ]],'#bfb7a6',.92)}
-  for(const[cx,cy]of[[-HX,HY0],[HX,HY0],[-HX,HY1],[HX,HY1]])if(GAP61.siding.complete)drawHousePhotoImg(GAP61.siding,[[cx-.45,cy,0],[cx+.45,cy,0],[cx+.45,cy,HH],[cx-.45,cy,HH]],0,0,1,1); // v61 corner gaps filled
+  // v142 corner siding strips removed: floating slabs from side/back views
   // foundation skirt + porch deck/steps (front only, aligned center door)
   if(P.y<HY0+2){ // v49 photo porch/foundation only: no double slab overlap
    Q([[-13,-14.6,1.02],[13,-14.6,1.02],[13,HY0,1.02],[-13,HY0,1.02]],'rgba(0,0,0,0)',0);
@@ -4054,9 +4081,9 @@ function drawSimpleWorld(t){
    if(P.x>x1)Q([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],side);
    Q([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],top)};
   // main roof eave overhang + fascia (front/back/sides)
-  if(P.y<2){Q([[-HX-.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH+.05],[-HX-.35,HY0-.35,HH+.05]],'#2e2a26');
+  if(P.y<HY0){Q([[-HX-.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH+.05],[-HX-.35,HY0-.35,HH+.05]],'#2e2a26');
    Q([[-HX-.35,HY0-.35,HH-.3],[HX+.35,HY0-.35,HH-.3],[HX+.7,HY0-.7,HH],[ -HX-.7,HY0-.7,HH]],'#45403a')}
-  if(P.y>2)Q([[HX+.35,HY1+.35,HH-.3],[-HX-.35,HY1+.35,HH-.3],[-HX-.35,HY1+.35,HH+.05],[HX+.35,HY1+.35,HH+.05]],'#2a2723');
+  if(P.y>HY1)Q([[HX+.35,HY1+.35,HH-.3],[-HX-.35,HY1+.35,HH-.3],[-HX-.35,HY1+.35,HH+.05],[HX+.35,HY1+.35,HH+.05]],'#2a2723');
   if(P.x<-HX)Q([[-HX-.35,HY1+.35,HH-.3],[-HX-.35,HY0-.35,HH-.3],[-HX-.35,HY0-.35,HH+.05],[-HX-.35,HY1+.35,HH+.05]],'#38332e');
   if(P.x>HX)Q([[HX+.35,HY0-.35,HH-.3],[HX+.35,HY1+.35,HH-.3],[HX+.35,HY1+.35,HH+.05],[HX+.35,HY0-.35,HH+.05]],'#332f2a');
   // chimney 3D box + cap
@@ -4066,26 +4093,7 @@ function drawSimpleWorld(t){
   if(P.y<HY0+6){ // v49 photo porch only, 3D double porch removed
    // step cheeks
    /* v51 step cheeks are part of the one photo-wrapped porch */}
-  // side fence: posts + 2 rails, both sides running back
-  for(const fx of[-25,25]){if(Math.abs(P.x-fx)>70)continue;
-   for(let fy=-24;fy<=30;fy+=6)BOX(fx-.14,fy,0,fx+.14,fy+.28,1.7,'#5d5040','#665845','#524638');
-   BOX(fx-.08,-24,1.42,fx+.08,30,1.58,'#6a5c48','#665845','#5d5040');
-   BOX(fx-.08,-24,.78,fx+.08,30,.92,'#5d5040','#5a4d3c','#4e4132')}
-  // props: crates + barrels (clean shaded boxes/cylinders)
-  const crate=(cx,cy,s,h)=>{BOX(cx-s/2,cy-s/2,0,cx+s/2,cy+s/2,h,'#7a6748','#6e5c40','#5f4f36')};
-  crate(-20,-18,2.2,1.5);crate(-20.2,-18.1,1.7,2.55);crate(-17.4,-17,1.6,1.1);
-  crate(21,20,2.2,1.5);crate(-21,22,2,1.4);
-  const barrel=(cx,cy)=>{for(let i=0;i<8;i++){const a0=i/8*Math.PI*2,a1=(i+1)/8*Math.PI*2;
-    Q([[cx+Math.cos(a0)*.62,cy+Math.sin(a0)*.62,0],[cx+Math.cos(a1)*.62,cy+Math.sin(a1)*.62,0],
-       [cx+Math.cos(a1)*.58,cy+Math.sin(a1)*.58,1.7],[cx+Math.cos(a0)*.58,cy+Math.sin(a0)*.58,1.7]],i%2?'#4c4238':'#574b3e')}};
-  barrel(19.5,-16);barrel(20.9,-15.2);barrel(-20,8);
-  // v81 WORN HOUSE props: scaffolding side stairs, green tarp, lumber stacks
-  for(const sx of[44.5,47.5])for(const sy of[-2,4])BOX(sx-.12,sy-.12,0,sx+.12,sy+.12,7.5,'#6a6f72','#7a7f82','#5c6063'); // v92 scaffold farther, tarp slab out of spawn center
-  for(const sz of[2.5,5,7.5]){BOX(34.4,-2.1,sz,37.6,-1.9,sz+.18,'#7a7f82','#6a6f72','#5c6063');BOX(34.4,3.9,sz,37.6,4.1,sz+.18,'#7a7f82','#6a6f72','#5c6063');BOX(34.4,-2,sz,34.6,4,sz+.18,'#8a7a5c','#7a6a4e','#6a5a40')}
-  BOX(34.6,-1.8,5.18,37.4,3.8,5.34,'#9a8560','#8a7550','#7a6544'); // scaffold plank deck
-  Q([[44.5,4.15,7.6],[47.5,4.15,7.6],[47.5,4.15,4.2],[44.5,4.15,4.2]],'#2e5d3a',.96);Q([[44.5,-2.05,7.6],[47.5,-2.05,7.6],[47.5,-2.05,5.2],[44.5,-2.05,5.2]],'#2e5d3a',.96);Q([[44.5,-2.05,7.6],[44.5,4.15,7.6],[44.5,4.15,4.2],[44.5,-2.05,5.2]],'#265032',.96);Q([[47.5,-2.05,7.6],[47.5,4.15,7.6],[47.5,4.15,4.2],[47.5,-2.05,5.2]],'#265032',.96);Q([[44.5,-2.05,7.6],[47.5,-2.05,7.6],[47.5,4.15,7.6],[44.5,4.15,7.6]],'#356b42',.96); // v91 green tarp sealed all faces no gaps
-  for(let i=0;i<5;i++)BOX(-23,-8+i*.55,i*.22,-18.5,-7.55+i*.55,.22+i*.22,'#a89068','#9a8058','#8a7048'); // lumber stack
-  for(let i=0;i<4;i++)BOX(20,-20+i*.55,i*.22,24.5,-19.55+i*.55,.22+i*.22,'#a89068','#9a8058','#8a7048');
+  // v142 fence/crates/barrels/scaffold/tarp/lumber removed: disconnected floating gray slabs (scaffold planks had no posts under them)
   // bare trees: tapered trunk + thick branches (not stick lines)
   const tree=(tx,ty,h)=>{const d=Math.hypot(tx-P.x,ty-P.y);if(d>95)return;
    BOX(tx-.68,ty-.68,0,tx+.68,ty+.68,h*.55,'#3a332c','#453c33','#38312a');
@@ -4500,9 +4508,7 @@ function drawAvatar(t){const sp=speed(),run=Math.min(1,sp/7);
 }
 function collides(px,py){ // v4 wall collision, doorways pass
  if(houseCollides(px,py))return true;
- for(const m of MONS)if(m.state==='alive'&&m.z<2&&(m.floor==null||m.floor===HOUSE.floor||!HOUSE.inside)){
-  const br=m.fighter?.55:1.1;if(Math.hypot(px-m.x,py-m.y)<br+.42)return true}
- return false}
+ return false} // v142 zombies never block movement/doors; min-distance keep-front moves them, not you
  let last=performance.now(),frameDt=.016,lookVX=0,lookVY=0;
 let frameEMA=16,frameCount=0;
 // Adaptive performance scaler (AI-style: predicts from frame-time EMA + spikes,
@@ -4510,8 +4516,8 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:.58,detail:.8,prop:32,fx:.5,real:.6},{dpr:.52,detail:.5,prop:30,fx:.3,real:.45}, // v124 smaller buffers every tier, no freeze
-        {dpr:.44,detail:.3,prop:28,fx:.15,real:.3},{dpr:.38,detail:.15,prop:22,fx:0,real:.12}],
+ tiers:[{dpr:.85,detail:.8,prop:32,fx:.5,real:.6},{dpr:.75,detail:.5,prop:30,fx:.3,real:.45}, // v142 clarity tiers: sharp first, drop only on slow frames, never below old .58
+        {dpr:.65,detail:.3,prop:28,fx:.15,real:.3},{dpr:.58,detail:.15,prop:22,fx:0,real:.12}],
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
@@ -4522,7 +4528,7 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   else if(load<17.2&&this.level>0&&this.cool===0){this.level--;this.cool=900;this.apply()}}, // v32 no tier oscillation flicker
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
-   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
+   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality='high';overlayDirty=true}}};
 window.__perf=PERF;
 function loop(now){try{if(!window.__swReg&&'serviceWorker' in navigator&&location.protocol==='https:'){window.__swReg=1;navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){} // v123 cache worker: repeat loads from phone, first load still entire game
 requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.display==='none')playing=true; // v17 watchdog: panel gone = game running, movement never locked
@@ -4550,7 +4556,7 @@ requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.
   const stickMag=Math.hypot(mx,my);
   if(stickMag<.02){mx=(keys.d?1:0)-(keys.a?1:0);my=(keys.w?1:0)-(keys.s?1:0);
    const km=Math.hypot(mx,my);if(km>0){const target=keys.shift?1:.72;mx=mx/km*target;my=my/km*target}}
-  if(my>.5&&Math.abs(mx)<.28)mx=0;
+  // v142 free move: no lateral dead-zone
   let m=Math.min(1,Math.hypot(mx,my));
   let sp=0;
   if(m>.05){const mag=(m-.05)/.95; // deadzone, then 0..1 push
@@ -4560,26 +4566,12 @@ requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.
    sp*=(1-P.ads*.32)*(stance===1?.5:1)} // v141 less ADS slowdown: move while scoped
   else{mx=0;my=0}
   P.sprint=(sp>3.2&&Math.abs(my)>.25)?1:0;
-  if(Math.abs(mx)>.72&&Math.abs(my)<.45){P.yaw-=Math.sign(mx)*dt*3.4;if(GYRO.on) // v51 faster joystick turn
-   GYRO.targetYaw=P.yaw;window.__turn360=P.yaw} // v41 360 joystick turn in place, full circle
+  // v142 free move like Syfy: joystick side = strafe, drag-look turns (no turn-in-place hijack)
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
   // Camera basis, same as project(): forward=(-s,c), right=(c,s).
   // Stick up (my+) = forward toward boss, down = back, left (mx-) = left, right = right, at ANY yaw.
   let tx=(mx*c-my*s)*sp,ty=(my*c+mx*s)*sp;
-  if(my>.25&&Math.abs(mx)<.75&&sp>0){ // v53 joystick up/forward auto-aligns up stairs into door
-   /* v39 ALIGNING code (replaces Syfy side-push): velocity points ONLY
-      along spawn->steps->porch->door->entry center line / next doorway.
-      No lateral push, no position snap, lateral stick ignored in cone. */
-   const tg=alignTarget38(),tdx=tg.x-P.x,tdy=tg.y-P.y,td=Math.hypot(tdx,tdy);
-   const trel=wrapAngle(Math.atan2(-tdx,tdy)-P.yaw);
-   if(td>.45&&(!HOUSE.inside||td<3.5)&&Math.abs(trel)<(HOUSE.inside?.55:1.4)){ // v44 free run; align only at open hallway
-    tx=(tdx/td)*sp;ty=(tdy/td)*sp;
-    const yawPull=trel*Math.min(1,dt*3.2);
-    P.yaw+=yawPull;if(GYRO.on)GYRO.targetYaw+=yawPull;
-    if(!HOUSE.inside)P.pitch+=(.10-P.pitch)*Math.min(1,dt*1.2);
-    window.__align39={label:tg.label,dist:+td.toFixed(1),x:+P.x.toFixed(2),sidePush:0};
-   }else window.__align39=null;
-  }else window.__align39=null;
+  window.__align39=null; // v142 free move: auto-align hijack removed, stick goes exactly where pushed, doors/thresholds never steer you
    SLIDE.amt=0; // v39 dodge/slide side-push velocity REMOVED
   // Natural momentum: velocity steers toward target with limited acceleration,
   // so starting, stopping and turning arc smoothly instead of snapping.
