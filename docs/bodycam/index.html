@@ -248,12 +248,12 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="bcStamp"></div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v147</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v148</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
 <script>
-window.__bodycamV147='v147-one-giant-zombie-per-part-wave-only-on-enter-house-front-only-level1-outside-smaller';window.__bodycamV146='v146-two-zombies-each-level-test';window.__bodycamV145='v145-outside-smaller-inside-bigger-faster-house-grounded';window.__bodycamV144='v144-house-not-floating-foundation-low-porch-support-steps-grounded';window.__bodycamV143='v143-half-alien-fisheye-zombie-replaces-shambling-capped-front-slow-';window.__bodycamV142='v142-capped-zombies-front-cone-min-dist-death-visible-free-move-clear-buffer-grounded-no-slabs';window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
+window.__bodycamV148='v148-dramatic-fisheye-zombies-big-crawler-shambling-hoodie-toxic-1-giant-per-part-front-slow-other-zombie-removed-doors-other-levels-only-invisible-door-outside';window.__bodycamV147='v147-one-giant-zombie-per-part-wave-only-on-enter-house-front-only-level1-outside-smaller';window.__bodycamV146='v146-two-zombies-each-level-test';window.__bodycamV145='v145-outside-smaller-inside-bigger-faster-house-grounded';window.__bodycamV144='v144-house-not-floating-foundation-low-porch-support-steps-grounded';window.__bodycamV143='v143-half-alien-fisheye-zombie-replaces-shambling-capped-front-slow-';window.__bodycamV142='v142-capped-zombies-front-cone-min-dist-death-visible-free-move-clear-buffer-grounded-no-slabs';window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
 let W,H,DPR,overlayCv=null,overlayDirty=true;
 // Both orientations playable. Resize is coalesced to one canvas realloc per
 // animation frame (iOS fires a burst while rotating; reallocating on every
@@ -467,7 +467,7 @@ function _fullCollect(){const urls=new Set();
  try{for(const k in WALLPOSTERS)if(WALLPOSTERS[k]._url)urls.add(WALLPOSTERS[k]._url)}catch(e){}
  try{for(const k in INTERIOR31)if(INTERIOR31[k]._url)urls.add(INTERIOR31[k]._url)}catch(e){}
  try{for(const u of PART126.outside)urls.add(u);for(const u of PART126.core)urls.add(u);urls.add('assets/bg-pano-continuous-v28.webp');urls.add('assets/tex-ground-bodycam.webp');
-  urls.add('assets/rifle-hip.webp');urls.add('assets/rifle-ads.webp');for(const _zv of['enemy-zombie-alien-v143.mp4']) /* v146 new zombie only */urls.add('assets/'+_zv)}catch(e){} // v129 zombie videos load in gate
+  urls.add('assets/rifle-hip.webp');urls.add('assets/rifle-ads.webp');for(const _zv of['enemy-zombie-big-v148.mp4','enemy-zombie-crawler-v148.mp4','enemy-zombie-shambling-v148.mp4','enemy-zombie-hoodie-v148.mp4','enemy-zombie-toxic-v148.mp4']) /* v148 dramatic fisheye zombies */urls.add('assets/'+_zv)}catch(e){} // v129 zombie videos load in gate
  for(const u of urls)if(!_fullQ[u])_fullQ[u]={dl:false,started:false,tried:0};
  return Object.keys(_fullQ)}
 function pumpFull(){for(const u of _fullCollect()){if(_fullActive>=3)break;if(!part126Keep().has(u))continue; // v126 only current part
@@ -697,8 +697,8 @@ function anim200Row(m,t){ // v205 100 scenes/enemy: 10 angles x 10 timeline phas
  if(m.powerWindup>0||m.shootWindup>0||m.roarWindup>0||m.act)return[row,((t*1.6+(m.seed||0))%1)];
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&(m.zkind||m.boss||m.fighter))} // v218 real videos only: 5 bosss + 4 hostiles, no fake/other enemy videos
-function vid209Key(m){return m._vid||(m._vid=(m.zkind==='crawl'?'crawl':(m.zkind==='toxic'||m.zkind==='boss')?'toxic':'alien'))} // v218 unit/hostile video
-const VID_FILE={'alien':'enemy-zombie-alien-v143.mp4'} // v146 two copies new zombie only // bodycam: zombies only, glowing orange eyes, stacked color/alpha 480x960
+function vid209Key(m){return m._vid||(m._vid='big')} // v148 dramatic fisheye zombie per part // v218 unit/hostile video
+const VID_FILE={big:'enemy-zombie-big-v148.mp4',crawler:'enemy-zombie-crawler-v148.mp4',shambling:'enemy-zombie-shambling-v148.mp4',hoodie:'enemy-zombie-hoodie-v148.mp4',toxic:'enemy-zombie-toxic-v148.mp4'} // v148 dramatic fisheye zombies, other zombie removed // bodycam: zombies only, glowing orange eyes, stacked color/alpha 480x960
 // v209 REAL VIDEOS: boss-boss = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other enemys use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -1276,8 +1276,8 @@ function updateRoom(){
     seamless, no loading screen; scenery = that room's dedicated pano */
  if(name!==__roomName){const _prev=__roomName;__roomName=name;
   try{part126OnRoom(name,HOUSE.inside)}catch(e){} // v126 each part loads separately on enter, old part unloads
-  if(playing&&_prev){ROOM_LEVEL++;window.__roomLevel=ROOM_LEVEL;window.__roomLevelName=name;
-   try{msg('LEVEL '+ROOM_LEVEL+' — '+name)}catch(e){}
+  if(playing&&_prev){ROOM_LEVEL=(typeof LEVEL!=='undefined'?LEVEL:ROOM_LEVEL);window.__roomLevel=ROOM_LEVEL;window.__roomLevelName=name; // v148 room change alone is not a new level
+   try{msg(name)}catch(e){}
    try{freeRoam131(name)}catch(e){} try{part147OnEnter(name)}catch(e){}}} // v147 next wave only on walking into house/next part, 1 giant per part
  const key=idx*10+HOUSE.floor+(HOUSE.inside?100:0);
  if(key===__room)return;__room=key;
@@ -2484,8 +2484,8 @@ function makeRunner(i,lv,t,kind){
 function spawnBoss(lv,t){
  PHASE='boss';bossIntroT=t;
  const solo=['brute','stalker','spitter','charger','leaper','roarer'][(lv-1)%6];
- const boss=makeEnemy(0,solo,lv,t);boss.bornT=t;boss.zkind='boss';boss._vid='alien'; // v146 boss = big copy of new zombie onlyboss.unitName='BOSS ZOMBIE';boss.hp=boss.max=6500;boss.toxicNext=t+2.5;
- {const _bp=frontSpot(11,0);if(houseInside(_bp.x,_bp.y)===HOUSE.inside&&(!HOUSE.inside||houseLOS(_bp.x,_bp.y,P.x,P.y,HOUSE.floor))){boss.x=_bp.x;boss.y=_bp.y}else{boss.x=0;boss.y=HOUSE.inside?6.2:-13.5}}boss.floor=HOUSE.inside?HOUSE.floor:0;boss.h=5.6; // v147 GIANT boss // v142 boss in front, 11m, not in face
+ const boss=makeEnemy(0,solo,lv,t);boss.bornT=t;boss.zkind='boss';boss._vid='toxic'; // v148 toxic boss dramatic fisheyeboss.unitName='BOSS ZOMBIE';boss.hp=boss.max=6500;boss.toxicNext=t+2.5;
+ {const _bp=frontSpot(11,0);if(houseInside(_bp.x,_bp.y)===HOUSE.inside&&(!HOUSE.inside||houseLOS(_bp.x,_bp.y,P.x,P.y,HOUSE.floor))){boss.x=_bp.x;boss.y=_bp.y}else{boss.x=0;boss.y=HOUSE.inside?6.2:-13.5}}boss.floor=HOUSE.inside?HOUSE.floor:0;boss.h=10; // v148 REALLY HUGE GIANT boss // v142 boss in front, 11m, not in face
  boss.z=0;boss.leap='';OBJECTIVE='hallway';window.__objective='hallway';try{msg('BOSS ZOMBIE — FINAL LEVEL')}catch(e){} // v6 final fight inside dark hallway, shelves right, doorway ahead
  boss.bossForm=''; // v217 all 5 real-video bosss stay themselves, one boss per level, no boss-form override
  if(boss.bossForm==='bossrunner'){boss.unitName='ENFORCER';boss.runUnit=RUNNER_SPECIES[(lv-1)%RUNNER_SPECIES.length]}
@@ -2505,12 +2505,11 @@ function part147State(){if(!window.__part147)window.__part147={visited:{},curren
 function part147Alive(){try{return MONS.some(m=>m.state==='alive'||m.state==='dying')}catch(e){return false}}
 function part147OnEnter(name){try{
  if(typeof playing==='undefined'||!playing)return;
+ if(name==='ENTRY'||name==='HOUSE')return; // v148 entry threshold is NOT a part: walking straight into the house never directly jumps a level
  const st=part147State(),key=HOUSE.inside?('IN:'+HOUSE.floor+':'+name):'OUT:FRONT';
  if(key===st.current)return;st.current=key;
  if(!HOUSE.inside)return; // leaving the house NEVER starts a wave
- if(part147Alive())return; // kill the 1 zombie in this part first
- const bossDone=(typeof LEVEL!=='undefined'&&typeof FINAL_LEVEL!=='undefined'&&LEVEL>=FINAL_LEVEL);
- if(st.visited[key]&&!bossDone)return; // one per part, no backtrack respawn
+ if(part147Alive()||!st.waiting)return; // v148 next level ONLY after killing the 1 zombie in the current part, then walking into the next part -- never direct on entry, never chained room-to-room
  st.visited[key]=1;st.waiting=false;
  startLevelLoad(performance.now()/1000); // next wave starts HERE, on walking in
  try{for(const m of MONS)if(m.state==='alive')zombieSpawnPos(m,0)}catch(e){} // the 1 giant, in front, in this part
@@ -2518,10 +2517,9 @@ function part147OnEnter(name){try{
 }catch(e){}}
 const FINAL_LEVEL=5; // v129 rounds: 2,4,8,16 zombies, then boss zombie final level
 function zombieCount(lv){return lv>=FINAL_LEVEL?0:1} // v147 ONLY 1 zombie per part/level; boss final is the 1 giant there
-function zombieKind(i,total){return 'run'} // v146 two copies of new half-alien zombie only, every level
-function dressZombie(m,i,total){m.zkind=zombieKind(i,total);m.unitName='ZOMBIE';
- m._vid='alien'; // v146 new zombie only
- m.h=4.3; // v147 GIANT zombie (was 1.78, way too small)m.z=0;m.flyZ=0;m.botKind='man';
+const Z148=['big','crawler','shambling','hoodie'];function zombieKind(i,total){return Z148[(Math.max(1,LEVEL)-1)%4]} // v148 1 dramatic fisheye zombie per part, rotating
+function dressZombie(m,i,total){const _zk=zombieKind(i,total);m._vid=_zk;m.zkind=(_zk==='crawler'||_zk==='hoodie')?'crawl':'run';m.unitName=_zk.toUpperCase()+' ZOMBIE'; // v148 dramatic fisheye, front, slow
+ m.h=7.5; // v148 REALLY HUGE GIANT zombie (was 1.78, way too small)m.z=0;m.flyZ=0;m.botKind='man';
  const base=m.zkind==='crawl'?260:m.zkind==='toxic'?1500:520;m.hp=m.max=Math.round(base*(1+(LEVEL-1)*.18));
  m.toxicNext=performance.now()/1000+2.5+Math.random()*2.5;return m}
 function frontSpot(dist,ang){const a=-P.yaw+ang;return{x:P.x+Math.sin(a)*dist,y:P.y+Math.cos(a)*dist}} // v142 point in front view cone
@@ -3852,7 +3850,7 @@ function updateDoors32(dt){const fd=Math.hypot(P.x,P.y+10);
  DOOR32.innerKey=bk;DOOR32.inner=_doorAmt(DOOR32.inner,best<2.8?1:0,dt);
  window.__door32={front:+DOOR32.front.toFixed(2),inner:+DOOR32.inner.toFixed(2),key:bk}}
 function drawDoorPanel32(cx,baseY,w,h,open){ // dark opening + swinging panel (foreshortened)
- if(open<=.02||w<6||h<10)return;const ow=w*Math.min(1,open*1.15);
+ if(w<6||h<10)return; // v148 visible door panel other levels, swings open nearconst ow=w*Math.min(1,open*1.15);
  ctx.fillStyle='rgba(5,4,3,.92)';ctx.fillRect(cx-w/2,baseY-h,w,h);
  const pw=Math.max(2,w-ow);ctx.save();
  ctx.translate(cx-w/2,baseY);ctx.transform(1,0,-.35*open,1,0,0);
@@ -3962,6 +3960,15 @@ let _cam50=null;function drawSimpleInterior(){
     Q50([[_sx1-.05,_sy0,z0+.9],[_sx1-.05,_sy1,z0+4.4],[_sx1+.12,_sy1,z0+4.4],[_sx1+.12,_sy0,z0+.9]],'#33261a',.9)}
    // v54 ceiling is the generated photo plane drawn before walls above
    window.__v48={inside:true,walls3d:true,panoMapped:true,room:key,level:LEVEL};window.__v49={inside:true,wallFloorLocked:true,floorSeparate:true,zoom:+zoom.toFixed(2),room:key};window.__v54={inside:true,panoOnlyOnWalls:true,noBackdrop:true,floorsFixed:true,gapsFilled:true,steadyTracking:true,room:key};window.__v55={inside:true,invisibleWalls:true,solidPanoramaBehind:false,noStrips:true,room:key};window.__v56={inside:true,panoramaInside:false,flatImagesOnly:true,exactDimensions:true,room:key};window.__v57={inside:true,everyAngle:true,room:room,walls:(WALLS57[room]||WALLS57.DEFAULT)};window.__v58={inside:true,cleanWalls:true,noFurniture:true,noPanorama:true,noOverlap:true,flatPhotosOnWalls:true,room:room}}}
+ /* v148 DOORS OTHER LEVELS: visible swinging door panels at every
+    interior doorway on every floor (ground/upstairs/basement/attic);
+    ONLY the outside front door is invisible (open entry, no panel). */
+ try{const _doors148=HDOORS.filter(d=>d.f===HOUSE.floor&&(d.a===room||d.b===room)&&d.a!=='OUT'&&d.b!=='OUT')
+  .map(d=>({d,dist:Math.hypot(P.x-d.x,P.y-d.y)})).filter(o=>o.dist<20).sort((a,b)=>b.dist-a.dist);
+  for(const o of _doors148){const d=o.d,_base=projectC(d.x,d.y,-.22),_top=projectC(d.x,d.y,1.88);
+   if(!_base||!_top||_base.ry<1.2)continue;const _h=_base.y-_top.y;if(_h<14||_h>H*1.6)continue;
+   const _open=o.dist<2.8?1:o.dist<4.2?.45:0;drawDoorPanel32(_base.x,_base.y,_h*.46,_h,_open)}
+  window.__doors148={floor:HOUSE.floor,room:room,doors:_doors148.length,outsideDoor:'invisible'}}catch(e){}
  /* v45 INVISIBLE 3D FLOOR indoors (Jawanza): movement/collision plane
     only, Syfy space-world method. No floor texture/gradient drawn over
     the panorama, so the panorama photo floor and rest of interior show
@@ -3987,37 +3994,30 @@ function drawSimpleWorld(t){
  panoTrack.style.visibility='hidden';
  const fov=fovNow(),f=(W/2)/Math.tan(fov*Math.PI/360);
  const horizonY=Math.max(H*.12,Math.min(H*.88,H/2+P.pitch*f)); // v142 horizon = projection horizon, ground/pano seam gone
- // --- Syfy 2D panorama background turning with yaw (no GL cylinder) ---
- ctx.fillStyle='#e9eae5';ctx.fillRect(0,0,W,H);
- if(PANO29.complete&&PANO29.naturalWidth){
-  const srcW=PANO29.naturalWidth*fov/360;
-  const scale=Math.max(W/srcW,(H*1.25)/PANO29.naturalHeight);
-  const destH=PANO29.naturalHeight*scale,destY=horizonY-PANO29.naturalHeight*.52*scale;
-  let sx=(-PANO29.naturalWidth*(((P.yaw/(Math.PI*2))%1)+1)%1-srcW/2);
-  sx=((sx%PANO29.naturalWidth)+PANO29.naturalWidth)%PANO29.naturalWidth;
-  let rem=srcW,srcX=sx,destX=0;
-  ctx.save();ctx.beginPath();ctx.rect(0,0,W,horizonY);ctx.clip(); // v30 pano grass never over/on house
-  while(rem>.01){const take=Math.min(rem,PANO29.naturalWidth-srcX);
-   ctx.drawImage(PANO29,srcX,0,take,PANO29.naturalHeight,destX,destY,take*scale+1,destH);
-   destX+=take*scale;rem-=take;srcX=0}
-  ctx.restore();
-  /* v46 SMOOTH 3D LAND: world-space ground grid textured in perspective,
-     moving under the player; 2D gradient/row effects removed. */
-  ctx.fillStyle='#6a6248';ctx.fillRect(0,horizonY,W,H-horizonY);
-  if(LAND50.grass.complete&&LAND50.grass.naturalWidth){ // v50 generated landscape images fix ground outside
-   const cells=[],R=16,CS=5; // v147 smaller outside, fewer ground cells /* v145 smaller outside = fewer ground cells, faster */ /* v128 fewer ground cells */ // v53 way faster ground: fewer, bigger cells, nearer radius
+ // v148 SKY BACKGROUND ONLY: panorama house image invisible/removed --
+ // plain overcast sky + distant bare trees behind the ACTUAL 3D house;
+ // no second house image in the sky/background, no duplicate slab.
+ panoTrack.style.display='none';
+ {const _sky=ctx.createLinearGradient(0,0,0,Math.max(1,horizonY));
+  _sky.addColorStop(0,'#d8dde0');_sky.addColorStop(.65,'#e9eae5');_sky.addColorStop(1,'#cfd1c6');
+  ctx.fillStyle=_sky;ctx.fillRect(0,0,W,Math.max(0,horizonY));
+  const _ph=((P.yaw/(Math.PI*2))%1+1)%1;ctx.strokeStyle='rgba(52,50,46,.5)';ctx.lineWidth=Math.max(1,H*.004);
+  for(let i=0;i<26;i++){const u=((i/26-_ph)%1+1)%1,x=u*W,th=H*(.05+.09*((i*37)%10)/10);
+   ctx.beginPath();ctx.moveTo(x,horizonY);ctx.lineTo(x+H*.01*((i%3)-1),horizonY-th);
+   ctx.moveTo(x,horizonY-th*.55);ctx.lineTo(x-H*.025,horizonY-th*.8);
+   ctx.moveTo(x,horizonY-th*.7);ctx.lineTo(x+H*.022,horizonY-th*.95);ctx.stroke()}}
+ ctx.fillStyle='#6a6248';ctx.fillRect(0,horizonY,W,H-horizonY);
+ if(LAND50.grass.complete&&LAND50.grass.naturalWidth){
+   const cells=[],R=16,CS=5;
    const gx0=Math.floor((P.x-R)/CS)*CS,gy0=Math.floor((P.y-R)/CS)*CS;
-   for(let gx=gx0;gx<P.x+R;gx+=CS)for(let gy=gy0;gy<P.y+R;gy+=CS){
-    cells.push([Math.hypot(gx+CS/2-P.x,gy+CS/2-P.y),gx,gy])} // v142 ground under house too: no seam rectangle, house draws over it
-   cells.sort((a,b)=>b[0]-a[0]); // v142 far-to-near painter order, no cell seam slabs
-   ctx.save();
+   for(let gx=gx0;gx<P.x+R;gx+=CS)for(let gy=gy0;gy<P.y+R;gy+=CS)cells.push([Math.hypot(gx+CS/2-P.x,gy+CS/2-P.y),gx,gy]);
+   cells.sort((a,b)=>b[0]-a[0]);ctx.save();
    for(const c of cells){const gx=c[1],gy=c[2];
-    const pts=[projectC(gx-.38,gy-.38,0),projectC(gx+CS+.38,gy-.38,0),projectC(gx+CS+.38,gy+CS+.38,0),projectC(gx-.38,gy+CS+.38,0)]; // v107 ground overlap no seams // v106 ground cells overlap: no seam gaps
-    if(pts.every(pt=>pt.ry<1.2))continue;if(pts.every(pt=>pt.x<-40)||pts.every(pt=>pt.x>W+40)||pts.every(pt=>pt.y<-40)||pts.every(pt=>pt.y>H+40))continue; // v127 cull behind/offscreen ground cells
-    const u=((Math.round(gx/CS)%2)+2)%2,v=((Math.round(gy/CS)%2)+2)%2;
-    const _lt=(Math.abs(gx+2)<2&&gy<-10)?LAND50.concrete:LAND50.grass;if(_lt.complete&&_lt.naturalWidth)drawLockedQuad82(_lt,[[gx-.38,gy-.38,0],[gx+CS+.38,gy-.38,0],[gx+CS+.38,gy+CS+.38,0],[gx-.38,gy+CS+.38,0]],0,0,1,1,[2,2]) /* v127 ground 2x2 subdiv was 6x6 */ /* v109 solid ground subdiv no streak */ /* v80 ground seam: one yard texture, narrow blended path, no mud split */} // v50 concrete path/grass yard/mud edges, seamless full tiles no streaks
+    const pts=[projectC(gx-.38,gy-.38,0),projectC(gx+CS+.38,gy-.38,0),projectC(gx+CS+.38,gy+CS+.38,0),projectC(gx-.38,gy+CS+.38,0)];
+    if(pts.every(pt=>pt.ry<1.2))continue;if(pts.every(pt=>pt.x<-40)||pts.every(pt=>pt.x>W+40)||pts.every(pt=>pt.y<-40)||pts.every(pt=>pt.y>H+40))continue;
+    const _lt=(Math.abs(gx+2)<2&&gy<-10)?LAND50.concrete:LAND50.grass;
+    if(_lt.complete&&_lt.naturalWidth)drawLockedQuad82(_lt,[[gx-.38,gy-.38,0],[gx+CS+.38,gy-.38,0],[gx+CS+.38,gy+CS+.38,0],[gx-.38,gy+CS+.38,0]],0,0,1,1,[2,2])}
    ctx.restore()}
- }else{ctx.fillStyle='#5b5a4c';ctx.fillRect(0,horizonY,W,H-horizonY)}
  // --- v43 3D HOUSE (photo-wrapped volume) + 2D panorama background outside ---
  {const HX=16.8,HY0=-11,HY1=15,HH=14.8;
   const faces=[
@@ -4435,7 +4435,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v147',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v148',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
