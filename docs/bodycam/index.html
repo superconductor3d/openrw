@@ -247,7 +247,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="bcStamp"></div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v127</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">BODYCAM SHOOTER<small>v128</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -262,11 +262,11 @@ function updFovScale(){viewAspect=viewW/Math.max(1,viewH);
  // 142deg horizontal is right in landscape but absurd in portrait (162deg
  // vertical, stretched). Scale FOV by aspect: portrait ~84deg, square ~120.
  const t=Math.max(0,Math.min(1,(viewAspect-.6)/.65));fovScale=.592+.408*t}
-function rs(){const w=innerWidth,h=innerHeight,d=Math.min(.66,devicePixelRatio||1); // v125 buffer .58->.66 sharper (memory freed elsewhere), tiers still drop if slow
+function rs(){const w=innerWidth,h=innerHeight,d=Math.min(.58,devicePixelRatio||1) /* v128 super fast buffer */; // v125 buffer .58->.66 sharper (memory freed elsewhere), tiers still drop if slow
  if(w===viewW&&h===viewH&&Math.abs(d-(DPR||0))<.01&&W)return;
  viewW=w;viewH=h;DPR=d;updFovScale();
  W=cv.width=Math.round(viewW*DPR);H=cv.height=Math.round(viewH*DPR);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';overlayDirty=true} // v111 smooth real high smoothing, no choppy // v269 high-res smoothing
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';overlayDirty=true} // v128 medium smoothing costly high off // v111 smooth real high smoothing, no choppy // v269 high-res smoothing
 function scheduleResize(){if(resizeQueued)return;resizeQueued=true;
  requestAnimationFrame(()=>{resizeQueued=false;rs()});
  setTimeout(rs,280)} // iOS settles final size after the rotation animation
@@ -1886,15 +1886,15 @@ function bakeFx124(){ // v124 bake fog/shadows/glass/split-tone/mist into HALF-R
   c.globalCompositeOperation='source-over'}
  if(!window._mistCv){window._mistCv=document.createElement('canvas');window._mistCv.width=256;window._mistCv.height=128;const mc=window._mistCv.getContext('2d'),mg=mc.createRadialGradient(128,64,8,128,64,128);mg.addColorStop(0,'rgba(220,228,232,.05)');mg.addColorStop(1,'rgba(220,228,232,0)');mc.fillStyle=mg;mc.fillRect(0,0,256,128)}}
 function fisheyePass(){ // v124 MAKE IT FAST: .85-res frame copy, no ctx.filter, 24 strips, baked half-res lens, 1 mist blit. Look close to v123.
- const hw=Math.max(2,Math.round(W*.85)),hh=Math.max(2,Math.round(H*.85));
+ const hw=Math.max(2,Math.round(W*.7) /* v128 */),hh=Math.max(2,Math.round(H*.7));
  if(!_fishCv)_fishCv=document.createElement('canvas');
  if(_fishCv.width!==hw||_fishCv.height!==hh){_fishCv.width=hw;_fishCv.height=hh}
  const fc=_fishCv.getContext('2d');fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='medium';fc.drawImage(cv,0,0,hw,hh);
- const N=(typeof PERF!=='undefined'&&PERF.level>=2)?16:24,sw=W/N,ssw=hw/N;
+ const N=(typeof PERF!=='undefined'&&PERF.level>=2)?12:16 /* v128 strips */,sw=W/N,ssw=hw/N;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
  for(let i=0;i<N;i++){const u=(i+.5)/N-.5,bend=1+.62*u*u,sh=H*bend;
   ctx.drawImage(_fishCv,i*ssw,0,ssw+1,hh,i*sw,(H-sh)/2,sw+1,sh)}
- ctx.globalCompositeOperation='screen';ctx.globalAlpha=.06;ctx.drawImage(_fishCv,-W*.014,-H*.014,W*1.028,H*1.028);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'; // bloom from .85-res copy
+ if(typeof PERF==='undefined'||PERF.level<2){ctx.globalCompositeOperation='screen';ctx.globalAlpha=.06;ctx.drawImage(_fishCv,-W*.014,-H*.014,W*1.028,H*1.028);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'} // v128 bloom top tiers only
  bakeFx124();ctx.drawImage(_lensCv,0,0,W,H); // baked fog/shadows/glass, scaled blit
  const t=performance.now()/1000,mx=((t*9)%(W*1.4))-W*.2,mw=W*.84;
  ctx.drawImage(window._mistCv,mx-mw/2,H*.52-mw/4,mw,mw/2); // 1 mist blit (was 2)
@@ -3571,7 +3571,7 @@ let _rainSeed=null,_rainHash=null;const _rainStyles=[],_splashStyles=[];
 for(let _ai=0;_ai<=64;_ai++){_rainStyles[_ai]='rgba(205,228,255,'+(_ai/64).toFixed(3)+')';_splashStyles[_ai]='rgba(215,238,255,'+(_ai/64).toFixed(3)+')'}
 function drawRain3D(t){
  const w=bgOf(LEVEL);if(!w.rain)return;
- const N=PERF.level===0?140:PERF.level===1?96:PERF.level===2?56:30; // rain never switches off, just fewer drops on slow frames
+ const N=PERF.level===0?80:PERF.level===1?56:PERF.level===2?32:18; /* v128 rain */ // rain never switches off, just fewer drops on slow frames
  const windX=-2.6,windY=1.1;
  if(_rainSeed!==w.seed){_rainSeed=w.seed;_rainHash=new Float64Array(570);for(let i=0;i<190;i++){_rainHash[i*3]=hash(i*3.1,w.seed);_rainHash[i*3+1]=hash(i*7.7,w.seed+3);_rainHash[i*3+2]=hash(i*13.3,w.seed+9)}}
  ctx.save();ctx.lineCap='round';
@@ -3892,7 +3892,7 @@ function drawSimpleWorld(t){
      moving under the player; 2D gradient/row effects removed. */
   ctx.fillStyle='#6a6248';ctx.fillRect(0,horizonY,W,H-horizonY);
   if(LAND50.grass.complete&&LAND50.grass.naturalWidth){ // v50 generated landscape images fix ground outside
-   const cells=[],R=28,CS=4; // v53 way faster ground: fewer, bigger cells, nearer radius
+   const cells=[],R=25,CS=5; /* v128 fewer ground cells */ // v53 way faster ground: fewer, bigger cells, nearer radius
    const gx0=Math.floor((P.x-R)/CS)*CS,gy0=Math.floor((P.y-R)/CS)*CS;
    for(let gx=gx0;gx<P.x+R;gx+=CS)for(let gy=gy0;gy<P.y+R;gy+=CS){
     if(gx>-18&&gx<18&&gy>-13&&gy<17)continue; // house footprint: no land through house
@@ -4336,7 +4336,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v127',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v128',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
@@ -4444,8 +4444,8 @@ let frameEMA=16,frameCount=0;
 // Tiers trade pixels/detail/particles for frame rate. Plain limit: this
 // minimises lag, it cannot guarantee zero lag on every phone.
 const PERF={level:0,ema:16,spike:16,cool:0,
- tiers:[{dpr:.66,detail:.8,prop:32,fx:.5,real:.6},{dpr:.58,detail:.5,prop:30,fx:.3,real:.45}, // v124 smaller buffers every tier, no freeze
-        {dpr:.46,detail:.3,prop:28,fx:.15,real:.3},{dpr:.40,detail:.15,prop:22,fx:0,real:.12}],
+ tiers:[{dpr:.58,detail:.8,prop:32,fx:.5,real:.6},{dpr:.52,detail:.5,prop:30,fx:.3,real:.45}, // v124 smaller buffers every tier, no freeze
+        {dpr:.44,detail:.3,prop:28,fx:.15,real:.3},{dpr:.38,detail:.15,prop:22,fx:0,real:.12}],
  get t(){return this.tiers[this.level]},
  update(dtMs){this.ema=this.ema*.82+dtMs*.18; // fast EMA: rotation lag shows in frames, not seconds
   this.spike=Math.max(dtMs,this.spike*.90); // decaying worst-frame memory
@@ -4456,7 +4456,7 @@ const PERF={level:0,ema:16,spike:16,cool:0,
   else if(load<17.2&&this.level>0&&this.cool===0){this.level--;this.cool=900;this.apply()}}, // v32 no tier oscillation flicker
  apply(){const want=Math.min(this.t.dpr,devicePixelRatio||1);
   if(Math.abs(want-DPR)>.01){DPR=want;W=cv.width=Math.round(viewW*DPR);
-   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality='high';overlayDirty=true}}};
+   H=cv.height=Math.round(viewH*DPR);ctx.imageSmoothingQuality='medium';overlayDirty=true}}};
 window.__perf=PERF;
 function loop(now){try{if(!window.__swReg&&'serviceWorker' in navigator&&location.protocol==='https:'){window.__swReg=1;navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){} // v123 cache worker: repeat loads from phone, first load still entire game
 requestAnimationFrame(loop);if(!playing&&document.getElementById('panel').style.display==='none')playing=true; // v17 watchdog: panel gone = game running, movement never locked

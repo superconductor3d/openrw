@@ -1,7 +1,7 @@
-// Bodycam cache worker v127: HTML network-first (new builds arrive),
+// Bodycam cache worker v128: HTML network-first (new builds arrive),
 // assets stale-while-revalidate (repeat loads fast, updates still land).
 // Scope is docs/bodycam/ only; Syfy untouched.
-const CACHE='bodycam-assets-v127';
+const CACHE='bodycam-assets-v128';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()))); // v125 drop old full-size cached photos
 self.addEventListener('fetch',e=>{
