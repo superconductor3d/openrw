@@ -248,7 +248,7 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="bcStamp"></div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v139</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v140</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
@@ -1841,7 +1841,7 @@ function gl22Render(){
   m[2]=A*F[0];m[6]=A*F[1];m[10]=A*F[2];m[14]=-A*dot(F,E)-Bv;
   m[3]=F[0];m[7]=F[1];m[11]=F[2];m[15]=-dot(F,E);
   gl.uniformMatrix4fv(GL22.loc.mvp,false,m);
-  gl.uniform1f(GL22.loc.barrel,.18*(1-P.ads*.85)); // v24 exaggerated HeadOn fisheye bend
+  gl.uniform1f(GL22.loc.barrel,0); // v140 fisheye lens off screen, fog/effects kept
   gl.uniform1f(GL22.loc.fogAmt,inside?.25:.55);
   gl.uniform3f(GL22.loc.fogCol,inside?.09:.93,inside?.08:.93,inside?.07:.90);
   gl.uniform3f(GL22.loc.tint,1,1,1);
@@ -1912,14 +1912,13 @@ function bakeFx124(){ // v124 bake fog/shadows/glass/split-tone/mist into HALF-R
   c.globalCompositeOperation='source-over'}
  if(!window._mistCv){window._mistCv=document.createElement('canvas');window._mistCv.width=256;window._mistCv.height=128;const mc=window._mistCv.getContext('2d'),mg=mc.createRadialGradient(128,64,8,128,64,128);mg.addColorStop(0,'rgba(220,228,232,.05)');mg.addColorStop(1,'rgba(220,228,232,0)');mc.fillStyle=mg;mc.fillRect(0,0,256,128)}}
 function fisheyePass(){ // v124 MAKE IT FAST: .85-res frame copy, no ctx.filter, 24 strips, baked half-res lens, 1 mist blit. Look close to v123.
- const hw=Math.max(2,Math.round(W*.62) /* v139 super fast fisheye copy, fog/bloom/mist/glass kept */),hh=Math.max(2,Math.round(H*.62));
+ const hw=Math.max(2,Math.round(W*.5) /* v140 bloom copy only, fisheye off */),hh=Math.max(2,Math.round(H*.5));
  if(!_fishCv)_fishCv=document.createElement('canvas');
  if(_fishCv.width!==hw||_fishCv.height!==hh){_fishCv.width=hw;_fishCv.height=hh}
  if(!_fishCtx)_fishCtx=_fishCv.getContext('2d');const fc=_fishCtx;fc.imageSmoothingEnabled=true;fc.imageSmoothingQuality='medium';fc.drawImage(cv,0,0,hw,hh);
- const N=(typeof PERF!=='undefined'&&PERF.level>=2)?10:12 /* v139 strips fewer, same bend */,sw=W/N,ssw=hw/N;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
- for(let i=0;i<N;i++){const u=(i+.5)/N-.5,bend=1+.62*u*u,sh=H*bend;
-  ctx.drawImage(_fishCv,i*ssw,0,ssw+1,hh,i*sw,(H-sh)/2,sw+1,sh)}
+ /* v140 Jawanza: fisheye lens OFF screen -- no barrel warp strips.
+    Fog, bloom, mist, glass shine and heavy shadows kept below. */
  if(typeof PERF==='undefined'||PERF.level<1){ctx.globalCompositeOperation='screen';ctx.globalAlpha=.06;ctx.drawImage(_fishCv,-W*.014,-H*.014,W*1.028,H*1.028);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'} // v128 bloom top tiers only
  bakeFx124();ctx.drawImage(_lensCv,0,0,W,H); // baked fog/shadows/glass, scaled blit
  const t=performance.now()/1000,mx=((t*9)%(W*1.4))-W*.2,mw=W*.84;
@@ -2001,7 +2000,7 @@ function projectRaw(x,y,z,behind){const dx=x-P.x,dy=y-P.y,fov=fovNow();
  const _inv=f/Math.max(ry,.55),_cz=z-(_floorZ||0)-.92-P.z+_bobY; // v55 eye/body HEIGHT: climbing steps raises eye, world drops below (was +_floorZ: eye sank, interior compensated to no-op)
  let sx=_projHW+rx*_inv,sy=_projHH-_cz*_inv+P.pitch*f; // v10 low chest cam: user small vs house
  const nx=(sx-_projHW)/_projHW,ny=(sy-_projHH)/_projHH,r2=nx*nx+ny*ny;
- const fish=1+((typeof HOUSE!=='undefined'&&HOUSE.inside)?.18:.16)*r2*(1-P.ads*.88); // v82 interior fisheye warp removed: photos stationary, no sliding stretch
+ const fish=1; // v140 fisheye lens off screen entirely, fog/bloom/mist/glass kept
  sx=_projHW+(sx-_projHW)*fish;sy=_projHH+(sy-_projHH)*fish;
  return{x:sx,y:sy,ry,f,rx,cz:_cz,hw:_projHW,hh:_projHH,pitch:P.pitch,ads:P.ads}}
 /* v19 near-plane clipping: house quads crossing the camera are clipped
@@ -4403,7 +4402,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v139',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v140',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
