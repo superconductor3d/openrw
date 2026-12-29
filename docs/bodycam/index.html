@@ -248,12 +248,12 @@ label.small{display:block;margin-top:10px}input[type=range]{width:180px;vertical
  <button class="btn" id="fire" aria-label="Shoot"><svg viewBox="0 0 24 24"><path class="fill" d="M16.5 3.5c1.8 1.2 3 3.4 3.2 6.2L11 18.4c-1 .3-2.4.2-3.4-.3L6 16.5c-.5-1-.6-2.4-.3-3.4l8.7-8.7c.7-.4 1.4-.7 2.1-.9zM5.2 17.8l1 1-1.6 1.6-1-1z"/></svg></button><button class="btn" id="ads" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg></button>
  <button class="btn" id="jump" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2" class="fill"/><path d="M13 7l-3 4 3 2 1 5M10 11l-4 2M13 13l4 2 1 4M10 11l2-3 4 1"/></svg></button><button class="btn" id="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="9" cy="5" r="2" class="fill"/><path d="M9 8l3 4-4 2 1 5M12 12l5 1 2 4M8 14l-3 3"/></svg></button><button class="btn" id="reloadBtn" aria-label="Reload"><svg viewBox="0 0 24 24"><path class="fill" d="M15.5 4.5c1.6 1 2.6 3 2.8 5.4L11 17.2c-.9.3-2.1.2-3-.3l-1.4-1.4c-.5-.9-.6-2.1-.3-3l7.3-7.3c.6-.4 1.2-.6 1.9-.7z"/></svg></button>
  <div id="targetZone">MOVE TO TARGET ZONE</div><div id="bcStamp"></div><div id="waveHud">WAVE:<span id="waveNum">1</span><span id="waveTimer">05:00</span></div><div id="xpPops"></div><div id="exitArrow">→|</div><div id="weaponSlots"><div aria-label="Pistol slot"><small>PISTOL</small><svg viewBox="0 0 48 24"><path d="M4 7h30l2 5H20l-2 8h-7l2-8H8l-1 4H4z"/></svg></div><div class="equipped" aria-label="Rifle equipped"><small>RIFLE · 30</small><svg viewBox="0 0 48 24"><path d="M2 12h34l8-3v4l-7 2-1 5h-6l1-5H18l-2 6h-6l2-6H6l-1 3H2z"/></svg></div></div><div id="domination"><h1>DOMINATION</h1><table><tr><th>PLAYER</th><th>KILLS</th><th>LEVEL</th></tr><tr><td>YOU</td><td id="domKills">0</td><td id="domLevel">1</td></tr><tr><td>ZOMBIES</td><td id="domZombies">0</td><td>—</td></tr></table></div><div id="rotatePrompt"><div id="rotatePhone"></div><h2>ROTATE YOUR PHONE</h2><p>Bodycam Shooter plays in landscape only</p><p style="font-size:12px;opacity:.75">Won't rotate? Turn off Portrait Orientation Lock in Control Center</p></div>
- <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v148</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
+ <div id="panel"><div id="introScan"></div><div id="introTitle">DEAD FEED<small>v149</small></div><div id="loadStatus">LOADING 0%</div><div id="introBar"><div id="introFill"></div></div><button class="cta" id="play">▶ PLAY</button><button id="resetLevel">START LEVEL 1</button><div id="panelHint">SOUND ON · LANDSCAPE</div><div id="matchCount" style="display:none;position:fixed;inset:0;z-index:60;pointer-events:none;align-items:center;justify-content:center;font:800 34px monospace;color:#fff;text-shadow:0 2px 12px #000,2px 0 rgba(255,0,60,.7),-2px 0 rgba(0,220,255,.7)"></div>
   <input type="range" id="sens" min="40" max="220" value="110" hidden><input type="checkbox" id="scopeShoot" hidden><input type="range" id="btnOpacity" min="15" max="90" value="80" hidden><input type="range" id="btnSize" min="60" max="120" value="92" hidden><input type="range" id="volume" min="0" max="100" value="85" hidden><span id="volLabel" hidden></span>
  </div>
 </div></div>
 <script>
-window.__bodycamV148='v148-dramatic-fisheye-zombies-big-crawler-shambling-hoodie-toxic-1-giant-per-part-front-slow-other-zombie-removed-doors-other-levels-only-invisible-door-outside';window.__bodycamV147='v147-one-giant-zombie-per-part-wave-only-on-enter-house-front-only-level1-outside-smaller';window.__bodycamV146='v146-two-zombies-each-level-test';window.__bodycamV145='v145-outside-smaller-inside-bigger-faster-house-grounded';window.__bodycamV144='v144-house-not-floating-foundation-low-porch-support-steps-grounded';window.__bodycamV143='v143-half-alien-fisheye-zombie-replaces-shambling-capped-front-slow-';window.__bodycamV142='v142-capped-zombies-front-cone-min-dist-death-visible-free-move-clear-buffer-grounded-no-slabs';window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
+window.__bodycamV149='v149-house-photo-expanded-fill-front-roof-touch-3d-roof-zombies-visible-huge-alpha-fixed-outside-even-smaller-faster';window.__bodycamV148='v148-dramatic-fisheye-zombies-big-crawler-shambling-hoodie-toxic-1-giant-per-part-front-slow-other-zombie-removed-doors-other-levels-only-invisible-door-outside';window.__bodycamV147='v147-one-giant-zombie-per-part-wave-only-on-enter-house-front-only-level1-outside-smaller';window.__bodycamV146='v146-two-zombies-each-level-test';window.__bodycamV145='v145-outside-smaller-inside-bigger-faster-house-grounded';window.__bodycamV144='v144-house-not-floating-foundation-low-porch-support-steps-grounded';window.__bodycamV143='v143-half-alien-fisheye-zombie-replaces-shambling-capped-front-slow-';window.__bodycamV142='v142-capped-zombies-front-cone-min-dist-death-visible-free-move-clear-buffer-grounded-no-slabs';window.__bodycamV2='headon-match-v5';const cv=document.getElementById('game'),ctx=cv.getContext('2d',{alpha:true,desynchronized:true}); // transparent: stable panorama layer sits behind, GPU-translated
 let W,H,DPR,overlayCv=null,overlayDirty=true;
 // Both orientations playable. Resize is coalesced to one canvas realloc per
 // animation frame (iOS fires a burst while rotating; reallocating on every
@@ -293,7 +293,7 @@ function imgReady(i){return !!(i&&i._ready&&i.complete&&i.naturalWidth)}
    so memory stays low, no crash, fast. Look unchanged. */
 const PART126={cur:'OUTSIDE',loading:false,queue:null,
  core:new Set(['assets/rifle-hip.webp','assets/rifle-ads.webp','assets/gun-straight-bodycam.webp','assets/fxwrap-bodycam.webp','assets/fx-tracer-user-bodycam.webp','assets/fx-tracer-enemy-bodycam.webp','assets/death-burst-bodycam.webp','assets/tex-ground-bodycam.webp']),
- outside:new Set(['assets/bg-yard-v5.webp','assets/bg-porch-pano.webp','assets/bg-backyard-pano-v139.webp','assets/bg-side-pano.webp','assets/bg-backporch-pano.webp','assets/bg-pano-continuous-v28.webp','assets/house-front-v131.webp','assets/house-side-v132.webp','assets/house-back-v133.webp','assets/house-facade-v9.webp','assets/porch-angle-v134.webp','assets/porch-deck-v133.webp','assets/porch-post-v136.webp','assets/yard-gravel-v131.webp','assets/landscape-concrete-v135.webp','assets/landscape-mud-v135.webp','assets/gap-siding-v134.webp','assets/gap-roof-v135.webp','assets/gap-foundation-v135.webp','assets/ground-atlas-bodycam.webp','assets/ground-photo-v136.webp','assets/tex-facade-bodycam.webp','assets/tex-material-bodycam.webp']),
+ outside:new Set(['assets/bg-yard-v5.webp','assets/bg-porch-pano.webp','assets/bg-backyard-pano-v139.webp','assets/bg-side-pano.webp','assets/bg-backporch-pano.webp','assets/bg-pano-continuous-v28.webp','assets/house-front-v149.webp','assets/house-side-v132.webp','assets/house-back-v133.webp','assets/house-facade-v9.webp','assets/porch-angle-v134.webp','assets/porch-deck-v133.webp','assets/porch-post-v136.webp','assets/yard-gravel-v131.webp','assets/landscape-concrete-v135.webp','assets/landscape-mud-v135.webp','assets/gap-siding-v134.webp','assets/gap-roof-v135.webp','assets/gap-foundation-v135.webp','assets/ground-atlas-bodycam.webp','assets/ground-photo-v136.webp','assets/tex-facade-bodycam.webp','assets/tex-material-bodycam.webp']),
  room:new Set()};
 function part126Keep(){const k=new Set(PART126.core);
  for(const u of (PART126.cur==='OUTSIDE'?PART126.outside:PART126.room))k.add(u);return k}
@@ -467,7 +467,7 @@ function _fullCollect(){const urls=new Set();
  try{for(const k in WALLPOSTERS)if(WALLPOSTERS[k]._url)urls.add(WALLPOSTERS[k]._url)}catch(e){}
  try{for(const k in INTERIOR31)if(INTERIOR31[k]._url)urls.add(INTERIOR31[k]._url)}catch(e){}
  try{for(const u of PART126.outside)urls.add(u);for(const u of PART126.core)urls.add(u);urls.add('assets/bg-pano-continuous-v28.webp');urls.add('assets/tex-ground-bodycam.webp');
-  urls.add('assets/rifle-hip.webp');urls.add('assets/rifle-ads.webp');for(const _zv of['enemy-zombie-big-v148.mp4','enemy-zombie-crawler-v148.mp4','enemy-zombie-shambling-v148.mp4','enemy-zombie-hoodie-v148.mp4','enemy-zombie-toxic-v148.mp4']) /* v148 dramatic fisheye zombies */urls.add('assets/'+_zv)}catch(e){} // v129 zombie videos load in gate
+  urls.add('assets/rifle-hip.webp');urls.add('assets/rifle-ads.webp');for(const _zv of['enemy-zombie-big-v149.mp4','enemy-zombie-crawler-v149.mp4','enemy-zombie-shambling-v149.mp4','enemy-zombie-hoodie-v149.mp4','enemy-zombie-toxic-v149.mp4']) /* v148 dramatic fisheye zombies */urls.add('assets/'+_zv)}catch(e){} // v129 zombie videos load in gate
  for(const u of urls)if(!_fullQ[u])_fullQ[u]={dl:false,started:false,tried:0};
  return Object.keys(_fullQ)}
 function pumpFull(){for(const u of _fullCollect()){if(_fullActive>=3)break;if(!part126Keep().has(u))continue; // v126 only current part
@@ -698,7 +698,7 @@ function anim200Row(m,t){ // v205 100 scenes/enemy: 10 angles x 10 timeline phas
  return[row,(((t*.85+(m.seed||0))%1)+1)%1]} // v208 floating generated-video timeline, bot code controls state/angle
 function vid211Real(m){return !!(m&&(m.zkind||m.boss||m.fighter))} // v218 real videos only: 5 bosss + 4 hostiles, no fake/other enemy videos
 function vid209Key(m){return m._vid||(m._vid='big')} // v148 dramatic fisheye zombie per part // v218 unit/hostile video
-const VID_FILE={big:'enemy-zombie-big-v148.mp4',crawler:'enemy-zombie-crawler-v148.mp4',shambling:'enemy-zombie-shambling-v148.mp4',hoodie:'enemy-zombie-hoodie-v148.mp4',toxic:'enemy-zombie-toxic-v148.mp4'} // v148 dramatic fisheye zombies, other zombie removed // bodycam: zombies only, glowing orange eyes, stacked color/alpha 480x960
+const VID_FILE={big:'enemy-zombie-big-v149.mp4',crawler:'enemy-zombie-crawler-v149.mp4',shambling:'enemy-zombie-shambling-v149.mp4',hoodie:'enemy-zombie-hoodie-v149.mp4',toxic:'enemy-zombie-toxic-v149.mp4'} // v148 dramatic fisheye zombies, other zombie removed // bodycam: zombies only, glowing orange eyes, stacked color/alpha 480x960
 // v209 REAL VIDEOS: boss-boss = Kling fisheye bodycam clip Jawanza picked,
 // background matted out; v211 other enemys use fallback silhouette, no fake videos.
 // Packed MP4: colour top + alpha bottom (iPhone Safari has no alpha WebM).
@@ -761,7 +761,7 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate; // bot code controls the video
  const dur=v.duration||3,ph=((v.currentTime%dur)+dur)%dur/dur;
  const D=objH; // v218 close-face by real ground position, no baked blow-up, body stays full-formed
- const ts=Math.max(48,Math.min(m.boss?256:160,Math.round(D/32)*32)); // v129 quantized size for shared frame cache
+ const ts=Math.max(48,Math.min(m.boss?192:128,Math.round(D/32)*32)); // v149 faster zombie frame cache, still huge on screen
  const _ck=vid209Key(m)+'|'+(m.zkind==='boss'?1:0)+'|'+ts+'|'+Math.floor(v.currentTime*8);
  let _cached=_vidFrameCache.get(_ck);
  if(_cached){const dying0=(m.state==='dying'&&!m.boss)?Math.min(1,(t-m.deadT)/1.15):0;
@@ -771,7 +771,7 @@ function drawAnim200(img,m,t,alpha,objW,objH,dy){
  if(_vidTmp.width!==ts||_vidTmp.height!==ts*2){_vidTmp.width=ts;_vidTmp.height=ts*2}
  const tc=_vidCtx||(_vidCtx=_vidTmp.getContext('2d',{willReadFrequently:true}));
  tc.globalCompositeOperation='source-over';tc.drawImage(v,0,0,480,960,0,0,ts,ts*2);
- const _full=tc.getImageData(0,0,ts,ts*2),_px=_full.data,_aOff=ts*ts*4; // v245 one pixel read per enemy, was two
+ let _full;try{_full=tc.getImageData(0,0,ts,ts*2)}catch(e){return false}const _px=_full.data,_aOff=ts*ts*4; // v149 zombie processing failure never blanks frame/duplicate house fallback
  const _hostile=false,_row=ts*4; // bodycam: full human body, no outline-only mode // v244 transparent outline on ALL hostiles, no white, no darkened fringe
  const _lut=_vidLut(m.unit==='boss'?0:_hostile?1:2);
  for(let _y=0,i=0;_y<ts;_y++)for(let _x=0;_x<ts;_x++,i+=4){let a=0;
@@ -960,7 +960,7 @@ const HOUSE_TEX={wood:lazyImg('assets/house-floor-wood-v4.webp',1),
 window.__bodycamV15='no-house-videos-still-photos-zoom-walk-in-v15';window.__bodycamV17='v17-gun-fallback-touch-stick-watchdog';window.__bodycamV18='v18-fovnow-comment-fix-rifle-last';window.__bodycamV19='v19-geometry-photo-box-near-clip-white-sky';window.__bodycamV20='v20-corners-aligned-trim-straight-edges';window.__bodycamV21='v21-pouch-rounded-warp-corners-no-blinds-door-level';
 const RIFLE_HIP_IMG=new Image();RIFLE_HIP_IMG.src='assets/rifle-hip.webp';const RIFLE_ADS_IMG=new Image();RIFLE_ADS_IMG.src='assets/rifle-ads.webp';for(const _ri of[RIFLE_HIP_IMG,RIFLE_ADS_IMG]){const _done=()=>{_ri._decoded=!!_ri.naturalWidth;try{updLoad()}catch(e){}};if(_ri.decode)_ri.decode().then(_done).catch(()=>{_ri.onload=_done});else _ri.onload=_done} // v18 rifle decoded/resident before Play, not just downloaded
 const WALLPOSTERS={};for(const _pn of['front','hallway','living','backyard','kitchen','bathroom','entry','basement','left','right']){const _pi=new Image();_pi.decoding='async';try{_pi.fetchPriority=_pn==='front'?'high':'auto'}catch(e){}
- _pi._url=_pn==='front'?'assets/house-front-v131.webp':_pn==='backyard'?'assets/house-back-v133.webp':_pn==='left'?'assets/house-side-v132.webp':_pn==='right'?'assets/house-side-v132.webp':'assets/house-photo-'+_pn+'-v15.webp';
+ _pi._url=_pn==='front'?'assets/house-front-v149.webp' /* v149 white/sky background erased transparent, see behind house */:_pn==='backyard'?'assets/house-back-v133.webp':_pn==='left'?'assets/house-side-v132.webp':_pn==='right'?'assets/house-side-v132.webp':'assets/house-photo-'+_pn+'-v15.webp';
  if(_pn==='front')_pi.src=_pi._url; // v32 lazy: other sides decode on demand, released after
  WALLPOSTERS[_pn]=_pi}
 let _posterCur='front';function ensurePoster(k){const po=WALLPOSTERS[k];if(!po)return null;
@@ -975,7 +975,7 @@ function drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1){ // v19 corners are WORLD
   if(!(po&&po.complete&&po.naturalWidth))return false;
   const iw=po.naturalWidth,ih=po.naturalHeight;
   const _cp=corners.map(c=>projectC(c[0],c[1],c[2]));if(_cp.every(pt=>pt.ry<.55)||_cp.every(pt=>pt.x<-80)||_cp.every(pt=>pt.x>W+80)||_cp.every(pt=>pt.y<-80)||_cp.every(pt=>pt.y>H+80))return false; // v127 cull offscreen house pieces
-  const N=4 /* v142 clarity: 4 subdiv strips, perspective-true photo, less smear (was 2) */,lerpW=
+  const N=3 /* v149 faster house photo draw, expanded front still perspective-true */,lerpW=
 (a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];let ok=false;
   for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,oa=Math.max(0,a-.12/N),ob=Math.min(1,b+.12/N); // v142 smaller overlap: no blinds gaps, less double-draw blur
    const bl=lerpW(corners[0],corners[1],oa),br=lerpW(corners[0],corners[1],ob),tr=lerpW(corners[3],corners[2],ob),tl=lerpW(corners[3],corners[2],oa);
@@ -1166,8 +1166,8 @@ function houseCollides(px,py){
   for(const s of houseWalls(0))if(s.solid&&segDist(px,py,s)<.38)return true;
   return false}
  // outside: house footprint solid except front/back door lanes, yard bounds
- let _lv147=1;try{_lv147=LEVEL}catch(e){} if(_lv147<=1){if(px<-21||px>21||py<-26||(py>-10.9&&Math.abs(px)>=1.6))return true} // v147 LEVEL 1 FRONT OF HOUSE ONLY, outside even smaller (was x±34,y-32..38): no sides, no back, door lane only
- else if(px<-24||px>24||py<-27||py>24)return true; // v147 outside even smaller every level // v43 bigger playing field outside // v19 outside limited to front/back/sides of giant house
+ let _lv147=1;try{_lv147=LEVEL}catch(e){} if(_lv147<=1){if(px<-17||px>17||py<-22||(py>-10.9&&Math.abs(px)>=1.6))return true} // v149 LEVEL 1 FRONT ONLY, outside even smaller again (x±17,y-22): no sides/back, door lane only
+ else if(px<-19||px>19||py<-23||py>20)return true; // v149 outside even smaller every level // v43 bigger playing field outside // v19 outside limited to front/back/sides of giant house
  if(px>-17.05&&px<17.05&&py>-11.25&&py<15.25){ // v142 footprint = wall plane + .25, walk close around sides/back free
   const doorLane=(Math.abs(px)<1.6&&py<-8.6)||(Math.abs(px-7)<1.6&&py>12.6); // v142 walk in front/back door, no threshold stuck
   if(!doorLane)return true}
@@ -2528,7 +2528,7 @@ function zombieSpawnPos(m,i){ // v142 always spawn IN FRONT of the user, 9-13m, 
  for(const dist of[11,9.5,13,8])for(const off of offs){const pt=frontSpot(dist,off+((i%3)-1)*.12);
   if(houseInside(pt.x,pt.y)!==HOUSE.inside)continue;
   if(HOUSE.inside&&(houseCollides(pt.x,pt.y)||!houseLOS(pt.x,pt.y,P.x,P.y,HOUSE.floor)))continue;
-  if(!HOUSE.inside&&(pt.x<-20||pt.x>20||pt.y<-25||pt.y>-11))continue; // v147 front yard only spawn
+  if(!HOUSE.inside&&(pt.x<-16||pt.x>16||pt.y<-21||pt.y>-11))continue; // v149 front yard only spawn, smaller outside
   m.x=pt.x;m.y=pt.y;m.floor=HOUSE.inside?HOUSE.floor:0;return}
  if(HOUSE.inside){houseSpawn(m,i,false);return}
  const pts=[[2.6,-14.8],[-3.4,-14.2],[6.8,-15.6],[.4,-13.2]];
@@ -2670,7 +2670,7 @@ function drawRunner(t,m){
  const bob=m.botKind==='womanb'?Math.sin(t*2.2+m.seed)*objH*.008:0;
  const roll=(m.strafeAmt||0)*.06+Math.sin(m.walkPhase*Math.PI*2)*.02*(m.moving?1:0)+_pa.tilt+_pa.lean;
  ctx.save();ctx.translate(base.x,_contactY+bob);ctx.rotate(roll);ctx.scale(_pa.sx,_pa.sy);
- drawAnim200(img,m,t,alpha,objW,objH,0);
+ if(!drawAnim200(img,m,t,alpha,objW,objH,0)){ctx.save();ctx.globalAlpha=.95;ctx.fillStyle='#1a2027';ctx.beginPath();ctx.ellipse(0,-objH*.48,objW*.36,objH*.48,0,0,7);ctx.fill();ctx.fillStyle='#ff5a1a';ctx.beginPath();ctx.arc(-objW*.13,-objH*.72,Math.max(3,objW*.04),0,7);ctx.arc(objW*.13,-objH*.72,Math.max(3,objW*.04),0,7);ctx.fill();ctx.restore()} // v149 visible huge zombie even if video frame processing fails
  if(m.state==='dying'&&imgReady(BOSS_DEATH_EXP)){const _dk=Math.min(.999,Math.max(0,(t-m.deadT)/2.2)),_df=Math.floor(_dk*48),_ds=Math.max(objW,objH)*1.2;ctx.save();ctx.globalAlpha=(_dk>.82?Math.max(0,1-(_dk-.82)/.18):1)*.8;ctx.imageSmoothingEnabled=true; // v142 explosion over visible body, slower
   ctx.imageSmoothingQuality='high';ctx.drawImage(BOSS_DEATH_EXP,(_df%8)*224,Math.floor(_df/8)*224,224,224,-_ds/2,-objH*.5-_ds/2,_ds,_ds);ctx.restore()} // v265 bots explode too, Jawanza GIF sheet, black background removed
  ctx.restore();
@@ -4002,13 +4002,13 @@ function drawSimpleWorld(t){
   _sky.addColorStop(0,'#d8dde0');_sky.addColorStop(.65,'#e9eae5');_sky.addColorStop(1,'#cfd1c6');
   ctx.fillStyle=_sky;ctx.fillRect(0,0,W,Math.max(0,horizonY));
   const _ph=((P.yaw/(Math.PI*2))%1+1)%1;ctx.strokeStyle='rgba(52,50,46,.5)';ctx.lineWidth=Math.max(1,H*.004);
-  for(let i=0;i<26;i++){const u=((i/26-_ph)%1+1)%1,x=u*W,th=H*(.05+.09*((i*37)%10)/10);
+  for(let i=0;i<16;i++){const u=((i/16-_ph)%1+1)%1,x=u*W,th=H*(.05+.09*((i*37)%10)/10);
    ctx.beginPath();ctx.moveTo(x,horizonY);ctx.lineTo(x+H*.01*((i%3)-1),horizonY-th);
    ctx.moveTo(x,horizonY-th*.55);ctx.lineTo(x-H*.025,horizonY-th*.8);
    ctx.moveTo(x,horizonY-th*.7);ctx.lineTo(x+H*.022,horizonY-th*.95);ctx.stroke()}}
  ctx.fillStyle='#6a6248';ctx.fillRect(0,horizonY,W,H-horizonY);
  if(LAND50.grass.complete&&LAND50.grass.naturalWidth){
-   const cells=[],R=16,CS=5;
+   const cells=[],R=12,CS=6; // v149 faster: smaller outside, fewer ground cells
    const gx0=Math.floor((P.x-R)/CS)*CS,gy0=Math.floor((P.y-R)/CS)*CS;
    for(let gx=gx0;gx<P.x+R;gx+=CS)for(let gy=gy0;gy<P.y+R;gy+=CS)cells.push([Math.hypot(gx+CS/2-P.x,gy+CS/2-P.y),gx,gy]);
    cells.sort((a,b)=>b[0]-a[0]);ctx.save();
@@ -4038,16 +4038,16 @@ function drawSimpleWorld(t){
        porch (posts/rails/deck/steps) NOT drawn on the wall plane; the
        recognized porch parts are built as ONE 3D porch in front with
        the photo wrapped around it (below). No double porch. */
-     const fy=z=>1-z/HH,seg=(x0,x1,z0,z1,fx0,fx1,fy0,fy1)=>drawHousePhotoImg(po,[[x0,HY0,z0],[x1,HY0,z0],[x1,HY0,z1],[x0,HY0,z1]],fx0,fy0,fx1,fy1);
-     seg(-HX,HX,8.4,HH,0,1,fy(HH),fy(8.4)); // upper house + roofline
+     const _FX0=.018,_FX1=.998,_FYT=.078,_FYB=.828,fy=z=>_FYB-(z/HH)*(_FYB-_FYT),fx149=f=>_FX0+f*(_FX1-_FX0),seg=(x0,x1,z0,z1,fx0,fx1,fy0,fy1)=>drawHousePhotoImg(po,[[x0,HY0,z0],[x1,HY0,z0],[x1,HY0,z1],[x0,HY0,z1]],fx0,fy0,fx1,fy1);
+     seg(-HX,HX,8.4,HH,fx149(0),fx149(1),fy(HH),fy(8.4)); // v149 expanded photo fills entire front, photo roof touches 3D roof at HH
      const posts51=[.025,.215,.395,.585,.775,.955].map(f=>-HX+f*2*HX);
      const bounds51=[-HX,...posts51,HX];
      for(let i=0;i<bounds51.length-1;i++){const a=bounds51[i],b=bounds51[i+1];if(b-a<.2)continue; // v73 photo posts in place, no double slab posts
-      const fa=(a+HX)/(2*HX),fb=(b+HX)/(2*HX);
+      const fa=fx149((a+HX)/(2*HX)),fb=fx149((b+HX)/(2*HX));
       seg(a,b,4.5,8.4,fa,fb,fy(8.4),fy(4.5)); // wall/windows/door above rails, gaps where posts were
       if(b<-1.3||a>1.3)seg(a,b,2.6,4.5,fa,fb,fy(4.5),fy(2.6)); // v73 photo rails in place
       else seg(a,b,2.6,4.5,fa,fb,fy(4.5),fy(2.6))} // center door lower half
-     seg(-HX,-2.7,0,2.6,0,(-2.7+HX)/(2*HX),fy(2.6),1);seg(2.7,HX,0,2.6,(2.7+HX)/(2*HX),1,fy(2.6),1); // foundation skirt, steps gap center
+     seg(-HX,-2.7,0,2.6,fx149(0),fx149((-2.7+HX)/(2*HX)),fy(2.6),fy(0));seg(2.7,HX,0,2.6,fx149((2.7+HX)/(2*HX)),fx149(1),fy(2.6),fy(0)); // foundation skirt, steps gap center
      window.__v51={porch:'one-photo-wrapped-3d',posts:posts51.map(v=>+v.toFixed(1)),parts:'posts,rails,deck,steps,porch-roof,door,foundation'}}}}}
  /* v53 GROUNDED house, gaps filled: generated foundation/siding skirt
     photo wraps base to the ground on every visible side + contact
@@ -4070,14 +4070,14 @@ function drawSimpleWorld(t){
    const HX=16.8,posts=[.025,.215,.395,.585,.775,.955],px=posts.map(f=>-HX+f*2*HX),PY=-12.7,DZ=2.6,TZ=7.78; // v53 porch SHORTENED: depth 3.4m->1.7m, correct proportion
    const W3=(corners,fx0,fy0,fx1,fy1)=>drawHousePhotoImg(po,corners,fx0,fy0,fx1,fy1);const _pp73=img57('porch-post-v136.webp');const W73=c=>drawHousePhotoImg(_pp73,c,0,0,1,1); // v73 generated porch wood exact post/rail planes
    // deck top (photo deck boards wrapped on 3D deck)
-   if(typeof GAP61!=='undefined'&&GAP61.porchwood.complete&&GAP61.porchwood.naturalWidth)drawHousePhotoImg(GAP61.porchwood,[[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],0,0,1,1);else W3([[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],.02,.80,.98,.85); // v145 deck boards photo, no gray slab
+   if(typeof GAP61!=='undefined'&&GAP61.porchwood.complete&&GAP61.porchwood.naturalWidth)drawHousePhotoImg(GAP61.porchwood,[[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],0,0,1,1);else W3([[-HX,PY,DZ],[HX,PY,DZ],[HX,-11,DZ],[-HX,-11,DZ]],.03,.72,.99,.76); // v145 deck boards photo, no gray slab
    /* v144 house NOT floating: porch deck support skirt to ground + center steps deck->ground */
    if(typeof GAP53!=='undefined'&&GAP53.foundation.complete&&GAP53.foundation.naturalWidth){
     drawHousePhotoImg(GAP53.foundation,[[-HX,PY,0],[-2.7,PY,0],[-2.7,PY,DZ],[-HX,PY,DZ]],0,0,.42,1);
     drawHousePhotoImg(GAP53.foundation,[[2.7,PY,0],[HX,PY,0],[HX,PY,DZ],[2.7,PY,DZ]],.58,0,1,1);
     for(let _st=0;_st<5;_st++){const _z=DZ*(1-_st/5),_y=PY-_st*.62;
-     W3([[-2.7,_y-.62,_z-.52],[2.7,_y-.62,_z-.52],[2.7,_y,_z-.52],[-2.7,_y,_z-.52]],.42,.80,.58,.85); // tread
-     W3([[-2.7,_y-.62,_z-.52],[2.7,_y-.62,_z-.52],[2.7,_y-.62,_z],[-2.7,_y-.62,_z]],.42,.85,.58,.90)}} // riser
+     W3([[-2.7,_y-.62,_z-.52],[2.7,_y-.62,_z-.52],[2.7,_y,_z-.52],[-2.7,_y,_z-.52]],.42,.74,.58,.79); // tread
+     W3([[-2.7,_y-.62,_z-.52],[2.7,_y-.62,_z-.52],[2.7,_y-.62,_z],[-2.7,_y-.62,_z]],.42,.79,.58,.828)}} // riser
    /* v73 3D rails/posts removed: double white/tan slabs in real frame; photo porch one thing */
    window.__v51porch={one:true,posts:6,rails:true,deck:true,steps:4,roof:true,door:true}}}
  /* v46 EXTERIOR MORE 3D: roof prism + gables, foundation, porch deck/
@@ -4435,7 +4435,7 @@ function draw(){const t=performance.now()/1000;_frameT=t;
  for(const[cx3,cy3,dx3,dy3]of[[bm,bm,1,1],[W-bm,bm,-1,1],[bm,H-bm,1,-1],[W-bm,H-bm,-1,-1]]){
   ctx.beginPath();ctx.moveTo(cx3+dx3*bl,cy3);ctx.lineTo(cx3,cy3);ctx.lineTo(cx3,cy3+dy3*bl);ctx.stroke()}
  ctx.font='700 '+12*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.85)';
- ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v148',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
+ ctx.fillText('▰▰▰▱ 78%',W-112*DPR,H-24*DPR);ctx.fillText('v149',W-44*DPR,44*DPR) // v124 HUD version was hard-coded v62: phone showed v62 on every build;
  ctx.fillText(speed().toFixed(1)+' · '+Math.round(((P.yaw*180/Math.PI)%360+360)%360)+'°',24*DPR,H-24*DPR);
  ctx.font='700 '+11*DPR+'px monospace';ctx.fillStyle='rgba(255,255,255,.72)';
  if(H<=W)ctx.fillText('● 01',24*DPR,44*DPR);
